@@ -60,6 +60,7 @@ mod tests {
 			TransformList,
 			TransformFunction,
 			RotateFunction,
+			Angle,
 			TransformFunction,
 			ScaleFunction
 		);
@@ -70,6 +71,7 @@ mod tests {
 			TranslateFunction,
 			TransformFunction,
 			RotateFunction,
+			Angle,
 			TransformFunction,
 			ScaleFunction
 		);
