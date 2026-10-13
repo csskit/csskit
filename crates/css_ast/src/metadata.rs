@@ -1140,6 +1140,14 @@ mod tests {
 	}
 
 	#[test]
+	fn substitution_kinds_reach_rule_metadata_from_unknown_values() {
+		let meta = stylesheet_metadata("a { quotes: \"a\" var(--q) 1px }");
+		assert!(meta.has_unknown());
+		assert_eq!(meta.substitutions, SubstitutionKinds::Var);
+		assert_eq!(stylesheet_metadata("a { quotes: \"a\" foo(x) 1px }").substitutions, SubstitutionKinds::none());
+	}
+
+	#[test]
 	fn test_substitution_fields_default() {
 		let meta = CssMetadata::default();
 		assert!(!meta.has_substitution());

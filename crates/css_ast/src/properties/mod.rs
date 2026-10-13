@@ -75,6 +75,7 @@ impl<'a> NodeWithMetadata<CssMetadata> for StyleValue<'a> {
 				match self {
 					$(Self::$name(v) => v.merge_metadata(&mut meta),)+
 					Self::Unresolved(v) => v.merge_metadata(&mut meta),
+					Self::Unknown(v) => meta.substitutions |= crate::unresolved::substitutions_in(&v.0),
 					_ => {}
 				}
 			};
