@@ -1,6 +1,6 @@
 :nth-child(n+1) {}
 :nth-child(n-1) {}
-:nth-child(+ n) {}
+:nth-child(+n) {}
 :nth-child(-n) {}
 :nth-child(5) {}
 :nth-child(+5) {}

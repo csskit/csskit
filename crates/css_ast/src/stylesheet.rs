@@ -194,7 +194,11 @@ impl<'a> RuleVariants<'a> for Rule<'a> {
 			_ => true,
 		};
 		let next = p.peek_n(1);
-		if ended || next == Kind::Eof || next == Kind::RightCurly {
+		if ended || next == Kind::Eof {
+			return Ok(rule);
+		}
+		if next == Kind::RightCurly {
+			p.consume_trivia_as_leading();
 			return Ok(rule);
 		}
 		p.rewind(checkpoint);
@@ -279,7 +283,8 @@ mod tests {
 	fn stray_close_bracket_in_block() {
 		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "%{)", "%{)}");
 		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "t% {90)", "t% {90)}");
-		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "{--ty-2% {90)", "{--ty-2% {90})}");
+		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "{--ty-2% {90)", "{--ty-2% {90)}}");
+		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "{--ty-2% {90)}}", "{--ty-2% {90)}}");
 		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "{--ty-2% {90})}", "{--ty-2% {90})}");
 		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "%{]", "%{]}");
 	}
@@ -305,6 +310,14 @@ mod tests {
 	}
 
 	#[test]
+	fn at_rule_block_keeps_comment_after_stray() {
+		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "@m{]/**/ a}", "@m{]/**/ a}");
+		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "@m{]/**/ a", "@m{]/**/ a}");
+		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "@media{]/**/ }", "@media{]/**/ }");
+		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "@import {'\n/**/ a;", "@import {'\n/**/ a;}");
+	}
+
+	#[test]
 	fn stray_top_level_closer_keeps_tokens() {
 		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "}", "}");
 		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, ")", ")");
@@ -313,6 +326,40 @@ mod tests {
 		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "P0A}808G", "P0A}808G");
 		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "a b 1%);c:d;}e{}", "a b 1%);c:d;}e{}");
 		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "a{b:url(/x}c{d:e}", "a{b:url(/x}c{d:e})}");
+	}
+
+	#[test]
+	fn statement_at_rule_keeps_comment_before_stray_closer() {
+		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "@layer a/**/ }", "@layer a/**/ }");
+		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "@import \"s\"/**/ }", "@import \"s\"/**/ }");
+		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "@charset \"a\"/**/\n}", "@charset \"a\"/**/\n}");
+	}
+
+	#[test]
+	fn statement_at_rule_keeps_whitespace_before_block_closer() {
+		assert_parse!(CssAtomSet::ATOMS, StyleSheet, "@media a{@layer\n}");
+		assert_parse!(CssAtomSet::ATOMS, StyleSheet, "@layer{@layer a, b }");
+	}
+
+	#[test]
+	fn curly_block_in_media_feature_value_closes_at_paren() {
+		assert_parse_recovers!(
+			CssAtomSet::ATOMS,
+			StyleSheet,
+			"@media(min-width:{){i, j{",
+			"@media(min-width:{}){i,j{}}"
+		);
+		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "@media(width:[){i, j{", "@media(width:[]){i,j{}}");
+	}
+
+	#[test]
+	fn curly_block_in_supports_feature_value_closes_at_paren() {
+		assert_parse_recovers!(
+			CssAtomSet::ATOMS,
+			StyleSheet,
+			"@supports(display:{){i, j{",
+			"@supports(display:{}){i,j{}}"
+		);
 	}
 
 	#[test]
@@ -428,6 +475,8 @@ mod tests {
 		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "a{b:url(/(t", "a{b:url(/(t)}");
 		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, ":not(.a,b\\", ":not(.a,b\\\u{FFFD})");
 		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "a{b:url(/(c\\", "a{b:url(/(c\\\u{FFFD})}");
+		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "a{b:url(a a\\)", "a{b:url(a a\\))}");
+		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "a{b:url(a a\\\\)", "a{b:url(a a\\\\)}");
 	}
 
 	#[test]
@@ -435,7 +484,8 @@ mod tests {
 		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "a:is(, {){}", "a:is(, {}){}");
 		assert_parse!(CssAtomSet::ATOMS, StyleSheet, "a:is(, {}){}");
 		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "a:is(,{){}", "a:is(,{}){}");
-		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "a{b:calc(]{)", "a{b:calc()]{})}");
+		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "a{b:calc(]{)", "a{b:calc()]{)}}");
+		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "a{b:calc()]{)}}", "a{b:calc()]{)}}");
 		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "a{b:calc()]{})}", "a{b:calc()]{})}");
 	}
 

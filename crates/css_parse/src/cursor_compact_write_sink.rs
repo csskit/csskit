@@ -15,13 +15,18 @@ pub struct CursorCompactWriteSink<'a, T: SourceCursorSink<'a>> {
 	after_exponent_unit: bool,
 	after_percentage: bool,
 	after_escaped_double_dash: bool,
+	after_unicode_range_prefix: bool,
+	after_open_hex_escape: bool,
+	after_escaped_cr: bool,
+	unicode_range_run_end: Option<u32>,
 	pending: Option<SourceCursor<'a>>,
 	pending_comment: Option<SourceCursor<'a>>,
-	unclosed_url: Option<&'static str>,
+	unclosed: Option<&'static str>,
 }
 
 // Tokens that get buffered as `pending` rather than emitted immediately.
 const PENDING_KINDSET: KindSet = KindSet::new(&[Kind::Semicolon, Kind::Whitespace]);
+const UNICODE_RANGE_RUN_KINDSET: KindSet = KindSet::new(&[Kind::Ident, Kind::Number, Kind::Dimension, Kind::Delim]);
 // Whitespace immediately before these tokens is never meaningful in any CSS grammar, so it can always be removed -
 // even when the parser marked it significant. `:` is absent because `.a :hover` is not `.a:hover`, and `)`/`]` only
 // appear here as the *closing* token of a block, where `foo( a )` is always `foo(a)`.
@@ -57,9 +62,13 @@ impl<'a, T: SourceCursorSink<'a>> CursorCompactWriteSink<'a, T> {
 			after_exponent_unit: false,
 			after_percentage: false,
 			after_escaped_double_dash: false,
+			after_unicode_range_prefix: false,
+			after_open_hex_escape: false,
+			after_escaped_cr: false,
+			unicode_range_run_end: None,
 			pending: None,
 			pending_comment: None,
-			unclosed_url: None,
+			unclosed: None,
 		}
 	}
 
@@ -92,51 +101,126 @@ impl<'a, T: SourceCursorSink<'a>> CursorCompactWriteSink<'a, T> {
 		next.char() == Some('!') && self.last_token.is_some_and(|t| t.char() == Some('<'))
 	}
 
+	/// The newline that ends the previously-emitted token: a form feed after an escaped CR, so it cannot form a CRLF.
+	fn line_end(&self) -> SourceCursor<'static> {
+		if self.after_escaped_cr { SourceCursor::FORM_FEED } else { SourceCursor::NEWLINE }
+	}
+
 	/// True when emitting `next` straight after the last token would form a CDO (`<!--`).
 	fn forms_cdo(&self, next: SourceCursor<'a>) -> bool {
 		let token = next.token();
-		self.bang_after_less_than(token)
-			|| (self.after_less_than_bang
-				&& (token == Kind::Ident || token == Kind::CdcOrCdo)
-				&& next.source().starts_with("--"))
+		self.bang_after_less_than(token) || (self.after_less_than_bang && next.source().starts_with("--"))
 	}
 
-	/// True when emitting `next` straight after the last token would join two delims the parser reads as one
-	/// operator (`^=`, `||`, `*|`).
+	/// True when emitting `next` straight after the last token would join tokens the parser reads as one operator
+	/// (`^=`, `||`, `*|`) or a namespace prefix (`a|b`, `a|*`).
 	fn forms_double_delim(&self, next: SourceCursor<'a>) -> bool {
-		let Some(last) = self.last_token.filter(|t| *t == Kind::Delim).and_then(|t| t.char()) else {
+		let Some(last) = self.last_token else {
 			return false;
 		};
-		match next.token().char().filter(|_| next.token() == Kind::Delim) {
+		let next_char = next.token().char().filter(|_| next.token() == Kind::Delim);
+		if last == Kind::Ident {
+			return next_char == Some('|');
+		}
+		let Some(last) = last.char().filter(|_| last == Kind::Delim) else {
+			return false;
+		};
+		match next_char {
 			Some('=') => matches!(last, '<' | '>' | '=' | '~' | '|' | '^' | '$' | '*'),
 			Some('|') => matches!(last, '*' | '|'),
-			_ => false,
+			Some('*') => last == '|',
+			_ => last == '|' && next.token() == Kind::Ident,
+		}
+	}
+
+	/// True when emitting `next` straight after the last token would extend a `U+` prefix the lexer reads as one
+	/// unicode-range token (`U+`, `U+?`, `U+0`, `U` then `+1`).
+	#[inline(always)]
+	fn forms_unicode_range(&self, next: SourceCursor<'a>) -> bool {
+		self.after_unicode_range_prefix && self.extends_unicode_range_prefix(next)
+	}
+
+	fn extends_unicode_range_prefix(&self, next: SourceCursor<'a>) -> bool {
+		let token = next.token();
+		let Some(last) = self.last_token else {
+			return false;
+		};
+		if last == Kind::Ident {
+			return (token == Kind::Delim && token.char() == Some('+'))
+				|| (matches!(token.kind(), Kind::Number | Kind::Dimension)
+					&& next.source().strip_prefix('+').is_some_and(|s| {
+						s.starts_with(|c: char| c.is_ascii_hexdigit())
+							&& s.chars().all(|c| c.is_ascii_hexdigit() || c == '?' || c == '-')
+					}));
+		}
+		(token == Kind::Delim && token.char() == Some('?'))
+			|| (last.char() == Some('+')
+				&& matches!(token.kind(), Kind::Ident | Kind::Number | Kind::Dimension)
+				&& next.source().starts_with(|c: char| c.is_ascii_hexdigit()))
+	}
+
+	fn terminate_open_hex_escape(&mut self) {
+		if self.after_open_hex_escape {
+			self.sink.append(SourceCursor::SPACE);
 		}
 	}
 
 	fn emit(&mut self, c: SourceCursor<'a>) {
 		if c.token().is_synthetic()
-			&& let Some(close) = self.unclosed_url.take()
+			&& let Some(close) = self.unclosed.take()
 		{
 			let offset = c.cursor().offset();
 			if close.starts_with('\u{FFFD}') {
 				self.sink.append(SourceCursor::from(Cursor::new(offset, Token::REPLACEMENT_CHARACTER), "\u{FFFD}"));
 			}
-			self.sink.append(SourceCursor::from(Cursor::new(offset, Token::RIGHT_PAREN), ")"));
+			if close.ends_with(')') {
+				self.sink.append(SourceCursor::from(Cursor::new(offset, Token::RIGHT_PAREN), ")"));
+			}
 		} else if c.token() != Kind::Whitespace {
-			self.unclosed_url = match c.token().kind() {
+			self.unclosed = match c.token().kind() {
 				Kind::Url | Kind::BadUrl => CursorWriteSink::<String>::unclosed(c.token(), c.source()),
 				_ => None,
 			};
 		}
 		let token = c.token();
-		self.after_exponent_unit =
-			token == Kind::Dimension && token.len() - token.numeric_len() == 1 && c.source().ends_with(['e', 'E']);
-		self.after_percentage =
-			token == Kind::Dimension && token.len() - token.numeric_len() == 1 && c.source().ends_with('%');
-		self.after_escaped_double_dash =
-			token == Kind::Ident && token.contains_escape_chars() && c.eq_ignore_ascii_case("--");
-		self.after_less_than_bang = self.bang_after_less_than(token);
+		let last = self.last_token;
+		self.after_less_than_bang = false;
+		self.after_exponent_unit = false;
+		self.after_percentage = false;
+		self.after_escaped_double_dash = false;
+		self.after_open_hex_escape = false;
+		self.after_escaped_cr = false;
+		let after_unicode_range_prefix = std::mem::take(&mut self.after_unicode_range_prefix);
+		match token.kind() {
+			Kind::Ident => {
+				if token.contains_escape_chars() {
+					self.after_escaped_double_dash = matches!(c.source().as_bytes(), [b'\\', ..] | [b'-', b'\\', ..])
+						&& c.eq_ignore_ascii_case("--");
+				} else {
+					self.after_unicode_range_prefix = c.source().eq_ignore_ascii_case("u");
+				}
+			}
+			Kind::Dimension => {
+				let unit = &c.source()[token.numeric_len() as usize..];
+				self.after_exponent_unit = if unit.len() == 1 {
+					unit.eq_ignore_ascii_case("e")
+				} else {
+					unit.contains('\\') && c.eq_ignore_ascii_case("e")
+				};
+				self.after_percentage = c.is_percentage();
+			}
+			Kind::Delim => match token.char() {
+				Some('!') => self.after_less_than_bang = self.bang_after_less_than(token),
+				Some('+') => {
+					self.after_unicode_range_prefix =
+						after_unicode_range_prefix && last.is_some_and(|t| t == Kind::Ident)
+				}
+				Some('?') => self.after_unicode_range_prefix = after_unicode_range_prefix,
+				_ => {}
+			},
+			Kind::BadString => self.after_escaped_cr = c.source().ends_with('\r'),
+			_ => {}
+		}
 		self.last_token = Some(c.token());
 		self.sink.append(c);
 	}
@@ -151,12 +235,25 @@ impl<'a, T: SourceCursorSink<'a>> CursorCompactWriteSink<'a, T> {
 			}
 			return;
 		}
+		let run_end =
+			if kind == Kind::Whitespace { self.unicode_range_run_end } else { self.unicode_range_run_end.take() };
+		let extends_run = run_end.is_some() && kind == UNICODE_RANGE_RUN_KINDSET;
+		if extends_run && run_end == Some(c.cursor().offset().0) {
+			self.emit(c);
+			if kind != Kind::Delim {
+				self.unclosed = CursorWriteSink::<String>::unclosed(c.token(), c.source());
+			}
+			self.unicode_range_run_end = Some(c.cursor().end_offset().0);
+			return;
+		}
 		if self.pending_comment.take().is_some()
 			&& kind != Kind::Whitespace
 			&& kind != Kind::Eof
 			&& !self.last_needs_newline()
-			&& (self.forms_cdo(c)
+			&& (extends_run
+				|| self.forms_cdo(c)
 				|| self.forms_double_delim(c)
+				|| self.forms_unicode_range(c)
 				|| self.last_token.is_some_and(|t| {
 					t.with_associated_whitespace(AssociatedWhitespaceRules::none()).needs_separator_for(c.token())
 				})) {
@@ -165,7 +262,7 @@ impl<'a, T: SourceCursorSink<'a>> CursorCompactWriteSink<'a, T> {
 
 		if kind != PENDING_KINDSET && self.last_needs_newline() {
 			self.pending.take_if(|p| p.token() == Kind::Whitespace);
-			self.emit(SourceCursor::NEWLINE);
+			self.emit(self.line_end());
 		}
 
 		if kind == Kind::Whitespace && self.pending.is_some_and(|c| c == Kind::Semicolon) {
@@ -178,7 +275,7 @@ impl<'a, T: SourceCursorSink<'a>> CursorCompactWriteSink<'a, T> {
 			&& !enforce_before
 			&& !(significant_pending_whitespace
 				&& self.last_token.is_some_and(|t| t == Kind::Colon)
-				&& matches!(kind, Kind::Ident | Kind::Function));
+				&& matches!(kind, Kind::Ident | Kind::Function | Kind::Colon));
 		let mut separated = false;
 		let before_separator = self.last_token;
 		if let Some(prev) = self.pending.take() {
@@ -197,9 +294,12 @@ impl<'a, T: SourceCursorSink<'a>> CursorCompactWriteSink<'a, T> {
 						|| self.needs_separator(c.token())
 						|| self.forms_cdo(c)
 						|| self.forms_double_delim(c)
+						|| self.forms_unicode_range(c)
+						|| extends_run
 				}
 			};
 			if keep {
+				self.terminate_open_hex_escape();
 				self.emit(prev.compact());
 				separated = true;
 			}
@@ -218,37 +318,55 @@ impl<'a, T: SourceCursorSink<'a>> CursorCompactWriteSink<'a, T> {
 			return;
 		}
 
-		if !suppress_separator && self.needs_separator(c.token()) {
+		if !suppress_separator
+			&& (self.needs_separator(c.token()) || (kind != Kind::Delim && self.forms_unicode_range(c)))
+		{
+			self.terminate_open_hex_escape();
 			self.sink.append(SourceCursor::SPACE);
 			separated = true;
 		}
 
+		if kind == Kind::Ident
+			&& c.source().eq_ignore_ascii_case("u")
+			&& self.source_text[c.cursor().end_offset().0 as usize..].starts_with('+')
+		{
+			self.unicode_range_run_end = Some(c.cursor().end_offset().0);
+		}
 		let out = if kind == Kind::String {
 			c.with_quotes(c.fewest_escapes_quotes()).compact()
-		} else if matches!(kind, Kind::Number | Kind::Dimension)
-			&& before_separator.is_some_and(|t| {
-				let positive_sign = c.token().has_sign() && !c.token().value().is_sign_negative();
-				match t.kind() {
-					Kind::Delim => match t.char() {
-						Some('.' | '#') => !separated,
-						Some('+' | '-') => positive_sign,
-						_ => false,
-					},
-					kind => {
-						!separated
-							&& positive_sign
-							&& kind
-								== KindSet::new(&[
-									Kind::Ident,
-									Kind::AtKeyword,
-									Kind::Hash,
-									Kind::Number,
-									Kind::Dimension,
-								])
+		} else if (matches!(kind, Kind::Ident | Kind::Function)
+			&& ((self.after_less_than_bang && !separated)
+				|| (c.source().starts_with('\\') && c.eq_ignore_ascii_case("u"))))
+			|| matches!(kind, Kind::Number | Kind::Dimension)
+				&& before_separator.is_some_and(|t| {
+					let positive_sign = c.token().has_sign() && !c.token().value().is_sign_negative();
+					match t.kind() {
+						Kind::Delim => match t.char() {
+							Some('.' | '#') => !separated,
+							Some('+' | '-') => positive_sign,
+							_ => false,
+						},
+						kind => {
+							!separated
+								&& positive_sign
+								&& kind
+									== KindSet::new(&[
+										Kind::Ident,
+										Kind::AtKeyword,
+										Kind::Hash,
+										Kind::Number,
+										Kind::Dimension,
+									])
+						}
 					}
-				}
-			}) {
-			c
+				}) {
+			self.emit(c);
+			self.unclosed = CursorWriteSink::<String>::unclosed(c.token(), c.source());
+			self.after_open_hex_escape = kind == Kind::Ident
+				&& c.source().rsplit_once('\\').is_some_and(|(_, tail)| {
+					(1..=6).contains(&tail.len()) && tail.bytes().all(|b| b.is_ascii_hexdigit())
+				});
+			return;
 		} else {
 			c.compact()
 		};
@@ -262,7 +380,7 @@ impl<'a, T: SourceCursorSink<'a>> Drop for CursorCompactWriteSink<'a, T> {
 			&& prev == Kind::Semicolon
 		{
 			if self.last_needs_newline() {
-				self.emit(SourceCursor::NEWLINE);
+				self.emit(self.line_end());
 			}
 			self.emit(prev);
 		}
@@ -324,11 +442,22 @@ mod test {
 		assert_format!("a: /**/ has(> b){}", "a: has(> b){}");
 		assert_format!("a{b: c}", "a{b:c}");
 		assert_format!("supports(foo: bar)", "supports(foo:bar)");
+		assert_format!("a:not(:\nhas(> b + c)){}", "a:not(: has(> b + c)){}");
+		assert_format!("a:\n:b(x y){}", "a: :b(x y){}");
+		assert_format!("a:b(c):\n:d(x y){}", "a:b(c): :d(x y){}");
+		assert_format!("a{b: x(c: d)}", "a{b:x(c:d)}");
+		assert_format!("x(y(foo: bar))", "x(y(foo:bar))");
 	}
 
 	#[test]
 	fn test_removes_redundant_semis() {
 		assert_format!("foo{bar: 1;;;;bing: 2;;;}", r#"foo{bar:1;bing:2}"#);
+	}
+
+	#[test]
+	fn keeps_semicolon_after_block_value() {
+		assert_format!("--x:{};b{c:d}", "--x:{};b{c:d}");
+		assert_format!("a{--x:{};}", "a{--x:{}}");
 	}
 
 	#[test]
@@ -395,6 +524,8 @@ mod test {
 		assert_format!("1E +1", "1E 1");
 		assert_format!("1e1e+1", "10e 1");
 		assert_format!("1ex+1", "1ex+1");
+		assert_format!(r".1\65+2", ".1e 2");
+		assert_format!(r"1\000065 +2", "1e 2");
 	}
 
 	#[test]
@@ -403,6 +534,16 @@ mod test {
 		assert_format!(r"-\->", r"-\- >");
 		assert_format!(r"\--a>", r"--a>");
 		assert_format!(r"\--/**/>", r"-- >");
+	}
+
+	#[test]
+	fn test_keeps_escaped_double_dash_after_less_than_bang() {
+		assert_format!(r"<!\--", r"<!\--");
+		assert_format!(r"<!\--a", r"<!\--a");
+		assert_format!(r"<!-\-", r"<!-\-");
+		assert_format!(r"<!/**/\--", r"<!\--");
+		assert_format!(r"<!\--s(", r"<!\--s()");
+		assert_format!(r"<!\2d-s(b)", r"<!\2d-s(b)");
 	}
 
 	#[test]
@@ -569,6 +710,12 @@ mod test {
 	}
 
 	#[test]
+	fn test_closes_eof_escape_before_inserted_closer() {
+		assert_format!("{a\\", "{a\u{FFFD}}");
+		assert_format!("{a+1\\", "{a+1\\\u{FFFD}}");
+	}
+
+	#[test]
 	fn test_keeps_escaped_trailing_url_whitespace() {
 		assert_format!("{url(x\\ )", "{url(x\\ )}");
 		assert_format!("{url( x\\\t )", "{url(x\\\t)}");
@@ -582,6 +729,8 @@ mod test {
 		assert_format!(r"\31   and (a)", r"\31  and (a)");
 		assert_format!(r"c \31  !important", r"c \31  !important");
 		assert_format!(r"\31(a)", r"\31(a)");
+		assert_format!(r"\75/**/ rl(x)", r"\75  rl(x)");
+		assert_format!(r"\75/**/rl(x)", r"\75/**/rl(x)");
 	}
 
 	#[test]
@@ -595,6 +744,8 @@ mod test {
 		assert_format!("<!/**/--", "<!/**/--");
 		assert_format!("</**/!--", "</**/!--");
 		assert_format!("a{b:<!/**/--}", "a{b:<!/**/--}");
+		assert_format!("a{b:<!/**/-->}", "a{b:<!/**/-->}");
+		assert_format!("a{b:<!/**/--(}", "a{b:<!/**/--()}");
 		assert_format!("<! --", "<! --");
 		assert_format!("< !--", "< !--");
 		assert_format!("a{b:</**/!--}", "a{b:</**/!--}");
@@ -635,6 +786,69 @@ mod test {
 		assert_format!("a[b*/**/|c]", "a[b*/**/|c]");
 		assert_format!("a[b^=c]", "a[b^=c]");
 		assert_format!("a>*|b", "a>*|b");
+	}
+
+	#[test]
+	fn test_separates_split_namespace_prefix() {
+		assert_format!("a/**/|b", "a/**/|b");
+		assert_format!("a|/**/b", "a|/**/b");
+		assert_format!("*/**/|b", "*/**/|b");
+		assert_format!("a|/**/*", "a|/**/*");
+		assert_format!("[c/**/|d~=e]", "[c/**/|d~=e]");
+		assert_format!("a|b", "a|b");
+	}
+
+	#[test]
+	fn test_separates_split_unicode_range() {
+		assert_format!("U/**/+??", "U/**/+??");
+		assert_format!("U+/**/??", "U+/**/??");
+		assert_format!("u+?/**/?", "u+?/**/?");
+		assert_format!("U+/**/a0", "U+/**/a0");
+		assert_format!("U+ ??", "U+ ??");
+		assert_format!("a+/**/??", "a+??");
+	}
+
+	#[test]
+	fn test_separates_numeric_unicode_range() {
+		assert_format!("U/**/+1-2", "U/**/1-2");
+		assert_format!("u/**/+1e3", "u/**/1e3");
+		assert_format!("U/**/+10FFFF", "U/**/10FFFF");
+		assert_format!("U+0/**/-7F", "U+0/**/-7F");
+		assert_format!("\\U+12?", "\\U+12?");
+		assert_format!("\\u+a-f", "\\u+a-f");
+		assert_format!("u+x", "u+x");
+		assert_format!("a/**/+1", "a+1");
+	}
+
+	#[test]
+	fn test_keeps_escaped_unicode_range_tail() {
+		assert_format!("U+1F\\17A", "U+1F\\17A");
+		assert_format!("U+1F179\\,", "U+1F179\\,");
+		assert_format!("U+1F17C-\\1F180", "U+1F17C-\\1F180");
+		assert_format!("u+1\\1F17A", "u+1\\1F17A");
+	}
+
+	#[test]
+	fn test_keeps_escaped_unicode_range_prefix() {
+		assert_format!("\\55 +4\\0000355-555", "\\55 +4\\0000355-555");
+		assert_format!("\\U+5\\304-5F", "\\U+5\\304-5F");
+		assert_format!("\\55+??", "\\55+??");
+	}
+
+	#[test]
+	fn test_keeps_non_range_unicode_range_tail() {
+		assert_format!("U+1FU", "U+1FU");
+		assert_format!("u+1px", "u+1px");
+		assert_format!("U+1F177-1F17", "U+1F177-1F17");
+	}
+
+	#[test]
+	fn test_keeps_adjacent_unicode_range_run_in_source_form() {
+		assert_format!("U+504-5\\46 F", "U+504-5\\46 F");
+		assert_format!("U+1F177-/**/ ", "U+1F177-");
+		assert_format!("U+1F177-/**/1", "U+1F177-/**/1");
+		assert_format!("a U+5 b", "a U+5 b");
+		assert_format!("U+1F17\\\nx", "U+1F17\\\nx");
 	}
 
 	#[test]

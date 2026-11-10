@@ -93,6 +93,8 @@ impl<'a> SourceCursor<'a> {
 	pub const SPACE: SourceCursor<'static> = SourceCursor::from(Cursor::new(SourceOffset(0), Token::SPACE), " ");
 	pub const TAB: SourceCursor<'static> = SourceCursor::from(Cursor::new(SourceOffset(0), Token::TAB), "\t");
 	pub const NEWLINE: SourceCursor<'static> = SourceCursor::from(Cursor::new(SourceOffset(0), Token::NEWLINE), "\n");
+	pub const FORM_FEED: SourceCursor<'static> =
+		SourceCursor::from(Cursor::new(SourceOffset(0), Token::NEWLINE), "\x0C");
 	pub const SEMICOLON: SourceCursor<'static> =
 		SourceCursor::from(Cursor::new(SourceOffset(0), Token::SEMICOLON), ";");
 	pub const EMPTY_COMMENT: SourceCursor<'static> =
@@ -163,6 +165,13 @@ impl<'a> SourceCursor<'a> {
 			_ if self.should_expand => self.fmt_expanded(f),
 			_ => f.write_str(self.inner.source()),
 		}
+	}
+
+	/// True when this is a percentage token, such as `1%`.
+	#[inline]
+	pub fn is_percentage(&self) -> bool {
+		let token = self.token();
+		token == Kind::Dimension && token.len() - token.numeric_len() == 1 && self.source().ends_with('%')
 	}
 
 	pub fn with_quotes(&self, quote_style: QuoteStyle) -> Self {

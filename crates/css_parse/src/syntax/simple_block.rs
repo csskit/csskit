@@ -1,5 +1,14 @@
 use super::prelude::*;
-use crate::{Result, syntax::ComponentValues};
+use crate::{BadDeclaration, Result, syntax::ComponentValues};
+
+const STRAY_KINDSET: KindSet = KindSet::new(&[
+	Kind::RightCurly,
+	Kind::RightParen,
+	Kind::RightSquare,
+	Kind::BadString,
+	Kind::BadUrl,
+	Kind::CdcOrCdo,
+]);
 
 #[node]
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -28,7 +37,16 @@ impl<'a> Parse<'a> for SimpleBlock<'a> {
 	{
 		let open = p.parse::<T![PairWiseStart]>()?;
 		let stop = p.set_stop(KindSet::new(&[open.end()]));
-		let values = p.parse_infallible::<ComponentValues>();
+		let mut values = p.parse_infallible::<ComponentValues>();
+		loop {
+			let c = p.peek_n(1);
+			if c == open.end() || stop.contains(c.token().kind()) || !STRAY_KINDSET.contains(c.token().kind()) {
+				break;
+			}
+			p.diagnose(Diagnostic::new(c, Diagnostic::unexpected));
+			values.values.push(BadDeclaration::parse_value(p)?);
+			values.values.extend(p.parse_infallible::<ComponentValues>().values);
+		}
 		p.set_stop(stop);
 		let close = if p.peek_n(1) == open.end() {
 			p.parse::<T![PairWiseEnd]>()?

@@ -1,5 +1,5 @@
 use super::prelude::*;
-use crate::AssociatedWhitespaceRules;
+use crate::{AssociatedWhitespaceRules, State};
 
 use super::ComponentValue;
 
@@ -21,6 +21,9 @@ impl<'a> ParseInfallible<'a> for ComponentValues<'a> {
 	where
 		Iter: Iterator<Item = Cursor> + Clone,
 	{
+		let state = p.state;
+		let nested = state.contains(State::NestedComponentValues);
+		p.state = state | State::NestedComponentValues;
 		let mut values = Vec::new_in(p.alloc());
 		let mut last_was_whitespace = false;
 		let mut whitespace_after_colon = false;
@@ -67,7 +70,13 @@ impl<'a> ParseInfallible<'a> for ComponentValues<'a> {
 			}
 		}
 
-		if whitespace_after_colon && p.peek_n(1) != Kind::LeftCurly {
+		whitespace_after_colon |= p.state.contains(State::WhitespaceAfterColon);
+		p.state = state;
+		if nested {
+			if whitespace_after_colon {
+				p.state = state | State::WhitespaceAfterColon;
+			}
+		} else if whitespace_after_colon && p.peek_n(1) != Kind::LeftCurly {
 			Self::trivialise_whitespace_after_colons(&mut values);
 		}
 
@@ -96,6 +105,14 @@ impl<'a> ComponentValues<'a> {
 				ComponentValue::Colon(_) => after_colon = true,
 				ComponentValue::Whitespace(ws) if after_colon => {
 					*value = ComponentValue::Whitespace(ws.with_significant_whitespace(false));
+				}
+				ComponentValue::Function(function) => {
+					Self::trivialise_whitespace_after_colons(&mut function.params.values);
+					after_colon = false;
+				}
+				ComponentValue::SimpleBlock(block) => {
+					Self::trivialise_whitespace_after_colons(&mut block.values.values);
+					after_colon = false;
 				}
 				_ => after_colon = false,
 			}

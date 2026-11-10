@@ -432,6 +432,20 @@ mod tests {
 	}
 
 	#[test]
+	fn test_unicode_range_before_comment_at_eof() {
+		let source = "@font-face{unicode-range:U+0/**/";
+		let alloc = css_parse::Arena::default();
+		let lexer = css_lexer::Lexer::new(&CssAtomSet::ATOMS, source);
+		let mut parser = css_parse::Parser::new(&alloc, source, lexer);
+		let rule = parser.parse_entirely::<FontFaceRule>().output.expect("parses");
+		assert!(matches!(
+			rule.block.0.declarations.first(),
+			Some(css_parse::DeclarationOrBad::Declaration(declaration))
+				if matches!(declaration.value, FontFaceRuleStyleValue::UnicodeRange(_))
+		));
+	}
+
+	#[test]
 	fn test_trailing_whitespace_at_eof() {
 		assert_parse_recovers!(CssAtomSet::ATOMS, FontFaceRule, "@font-face{\n", "@font-face{}\n");
 		assert_parse_recovers!(
