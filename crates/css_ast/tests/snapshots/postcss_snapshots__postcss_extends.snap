@@ -85,70 +85,65 @@ StyleSheet(
           ),
         ],
         rules: [
-          ComponentValues(
-            values: [
-              Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(29),
-                len: 1,
-              )),
-              Whitespace(Cursor(
-                kind: "Whitespace",
-                offset: SourceOffset(30),
-                len: 1,
-              )),
-              SimpleBlock(
-                open: PairWiseStart(Cursor(
+          StyleRule(
+            rule: QualifiedRule(
+              prelude: SelectorList([
+                (CompoundSelector([
+                  Tag(Html(B(Ident(Cursor(
+                    kind: "Ident",
+                    offset: SourceOffset(29),
+                    len: 1,
+                  ))))),
+                ]), None),
+              ]),
+              block: Block(
+                open_curly: LeftCurly(Cursor(
                   kind: "LeftCurly",
                   offset: SourceOffset(31),
                   len: 1,
                 )),
-                values: ComponentValues(
-                  values: [
-                    Whitespace(Cursor(
-                      kind: "Whitespace",
-                      offset: SourceOffset(32),
-                      len: 9,
-                    )),
-                    Ident(Cursor(
+                declarations: [
+                  Declaration(
+                    name: Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(41),
                       len: 5,
                     )),
-                    Colon(Cursor(
+                    colon: Colon(Cursor(
                       kind: "Colon",
                       offset: SourceOffset(46),
                       len: 1,
                     )),
-                    Whitespace(Cursor(
-                      kind: "Whitespace",
-                      offset: SourceOffset(47),
-                      len: 1,
+                    value: Unknown(ComponentValues(
+                      values: [
+                        Whitespace(Cursor(
+                          kind: "Whitespace",
+                          offset: SourceOffset(47),
+                          len: 1,
+                        )),
+                        Number(Cursor(
+                          kind: "Number",
+                          offset: SourceOffset(48),
+                          len: 1,
+                        )),
+                      ],
                     )),
-                    Number(Cursor(
-                      kind: "Number",
-                      offset: SourceOffset(48),
-                      len: 1,
-                    )),
-                    Semicolon(Cursor(
+                    important: None,
+                    semicolon: Some(Semicolon(Cursor(
                       kind: "Semicolon",
                       offset: SourceOffset(49),
                       len: 1,
-                    )),
-                  ],
-                ),
-                close: PairWiseEnd(Cursor(
+                    ))),
+                  ),
+                ],
+                rules: [],
+                close_curly: RightCurly(Cursor(
                   kind: "RightCurly",
                   offset: SourceOffset(55),
                   len: 1,
                 )),
               ),
-              Whitespace(Cursor(
-                kind: "Whitespace",
-                offset: SourceOffset(56),
-                len: 1,
-              )),
-            ],
+            ),
           ),
         ],
         close_curly: RightCurly(Cursor(

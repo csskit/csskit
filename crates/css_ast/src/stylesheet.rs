@@ -1,4 +1,7 @@
-use crate::{CssAtomSet, CssMetadata, StyleValue, rules, stylerule::StyleRule};
+use crate::{
+	CssAtomSet, CssMetadata, StyleValue, rules,
+	stylerule::{NestedGroupRule, StyleRule},
+};
 use css_lexer::{Kind, KindSet};
 use css_parse::Vec;
 use css_parse::{
@@ -123,17 +126,11 @@ impl<'a> QueryableNode for UnknownAtRule<'a> {
 #[node]
 #[derive(Parse, Peek, ToSpan, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
-#[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit(self))]
+#[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit)]
 #[derive(csskit_derives::NodeWithMetadata)]
 #[metadata(node_kinds = Unknown | Effective)]
 pub struct UnknownQualifiedRule<'a>(
-	pub  QualifiedRule<
-		'a,
-		UnknownRuleBlock<'a>,
-		StyleValue<'a>,
-		UnknownRuleBlock<'a, StyleValue<'a>, CssMetadata>,
-		CssMetadata,
-	>,
+	pub QualifiedRule<'a, UnknownRuleBlock<'a>, StyleValue<'a>, NestedGroupRule<'a>, CssMetadata>,
 );
 
 macro_rules! rule {
@@ -279,7 +276,8 @@ mod tests {
 	fn stray_close_bracket_in_block() {
 		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "%{)", "%{)}");
 		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "t% {90)", "t% {90)}");
-		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "{--ty-2% {90)", "{--ty-2% {90})}");
+		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "{--ty-2% {90)", "{--ty-2% {90)}}");
+		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "{--ty-2% {90)}}", "{--ty-2% {90)}}");
 		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "{--ty-2% {90})}", "{--ty-2% {90})}");
 		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "%{]", "%{]}");
 	}
@@ -485,5 +483,38 @@ mod tests {
 		assert_parse!(CssAtomSet::ATOMS, StyleSheet, "a{@foo bar;color:red}", |sheet| {
 			assert!(matches!(sheet.rules[..], [Rule::Style(_)]))
 		});
+	}
+
+	#[test]
+	fn unknown_qualified_rule_parses_nested_rules() {
+		assert_parse!(CssAtomSet::ATOMS, StyleSheet, "{{{width:;}}}");
+		assert_parse!(CssAtomSet::ATOMS, StyleSheet, ".c{{{color:red}}}", |sheet| {
+			let [Rule::Style(style)] = &sheet.rules[..] else { panic!("expected style rule") };
+			let [NestedGroupRule::Unknown(outer)] = &style.rule.block.rules[..] else {
+				panic!("expected unknown rule")
+			};
+			let [NestedGroupRule::Unknown(inner)] = &outer.0.block.rules[..] else { panic!("expected unknown rule") };
+			assert!(matches!(&inner.0.block.declarations[..], [decl] if matches!(decl.value, StyleValue::Color(_))));
+		});
+	}
+
+	#[test]
+	#[cfg(feature = "visitable")]
+	fn unknown_qualified_rule_visits_children() {
+		crate::assert_visits!(
+			".c{{{color:red}}}",
+			StyleSheet,
+			StyleRule,
+			SelectorList,
+			CompoundSelector,
+			Class,
+			UnknownQualifiedRule,
+			ComponentValues,
+			UnknownQualifiedRule,
+			ComponentValues,
+			StyleValue,
+			ColorStyleValue,
+			Color
+		);
 	}
 }
