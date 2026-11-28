@@ -38,7 +38,8 @@ pub enum QuoteStyle {
 }
 
 impl QuoteStyle {
-	const fn as_char(&self) -> Option<char> {
+	/// Returns the quote character, or `None` for [QuoteStyle::None].
+	pub const fn as_char(&self) -> Option<char> {
 		match self {
 			Self::Single => Some('\''),
 			Self::Double => Some('"'),

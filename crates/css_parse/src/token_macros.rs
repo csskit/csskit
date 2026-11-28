@@ -885,7 +885,7 @@ pub mod double {
 			I: Iterator<Item = Cursor> + Clone,
 		{
 			let first = p.parse::<T![:]>()?;
-			let skip = p.set_skip(KindSet::NONE);
+			let skip = p.set_skip(KindSet::new(&[Kind::Comment]));
 			let second = p.parse::<T![:]>();
 			p.set_skip(skip);
 			Ok(Self(first, second?))

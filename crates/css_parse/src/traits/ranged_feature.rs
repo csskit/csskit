@@ -1,5 +1,5 @@
 use super::prelude::*;
-use crate::{AtomSet, Comparison, Result};
+use crate::{AtomSet, Comparison, Kind, KindSet, Result};
 
 /// This trait provides an implementation for parsing a ["Media Feature" in the "Range" context][1].
 ///
@@ -126,48 +126,53 @@ pub trait RangedFeature<'a>: Sized {
 		I: Iterator<Item = crate::Cursor> + Clone,
 	{
 		let open = p.parse::<T!['(']>()?;
-		let c = p.peek_n(1);
-		if <T![Ident]>::peek(p, c) {
-			let atom = p.to_atom::<A>(c);
-			let ident = p.parse::<T![Ident]>()?;
-			if <T![:]>::peek(p, p.peek_n(1)) {
-				let colon = p.parse::<T![:]>()?;
-				let value = p.parse::<Self::Value>()?;
-				let close = p.parse::<T![')']>()?;
-				if &atom == name {
-					return Self::new_exact(open, ident, colon, value, close);
-				} else if min.is_some_and(|min| &atom == min) {
-					return Self::new_min(open, ident, colon, value, close);
-				} else if max.is_some_and(|max| &atom == max) {
-					return Self::new_max(open, ident, colon, value, close);
-				} else {
+		let stop = p.set_stop(KindSet::new(&[Kind::RightParen]));
+		let feature = (|| {
+			let c = p.peek_n(1);
+			if <T![Ident]>::peek(p, c) {
+				let atom = p.to_atom::<A>(c);
+				let ident = p.parse::<T![Ident]>()?;
+				if <T![:]>::peek(p, p.peek_n(1)) {
+					let colon = p.parse::<T![:]>()?;
+					let value = p.parse::<Self::Value>()?;
+					let close = p.parse::<T![')']>()?;
+					if &atom == name {
+						return Self::new_exact(open, ident, colon, value, close);
+					} else if min.is_some_and(|min| &atom == min) {
+						return Self::new_min(open, ident, colon, value, close);
+					} else if max.is_some_and(|max| &atom == max) {
+						return Self::new_max(open, ident, colon, value, close);
+					} else {
+						Err(Diagnostic::new(c, Diagnostic::unexpected_ident))?
+					}
+				}
+				if &atom != name {
 					Err(Diagnostic::new(c, Diagnostic::unexpected_ident))?
 				}
+				let comparison = p.parse::<Comparison>()?;
+				let value = p.parse::<Self::Value>()?;
+				let close = p.parse::<T![')']>()?;
+				return Self::new_left(open, ident, comparison, value, close);
 			}
-			if &atom != name {
-				Err(Diagnostic::new(c, Diagnostic::unexpected_ident))?
-			}
-			let comparison = p.parse::<Comparison>()?;
-			let value = p.parse::<Self::Value>()?;
-			let close = p.parse::<T![')']>()?;
-			return Self::new_left(open, ident, comparison, value, close);
-		}
 
-		let left = p.parse::<Self::Value>()?;
-		let left_comparison = p.parse::<Comparison>()?;
-		let c = p.peek_n(1);
-		let ident = p.parse::<T![Ident]>()?;
-		if &p.to_atom::<A>(ident.into()) != name {
-			Err(Diagnostic::new(c, Diagnostic::unexpected))?
-		}
-		if !<T![Delim]>::peek(p, p.peek_n(1)) {
+			let left = p.parse::<Self::Value>()?;
+			let left_comparison = p.parse::<Comparison>()?;
+			let c = p.peek_n(1);
+			let ident = p.parse::<T![Ident]>()?;
+			if &p.to_atom::<A>(ident.into()) != name {
+				Err(Diagnostic::new(c, Diagnostic::unexpected))?
+			}
+			if !<T![Delim]>::peek(p, p.peek_n(1)) {
+				let close = p.parse::<T![')']>()?;
+				return Self::new_right(open, left, left_comparison, ident, close);
+			}
+			let right_comparison = p.parse::<Comparison>()?;
+			let right = p.parse::<Self::Value>()?;
 			let close = p.parse::<T![')']>()?;
-			return Self::new_right(open, left, left_comparison, ident, close);
-		}
-		let right_comparison = p.parse::<Comparison>()?;
-		let right = p.parse::<Self::Value>()?;
-		let close = p.parse::<T![')']>()?;
-		Self::new_ranged(open, left, left_comparison, ident, right_comparison, right, close)
+			Self::new_ranged(open, left, left_comparison, ident, right_comparison, right, close)
+		})();
+		p.set_stop(stop);
+		feature
 	}
 }
 

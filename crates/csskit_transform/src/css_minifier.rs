@@ -95,6 +95,7 @@ mod tests {
 			"a.b c{color:red}",
 			".a :hover{color:red}",
 			"@supports foo(.a .b){a{color:red}}",
+			"a{a: not(:has(> b)){}}",
 		] {
 			let (output, _) = minify(input, CssMinifierFeature::none());
 			assert_eq!(output, input);

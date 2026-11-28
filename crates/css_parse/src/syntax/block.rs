@@ -245,9 +245,10 @@ where
 				// - `.foo {...}` becomes a rule (invalid declaration name, parses as known StyleRule)
 				// - `bad-prop: value;` stays as declaration (both unknown, prefer declaration)
 				if decl.is_unknown() && decl.semicolon.is_none() && !D::valid_declaration_name(p, decl.name.into()) {
+					let value_ends_at_block = p.peek_n(1) == Kind::LeftCurly;
 					p.rewind(checkpoint.clone());
 					if let Ok(rule) = p.parse::<R>()
-						&& !rule.is_unknown()
+						&& (value_ends_at_block || !rule.is_unknown())
 					{
 						// Successfully parsed as a known rule, use it instead of the unknown declaration
 						flush_decls!();

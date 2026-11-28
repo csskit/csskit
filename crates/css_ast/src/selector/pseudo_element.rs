@@ -84,11 +84,11 @@ impl<'a> Parse<'a> for PseudoElement {
 			( $($(#[$meta:meta])* $ident: ident: $pat: pat $(,)*)+ ) => {
 				match p.to_atom::<CssAtomSet>(c) {
 					$($pat => {
-						let skip = p.set_skip(KindSet::NONE);
-						let colons = p.parse::<T![::]>();
+						let colons = p.parse::<T![::]>()?;
+						let skip = p.set_skip(KindSet::new(&[Kind::Comment]));
 						let ident = p.parse::<T![Ident]>();
 						p.set_skip(skip);
-						Ok(Self::$ident(colons?, ident?))
+						Ok(Self::$ident(colons, ident?))
 					})+
 					_ => {
 						if let Ok(psuedo) = p.try_parse::<WebkitPseudoElement>() {

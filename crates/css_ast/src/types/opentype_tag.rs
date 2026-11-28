@@ -23,11 +23,7 @@ impl<'a> Parse<'a> for OpentypeTag {
 		I: Iterator<Item = Cursor> + Clone,
 	{
 		let string = p.parse::<T![String]>()?;
-		let sc = p.to_source_cursor(string.into());
-		let source = sc.source();
-		let token = sc.token();
-		let has_close = token.has_close_quote();
-		let inner = &source[1..(token.len() as usize) - has_close as usize];
+		let inner = p.to_source_cursor(string.into()).parse(p.alloc());
 
 		if inner.len() != 4 {
 			return Err(Diagnostic::new(string.into(), Diagnostic::opentype_tag_length));
@@ -58,6 +54,9 @@ mod tests {
 		assert_parse!(CssAtomSet::ATOMS, OpentypeTag, "\"cv01\"");
 		assert_parse!(CssAtomSet::ATOMS, OpentypeTag, "\"ss01\"");
 		assert_parse!(CssAtomSet::ATOMS, OpentypeTag, "'kern'");
+		assert_parse!(CssAtomSet::ATOMS, OpentypeTag, "\"\\wght\"");
+		assert_parse!(CssAtomSet::ATOMS, OpentypeTag, "\"wdth\\\n\"");
+		assert_parse!(CssAtomSet::ATOMS, OpentypeTag, "\"\\77 ght\"");
 	}
 
 	#[test]

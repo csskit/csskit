@@ -59,6 +59,10 @@ pub enum State {
 	Nested = 0b0000_0001,
 	/// Disallow relative selectors (:has). Set when inside :has() since nested :has() is invalid.
 	DisallowRelativeSelector = 0b0000_0010,
+	/// Set while parsing a `ComponentValues` list nested in a function or simple block.
+	NestedComponentValues = 0b0000_0100,
+	/// Set when a nested `ComponentValues` list saw whitespace after a colon.
+	WhitespaceAfterColon = 0b0000_1000,
 }
 
 #[inline]

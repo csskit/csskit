@@ -1,6 +1,6 @@
 use crate::{
-	AssociatedWhitespaceRules, Cursor, CursorSink, Kind, KindSet, QuoteStyle, SourceCursor, SourceCursorSink, Token,
-	Whitespace,
+	AssociatedWhitespaceRules, Cursor, CursorSink, CursorWriteSink, Kind, KindSet, QuoteStyle, SourceCursor,
+	SourceCursorSink, Token, Whitespace,
 };
 
 /// This is a [CursorSink] that wraps a sink (`impl SourceCursorSink`) and on each [CursorSink::append()] call, will write
@@ -11,9 +11,12 @@ pub struct CursorPrettyWriteSink<'a, T: SourceCursorSink<'a>> {
 	source_text: &'a str,
 	sink: T,
 	last_token: Option<Token>,
-	indent_level: u8,
+	after_percentage: bool,
+	after_escaped_cr: bool,
+	indent_level: u32,
 	expand_tab: Option<u8>,
 	quotes: QuoteStyle,
+	unclosed: Option<&'static str>,
 }
 
 const SPACE_AFTER_KINDSET: KindSet = KindSet::new(&[Kind::Comma]);
@@ -24,14 +27,27 @@ const DECREASE_INDENT_LEVEL_KINDSET: KindSet = KindSet::new(&[Kind::RightCurly])
 
 impl<'a, T: SourceCursorSink<'a>> CursorPrettyWriteSink<'a, T> {
 	pub fn new(source_text: &'a str, sink: T, expand_tab: Option<u8>, quotes: QuoteStyle) -> Self {
-		Self { source_text, sink, last_token: None, indent_level: 0, expand_tab, quotes }
+		Self {
+			source_text,
+			sink,
+			last_token: None,
+			after_percentage: false,
+			after_escaped_cr: false,
+			indent_level: 0,
+			expand_tab,
+			quotes,
+			unclosed: None,
+		}
 	}
 
-	fn space_before(first: Token, second: Token) -> bool {
-		// CSS demands it
-		first.needs_separator_for(second)
-		// It's a kind which might like some space around it.
-		|| (second != Kind::Whitespace && (first == SPACE_AFTER_KINDSET || first == '>' || first == '<' || first == '+' || first == '-'))
+	fn space_before(&self, first: Token, second: Token) -> bool {
+		(first.needs_separator_for(second)
+			&& !(self.after_percentage
+				&& second.char() == Some('-')
+				&& second != AssociatedWhitespaceRules::EnforceBefore))
+			|| (second != Kind::Whitespace
+				&& second != '='
+				&& (first == SPACE_AFTER_KINDSET || first == '>' || first == '<'))
 	}
 
 	fn space_after(first: Token, second: Token) -> bool {
@@ -57,28 +73,48 @@ impl<'a, T: SourceCursorSink<'a>> CursorPrettyWriteSink<'a, T> {
 		} else if token == DECREASE_INDENT_LEVEL_KINDSET && self.indent_level > 0 {
 			self.indent_level -= 1;
 		}
+		if token.is_synthetic()
+			&& let Some(close) = self.unclosed.take()
+		{
+			let offset = c.cursor().offset();
+			if close.starts_with('\u{FFFD}') {
+				self.sink.append(SourceCursor::from(Cursor::new(offset, Token::REPLACEMENT_CHARACTER), "\u{FFFD}"));
+			}
+			self.sink.append(SourceCursor::from(Cursor::new(offset, Token::RIGHT_PAREN), ")"));
+		} else if token != Kind::Whitespace {
+			self.unclosed = match token.kind() {
+				Kind::Url | Kind::BadUrl => CursorWriteSink::<String>::unclosed(token, c.source()),
+				_ => None,
+			};
+		}
 		if let Some(last) = self.last_token {
-			if Self::newline_after(last, token) {
-				self.sink.append(SourceCursor::NEWLINE);
+			let last_needs_newline = last == Kind::BadString || (last == Kind::Delim && last.char() == Some('\\'));
+			if last_needs_newline && token == Kind::Whitespace {
+				return;
+			}
+			if Self::newline_after(last, token) || last_needs_newline {
+				self.sink.append(if self.after_escaped_cr { SourceCursor::FORM_FEED } else { SourceCursor::NEWLINE });
 			}
 			if Self::newline_after(last, token)
+				|| last_needs_newline
 				|| last == Kind::Whitespace && last.whitespace_style() == Whitespace::Newline
 			{
 				let (c, count) = if let Some(len) = self.expand_tab {
-					(SourceCursor::SPACE, self.indent_level * len)
+					(SourceCursor::SPACE, self.indent_level.saturating_mul(len as u32))
 				} else {
 					(SourceCursor::TAB, self.indent_level)
 				};
 				for _ in 0..count {
 					self.sink.append(c);
 				}
-			} else if Self::space_before(last, token) || Self::space_after(last, token) {
+			} else if self.space_before(last, token) || Self::space_after(last, token) {
 				self.sink.append(SourceCursor::SPACE);
 			}
 		}
 		self.last_token = Some(token);
-		// Normalize quotes
-		if c.token() == Kind::String {
+		self.after_percentage = c.is_percentage();
+		self.after_escaped_cr = token == Kind::BadString && c.source().ends_with('\r');
+		if c.token() == Kind::String && self.quotes.as_char().is_none_or(|q| !c.source().contains(q)) {
 			self.sink.append(c.with_quotes(self.quotes))
 		} else {
 			self.sink.append(c);
@@ -184,5 +220,57 @@ foo[attr="bar"] {
 }
 "#
 		);
+	}
+
+	#[test]
+	fn test_keeps_quotes_when_swap_needs_escapes() {
+		assert_format!("a{b:'\"';c:'x\\'\"';}", "a {\n\tb:'\"';\n\tc:'x\\'\"';\n}");
+	}
+
+	#[test]
+	fn test_ends_backslash_delim_with_newline() {
+		assert_format!("a{b:\\\n}", "a {\n\tb:\\\n}");
+		assert_format!("a{b:\\\n  c}", "a {\n\tb:\\\n\tc}");
+	}
+
+	#[test]
+	fn test_keeps_sign_delims_adjacent() {
+		assert_format!("a{b:calc(1%- 1px - 1px)}", "a {\n\tb:calc(1%- 1px - 1px)}");
+		assert_format!("a{b:calc(1% ++ 1px)}", "a {\n\tb:calc(1% ++ 1px)}");
+		assert_format!("a{b:calc(1px +1px)}", "a {\n\tb:calc(1px +1px)}");
+	}
+
+	#[test]
+	fn test_keeps_range_operators_adjacent() {
+		assert_format!("@media(width<=1px){}", "@media(width <=1px) {}");
+		assert_format!("@media(width>=1px){}", "@media(width >=1px) {}");
+		assert_format!("div>td", "div > td");
+	}
+
+	#[test]
+	fn test_closes_unclosed_url_before_inserted_closer() {
+		assert_format!("a{b:url(x ", "a {\n\tb:url(x )}");
+		assert_format!("a{b:url(x\n", "a {\n\tb:url(x\n)}");
+		assert_format!("a{b:url(x", "a {\n\tb:url(x)}");
+		assert_format!("a{b:url(x\\", "a {\n\tb:url(x\\\u{FFFD})}");
+	}
+
+	#[test]
+	fn test_indents_past_u8_nesting() {
+		std::thread::Builder::new()
+			.stack_size(256 << 20)
+			.spawn(|| {
+				let source_text = "a{".repeat(300);
+				let alloc = Arena::default();
+				let mut sink = String::new();
+				let mut stream = CursorPrettyWriteSink::new(&source_text, &mut sink, Some(4), QuoteStyle::Double);
+				let lexer = Lexer::new(&EmptyAtomSet::ATOMS, &source_text);
+				let mut parser = Parser::new(&alloc, &source_text, lexer);
+				parser.parse_entirely::<ComponentValues>().output.unwrap().to_cursors(&mut stream);
+				assert!(sink.contains(&format!("\n{}a {{", " ".repeat(299 * 4))));
+			})
+			.unwrap()
+			.join()
+			.unwrap();
 	}
 }

@@ -279,6 +279,8 @@ mod tests {
 		// assert_parse!(CssAtomSet::ATOMS, SelectorList, " /**/ .foo");
 		assert_parse!(CssAtomSet::ATOMS, SelectorList, "a,/**/b");
 		assert_parse!(CssAtomSet::ATOMS, SelectorList, "a:is(/**/b)");
+		assert_parse!(CssAtomSet::ATOMS, SelectorList, "a/**/::before");
+		assert_parse!(CssAtomSet::ATOMS, SelectorList, "[h=i s]/**/::before");
 		assert_parse!(CssAtomSet::ATOMS, SelectorList, ":lang(en-gb,en-us)");
 		assert_parse!(CssAtomSet::ATOMS, SelectorList, "& .foo");
 		assert_parse!(CssAtomSet::ATOMS, SelectorList, "&:hover");

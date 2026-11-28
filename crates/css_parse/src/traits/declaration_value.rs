@@ -1,5 +1,5 @@
 use super::prelude::*;
-use crate::{Declaration, KindSet, NodeMetadata, NodeWithMetadata, SemanticEq, ToCursors};
+use crate::{Declaration, Kind, KindSet, NodeMetadata, NodeWithMetadata, SemanticEq, ToCursors};
 use css_lexer::ToSpan;
 
 /// A trait that can be used for AST nodes representing a Declaration's Value. It offers some
@@ -215,7 +215,8 @@ pub trait DeclarationValue<'a, M: NodeMetadata>: Sized + NodeWithMetadata<M> + T
 		let checkpoint = p.checkpoint();
 		if let Ok(val) = Self::parse_specified_declaration_value(p, name) {
 			let c = p.peek_n(1);
-			if p.at_end() || c == KindSet::RIGHT_CURLY_SEMICOLON_OR_RIGHT_PAREN || <T![!]>::peek(p, c) {
+			if p.at_end() || c == KindSet::RIGHT_CURLY_SEMICOLON_OR_RIGHT_PAREN || <T![!]>::peek(p, c) || c == Kind::Eof
+			{
 				return Ok(val);
 			}
 		}
