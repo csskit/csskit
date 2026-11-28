@@ -32,7 +32,7 @@ pub struct MediaRuleBlock<'a>(pub Block<'a, StyleValue<'a>, Rule<'a>, CssMetadat
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable))]
 #[derive(csskit_derives::NodeWithMetadata)]
-pub struct MediaQueryList<'a>(pub CommaSeparated<'a, MediaQuery<'a>, 1>);
+pub struct MediaQueryList<'a>(pub CommaSeparated<'a, MediaQuery<'a>, 0>);
 
 #[node]
 #[derive(
@@ -447,6 +447,7 @@ mod tests {
 		// assert_parse!(CssAtomSet::ATOMS, MediaRule, "@media only screen and(max-device-width:800px),only screen and (device-width:1024px) and (device-height: 600px),only screen and (width:1280px) and (orientation:landscape), only screen and (device-width:800px), only screen and (max-width:767px) {}");
 		assert_parse!(CssAtomSet::ATOMS, MediaRule, "@media(grid){a{padding:4px}}");
 		assert_parse!(CssAtomSet::ATOMS, MediaRule, "@media(min-width:0){background:white}");
+		assert_parse!(CssAtomSet::ATOMS, MediaRule, "@media{a{color:red}}", |rule| assert!(rule.prelude.0.is_empty()));
 		// assert_parse!(
 		// 	MediaRule,
 		// 	"@media(grid){a{color-scheme:light}}",
