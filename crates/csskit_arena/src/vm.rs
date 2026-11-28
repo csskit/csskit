@@ -45,6 +45,12 @@ mod imp {
 	#[cfg(not(any(target_os = "android", target_os = "linux")))]
 	const NORESERVE: libc::c_int = 0;
 
+	/// The start of each reservation, kept out of transparent huge pages: the first write to a huge page zeroes all
+	/// 2 MiB of it, which costs more than parsing a small document, while larger arenas still benefit from fewer TLB
+	/// misses.
+	#[cfg(any(target_os = "android", target_os = "linux"))]
+	const SMALL_ARENA: usize = 2 * 1024 * 1024;
+
 	fn page_size() -> usize {
 		// SAFETY: `sysconf` takes no pointers and `_SC_PAGESIZE` is always supported.
 		unsafe { libc::sysconf(libc::_SC_PAGESIZE) as usize }
@@ -83,6 +89,11 @@ mod imp {
 			// SAFETY: `aligned + len` is page aligned and the remaining bytes are part of the same mapping.
 			unsafe { libc::munmap(ptr.with_addr(aligned + len), tail) };
 		}
+		#[cfg(any(target_os = "android", target_os = "linux"))]
+		// SAFETY: the range is page aligned and within the mapping kept above; advice does not change its contents.
+		unsafe {
+			libc::madvise(base.as_ptr().cast(), len.min(SMALL_ARENA), libc::MADV_NOHUGEPAGE)
+		};
 		// `size` is what was asked for, and so what the pool keeps the reservation under; `len` is the page-rounded
 		// mapping, which is what `munmap` needs.
 		Some(Reservation { reservation: base, reserved: len, base, size })
