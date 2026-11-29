@@ -31,6 +31,8 @@ reqwest = { workspace = true, features = [
 anyhow = { workspace = true }
 heck = { workspace = true }
 clap = { workspace = true, features = ["derive"] }
+indexmap = { workspace = true }
+miniz_oxide = { workspace = true }
 prettyplease = { workspace = true }
 proc-macro2 = { workspace = true }
 quote = { workspace = true }

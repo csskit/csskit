@@ -153,7 +153,7 @@ macro_rules! assert_feature_id {
 		if !result.errors.is_empty() {
 			panic!("\n\nParse {:?} failed. Saw error {:?}", source_text, result.errors[0]);
 		}
-		assert_eq!(result.output.unwrap().to_css_feature().unwrap().id, $id);
+		assert_eq!(result.output.unwrap().to_css_feature().unwrap().id(), $id);
 	}};
 }
 

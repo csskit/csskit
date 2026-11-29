@@ -53,7 +53,7 @@ fnv = { version = "1.0.7" }
 fearless_simd = { version = "1.2.0" }
 indexmap = { version = "2.14.2" }
 itertools = { version = "0.15.0" }
-phf = { version = "0.14.0" }
+miniz_oxide = { version = "0.9.1" }
 ropey = { version = "1.6.1", default-features = false, features = ["cr_lines", "simd"] }
 smallvec = { version = "1.16.4" }
 strum = { version = "0.28.0" }

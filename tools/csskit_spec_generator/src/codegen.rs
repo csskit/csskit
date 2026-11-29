@@ -5,12 +5,13 @@ use crate::spec_parser::PropertyDefinition;
 use crate::todo_properties::get_todo_properties;
 use crate::value_extensions::get_value_extensions;
 use crate::value_replacements::get_value_replacements;
-use crate::web_features_data::{BaselineStatus, FeatureData, StringOrArray, WebFeaturesData};
+use crate::web_features_data::{BaselineStatus, CompatKeyStatus, FeatureData, StringOrArray, WebFeaturesData};
 use css_value_definition_parser::{Def, DefCombinatorStyle, StrWrapped};
 use heck::ToPascalCase;
-use proc_macro2::TokenStream;
+use indexmap::IndexSet;
+use proc_macro2::{Literal, TokenStream};
 use quote::{format_ident, quote};
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use syn::{File, parse2};
 
 /// Strips the "css-" prefix from a spec name if present
@@ -822,83 +823,209 @@ fn writes_attribute(writes: &Writes) -> TokenStream {
 	}
 }
 
-/// Generate CSS feature data as a Rust source file
-pub fn generate_feature_data(web_features: &WebFeaturesData, popularity_map: &HashMap<String, f64>) -> String {
-	let mut all_groups: HashMap<String, HashSet<String>> = HashMap::new();
-	let mut all_specs: HashMap<String, HashSet<String>> = HashMap::new();
-	let mut feature_entries: Vec<(String, TokenStream)> = Vec::new();
+/// Converts a table position to the `u16` index records store.
+fn table_index(index: usize) -> u16 {
+	u16::try_from(index).expect("feature data tables are indexed by u16")
+}
 
-	// Collect all features
-	for (feature_id, feature) in &web_features.features {
-		if let Some(status) = &feature.status
-			&& let Some(by_compat_key) = &status.by_compat_key
-		{
-			for (id, compat_status) in by_compat_key {
-				if id.starts_with("css.") {
-					let entry = generate_feature_entry_tokens(
-						id,
-						feature_id,
-						feature,
-						compat_status,
-						popularity_map,
-						&mut all_groups,
-						&mut all_specs,
-					);
-					feature_entries.push((id.to_string(), entry));
-				}
-			}
+/// Adds `value` to `set` once, returning its index.
+fn intern<T: Eq + std::hash::Hash>(set: &mut IndexSet<T>, value: T) -> u16 {
+	table_index(set.insert_full(value).0)
+}
+
+/// Concatenates `items`, returning the concatenation and the offset where each item starts, plus its end.
+fn concat_with_offsets<'a, T: Clone + 'a>(items: impl IntoIterator<Item = &'a [T]>) -> (Vec<T>, Vec<u32>) {
+	let mut offsets = vec![0u32];
+	let mut flat = Vec::new();
+	for item in items {
+		flat.extend_from_slice(item);
+		offsets.push(u32::try_from(flat.len()).expect("feature data tables fit in u32"));
+	}
+	(flat, offsets)
+}
+
+/// Generate CSS feature data as a Rust source file.
+///
+/// Every string, list, baseline status and browser support is stored once, and records refer to them by index, so
+/// the tables hold no pointers. Compat ids are stored as a tree of their `.`-separated segments, so shared prefixes
+/// such as `css.properties` are stored once. Names, descriptions and URLs are only read for display, so they are
+/// stored deflated and inflated on first use.
+pub fn generate_feature_data(web_features: &WebFeaturesData, popularity_map: &HashMap<String, f64>) -> String {
+	let mut entries: Vec<(&str, &str, &FeatureData, &CompatKeyStatus)> = web_features
+		.features
+		.iter()
+		.filter_map(|(feature_id, feature)| {
+			Some((feature_id, feature, feature.status.as_ref()?.by_compat_key.as_ref()?))
+		})
+		.flat_map(|(feature_id, feature, by_compat_key)| {
+			by_compat_key
+				.iter()
+				.filter(|(id, _)| id.starts_with("css."))
+				.map(move |(id, status)| (id.as_str(), feature_id.as_str(), feature, status))
+		})
+		.collect();
+	entries.sort_by_key(|(id, ..)| *id);
+	assert!(entries.windows(2).all(|pair| pair[0].0 != pair[1].0), "each compat key belongs to one feature");
+
+	let mut id_paths: IndexSet<&str> = entries.iter().map(|(id, ..)| *id).collect();
+	for (id, ..) in &entries {
+		for (end, _) in id.match_indices('.') {
+			id_paths.insert(&id[..end]);
 		}
 	}
-
-	feature_entries.sort_by(|a, b| a.0.cmp(&b.0));
-	let feature_entries: Vec<TokenStream> = feature_entries.into_iter().map(|(_, tokens)| tokens).collect();
-
-	let mut sorted_groups: Vec<_> = all_groups.into_iter().collect();
-	sorted_groups.sort_by(|a, b| a.0.cmp(&b.0));
-	let group_entries: Vec<TokenStream> = sorted_groups
-		.into_iter()
-		.filter(|(group, _)| !group.is_empty())
-		.map(|(group, members)| {
-			let mut sorted_members: Vec<_> = members.into_iter().collect();
-			sorted_members.sort();
-			let member_strs = sorted_members.iter().map(|m| m.as_str());
-			quote! {
-				#group => &[#(#member_strs),*]
-			}
+	assert!(id_paths.len() < usize::from(u16::MAX), "u16::MAX marks an id node with no parent");
+	let id_node = |path: &str| table_index(id_paths.get_index_of(path).expect("every id and id prefix is a path"));
+	let mut segments = IndexSet::new();
+	let id_nodes: Vec<TokenStream> = id_paths
+		.iter()
+		.map(|path| {
+			let (parent, segment) = match path.rsplit_once('.') {
+				Some((parent, segment)) => {
+					let parent = id_node(parent);
+					(quote! { #parent }, segment)
+				}
+				None => (quote! { NO_PARENT }, *path),
+			};
+			let segment = intern(&mut segments, segment.to_string());
+			quote! { IdNode { parent: #parent, segment: #segment } }
 		})
 		.collect();
+	let max_id_depth =
+		Literal::usize_unsuffixed(id_paths.iter().map(|path| path.split('.').count()).max().unwrap_or(0));
 
-	let mut sorted_specs: Vec<_> = all_specs.into_iter().collect();
-	sorted_specs.sort_by(|a, b| a.0.cmp(&b.0));
-	let spec_entries: Vec<TokenStream> = sorted_specs
-		.into_iter()
-		.filter(|(spec, _)| !spec.is_empty())
-		.map(|(spec, members)| {
-			let mut sorted_members: Vec<_> = members.into_iter().collect();
-			sorted_members.sort();
-			let member_strs = sorted_members.iter().map(|m| m.as_str());
-			quote! {
-				#spec => &[#(#member_strs),*]
+	let mut groups: BTreeMap<&str, Vec<u16>> = BTreeMap::new();
+	let mut specs: BTreeMap<&str, Vec<u16>> = BTreeMap::new();
+	for (id, _, feature, _) in &entries {
+		let index = id_node(id);
+		let spec = first_spec(feature);
+		specs.entry(spec).or_default();
+		if !spec.is_empty() {
+			for spec in string_or_array(feature.spec.as_ref()).filter(|spec| !spec.is_empty()) {
+				push_member(specs.entry(spec).or_default(), index);
 			}
-		})
-		.collect();
+		}
+		for group in feature_groups(feature) {
+			push_member(groups.entry(group).or_default(), index);
+		}
+	}
+	let group_indices: HashMap<&str, u16> =
+		groups.keys().enumerate().map(|(index, name)| (*name, table_index(index))).collect();
+	let spec_indices: HashMap<&str, u16> =
+		specs.keys().enumerate().map(|(index, name)| (*name, table_index(index))).collect();
+
+	let mut text = IndexSet::new();
+	let mut lists: IndexSet<Vec<u16>> = IndexSet::new();
+	let mut baselines = IndexSet::new();
+	let mut popularities = IndexSet::new();
+	let mut supports: IndexSet<[(u16, u16); BROWSERS]> = IndexSet::new();
+	let mut web_feature_ids = IndexSet::new();
+	let mut web_feature_records = Vec::new();
+	let mut feature_records = Vec::new();
+	for (id, feature_id, feature, compat_status) in &entries {
+		let web_feature = intern(&mut web_feature_ids, *feature_id);
+		if usize::from(web_feature) == web_feature_records.len() {
+			let name = intern(&mut text, feature.name.clone().unwrap_or_default());
+			let description = intern(&mut text, feature.description.clone().unwrap_or_default());
+			let spec = spec_indices[first_spec(feature)];
+			let groups = intern(&mut lists, feature_groups(feature).map(|group| group_indices[group]).collect());
+			let caniuse = string_or_array(feature.caniuse.as_ref())
+				.filter(|slug| !slug.is_empty())
+				.map(|slug| intern(&mut text, format!("https://caniuse.com/{slug}")))
+				.collect();
+			let caniuse = intern(&mut lists, caniuse);
+			web_feature_records.push(quote! {
+				WebFeature { name: #name, description: #description, spec: #spec, groups: #groups, caniuse: #caniuse }
+			});
+		}
+		let baseline = u8::try_from(intern(
+			&mut baselines,
+			generate_baseline_status_tokens(
+				&compat_status.baseline,
+				compat_status.baseline_high_date.as_deref(),
+				compat_status.baseline_low_date.as_deref(),
+			)
+			.to_string(),
+		))
+		.expect("baseline status indices are u8");
+		let support = intern(&mut supports, browser_versions(&compat_status.support));
+		let popularity = popularity_name(id).and_then(|name| popularity_map.get(name)).copied().unwrap_or(0.0) as f32;
+		let popularity = intern(&mut popularities, popularity.to_bits());
+		assert_eq!(usize::from(id_node(id)), feature_records.len(), "a feature's id node is its record index");
+		feature_records.push(quote! {
+			CSSFeature { web_feature: #web_feature, support: #support, popularity: #popularity, baseline: #baseline }
+		});
+	}
+
+	let mut collection_records = |collections: BTreeMap<&str, Vec<u16>>| -> Vec<TokenStream> {
+		collections
+			.into_iter()
+			.map(|(name, members)| {
+				let name = intern(&mut text, name.to_string());
+				let members = intern(&mut lists, members);
+				quote! { Collection { name: #name, members: #members } }
+			})
+			.collect()
+	};
+	let group_records = collection_records(groups);
+	let spec_records = collection_records(specs);
+
+	let (segment_blob, segment_offsets) = concat_with_offsets(segments.iter().map(String::as_bytes));
+	let segment_blob = String::from_utf8(segment_blob).expect("concatenated segments are UTF-8");
+	let (text_blob, text_offsets) = concat_with_offsets(text.iter().map(String::as_bytes));
+	let text_deflated = Literal::byte_string(&miniz_oxide::deflate::compress_to_vec(&text_blob, 10));
+	let (list_items, list_offsets) = concat_with_offsets(lists.iter().map(Vec::as_slice));
+	let baselines = baselines.iter().map(|tokens| tokens.parse::<TokenStream>().expect("tokens round-trip"));
+	let popularities = popularities.iter().map(|&bits| Literal::f32_unsuffixed(f32::from_bits(bits)));
+	let browser_versions: [Vec<(u16, u16)>; BROWSERS] = std::array::from_fn(|browser| {
+		let versions: BTreeSet<(u16, u16)> = supports.iter().map(|support| support[browser]).collect();
+		assert!(versions.len() <= 256, "browser version indices are u8");
+		versions.into_iter().collect()
+	});
+	let supports = supports.iter().map(|support| {
+		let indices = support.iter().zip(&browser_versions).map(|(version, versions)| {
+			Literal::u8_unsuffixed(
+				versions.binary_search(version).expect("each version is in its browser's table") as u8
+			)
+		});
+		quote! { [#(#indices),*] }
+	});
+	let browser_versions = browser_versions.iter().map(|versions| {
+		let versions = versions.iter().map(|&(major, minor)| {
+			let (major, minor) = (Literal::u16_unsuffixed(major), Literal::u16_unsuffixed(minor));
+			quote! { BrowserVersion(#major, #minor) }
+		});
+		quote! { &[#(#versions),*] }
+	});
+	let browsers = Literal::usize_unsuffixed(BROWSERS);
+	let segment_offsets = segment_offsets.into_iter().map(Literal::u32_unsuffixed);
+	let text_offsets = text_offsets.into_iter().map(Literal::u32_unsuffixed);
+	let list_items = list_items.into_iter().map(Literal::u16_unsuffixed);
+	let list_offsets = list_offsets.into_iter().map(Literal::u32_unsuffixed);
 
 	let tokens = quote! {
-		use crate::*;
-		use phf::{phf_map, Map};
+		use crate::{
+			BaselineStatus, BrowserVersion,
+			css_feature::{CSSFeature, Collection, WebFeature},
+			feature_id::{IdNode, NO_PARENT},
+		};
 		use chrono::NaiveDate;
 
-		pub static CSS_FEATURES: Map<&'static str, CSSFeature> = phf_map! {
-			#(#feature_entries)*
-		};
-
-		pub static GROUPS: Map<&'static str, &'static [&'static str]> = phf_map! {
-			#(#group_entries),*
-		};
-
-		pub static SPECS: Map<&'static str, &'static [&'static str]> = phf_map! {
-			#(#spec_entries),*
-		};
+		pub(crate) static SEGMENTS: &str = #segment_blob;
+		pub(crate) static SEGMENT_OFFSETS: &[u32] = &[#(#segment_offsets),*];
+		pub(crate) static TEXT_DEFLATED: &[u8] = #text_deflated;
+		pub(crate) static TEXT_OFFSETS: &[u32] = &[#(#text_offsets),*];
+		pub(crate) static LISTS: &[u16] = &[#(#list_items),*];
+		pub(crate) static LIST_OFFSETS: &[u32] = &[#(#list_offsets),*];
+		pub(crate) const MAX_ID_DEPTH: usize = #max_id_depth;
+		pub(crate) static ID_NODES: &[IdNode] = &[#(#id_nodes),*];
+		pub(crate) static CSS_FEATURES: &[CSSFeature] = &[#(#feature_records),*];
+		pub(crate) static WEB_FEATURES: &[WebFeature] = &[#(#web_feature_records),*];
+		pub(crate) static BASELINE_STATUSES: &[BaselineStatus] = &[#(#baselines),*];
+		pub(crate) static POPULARITIES: &[f32] = &[#(#popularities),*];
+		pub(crate) static BROWSER_VERSIONS: [&[BrowserVersion]; #browsers] = [#(#browser_versions),*];
+		pub(crate) static BROWSER_SUPPORTS: &[[u8; #browsers]] = &[#(#supports),*];
+		pub(crate) static GROUPS: &[Collection] = &[#(#group_records),*];
+		pub(crate) static SPECS: &[Collection] = &[#(#spec_records),*];
 	};
 
 	let file: File = parse2(tokens).expect("generated code should parse");
@@ -907,106 +1034,39 @@ pub fn generate_feature_data(web_features: &WebFeaturesData, popularity_map: &Ha
 	format!("//! Auto-generated CSS features data\n\n{}", code)
 }
 
-fn generate_feature_entry_tokens(
-	id: &str,
-	feature_id: &str,
-	feature: &FeatureData,
-	compat_status: &crate::web_features_data::CompatKeyStatus,
-	popularity_map: &HashMap<String, f64>,
-	all_groups: &mut HashMap<String, HashSet<String>>,
-	all_specs: &mut HashMap<String, HashSet<String>>,
-) -> TokenStream {
-	let name = feature.name.as_deref().unwrap_or("");
-	let description = feature.description.as_deref().unwrap_or("");
-
-	let spec = if let Some(spec_val) = &feature.spec {
-		match spec_val {
-			StringOrArray::Single(s) => s.as_str(),
-			StringOrArray::Multiple(v) => v.first().map(|s| s.as_str()).unwrap_or(""),
-		}
-	} else {
-		""
+fn string_or_array(value: Option<&StringOrArray>) -> impl Iterator<Item = &str> {
+	let values: &[String] = match value {
+		Some(StringOrArray::Single(value)) => std::slice::from_ref(value),
+		Some(StringOrArray::Multiple(values)) => values,
+		None => &[],
 	};
+	values.iter().map(String::as_str)
+}
 
-	if !spec.is_empty()
-		&& let Some(spec_val) = &feature.spec
-	{
-		match spec_val {
-			StringOrArray::Single(s) => {
-				all_specs.entry(s.clone()).or_default().insert(id.to_string());
-			}
-			StringOrArray::Multiple(v) => {
-				for s in v {
-					all_specs.entry(s.clone()).or_default().insert(id.to_string());
-				}
-			}
-		}
+fn first_spec(feature: &FeatureData) -> &str {
+	string_or_array(feature.spec.as_ref()).next().unwrap_or("")
+}
+
+fn feature_groups(feature: &FeatureData) -> impl Iterator<Item = &str> {
+	string_or_array(feature.group.as_ref()).filter(|group| !group.is_empty() && *group != "css")
+}
+
+fn push_member(members: &mut Vec<u16>, index: u16) {
+	if members.last() != Some(&index) {
+		members.push(index);
 	}
+}
 
-	let groups: Vec<&str> = if let Some(group_val) = &feature.group {
-		match group_val {
-			StringOrArray::Single(s) => {
-				if !s.is_empty() && s != "css" {
-					all_groups.entry(s.clone()).or_default().insert(id.to_string());
-					vec![s.as_str()]
-				} else {
-					vec![]
-				}
-			}
-			StringOrArray::Multiple(v) => v
-				.iter()
-				.filter(|g| !g.is_empty() && g.as_str() != "css")
-				.map(|g| {
-					all_groups.entry(g.clone()).or_default().insert(id.to_string());
-					g.as_str()
-				})
-				.collect(),
-		}
-	} else {
-		vec![]
-	};
-
-	let baseline_status = generate_baseline_status_tokens(
-		&compat_status.baseline,
-		compat_status.baseline_high_date.as_deref(),
-		compat_status.baseline_low_date.as_deref(),
-	);
-
-	let browser_support = generate_browser_support_tokens(&compat_status.support);
-
-	let caniuse: Vec<String> = if let Some(caniuse_val) = &feature.caniuse {
-		match caniuse_val {
-			StringOrArray::Single(s) => {
-				if !s.is_empty() {
-					vec![format!("https://caniuse.com/{}", s)]
-				} else {
-					vec![]
-				}
-			}
-			StringOrArray::Multiple(v) => {
-				v.iter().filter(|s| !s.is_empty()).map(|s| format!("https://caniuse.com/{}", s)).collect()
-			}
-		}
-	} else {
-		vec![]
-	};
-
-	let caniuse_strs: Vec<&str> = caniuse.iter().map(|s| s.as_str()).collect();
-
-	let popularity = popularity_map.get(feature_id).copied().unwrap_or(0.0) as f32;
-
-	quote! {
-		#id => CSSFeature {
-			id: #id,
-			name: #name,
-			description: #description,
-			spec: #spec,
-			groups: &[#(#groups),*],
-			baseline_status: #baseline_status,
-			browser_support: #browser_support,
-			caniuse: &[#(#caniuse_strs),*],
-			popularity: #popularity,
-		},
+/// The chromestatus property name for a compat key: the property of a `css.properties.*` key or its sub-features,
+/// or the descriptor of a `css.at-rules.*` key. Media and container features are not descriptors, so have none.
+fn popularity_name(id: &str) -> Option<&str> {
+	if let Some(rest) = id.strip_prefix("css.properties.") {
+		return rest.split('.').next();
+	}
+	let mut segments = id.strip_prefix("css.at-rules.")?.split('.');
+	match segments.next()? {
+		"media" | "container" => None,
+		_ => segments.next(),
 	}
 }
 
@@ -1052,43 +1112,30 @@ fn date_str_to_naive_date_tokens(date: &str) -> TokenStream {
 	quote! { NaiveDate::from_ymd_opt(#year_num, #month_num, #day_num).unwrap() }
 }
 
-fn generate_browser_support_tokens(support: &crate::web_features_data::SupportData) -> TokenStream {
-	let chrome = browser_version_tokens(support.chrome.as_deref());
-	let chrome_android = browser_version_tokens(support.chrome_android.as_deref());
-	let edge = browser_version_tokens(support.edge.as_deref());
-	let firefox = browser_version_tokens(support.firefox.as_deref());
-	let firefox_android = browser_version_tokens(support.firefox_android.as_deref());
-	let safari = browser_version_tokens(support.safari.as_deref());
-	let safari_ios = browser_version_tokens(support.safari_ios.as_deref());
+/// The browsers `BrowserSupport` covers, in its field order.
+const BROWSERS: usize = 7;
 
-	quote! {
-		BrowserSupport {
-			chrome: #chrome,
-			chrome_android: #chrome_android,
-			edge: #edge,
-			firefox: #firefox,
-			firefox_android: #firefox_android,
-			safari: #safari,
-			safari_ios: #safari_ios,
-		}
-	}
+fn browser_versions(support: &crate::web_features_data::SupportData) -> [(u16, u16); BROWSERS] {
+	[
+		&support.chrome,
+		&support.chrome_android,
+		&support.edge,
+		&support.firefox,
+		&support.firefox_android,
+		&support.safari,
+		&support.safari_ios,
+	]
+	.map(|version| parse_browser_version(version.as_deref()))
 }
 
-fn browser_version_tokens(version: Option<&str>) -> TokenStream {
-	if let Some(ver) = version {
-		if ver.is_empty() {
-			return quote! { BrowserVersion(0, 0) };
+fn parse_browser_version(version: Option<&str>) -> (u16, u16) {
+	match version {
+		Some(version) if !version.is_empty() && version.chars().all(|c| c.is_ascii_digit() || c == '.') => {
+			let mut parts = version.split('.').map(|part| part.parse().unwrap_or(0));
+			(parts.next().unwrap_or(0), parts.next().unwrap_or(0))
 		}
-
-		if ver.chars().all(|c| c.is_ascii_digit() || c == '.') {
-			let parts: Vec<&str> = ver.split('.').collect();
-			let major: u16 = parts.first().and_then(|s| s.parse().ok()).unwrap_or(0);
-			let minor: u16 = parts.get(1).and_then(|s| s.parse().ok()).unwrap_or(0);
-			return quote! { BrowserVersion(#major, #minor) };
-		}
+		_ => (0, 0),
 	}
-
-	quote! { BrowserVersion(0, 0) }
 }
 
 pub fn generate_property_atoms(

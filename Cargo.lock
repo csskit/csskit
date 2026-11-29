@@ -680,7 +680,7 @@ version = "0.0.43"
 dependencies = [
  "browserslist-rs",
  "chrono",
- "phf",
+ "miniz_oxide 0.9.1",
 ]
 
 [[package]]
@@ -910,6 +910,8 @@ dependencies = [
  "clap",
  "css_value_definition_parser",
  "heck",
+ "indexmap",
+ "miniz_oxide 0.9.1",
  "prettyplease",
  "proc-macro2",
  "quote",
