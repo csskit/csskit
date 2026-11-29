@@ -65,16 +65,14 @@ pub fn minify(source_text: String) -> Result<String, serde_wasm_bindgen::Error> 
 	let allocator = Arena::default();
 	let lexer = Lexer::new(&CssAtomSet::ATOMS, source_text.as_str());
 	let mut result = Parser::new(&allocator, source_text.as_str(), lexer).parse_entirely::<StyleSheet>().with_trivia();
-	if !result.errors.is_empty() {
+	let Some(stylesheet) = &mut result.output else {
 		return Err(serde_wasm_bindgen::Error::new("Parse error"));
-	}
+	};
 	let mut output_string = String::with_capacity(source_text.len());
-	if let Some(ref mut stylesheet) = result.output {
-		let mut transformer =
-			Transformer::new_in(&allocator, CssMinifierFeature::all_bits(), &CssAtomSet::ATOMS, &source_text);
-		transformer.transform(stylesheet);
-		result.to_cursors(&mut CursorCompactWriteSink::new(&transformer.text(), &mut output_string));
-	}
+	let mut transformer =
+		Transformer::new_in(&allocator, CssMinifierFeature::all_bits(), &CssAtomSet::ATOMS, &source_text);
+	transformer.transform(stylesheet);
+	result.to_cursors(&mut CursorCompactWriteSink::new(&transformer.text(), &mut output_string));
 	Ok(output_string)
 }
 
@@ -95,25 +93,22 @@ fn format_with_options(source_text: &str, options: FormatOptions) -> Result<Stri
 	let allocator = Arena::default();
 	let lexer = Lexer::new(&CssAtomSet::ATOMS, source_text);
 	let result = Parser::new(&allocator, source_text, lexer).parse_entirely::<StyleSheet>();
-	if !result.errors.is_empty() {
-		let first_error = &result.errors[0];
+	if result.output.is_none() {
+		let Some(first_error) = result.errors.first() else { return Err("Parse error".to_owned()) };
 		let DiagnosticMeta { code, message, help, .. } = first_error.meta(source_text);
 		return Err(format!("Parse error [{}]: {} (Help: {})", code, message, help));
 	}
 	let mut output_string = String::new();
-	if result.output.is_some() {
-		let indent_width = options.indent_width.unwrap_or(2).clamp(1, 8);
-		let expand_tab = match options.indent_style.unwrap_or(IndentStyle::Spaces) {
-			IndentStyle::Spaces => Some(indent_width),
-			IndentStyle::Tabs => None,
-		};
-		let quote_style = match options.quote_style.unwrap_or(QuoteStyleOption::Double) {
-			QuoteStyleOption::Double => QuoteStyle::Double,
-			QuoteStyleOption::Single => QuoteStyle::Single,
-		};
-		let mut stream = CursorPrettyWriteSink::new(source_text, &mut output_string, expand_tab, quote_style);
-		result.to_cursors(&mut stream);
-	}
+	let indent_width = options.indent_width.unwrap_or(2).clamp(1, 8);
+	let expand_tab = match options.indent_style.unwrap_or(IndentStyle::Spaces) {
+		IndentStyle::Spaces => Some(indent_width),
+		IndentStyle::Tabs => None,
+	};
+	let quote_style = match options.quote_style.unwrap_or(QuoteStyleOption::Double) {
+		QuoteStyleOption::Double => QuoteStyle::Double,
+		QuoteStyleOption::Single => QuoteStyle::Single,
+	};
+	result.to_cursors(&mut CursorPrettyWriteSink::new(source_text, &mut output_string, expand_tab, quote_style));
 	Ok(output_string)
 }
 

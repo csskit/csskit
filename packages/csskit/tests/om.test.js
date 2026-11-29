@@ -180,6 +180,6 @@ test("minify shrinks a stylesheet", () => {
 	assert.equal(minify("a { color : #ff0000 }"), "a{color:red}");
 });
 
-test("minify throws on a parse error", () => {
-	assert.throws(() => minify("!!bad"));
+test("minify keeps invalid parts as written", () => {
+	assert.equal(minify("a { color: !! ; width : 10px }"), "a{color:!!;width:10px}");
 });
