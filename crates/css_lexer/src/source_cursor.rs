@@ -294,6 +294,28 @@ impl<'a> SourceCursor<'a> {
 		self.token().value().abs() >= 16_777_216.0
 	}
 
+	/// Integer and fraction digits of a plain decimal source (no exponent) whose digits `f32` round-trips exactly,
+	/// without the integer's leading zeros or the fraction's trailing zeros.
+	#[inline]
+	fn short_decimal_source(&self) -> Option<(&'a str, &'a str)> {
+		let source = self.numeric_source().trim_start_matches(['+', '-']);
+		if source.len() > 15 {
+			return None;
+		}
+		let (int_digits, frac_digits) = source.split_once('.')?;
+		if !int_digits.bytes().chain(frac_digits.bytes()).all(|b| b.is_ascii_digit()) {
+			return None;
+		}
+		let int_digits = int_digits.trim_start_matches('0');
+		let frac_digits = frac_digits.trim_end_matches('0');
+		let significant = match (int_digits.is_empty(), frac_digits.is_empty()) {
+			(false, false) => int_digits.len() + frac_digits.len(),
+			(false, true) => int_digits.trim_end_matches('0').len(),
+			(true, _) => frac_digits.trim_start_matches('0').len(),
+		};
+		(significant <= f32::DIGITS as usize).then_some((int_digits, frac_digits))
+	}
+
 	/// Splits the number into significant digits and a power of ten, or `None` when the source must be kept verbatim.
 	///
 	/// Integers beyond f32 precision take their digits from source, as the parsed value may be rounded.
@@ -304,12 +326,24 @@ impl<'a> SourceCursor<'a> {
 		let token = self.token();
 		let value = token.value();
 		let (digits, exponent) = if token.is_int() {
-			let digits = self.numeric_source().trim_start_matches(['+', '-']).trim_start_matches('0');
-			let significant = digits.trim_end_matches('0');
+			let source = self.numeric_source();
+			let start = source.bytes().position(|b| !matches!(b, b'+' | b'-' | b'0')).unwrap_or(source.len());
+			let digits = &source[start..];
 			if digits.is_empty() {
 				("0", 0)
 			} else {
-				(significant, i32::try_from(digits.len() - significant.len()).ok()?)
+				let end = digits.bytes().rposition(|b| b != b'0').map_or(0, |i| i + 1);
+				(&digits[..end], i32::try_from(digits.len() - end).ok()?)
+			}
+		} else if let Some((int_digits, frac_digits)) = self.short_decimal_source() {
+			buf.append_str(int_digits);
+			buf.append_str(frac_digits);
+			let joined = buf.as_str()?.trim_start_matches('0');
+			let significant = joined.trim_end_matches('0');
+			if significant.is_empty() {
+				("0", 0)
+			} else {
+				(significant, (joined.len() - significant.len()) as i32 - frac_digits.len() as i32)
 			}
 		} else if self.exceeds_f32_precision() {
 			return None;
@@ -1086,6 +1120,43 @@ mod test {
 		assert_eq!(compact(float("1.0", 1.0).with_numeric_type_required(), "1.0"), "1.0");
 		assert_eq!(compact(float("0.50", 0.5).with_numeric_type_required(), "0.50"), ".5");
 		assert_eq!(compact(float("1000.0", 1000.0).with_numeric_type_required(), "1000.0"), "1e3");
+	}
+
+	#[test]
+	fn decimal_source_digits_match_shortest_float() {
+		let mut sources = std::vec::Vec::new();
+		for significand in (0..=99_999_999u32).step_by(99_991).chain((0..=999_999).step_by(997)).chain(0..=1200) {
+			let digits = significand.to_string();
+			for point in 0..=digits.len() {
+				let (int_digits, frac_digits) = digits.split_at(point);
+				for (lead, trail) in [("", ""), ("0", ""), ("", "0"), ("00", "000"), ("0.000", "")] {
+					let source = if lead.contains('.') {
+						format!("{int_digits}{lead}{frac_digits}{trail}")
+					} else {
+						format!("{lead}{int_digits}.{frac_digits}{trail}")
+					};
+					if !source.ends_with('.') {
+						sources.push(source);
+					}
+				}
+			}
+		}
+		for source in sources {
+			let value: f32 = source.parse().unwrap();
+			let token = Token::new_number(true, false, source.len() as u32, value);
+			let cursor = SourceCursor::from(Cursor::new(SourceOffset(0), token), &source);
+			let mut buf = crate::small_str_buf::SmallStrBuf::new();
+			let Some(number) = cursor.compact_number(&mut buf) else { continue };
+			let scientific = format!("{value:e}");
+			let (mantissa, exponent) = scientific.split_once('e').unwrap();
+			let (int_digits, frac_digits) = mantissa.split_once('.').unwrap_or((mantissa, ""));
+			let expected_exponent = exponent.parse::<i32>().unwrap() - frac_digits.len() as i32;
+			assert_eq!(
+				(number.digits, number.exponent),
+				(format!("{int_digits}{frac_digits}").as_str(), expected_exponent),
+				"{source}"
+			);
+		}
 	}
 
 	#[test]
