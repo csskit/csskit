@@ -497,7 +497,7 @@ impl<'a> ByteCursor<'a> {
 			is_float = true;
 		}
 
-		// Check for exponent part
+		let mut has_exponent = false;
 		if i < bytes.len() && matches!(bytes[i], b'e' | b'E') {
 			let next_byte = if i + 1 < bytes.len() { bytes[i + 1] } else { 0 };
 			let next_next_byte = if i + 2 < bytes.len() { bytes[i + 2] } else { 0 };
@@ -514,12 +514,15 @@ impl<'a> ByteCursor<'a> {
 					i += 1;
 				}
 				is_float = true;
+				has_exponent = true;
 			}
 		}
 
 		let value = if !is_float {
 			// Fast path for integers: compute value inline without str::parse
 			fast_parse_integer(bytes, has_sign, num_len)
+		} else if !has_exponent && num_len - has_sign as usize <= 8 {
+			fast_parse_decimal(bytes, has_sign, num_len)
 		} else {
 			let str = self.remaining_str();
 			str[0..num_len].parse::<f32>().unwrap()
@@ -835,6 +838,28 @@ fn fast_parse_integer(bytes: &[u8], has_sign: bool, num_len: usize) -> f32 {
 	}
 }
 
+/// Parses a decimal of at most 8 bytes (excluding sign) without exponent. Its 7 or fewer digits and the power of ten
+/// are exact in `f32`, so one correctly rounded division matches `str::parse`.
+#[inline]
+fn fast_parse_decimal(bytes: &[u8], has_sign: bool, num_len: usize) -> f32 {
+	let start = has_sign as usize;
+	let mut mantissa: u32 = 0;
+	let mut scale: u32 = 1;
+	let mut in_fraction = false;
+	for &byte in &bytes[start..num_len] {
+		if byte == b'.' {
+			in_fraction = true;
+		} else {
+			mantissa = mantissa * 10 + (byte - b'0') as u32;
+			if in_fraction {
+				scale *= 10;
+			}
+		}
+	}
+	let value = mantissa as f32 / scale as f32;
+	if has_sign && bytes[0] == b'-' { -value } else { value }
+}
+
 /// Convert raw codepoint to char, handling 0 and surrogates -> REPLACEMENT_CHARACTER
 #[inline]
 fn codepoint_to_char(value: u32) -> char {
@@ -1026,6 +1051,30 @@ impl<'a> Lexer<'a> {
 			}
 			c if is_ident_start(c) => cursor.consume_ident_like_token(self.atoms),
 			c => Token::new_delim(c),
+		}
+	}
+}
+
+#[cfg(test)]
+mod test {
+	use super::fast_parse_decimal;
+
+	#[test]
+	fn fast_parse_decimal_matches_str_parse() {
+		for significand in (0..=9_999_999u32).step_by(997).chain(0..=20_000) {
+			let digits = significand.to_string();
+			for point in 0..digits.len() {
+				let (int_digits, frac_digits) = digits.split_at(point);
+				for sign in ["", "+", "-"] {
+					let source = format!("{sign}{int_digits}.{frac_digits}");
+					let has_sign = !sign.is_empty();
+					if source.len() - has_sign as usize > 8 {
+						continue;
+					}
+					let parsed = fast_parse_decimal(source.as_bytes(), has_sign, source.len());
+					assert_eq!(parsed.to_bits(), source.parse::<f32>().unwrap().to_bits(), "{source}");
+				}
+			}
 		}
 	}
 }
