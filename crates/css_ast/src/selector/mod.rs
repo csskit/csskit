@@ -164,7 +164,10 @@ impl<'a> ToSpecificity for SelectorComponent<'a> {
 			Self::Id(_) => Specificity(1, 0, 0),
 			Self::Class(_) | Self::Attribute(_) | Self::PseudoClass(_) => Specificity(0, 1, 0),
 			Self::Tag(_) | Self::PseudoElement(_) | Self::LegacyPseudoElement(_) => Specificity(0, 0, 1),
-			Self::FunctionalPseudoElement(_) => Specificity(0, 0, 1),
+			Self::FunctionalPseudoElement(f) => match &**f {
+				FunctionalPseudoElement::Slotted(f) => Specificity(0, 0, 1) + f.value.specificity(),
+				_ => Specificity(0, 0, 1),
+			},
 			Self::Combinator(_) | Self::Namespace(_) | Self::Wildcard(_) => Specificity(0, 0, 0),
 			Self::FunctionalPseudoClass(f) => f.specificity(),
 		}
@@ -378,6 +381,10 @@ mod tests {
 		assert_specificity!(":nth-child(2)", 0, 1, 0);
 		assert_specificity!(":nth-of-type(2n+1)", 0, 1, 0);
 		assert_specificity!(".a,#b", 1, 0, 0);
+		assert_specificity!(":host", 0, 1, 0);
+		assert_specificity!(":host(.a)", 0, 2, 0);
+		assert_specificity!(":host-context(#a.b)", 1, 2, 0);
+		assert_specificity!("::slotted(span.a)", 0, 1, 2);
 	}
 
 	#[test]
