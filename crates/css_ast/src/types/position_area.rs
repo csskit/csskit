@@ -74,25 +74,49 @@ impl<'a> Parse<'a> for PositionArea {
 	where
 		I: Iterator<Item = Cursor> + Clone,
 	{
-		if let Some(first) = p.parse_if_peek::<PositionAreaPosition>()? {
-			Ok(Self::Position(first, p.parse_if_peek::<PositionAreaPosition>()?))
-		} else if let Some(first) = p.parse_if_peek::<PositionAreaSelfPosition>()? {
-			Ok(Self::SelfPosition(first, p.parse_if_peek::<PositionAreaSelfPosition>()?))
-		} else if let Some(block) = p.parse_if_peek::<PositionAreaBlock>()? {
-			Ok(Self::Logical(Some(block), p.parse_if_peek::<PositionAreaInline>()?))
-		} else if let Some(inline) = p.parse_if_peek::<PositionAreaInline>()? {
-			Ok(Self::Logical(p.parse_if_peek::<PositionAreaBlock>()?, Some(inline)))
-		} else if let Some(block) = p.parse_if_peek::<PositionAreaSelfBlock>()? {
-			Ok(Self::SelfLogical(Some(block), p.parse_if_peek::<PositionAreaSelfInline>()?))
-		} else if let Some(inline) = p.parse_if_peek::<PositionAreaSelfInline>()? {
-			Ok(Self::SelfLogical(p.parse_if_peek::<PositionAreaSelfBlock>()?, Some(inline)))
-		} else if let Some(horizontal) = p.parse_if_peek::<PositionAreaPhsyicalHorizontal>()? {
-			Ok(Self::Physical(Some(horizontal), p.parse_if_peek::<PositionAreaPhsyicalVertical>()?))
-		} else if let Some(vertical) = p.parse_if_peek::<PositionAreaPhsyicalVertical>()? {
-			Ok(Self::Physical(p.parse_if_peek::<PositionAreaPhsyicalHorizontal>()?, Some(vertical)))
+		let shared = |c: Cursor| p.equals_atom(c, &CssAtomSet::Center) || p.equals_atom(c, &CssAtomSet::SpanAll);
+		let first = p.peek_n(1);
+		let leads = !shared(first);
+		let decider = if leads { first } else { p.peek_n(2) };
+		if shared(decider) {
+			Ok(Self::Position(p.parse()?, p.parse_if_peek()?))
+		} else if PositionAreaPhsyicalHorizontal::peek(p, decider) {
+			let (horizontal, vertical) = parse_pair(p, leads)?;
+			Ok(Self::Physical(Some(horizontal), vertical))
+		} else if PositionAreaPhsyicalVertical::peek(p, decider) {
+			let (vertical, horizontal) = parse_pair(p, leads)?;
+			Ok(Self::Physical(horizontal, Some(vertical)))
+		} else if PositionAreaBlock::peek(p, decider) {
+			let (block, inline) = parse_pair(p, leads)?;
+			Ok(Self::Logical(Some(block), inline))
+		} else if PositionAreaInline::peek(p, decider) {
+			let (inline, block) = parse_pair(p, leads)?;
+			Ok(Self::Logical(block, Some(inline)))
+		} else if PositionAreaSelfBlock::peek(p, decider) {
+			let (block, inline) = parse_pair(p, leads)?;
+			Ok(Self::SelfLogical(Some(block), inline))
+		} else if PositionAreaSelfInline::peek(p, decider) {
+			let (inline, block) = parse_pair(p, leads)?;
+			Ok(Self::SelfLogical(block, Some(inline)))
+		} else if PositionAreaSelfPosition::peek(p, decider) {
+			Ok(Self::SelfPosition(p.parse()?, p.parse_if_peek()?))
 		} else {
-			Err(Diagnostic::new(p.next(), Diagnostic::unexpected))?
+			Ok(Self::Position(p.parse()?, p.parse_if_peek()?))
 		}
+	}
+}
+
+fn parse_pair<'a, I, A, B>(p: &mut Parser<'a, I>, leads: bool) -> ParserResult<(A, Option<B>)>
+where
+	I: Iterator<Item = Cursor> + Clone,
+	A: Parse<'a>,
+	B: Peek<'a> + Parse<'a>,
+{
+	if leads {
+		Ok((p.parse()?, p.parse_if_peek()?))
+	} else {
+		let other = p.parse()?;
+		Ok((p.parse()?, Some(other)))
 	}
 }
 
@@ -286,4 +310,76 @@ pub enum PositionAreaSelfPosition {
 	SpanSelfEnd(T![Ident]),
 	#[atom(CssAtomSet::SpanAll)]
 	SpanAll(T![Ident]),
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+	use crate::CssAtomSet;
+	use css_parse::{assert_parse, assert_parse_error};
+
+	#[test]
+	fn test_ambiguous_first_keyword() {
+		assert_parse!(CssAtomSet::ATOMS, PositionArea, "center center", PositionArea::Position(_, Some(_)));
+		assert_parse!(CssAtomSet::ATOMS, PositionArea, "center", PositionArea::Position(_, None));
+		assert_parse!(CssAtomSet::ATOMS, PositionArea, "span-all", PositionArea::Position(_, None));
+		assert_parse!(CssAtomSet::ATOMS, PositionArea, "center top", PositionArea::Physical(Some(_), Some(_)));
+		assert_parse!(CssAtomSet::ATOMS, PositionArea, "span-all left", PositionArea::Physical(Some(_), Some(_)));
+		assert_parse!(CssAtomSet::ATOMS, PositionArea, "center block-end", PositionArea::Logical(Some(_), Some(_)));
+		assert_parse!(
+			CssAtomSet::ATOMS,
+			PositionArea,
+			"span-all self-inline-start",
+			PositionArea::SelfLogical(Some(_), Some(_))
+		);
+		assert_parse!(CssAtomSet::ATOMS, PositionArea, "center self-end", PositionArea::SelfPosition(_, Some(_)));
+		assert_parse!(CssAtomSet::ATOMS, PositionArea, "center inline-start", PositionArea::Logical(Some(_), Some(_)));
+		assert_parse!(
+			CssAtomSet::ATOMS,
+			PositionArea,
+			"span-all self-block-end",
+			PositionArea::SelfLogical(Some(_), Some(_))
+		);
+		assert_parse!(CssAtomSet::ATOMS, PositionArea, "span-all span-all", PositionArea::Position(_, Some(_)));
+		assert_parse!(CssAtomSet::ATOMS, PositionArea, "center /**/ top", PositionArea::Physical(Some(_), Some(_)));
+		assert_parse!(CssAtomSet::ATOMS, PositionArea, "top", PositionArea::Physical(None, Some(_)));
+		assert_parse!(CssAtomSet::ATOMS, PositionArea, "left", PositionArea::Physical(Some(_), None));
+		assert_parse!(CssAtomSet::ATOMS, PositionArea, "center start", PositionArea::Position(_, Some(_)));
+	}
+
+	#[test]
+	fn test_ambiguous_second_keyword() {
+		assert_parse!(CssAtomSet::ATOMS, PositionArea, "top center", PositionArea::Physical(Some(_), Some(_)));
+		assert_parse!(CssAtomSet::ATOMS, PositionArea, "left span-all", PositionArea::Physical(Some(_), Some(_)));
+		assert_parse!(CssAtomSet::ATOMS, PositionArea, "block-end center", PositionArea::Logical(Some(_), Some(_)));
+		assert_parse!(
+			CssAtomSet::ATOMS,
+			PositionArea,
+			"inline-start span-all",
+			PositionArea::Logical(Some(_), Some(_))
+		);
+		assert_parse!(
+			CssAtomSet::ATOMS,
+			PositionArea,
+			"self-inline-end center",
+			PositionArea::SelfLogical(Some(_), Some(_))
+		);
+		assert_parse!(CssAtomSet::ATOMS, PositionArea, "start center", PositionArea::Position(_, Some(_)));
+		assert_parse!(
+			CssAtomSet::ATOMS,
+			PositionArea,
+			"self-block-start center",
+			PositionArea::SelfLogical(Some(_), Some(_))
+		);
+		assert_parse!(CssAtomSet::ATOMS, PositionArea, "self-start span-all", PositionArea::SelfPosition(_, Some(_)));
+	}
+
+	#[test]
+	fn test_errors() {
+		assert_parse_error!(CssAtomSet::ATOMS, PositionArea, "start top");
+		assert_parse_error!(CssAtomSet::ATOMS, PositionArea, "center top bottom");
+		assert_parse_error!(CssAtomSet::ATOMS, PositionArea, "top center left");
+		assert_parse_error!(CssAtomSet::ATOMS, PositionArea, "center 1px");
+		assert_parse_error!(CssAtomSet::ATOMS, PositionArea, "top bottom");
+	}
 }
