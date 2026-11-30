@@ -33,7 +33,7 @@ pub struct Unresolved<'a> {
 	pub start: SourceOffset,
 }
 
-fn substitutions_in(values: &ComponentValues) -> SubstitutionKinds {
+pub(crate) fn substitutions_in(values: &ComponentValues) -> SubstitutionKinds {
 	values.values.iter().fold(SubstitutionKinds::none(), |kinds, value| match value {
 		ComponentValue::Function(function) => {
 			let cursor: Cursor = function.name.into();
