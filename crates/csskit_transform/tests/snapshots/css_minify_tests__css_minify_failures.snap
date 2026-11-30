@@ -1640,10 +1640,6 @@ FAIL vendors/0008
 -@media(min-width:0�){a{color:red}}a{padding:1px}
 +a{padding:1px}
 
-FAIL vendors/0009
--a{background:red!important!important;background:tan}
-+a{background:tan}
-
 FAIL whitespace/0020
 -:root{--dropShadow:.02em -.02em .015em #45a6,-.02em .02em .015em #45a6,-.02em -.02em .02em #defa,.02em .02em .03em #106a,.1em .1em .09em #246a}
 +:root{--dropShadow:.02em -.02em .015em #45a6, -.02em .02em .015em #45a6, -.02em -.02em .02em #defa, .02em .02em .03em #106a, .1em .1em .09em #246a}

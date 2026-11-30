@@ -152,10 +152,6 @@ mod tests {
 	#[test]
 	fn keeps_important_suffix_within_its_declaration() {
 		for (input, expected) in [
-			(
-				"a {\n  background: red !important !important;\n  background: tan;\n}",
-				"a{background:red!important!important;background:tan}",
-			),
 			("a{color:red !foo;background:tan}", "a{color:red !foo;background:tan}"),
 			// A value that ends in a `{}` block keeps its `;` when another declaration follows.
 			("a{color:red !important {x};background:tan}", "a{color:red !important{x};background:tan}"),
@@ -169,10 +165,10 @@ mod tests {
 	}
 
 	#[test]
-	fn reduces_values_with_duplicate_important() {
-		let (output, changed) = minify("a{width:0px !important !important}", CssMinifierFeature::all_bits());
+	fn removes_declarations_with_duplicate_important() {
+		let (output, changed) = minify("a{width:0px !important !important;height:0px}", CssMinifierFeature::all_bits());
 		assert!(changed);
-		assert_eq!(output, "a{width:0!important!important}");
+		assert_eq!(output, "a{height:0}");
 	}
 
 	#[test]

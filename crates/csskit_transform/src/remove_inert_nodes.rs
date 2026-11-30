@@ -2,8 +2,8 @@ use crate::prelude::*;
 use css_ast::{DeclarationValue, VisitMut, VisitNode};
 use css_parse::Declaration;
 
-/// Removes nodes which have no effect on rendering, such as rules with an empty block, or rules holding nothing but
-/// such rules.
+/// Removes nodes which have no effect on rendering, such as rules with an empty block, rules holding nothing but
+/// such nodes, or declarations modern browsers reject (a duplicate `!important`).
 pub struct RemoveInertNodes<'a, 'ctx, N: NodeWithMetadata<CssMetadata>> {
 	pub transformer: &'ctx Transformer<'a, CssMetadata, N, CssMinifierFeature>,
 }
@@ -128,6 +128,38 @@ mod tests {
 			StyleSheet,
 			"@font-face {}\nb { color: red }",
 			"b { color: red }"
+		);
+	}
+
+	#[test]
+	fn removes_duplicate_important_declaration() {
+		assert_transform!(
+			CssMinifierFeature::RemoveInertNodes,
+			CssAtomSet,
+			StyleSheet,
+			"a { color: red !important !important; width: 1px }",
+			"a { width: 1px }"
+		);
+	}
+
+	#[test]
+	fn removes_rule_holding_only_duplicate_important_declarations() {
+		assert_transform!(
+			CssMinifierFeature::RemoveInertNodes,
+			CssAtomSet,
+			StyleSheet,
+			"@media screen { a { width: 1px; & b { color: var(--x) !important !important } } }",
+			"@media screen { a { width: 1px; } }"
+		);
+	}
+
+	#[test]
+	fn keeps_single_important_declaration() {
+		assert_no_transform!(
+			CssMinifierFeature::RemoveInertNodes,
+			CssAtomSet,
+			StyleSheet,
+			"a { color: red !important; width: 1px }"
 		);
 	}
 
