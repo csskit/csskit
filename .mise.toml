@@ -1,10 +1,10 @@
 [tools]
-rust = { version = "1.100.0", components = "rustfmt,clippy,llvm-tools", targets = "wasm32-unknown-unknown" }
+rust = { version = "1.100.1", components = "rustfmt,clippy,llvm-tools", targets = "wasm32-unknown-unknown" }
 node = "26.5.1"
 npm = "12.2.3"
 hyperfine = "latest"
 "cargo:cargo-insta" = "1.49.0"
-"cargo:cargo-expand" = "1.0.127"
+"cargo:cargo-expand" = "1.0.128"
 "cargo:cargo-edit" = "0.13.14"
 "cargo:git-cliff" = "2.14.2"
 "cargo:samply" = "0.13.1"
