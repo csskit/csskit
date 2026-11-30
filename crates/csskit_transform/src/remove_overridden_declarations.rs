@@ -37,7 +37,7 @@ where
 			return false;
 		}
 		let metadata = declaration.metadata();
-		!metadata.has_declarations_invalid_in_modern_browsers() && !metadata.has_substitution()
+		!metadata.is_inert() && !metadata.has_substitution()
 	}
 
 	fn may_contain_overrider(metadata: &CssMetadata) -> bool {

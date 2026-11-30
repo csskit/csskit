@@ -1073,6 +1073,13 @@ where
 			Self::Bad(b) => b.accept_mut(v),
 		}
 	}
+
+	fn element_node(&self) -> Option<VisitNode<'_>> {
+		match self {
+			Self::Declaration(d) => d.element_node(),
+			Self::Bad(_) => None,
+		}
+	}
 }
 
 impl<'a, D> Visitable for DeclarationOrBad<'a, D, CssMetadata>

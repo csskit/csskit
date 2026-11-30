@@ -137,8 +137,6 @@ pub enum DeclarationKind {
 	Shorthands,
 	/// If a declaration is longhand
 	Longhands,
-	/// If a declaration uses syntax rejected by modern browsers, such as a duplicate `!important`.
-	InvalidInModernBrowsers,
 }
 
 /// Categories of nodes present in metadata, used for selector filtering.
@@ -172,11 +170,11 @@ pub enum NodeKinds {
 	Dimension,
 	/// Node is a custom element or custom property
 	Custom,
-	/// Node has an effect on rendering: a declaration, or a rule which is not inert. Rules without
-	/// a block (`@import`, `@layer a;`) always have an effect.
+	/// Node has an effect on rendering: a declaration modern browsers accept, or a rule which is not inert. Rules
+	/// without a block (`@import`, `@layer a;`) always have an effect.
 	Effective,
-	/// Node has no effect on rendering: a rule whose block holds no declarations, and no rules
-	/// other than inert ones. An inert node can be removed without changing what the sheet does.
+	/// Node has no effect on rendering: a declaration modern browsers reject, or a rule whose block holds nothing
+	/// effective. An inert node can be removed without changing what the sheet does.
 	Inert,
 }
 
@@ -346,12 +344,6 @@ impl CssMetadata {
 	#[inline]
 	pub fn has_important(&self) -> bool {
 		self.declaration_kinds.contains(DeclarationKind::Important)
-	}
-
-	/// Returns true if this node or its subtree contains a declaration marked as invalid in modern browsers.
-	#[inline]
-	pub fn has_declarations_invalid_in_modern_browsers(&self) -> bool {
-		self.declaration_kinds.contains(DeclarationKind::InvalidInModernBrowsers)
 	}
 
 	/// Returns true if metadata contains custom properties.
@@ -847,13 +839,11 @@ mod tests {
 		assert_parse!(CssAtomSet::ATOMS, StyleSheet, "body { color: red !important; }", |stylesheet| {
 			let metadata = stylesheet.metadata();
 			assert!(metadata.has_important());
-			assert!(!metadata.has_declarations_invalid_in_modern_browsers());
 			assert!(metadata.property_groups.contains(PropertyGroup::Color));
 		});
 		assert_parse!(CssAtomSet::ATOMS, StyleSheet, "body { color: red !important !important; }", |stylesheet| {
 			let metadata = stylesheet.metadata();
 			assert!(metadata.has_important());
-			assert!(metadata.has_declarations_invalid_in_modern_browsers());
 			assert!(metadata.property_groups.contains(PropertyGroup::Color));
 		});
 	}
