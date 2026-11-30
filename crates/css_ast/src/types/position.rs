@@ -263,7 +263,10 @@ impl<'a> PositionTwo<'a> {
 		// Reversed physical (vertical first, horizontal second)
 		let v = first.to_vertical();
 		let h = second.to_horizontal();
-		if let (Some(v), Some(h)) = (v, h) {
+		if let (Some(v), Some(h)) = (v, h)
+			&& !matches!(v, PositionVertical::LengthPercentage(_))
+			&& !matches!(h, PositionHorizontal::LengthPercentage(_))
+		{
 			return Ok(Self::Physical(h, v));
 		}
 		// Flow-relative: block && inline (reorderable)
@@ -730,6 +733,8 @@ mod tests {
 		assert_parse_error!(CssAtomSet::ATOMS, Position, "left left");
 		assert_parse_error!(CssAtomSet::ATOMS, Position, "bottom top");
 		assert_parse_error!(CssAtomSet::ATOMS, Position, "10px 15px 20px 15px");
+		assert_parse_error!(CssAtomSet::ATOMS, Position, "top 10px");
+		assert_parse_error!(CssAtomSet::ATOMS, Position, "10% left");
 		// 3 value syntax is not allowed
 		assert_parse_error!(CssAtomSet::ATOMS, Position, "right -6px bottom");
 	}
