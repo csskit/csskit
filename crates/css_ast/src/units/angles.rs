@@ -14,7 +14,7 @@ use css_parse::{AtomSet, Token};
 #[cfg_attr(feature = "css_feature_data", derive(::csskit_derives::ToCSSFeature), css_feature("css.types.angle"))]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit(self))]
 #[derive(csskit_derives::NodeWithMetadata)]
-#[metadata(node_kinds = Dimension)]
+#[metadata(node_kinds = Dimension, value_kinds = Angle)]
 pub enum Angle {
 	#[atom(CssAtomSet::Grad)]
 	Grad(T![Dimension]),
