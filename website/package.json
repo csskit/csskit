@@ -20,7 +20,7 @@
 		"@codemirror/lang-json": "6.0.2",
 		"@codemirror/lang-rust": "6.0.2",
 		"@codemirror/lang-sass": "6.0.2",
-		"@codemirror/language": "6.11.3",
+		"@codemirror/language": "6.13.1",
 		"@codemirror/lint": "6.8.5",
 		"@codemirror/state": "6.5.4",
 		"@codemirror/view": "6.38.8",
