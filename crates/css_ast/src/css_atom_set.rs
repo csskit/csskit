@@ -726,6 +726,7 @@ pub enum CssAtomSet {
 	Display,
 	DisplayMode,
 	DisplayP3,
+	DisplayVisibility,
 	Distribute,
 	Div,
 	Divergence,
