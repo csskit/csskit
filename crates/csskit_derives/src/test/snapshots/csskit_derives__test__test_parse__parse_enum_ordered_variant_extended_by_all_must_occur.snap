@@ -1,0 +1,102 @@
+---
+source: crates/csskit_derives/src/test/test_parse.rs
+expression: pretty
+---
+#[automatically_derived]
+impl<'a> ::css_parse::Parse<'a> for Extended {
+    fn parse<I>(p: &mut css_parse::Parser<'a, I>) -> css_parse::Result<Self>
+    where
+        I: ::std::iter::Iterator<Item = ::css_parse::Cursor> + ::std::clone::Clone,
+    {
+        use css_parse::{Parse, Peek};
+        if p.peek::<Angle>() {
+            let v0 = p.parse::<Angle>()?;
+            let mut e0: Option<Ident> = None;
+            let mut e1: Option<CustomIdent> = None;
+            loop {
+                let c = p.peek_n(1);
+                if e0.is_none() && e1.is_none() && p.peek::<Ident>()
+                    && p.to_atom::<FooAtoms>(c) == FooAtoms::X
+                {
+                    e0 = Some(p.parse::<Ident>()?);
+                    continue;
+                }
+                if e1.is_none() && e0.is_none() && p.peek::<CustomIdent>() {
+                    if let Ok(value) = p.try_parse::<CustomIdent>() {
+                        e1 = Some(value);
+                        continue;
+                    }
+                }
+                break;
+            }
+            if e0.is_some() && e1.is_none() {
+                return Ok(Self::AngleX {
+                    0: v0,
+                    1: e0.unwrap(),
+                });
+            }
+            if e0.is_none() && e1.is_some() {
+                return Ok(Self::AngleName {
+                    0: v0,
+                    1: e1.unwrap(),
+                });
+            }
+            return Ok(Self::Angle { 0: v0 });
+        }
+        let checkpoint = p.checkpoint();
+        let attempt = (|| -> ::css_parse::Result<Self> {
+            let mut v0: Option<Angle> = None;
+            let mut v1: Option<Ident> = None;
+            loop {
+                let c = p.peek_n(1);
+                if v0.is_none() && p.peek::<Angle>() {
+                    v0 = Some(p.parse::<Angle>()?);
+                    continue;
+                }
+                if v1.is_none() && p.peek::<Ident>()
+                    && p.to_atom::<FooAtoms>(c) == FooAtoms::X
+                {
+                    v1 = Some(p.parse::<Ident>()?);
+                    continue;
+                }
+                break;
+            }
+            if v0.is_none() || v1.is_none() {
+                let c = p.peek_n(1);
+                Err(
+                    ::css_parse::Diagnostic::new(c, ::css_parse::Diagnostic::unexpected),
+                )?
+            }
+            return Ok(Self::AngleX {
+                0: v0.unwrap(),
+                1: v1.unwrap(),
+            });
+        })();
+        if let Ok(v) = attempt && p.diagnostic_since(&checkpoint).is_none() {
+            return Ok(v);
+        }
+        p.rewind(checkpoint);
+        let mut v0: Option<Angle> = None;
+        let mut v1: Option<CustomIdent> = None;
+        loop {
+            let c = p.peek_n(1);
+            if v0.is_none() && p.peek::<Angle>() {
+                v0 = Some(p.parse::<Angle>()?);
+                continue;
+            }
+            if v1.is_none() && p.peek::<CustomIdent>() {
+                v1 = Some(p.parse::<CustomIdent>()?);
+                continue;
+            }
+            break;
+        }
+        if v0.is_none() || v1.is_none() {
+            let c = p.peek_n(1);
+            Err(::css_parse::Diagnostic::new(c, ::css_parse::Diagnostic::unexpected))?
+        }
+        return Ok(Self::AngleName {
+            0: v0.unwrap(),
+            1: v1.unwrap(),
+        });
+    }
+}

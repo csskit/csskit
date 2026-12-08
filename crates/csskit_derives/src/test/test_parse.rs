@@ -653,3 +653,29 @@ fn parse_keyword_pair_alternation() {
 	};
 	assert_parse_snapshot!(data, "parse_keyword_pair_alternation");
 }
+
+#[test]
+fn parse_enum_ordered_variant_extended_by_all_must_occur() {
+	let data = to_deriveinput! {
+		enum Extended {
+			Angle(Angle),
+			#[parse(all_must_occur)]
+			AngleX(Angle, #[atom(FooAtoms::X)] Ident),
+			#[parse(all_must_occur)]
+			AngleName(Angle, CustomIdent),
+		}
+	};
+	assert_parse_snapshot!(data, "parse_enum_ordered_variant_extended_by_all_must_occur");
+}
+
+#[test]
+fn parse_enum_ordered_variant_partially_extended() {
+	let data = to_deriveinput! {
+		enum Partial {
+			Number(Number),
+			#[parse(all_must_occur)]
+			NumberXY(Number, #[atom(FooAtoms::X)] Ident, #[atom(FooAtoms::Y)] Ident),
+		}
+	};
+	assert_parse_snapshot!(data, "parse_enum_ordered_variant_partially_extended");
+}

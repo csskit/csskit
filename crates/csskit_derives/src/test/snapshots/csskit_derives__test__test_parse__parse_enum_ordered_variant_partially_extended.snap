@@ -1,0 +1,80 @@
+---
+source: crates/csskit_derives/src/test/test_parse.rs
+expression: pretty
+---
+#[automatically_derived]
+impl<'a> ::css_parse::Parse<'a> for Partial {
+    fn parse<I>(p: &mut css_parse::Parser<'a, I>) -> css_parse::Result<Self>
+    where
+        I: ::std::iter::Iterator<Item = ::css_parse::Cursor> + ::std::clone::Clone,
+    {
+        use css_parse::{Parse, Peek};
+        if p.peek::<Number>() {
+            let v0 = p.parse::<Number>()?;
+            let mut e0: Option<Ident> = None;
+            let mut e1: Option<Ident> = None;
+            let mut checkpoint = None;
+            loop {
+                let c = p.peek_n(1);
+                if e0.is_none() && p.peek::<Ident>()
+                    && p.to_atom::<FooAtoms>(c) == FooAtoms::X
+                {
+                    checkpoint.get_or_insert_with(|| p.checkpoint());
+                    e0 = Some(p.parse::<Ident>()?);
+                    continue;
+                }
+                if e1.is_none() && p.peek::<Ident>()
+                    && p.to_atom::<FooAtoms>(c) == FooAtoms::Y
+                {
+                    checkpoint.get_or_insert_with(|| p.checkpoint());
+                    e1 = Some(p.parse::<Ident>()?);
+                    continue;
+                }
+                break;
+            }
+            if e0.is_some() && e1.is_some() {
+                return Ok(Self::NumberXY {
+                    0: v0,
+                    1: e0.unwrap(),
+                    2: e1.unwrap(),
+                });
+            }
+            if let Some(checkpoint) = checkpoint {
+                p.rewind(checkpoint);
+            }
+            return Ok(Self::Number { 0: v0 });
+        }
+        let mut v0: Option<Number> = None;
+        let mut v1: Option<Ident> = None;
+        let mut v2: Option<Ident> = None;
+        loop {
+            let c = p.peek_n(1);
+            if v0.is_none() && p.peek::<Number>() {
+                v0 = Some(p.parse::<Number>()?);
+                continue;
+            }
+            if v1.is_none() && p.peek::<Ident>()
+                && p.to_atom::<FooAtoms>(c) == FooAtoms::X
+            {
+                v1 = Some(p.parse::<Ident>()?);
+                continue;
+            }
+            if v2.is_none() && p.peek::<Ident>()
+                && p.to_atom::<FooAtoms>(c) == FooAtoms::Y
+            {
+                v2 = Some(p.parse::<Ident>()?);
+                continue;
+            }
+            break;
+        }
+        if v0.is_none() || v1.is_none() || v2.is_none() {
+            let c = p.peek_n(1);
+            Err(::css_parse::Diagnostic::new(c, ::css_parse::Diagnostic::unexpected))?
+        }
+        return Ok(Self::NumberXY {
+            0: v0.unwrap(),
+            1: v1.unwrap(),
+            2: v2.unwrap(),
+        });
+    }
+}

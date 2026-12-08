@@ -76,14 +76,19 @@ impl Field {
 
 	/// `p.parse::<T>()?` under this field's state, if any.
 	fn parse(&self, ty: TokenStream) -> TokenStream {
+		self.with_state(quote! { p.parse::<#ty>()? })
+	}
+
+	/// `expr` evaluated under this field's state, if any.
+	fn with_state(&self, expr: TokenStream) -> TokenStream {
 		match &self.state {
 			Some(state) => quote! {{
 				let old_state = p.set_state(State::#state);
-				let result = p.parse::<#ty>()?;
+				let result = #expr;
 				p.set_state(old_state);
 				result
 			}},
-			None => quote! { p.parse::<#ty>()? },
+			None => expr,
 		}
 	}
 
@@ -141,6 +146,10 @@ impl Field {
 		}
 	}
 
+	fn same(&self, other: &Field) -> bool {
+		self.ty == other.ty && self.atom == other.atom
+	}
+
 	/// One step of an any-order loop: parse this field if it is not yet seen and starts here.
 	fn occur(&self, wc: &mut WhereCollector) -> TokenStream {
 		let Self { var, ty, .. } = self;
@@ -177,11 +186,148 @@ impl Variant {
 		quote! { #post return Ok(#path { #(#members: #values),* }); }
 	}
 
-	/// Parses fields `from` onwards in order, then constructs.
-	fn ordered(&self, from: usize, post: &TokenStream, wc: &mut WhereCollector) -> TokenStream {
-		let steps = self.fields[from..].iter().map(|field| field.step(false, wc));
+	/// Parses fields `from` onwards in order, then finishes.
+	fn ordered(&self, from: usize, any_order: &[&Variant], post: &TokenStream, wc: &mut WhereCollector) -> TokenStream {
+		let steps: Vec<TokenStream> = self.fields[from..].iter().map(|field| field.step(false, wc)).collect();
+		let finish = self.finish(any_order, post, wc);
+		quote! { #(#steps)* #finish }
+	}
+
+	/// The any-order variants which hold every field of this one and go on with more, all required,
+	/// as `<angle> && x` goes on from `<angle>` in `<angle> && [ x | y ]?`.
+	fn extenders<'v>(&self, any_order: &[&'v Variant]) -> Vec<&'v Variant> {
+		if !self.distinct_fields() || self.fields.iter().any(|field| field.optional) {
+			return vec![];
+		}
+		any_order
+			.iter()
+			.copied()
+			.filter(|other| {
+				other.mode == FieldParseMode::AllMustOccur
+					&& other.fields.iter().all(|field| !field.optional)
+					&& other.fields.len() > self.fields.len()
+					&& other.distinct_fields()
+					&& self.fields.iter().all(|field| other.same_field(field).is_some())
+			})
+			.collect()
+	}
+
+	fn distinct_fields(&self) -> bool {
+		self.fields.iter().enumerate().all(|(i, field)| self.fields[..i].iter().all(|seen| !seen.same(field)))
+	}
+
+	fn same_field(&self, other: &Field) -> Option<&Field> {
+		self.fields.iter().find(|field| field.same(other))
+	}
+
+	/// Constructs from the parsed fields, unless the tokens after them go on into an extender,
+	/// which is constructed instead. An extra is taken only while some extender holds it and every
+	/// extra taken so far; extras which complete no extender are rewound and left for the caller.
+	/// Keywords are tried before open types, which may accept them too.
+	fn finish(&self, any_order: &[&Variant], post: &TokenStream, wc: &mut WhereCollector) -> TokenStream {
 		let construct = self.construct(post, |field| field.var.to_token_stream());
-		quote! { #(#steps)* #construct }
+		let extenders = self.extenders(any_order);
+		if extenders.is_empty() {
+			return construct;
+		}
+		let mut fields: Vec<&Field> = vec![];
+		for field in extenders.iter().flat_map(|other| &other.fields) {
+			if self.same_field(field).is_none() && !fields.iter().any(|seen| seen.same(field)) {
+				fields.push(field);
+			}
+		}
+		fields.sort_by_key(|field| field.atom.is_none());
+		let extra: Vec<(&Field, Ident)> =
+			fields.into_iter().enumerate().map(|(i, field)| (field, format_ident!("e{i}"))).collect();
+		let var = |field: &Field| &extra.iter().find(|(seen, _)| seen.same(field)).expect("field is extra").1;
+		let bindings = extra.iter().map(|(field, var)| {
+			let ty = &field.ty;
+			quote! { let mut #var: Option<#ty> = None; }
+		});
+		let fits = |field: &Field| {
+			let mut fits: Vec<Vec<TokenStream>> = vec![];
+			for other in extenders.iter().filter(|other| other.same_field(field).is_some()) {
+				let outside: Vec<TokenStream> = extra
+					.iter()
+					.filter(|(seen, _)| other.same_field(seen).is_none())
+					.map(|(_, var)| quote! { #var.is_none() })
+					.collect();
+				if outside.is_empty() {
+					return quote! {};
+				}
+				fits.push(outside);
+			}
+			match fits.as_slice() {
+				[only] => quote! { #(&& #only)* },
+				_ => {
+					let fits = fits.iter().map(|outside| match outside.as_slice() {
+						[only] => only.clone(),
+						_ => quote! { (#(#outside)&&*) },
+					});
+					quote! { && (#(#fits)||*) }
+				}
+			}
+		};
+		let partial = extenders.iter().any(|other| other.fields.len() > self.fields.len() + 1);
+		let mark = partial.then(|| quote! { checkpoint.get_or_insert_with(|| p.checkpoint()); });
+		let steps = extra.iter().map(|(field, var)| {
+			wc.add(&field.ty);
+			let fits = fits(field);
+			let peek = field.peek();
+			let ty = &field.ty;
+			let take = if field.atom.is_some() {
+				let parse = field.parse(quote! { #ty });
+				quote! {
+					#var = Some(#parse);
+					continue;
+				}
+			} else {
+				let try_parse = field.with_state(quote! { p.try_parse::<#ty>() });
+				quote! {
+					if let Ok(value) = #try_parse {
+						#var = Some(value);
+						continue;
+					}
+				}
+			};
+			quote! {
+				if #var.is_none() #fits && #peek {
+					#mark
+					#take
+				}
+			}
+		});
+		let arms = extenders.iter().map(|other| {
+			let seen = extra.iter().map(|(field, var)| {
+				if other.same_field(field).is_some() {
+					quote! { #var.is_some() }
+				} else {
+					quote! { #var.is_none() }
+				}
+			});
+			let construct = other.construct(post, |field| match self.same_field(field) {
+				Some(own) => own.var.to_token_stream(),
+				None => {
+					let var = var(field);
+					quote! { #var.unwrap() }
+				}
+			});
+			quote! { if #(#seen)&&* { #construct } }
+		});
+		let checkpoint = partial.then(|| quote! { let mut checkpoint = None; });
+		let rewind = partial.then(|| quote! { if let Some(checkpoint) = checkpoint { p.rewind(checkpoint); } });
+		quote! {
+			#(#bindings)*
+			#checkpoint
+			loop {
+				let c = p.peek_n(1);
+				#(#steps)*
+				break;
+			}
+			#(#arms)*
+			#rewind
+			#construct
+		}
 	}
 
 	/// Parses fields in any order until none matches, checks the ones which must occur, then
@@ -227,7 +373,7 @@ impl Variant {
 	}
 
 	fn body(&self, post: &TokenStream, wc: &mut WhereCollector) -> TokenStream {
-		if self.is_ordered() { self.ordered(0, post, wc) } else { self.any_order(post, wc) }
+		if self.is_ordered() { self.ordered(0, &[], post, wc) } else { self.any_order(post, wc) }
 	}
 }
 
@@ -245,11 +391,17 @@ enum Node<'a> {
 
 /// Dispatch between ordered variants once `depth` fields are consumed. Returns or errors unless
 /// `depth` is zero, where a miss falls through.
-fn dispatch(variants: &[&Variant], depth: usize, post: &TokenStream, wc: &mut WhereCollector) -> TokenStream {
+fn dispatch(
+	variants: &[&Variant],
+	any_order: &[&Variant],
+	depth: usize,
+	post: &TokenStream,
+	wc: &mut WhereCollector,
+) -> TokenStream {
 	if let [variant] = variants
 		&& depth > 0
 	{
-		return variant.ordered(depth, post, wc);
+		return variant.ordered(depth, any_order, post, wc);
 	}
 	let mut nodes: Vec<Node> = vec![];
 	let mut done: Option<&Variant> = None;
@@ -283,7 +435,7 @@ fn dispatch(variants: &[&Variant], depth: usize, post: &TokenStream, wc: &mut Wh
 	nodes.sort_by_key(|node| !matches!(node, Node::Keyed { set: Some(_), .. }));
 	let nodes = nodes.iter().map(|node| match node {
 		Node::Alone(variant) => {
-			let body = variant.ordered(depth, post, wc);
+			let body = variant.ordered(depth, any_order, post, wc);
 			let rest = &variant.fields[depth..];
 			let Some(required) = rest.iter().position(|field| !field.optional) else {
 				return body;
@@ -298,7 +450,7 @@ fn dispatch(variants: &[&Variant], depth: usize, post: &TokenStream, wc: &mut Wh
 			wc.add(ty);
 			let mut consume = |group: &[&Variant]| {
 				let step = group[0].fields[depth].step(true, wc);
-				let rest = dispatch(group, depth + 1, post, wc);
+				let rest = dispatch(group, any_order, depth + 1, post, wc);
 				quote! { #step #rest }
 			};
 			let plain = arms.iter().find(|(atom, _)| atom.is_none()).map(|(_, group)| consume(group));
@@ -324,7 +476,7 @@ fn dispatch(variants: &[&Variant], depth: usize, post: &TokenStream, wc: &mut Wh
 	});
 	let nodes: Vec<TokenStream> = nodes.collect();
 	let miss = match done {
-		Some(variant) => variant.construct(post, |field| field.var.to_token_stream()),
+		Some(variant) => variant.finish(any_order, post, wc),
 		None if depth > 0 => unexpected_at_next(),
 		None => quote! {},
 	};
@@ -365,13 +517,18 @@ fn attempt(body: TokenStream) -> TokenStream {
 /// one in turn, rewinding on failure. Typed slots come before the keyword slot, which is one
 /// `Value<T![Ident]>` like any other, so `var(--a, small)` lands in the typed slot when there is
 /// one.
-fn substitution_predispatch(variants: &[Variant], post: &TokenStream, wc: &mut WhereCollector) -> TokenStream {
+fn substitution_predispatch(
+	variants: &[Variant],
+	any_order: &[&Variant],
+	post: &TokenStream,
+	wc: &mut WhereCollector,
+) -> TokenStream {
 	let slots = variants.iter().filter(|v| v.is_ordered() && v.fields.first().is_some_and(|f| is_value_slot(&f.ty)));
 	let (keyword, typed): (Vec<_>, Vec<_>) = slots.partition(|v| v.fields[0].atom.is_some());
 	let attempts: Vec<TokenStream> = typed
 		.into_iter()
 		.chain(keyword.into_iter().take(1))
-		.map(|variant| attempt(variant.ordered(0, post, wc)))
+		.map(|variant| attempt(variant.ordered(0, any_order, post, wc)))
 		.collect();
 	if attempts.is_empty() {
 		quote! {}
@@ -386,19 +543,18 @@ fn substitution_predispatch(variants: &[Variant], post: &TokenStream, wc: &mut W
 /// sibling, and the first atom which belongs to one sibling alone decides which is built.
 fn shared_loop(variants: &[&Variant], post: &TokenStream, wc: &mut WhereCollector) -> TokenStream {
 	let mut union: Vec<(&Field, usize)> = vec![];
-	let same = |a: &Field, b: &Field| a.atom == b.atom && a.ty == b.ty;
 	for (i, variant) in variants.iter().enumerate() {
 		for field in &variant.fields {
-			if !union.iter().any(|(seen, _)| same(seen, field)) {
+			if !union.iter().any(|(seen, _)| seen.same(field)) {
 				union.push((field, i));
 			}
 		}
 	}
 	let var = |field: &Field| {
-		let i = union.iter().position(|(seen, _)| same(seen, field)).expect("field is in union");
+		let i = union.iter().position(|(seen, _)| seen.same(field)).expect("field is in union");
 		format_ident!("u{i}")
 	};
-	let owners = |field: &Field| variants.iter().filter(|v| v.fields.iter().any(|f| same(f, field))).count();
+	let owners = |field: &Field| variants.iter().filter(|v| v.fields.iter().any(|f| f.same(field))).count();
 
 	let bindings = union.iter().map(|(field, _)| {
 		let var = var(field);
@@ -452,10 +608,10 @@ fn shared_loop(variants: &[&Variant], post: &TokenStream, wc: &mut WhereCollecto
 }
 
 fn enum_body(variants: &[Variant], post: &TokenStream, wc: &mut WhereCollector) -> TokenStream {
-	let predispatch = substitution_predispatch(variants, post, wc);
 	let ordered: Vec<&Variant> = variants.iter().filter(|v| v.is_ordered()).collect();
 	let any_order: Vec<&Variant> = variants.iter().filter(|v| !v.is_ordered()).collect();
-	let dispatch = dispatch(&ordered, 0, post, wc);
+	let predispatch = substitution_predispatch(variants, &any_order, post, wc);
+	let dispatch = dispatch(&ordered, &any_order, 0, post, wc);
 
 	let overlapping = any_order.len() > 1
 		&& any_order.iter().all(|v| v.all_optional())

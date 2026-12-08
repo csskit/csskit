@@ -241,6 +241,7 @@ pub(crate) const SIZED_TYPES: &[&str] = &[
 	"PagePseudoClass",
 	"PaintBox",
 	"PaletteIdentifier",
+	"PartiallyExtended",
 	"Percentage",
 	"Percentages",
 	"PickerPseudoElement",

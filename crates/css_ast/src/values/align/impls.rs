@@ -19,10 +19,13 @@ mod tests {
 		assert_parse!(CssAtomSet::ATOMS, RowGapStyleValue, "normal");
 		assert_parse!(CssAtomSet::ATOMS, ColumnGapStyleValue, "1px");
 		assert_parse!(CssAtomSet::ATOMS, GapStyleValue, "normal 1px");
+		assert_parse!(CssAtomSet::ATOMS, JustifyItemsStyleValue, "legacy");
+		assert_parse!(CssAtomSet::ATOMS, JustifyItemsStyleValue, "legacy left");
 	}
 
 	#[test]
 	fn test_errors() {
 		assert_peek_false!(CssAtomSet::ATOMS, AlignSelfStyleValue, "none");
+		assert_parse_error!(CssAtomSet::ATOMS, JustifyItemsStyleValue, "legacy left right");
 	}
 }

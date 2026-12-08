@@ -9,6 +9,8 @@ mod tests {
 		assert_parse!(CssAtomSet::ATOMS, ScrollbarGutterStyleValue, "auto");
 		assert_parse!(CssAtomSet::ATOMS, ScrollbarGutterStyleValue, "stable");
 		assert_parse!(CssAtomSet::ATOMS, ScrollbarGutterStyleValue, "stable both-edges");
+		assert_parse!(CssAtomSet::ATOMS, ScrollbarGutterStyleValue, "both-edges stable");
+		assert_parse_error!(CssAtomSet::ATOMS, ScrollbarGutterStyleValue, "stable both-edges both-edges");
 		assert_peek_false!(CssAtomSet::ATOMS, ScrollbarGutterStyleValue, "");
 		assert_peek_false!(CssAtomSet::ATOMS, ScrollbarGutterStyleValue, "1px");
 	}

@@ -113,6 +113,9 @@ mod tests {
 		// Out of order keywords also work
 		assert_parse!(CssAtomSet::ATOMS, TextEmphasisSkipStyleValue, "narrow symbols");
 		assert_parse!(CssAtomSet::ATOMS, TextEmphasisSkipStyleValue, "punctuation symbols spaces narrow");
+		assert_parse!(CssAtomSet::ATOMS, TextEmphasisPositionStyleValue, "over");
+		assert_parse!(CssAtomSet::ATOMS, TextEmphasisPositionStyleValue, "over right");
+		assert_parse!(CssAtomSet::ATOMS, TextEmphasisPositionStyleValue, "left under");
 	}
 
 	#[test]
@@ -122,5 +125,7 @@ mod tests {
 		assert_parse_error!(CssAtomSet::ATOMS, TextEmphasisSkipStyleValue, "punctuation punctuation");
 		assert_peek_false!(CssAtomSet::ATOMS, TextEmphasisSkipStyleValue, "foo");
 		assert_parse_error!(CssAtomSet::ATOMS, TextEmphasisSkipStyleValue, "punctuation bar narrow");
+		assert_parse_error!(CssAtomSet::ATOMS, TextEmphasisPositionStyleValue, "over right left");
+		assert_parse_error!(CssAtomSet::ATOMS, TextEmphasisPositionStyleValue, "over under");
 	}
 }

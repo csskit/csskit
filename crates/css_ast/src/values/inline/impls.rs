@@ -48,4 +48,16 @@ mod tests {
 		assert_parse_error!(CssAtomSet::ATOMS, InitialLetterAlignStyleValue, "hanging border-box");
 		assert_parse_error!(CssAtomSet::ATOMS, InitialLetterAlignStyleValue, "border-box border-box");
 	}
+
+	#[test]
+	fn test_initial_letter() {
+		use css_parse::assert_parse_error;
+		assert_parse!(CssAtomSet::ATOMS, InitialLetterStyleValue, "normal");
+		assert_parse!(CssAtomSet::ATOMS, InitialLetterStyleValue, "3");
+		assert_parse!(CssAtomSet::ATOMS, InitialLetterStyleValue, "3 2");
+		assert_parse!(CssAtomSet::ATOMS, InitialLetterStyleValue, "3 drop");
+		assert_parse!(CssAtomSet::ATOMS, InitialLetterStyleValue, "raise 3");
+		assert_parse_error!(CssAtomSet::ATOMS, InitialLetterStyleValue, "3 drop raise");
+		assert_parse_error!(CssAtomSet::ATOMS, InitialLetterStyleValue, "3 2 drop");
+	}
 }
