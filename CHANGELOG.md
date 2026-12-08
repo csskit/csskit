@@ -1,4 +1,35 @@
-## [0.0.43] - 2026-11-28
+## [0.0.44] - 2026-12-08
+
+### Other Changes
+- Build: Update backtrace to 0.3.77 (#1777) ([#1777](https://github.com/csskit/csskit/pull/1777))
+- Chore(deps): update dependencies (patch) (#1795) ([#1795](https://github.com/csskit/csskit/pull/1795))
+
+
+### Css_ast
+- csskit_spec_generator/css_feature_data: Fix popularity and compact feature data (#1778) ([#1778](https://github.com/csskit/csskit/pull/1778))
+- Regenerate css_ast/src/values from csswg drafts (#1779) ([#1779](https://github.com/csskit/csskit/pull/1779))
+- css_ast: Calculate specificity of :host()/:host-context()/::slotted() selectors (#1785) ([#1785](https://github.com/csskit/csskit/pull/1785))
+- css_ast: Ensure physical positions containing a length-percentage are invalid (#1786) ([#1786](https://github.com/csskit/csskit/pull/1786))
+- css_ast: Add at-rule metadata on ImportRule (#1787) ([#1787](https://github.com/csskit/csskit/pull/1787))
+- css_ast: Fix position-area parsing (#1788) ([#1788](https://github.com/csskit/csskit/pull/1788))
+- css_ast: Visit angles inside rotate and skew transform functions (#1790) ([#1790](https://github.com/csskit/csskit/pull/1790))
+- css_ast: Record substitutions in Unknown style values (#1789) ([#1789](https://github.com/csskit/csskit/pull/1789))
+- css_ast: Visit children of font src functions (#1791) ([#1791](https://github.com/csskit/csskit/pull/1791))
+- css_ast: Mark duplicate !important declarations inert, drop InvalidInModernBrowsers (#1792) ([#1792](https://github.com/csskit/csskit/pull/1792))
+
+
+### Css_lexer
+- css_lexer: Parse short decimals without str::parse (#1775) ([#1775](https://github.com/csskit/csskit/pull/1775))
+
+
+### Csskit
+- Update dependencies (patch) (#1780) ([#1780](https://github.com/csskit/csskit/pull/1780))
+
+
+### Csskit_napi
+- chore(deps): update dependency @napi-rs/cli to v3.11.1 (#1798) ([#1798](https://github.com/csskit/csskit/pull/1798))
+
+## [0.0.43] - 2026-11-29
 
 ### Other Changes
 - Fuzz: Seed corpus from real-world CSS and persist it between nightly runs (#1758) ([#1758](https://github.com/csskit/csskit/pull/1758))
@@ -21,12 +52,18 @@
 - css_lexer: Token Debug output (#1754) ([#1754](https://github.com/csskit/csskit/pull/1754))
 - css_lexer: Write verbatim-escaped idents as one slice (#1760) ([#1760](https://github.com/csskit/csskit/pull/1760))
 - csskit_transform: Lex reparsed text at a base offset (#1766) ([#1766](https://github.com/csskit/csskit/pull/1766))
+- css_lexer: Take compact number digits from source (#1773) ([#1773](https://github.com/csskit/csskit/pull/1773))
 
 
 ### Css_parse
 - css_parse: Add BlockContents for parsing a block's contents without braces (#1751) ([#1751](https://github.com/csskit/csskit/pull/1751))
 - css_parse: Return buffered cursors from Parser::next without the trivia loop (#1756) ([#1756](https://github.com/csskit/csskit/pull/1756))
 - css_parse: Reuse the block checkpoint when parsing declarations (#1765) ([#1765](https://github.com/csskit/csskit/pull/1765))
+
+
+### Csskit
+- Release v0.0.43 (#1753) ([#1753](https://github.com/csskit/csskit/pull/1753))
+- csskit_napi/csskit_wasm: Ensure minify doesn't throw (#1774) ([#1774](https://github.com/csskit/csskit/pull/1774))
 
 
 ### Csskit_arena
