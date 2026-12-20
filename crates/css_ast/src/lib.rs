@@ -1,5 +1,7 @@
 mod constraints;
 mod css_atom_set;
+#[cfg(test)]
+mod derive_test;
 mod diagnostics;
 mod encoding_label;
 mod functions;

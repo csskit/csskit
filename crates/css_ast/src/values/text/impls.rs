@@ -102,6 +102,7 @@ mod tests {
 		assert_parse!(CssAtomSet::ATOMS, WordSpaceTransformStyleValue, "ideographic-space");
 		assert_parse!(CssAtomSet::ATOMS, WordSpaceTransformStyleValue, "space auto-phrase");
 		assert_parse!(CssAtomSet::ATOMS, WordSpaceTransformStyleValue, "ideographic-space auto-phrase");
+		assert_parse!(CssAtomSet::ATOMS, WordSpaceTransformStyleValue, "auto-phrase space");
 		assert_peek_false!(CssAtomSet::ATOMS, WordSpaceTransformStyleValue, "");
 		assert_peek_false!(CssAtomSet::ATOMS, WordSpaceTransformStyleValue, "auto");
 	}
