@@ -38,7 +38,7 @@
 		"cssnano": "10.1.1",
 		"esbuild": "0.28.2",
 		"esbuild-plugin-wasm": "1.1.0",
-		"glob": "15.0.3",
+		"glob": "15.0.9",
 		"html-minifier": "5.5.3",
 		"open-props": "1.7.23",
 		"postcss-import": "17.0.1",
