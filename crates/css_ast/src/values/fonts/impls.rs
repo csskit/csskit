@@ -29,6 +29,9 @@ mod tests {
 		assert_parse!(CssAtomSet::ATOMS, FontSynthesisStyleValue, "position");
 		assert_parse!(CssAtomSet::ATOMS, FontSynthesisStyleValue, "weight style");
 		assert_parse!(CssAtomSet::ATOMS, FontSynthesisStyleValue, "weight style small-caps position");
+		assert_parse!(CssAtomSet::ATOMS, FontSynthesisStyleValue, "oblique-only");
+		assert_parse!(CssAtomSet::ATOMS, FontSynthesisStyleValue, "weight oblique-only small-caps");
+		assert_parse_error!(CssAtomSet::ATOMS, FontSynthesisStyleValue, "style oblique-only");
 		assert_peek_false!(CssAtomSet::ATOMS, FontSynthesisStyleValue, "");
 		assert_peek_false!(CssAtomSet::ATOMS, FontSynthesisStyleValue, "auto");
 	}
