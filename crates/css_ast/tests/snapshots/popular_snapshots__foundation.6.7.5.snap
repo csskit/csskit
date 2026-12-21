@@ -242862,11 +242862,11 @@ StyleSheet(
                 len: 1,
               )),
               value: AnimationTimingFunctionStyleValue([
-                (Literal(Linear(Ident(Cursor(
+                (r#Some(Literal(Linear(Ident(Cursor(
                   kind: "Ident",
                   offset: SourceOffset(197413),
                   len: 6,
-                )))), None),
+                ))))), None),
               ]),
               important: Some(BangImportant(
                 bang: Bang(Delim(Cursor(
@@ -242969,11 +242969,11 @@ StyleSheet(
                 len: 1,
               )),
               value: AnimationTimingFunctionStyleValue([
-                (Literal(Ease(Ident(Cursor(
+                (r#Some(Literal(Ease(Ident(Cursor(
                   kind: "Ident",
                   offset: SourceOffset(197534),
                   len: 4,
-                )))), None),
+                ))))), None),
               ]),
               important: Some(BangImportant(
                 bang: Bang(Delim(Cursor(
@@ -243076,11 +243076,11 @@ StyleSheet(
                 len: 1,
               )),
               value: AnimationTimingFunctionStyleValue([
-                (Literal(EaseIn(Ident(Cursor(
+                (r#Some(Literal(EaseIn(Ident(Cursor(
                   kind: "Ident",
                   offset: SourceOffset(197659),
                   len: 7,
-                )))), None),
+                ))))), None),
               ]),
               important: Some(BangImportant(
                 bang: Bang(Delim(Cursor(
@@ -243183,11 +243183,11 @@ StyleSheet(
                 len: 1,
               )),
               value: AnimationTimingFunctionStyleValue([
-                (Literal(EaseOut(Ident(Cursor(
+                (r#Some(Literal(EaseOut(Ident(Cursor(
                   kind: "Ident",
                   offset: SourceOffset(197789),
                   len: 8,
-                )))), None),
+                ))))), None),
               ]),
               important: Some(BangImportant(
                 bang: Bang(Delim(Cursor(
@@ -243290,11 +243290,11 @@ StyleSheet(
                 len: 1,
               )),
               value: AnimationTimingFunctionStyleValue([
-                (Literal(EaseInOut(Ident(Cursor(
+                (r#Some(Literal(EaseInOut(Ident(Cursor(
                   kind: "Ident",
                   offset: SourceOffset(197926),
                   len: 11,
-                )))), None),
+                ))))), None),
               ]),
               important: Some(BangImportant(
                 bang: Bang(Delim(Cursor(
@@ -243441,7 +243441,7 @@ StyleSheet(
                 len: 1,
               )),
               value: AnimationTimingFunctionStyleValue([
-                (Literal(CubicBezierFunction(CubicBezierFunction(
+                (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                   name: Function(Cursor(
                     kind: "Function",
                     offset: SourceOffset(198092),
@@ -243489,7 +243489,7 @@ StyleSheet(
                     offset: SourceOffset(198130),
                     len: 1,
                   )),
-                ))), None),
+                )))), None),
               ]),
               important: Some(BangImportant(
                 bang: Bang(Delim(Cursor(
@@ -243636,7 +243636,7 @@ StyleSheet(
                 len: 1,
               )),
               value: AnimationTimingFunctionStyleValue([
-                (Literal(CubicBezierFunction(CubicBezierFunction(
+                (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                   name: Function(Cursor(
                     kind: "Function",
                     offset: SourceOffset(198288),
@@ -243684,7 +243684,7 @@ StyleSheet(
                     offset: SourceOffset(198327),
                     len: 1,
                   )),
-                ))), None),
+                )))), None),
               ]),
               important: Some(BangImportant(
                 bang: Bang(Delim(Cursor(
@@ -243831,7 +243831,7 @@ StyleSheet(
                 len: 1,
               )),
               value: AnimationTimingFunctionStyleValue([
-                (Literal(CubicBezierFunction(CubicBezierFunction(
+                (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                   name: Function(Cursor(
                     kind: "Function",
                     offset: SourceOffset(198487),
@@ -243879,7 +243879,7 @@ StyleSheet(
                     offset: SourceOffset(198525),
                     len: 1,
                   )),
-                ))), None),
+                )))), None),
               ]),
               important: Some(BangImportant(
                 bang: Bang(Delim(Cursor(

@@ -111,8 +111,6 @@ run = [
 
 [tasks.generate-node-classes]
 description = "Generate the csskit npm package's node classes from css_ast's NodeId"
-sources = ["crates/css_ast/src/**/*.rs", "crates/csskit_napi/src/**/*.rs"]
-outputs = ["packages/csskit/nodes.js", "packages/csskit/nodes.d.ts"]
 run = [
 	"cargo run -p csskit_napi --bin generate_node_classes -- packages/csskit",
 ]

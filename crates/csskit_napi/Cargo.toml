@@ -23,7 +23,7 @@ path = "src/bin/generate_node_classes.rs"
 bench = false
 
 [dependencies]
-css_ast = { workspace = true }
+css_ast = { workspace = true, features = ["visitable"] }
 css_lexer = { workspace = true }
 css_parse = { workspace = true }
 visit_flow = { workspace = true }

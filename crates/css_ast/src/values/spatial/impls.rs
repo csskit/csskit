@@ -7,10 +7,13 @@ mod tests {
 	#[test]
 	fn test_writes() {
 		assert_parse!(CssAtomSet::ATOMS, EnvironmentStyleValue, "--sky");
-		assert_parse!(CssAtomSet::ATOMS, EnvironmentStyleValue, "none 0.5 90deg,--sky 2");
-		assert_parse!(CssAtomSet::ATOMS, EnvironmentMapStyleValue, "none,--sky");
+		assert_parse!(CssAtomSet::ATOMS, EnvironmentStyleValue, "none");
+		assert_parse!(CssAtomSet::ATOMS, EnvironmentStyleValue, "--sky 0.5 90deg,--moon 2");
+		assert_parse!(CssAtomSet::ATOMS, EnvironmentMapStyleValue, "none");
+		assert_parse!(CssAtomSet::ATOMS, EnvironmentMapStyleValue, "--sky,--moon");
 		assert_parse!(CssAtomSet::ATOMS, EnvironmentIntensityStyleValue, "1,0.5");
 		assert_parse!(CssAtomSet::ATOMS, EnvironmentRotateStyleValue, "90deg");
+		assert_parse!(CssAtomSet::ATOMS, EnvironmentRotateStyleValue, "90deg x,45deg 1 0 0");
 		assert_parse!(CssAtomSet::ATOMS, FrontLimitStyleValue, "max");
 		assert_parse!(CssAtomSet::ATOMS, FrontLimitStyleValue, "10px");
 		assert_parse!(CssAtomSet::ATOMS, InsetFrontStyleValue, "auto");
@@ -27,6 +30,7 @@ mod tests {
 	fn test_errors() {
 		assert_parse_error!(CssAtomSet::ATOMS, EnvironmentIntensityStyleValue, "-1");
 		assert_parse_error!(CssAtomSet::ATOMS, EnvironmentMapStyleValue, "none --sky");
+		assert_parse_error!(CssAtomSet::ATOMS, EnvironmentMapStyleValue, "none,--sky");
 		assert_parse_error!(CssAtomSet::ATOMS, FrontLimitStyleValue, "-1px");
 		assert_parse_error!(CssAtomSet::ATOMS, ZAlignItemsStyleValue, "safe");
 	}

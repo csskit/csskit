@@ -507308,11 +507308,11 @@ StyleSheet(
                 len: 1,
               )),
               value: AnimationTimingFunctionStyleValue([
-                (Literal(EaseIn(Ident(Cursor(
+                (r#Some(Literal(EaseIn(Ident(Cursor(
                   kind: "Ident",
                   offset: SourceOffset(537413),
                   len: 7,
-                )))), None),
+                ))))), None),
               ]),
               important: None,
               semicolon: None,
@@ -521906,11 +521906,11 @@ StyleSheet(
                 len: 1,
               )),
               value: AnimationTimingFunctionStyleValue([
-                (Literal(EaseInOut(Ident(Cursor(
+                (r#Some(Literal(EaseInOut(Ident(Cursor(
                   kind: "Ident",
                   offset: SourceOffset(548444),
                   len: 11,
-                )))), None),
+                ))))), None),
               ]),
               important: None,
               semicolon: None,
@@ -522217,11 +522217,11 @@ StyleSheet(
                 len: 1,
               )),
               value: AnimationTimingFunctionStyleValue([
-                (Literal(EaseOut(Ident(Cursor(
+                (r#Some(Literal(EaseOut(Ident(Cursor(
                   kind: "Ident",
                   offset: SourceOffset(548664),
                   len: 8,
-                )))), None),
+                ))))), None),
               ]),
               important: None,
               semicolon: None,
@@ -522551,11 +522551,11 @@ StyleSheet(
                 len: 1,
               )),
               value: AnimationTimingFunctionStyleValue([
-                (Literal(EaseOut(Ident(Cursor(
+                (r#Some(Literal(EaseOut(Ident(Cursor(
                   kind: "Ident",
                   offset: SourceOffset(548890),
                   len: 8,
-                )))), None),
+                ))))), None),
               ]),
               important: None,
               semicolon: Some(Semicolon(Cursor(
@@ -522895,11 +522895,11 @@ StyleSheet(
                 len: 1,
               )),
               value: AnimationTimingFunctionStyleValue([
-                (Literal(EaseIn(Ident(Cursor(
+                (r#Some(Literal(EaseIn(Ident(Cursor(
                   kind: "Ident",
                   offset: SourceOffset(549137),
                   len: 7,
-                )))), None),
+                ))))), None),
               ]),
               important: None,
               semicolon: None,
@@ -523235,11 +523235,11 @@ StyleSheet(
                 len: 1,
               )),
               value: AnimationTimingFunctionStyleValue([
-                (Literal(Ease(Ident(Cursor(
+                (r#Some(Literal(Ease(Ident(Cursor(
                   kind: "Ident",
                   offset: SourceOffset(549369),
                   len: 4,
-                )))), None),
+                ))))), None),
               ]),
               important: None,
               semicolon: Some(Semicolon(Cursor(
@@ -523462,11 +523462,11 @@ StyleSheet(
                 len: 1,
               )),
               value: AnimationTimingFunctionStyleValue([
-                (Literal(EaseInOut(Ident(Cursor(
+                (r#Some(Literal(EaseInOut(Ident(Cursor(
                   kind: "Ident",
                   offset: SourceOffset(549544),
                   len: 11,
-                )))), None),
+                ))))), None),
               ]),
               important: None,
               semicolon: Some(Semicolon(Cursor(
@@ -523664,7 +523664,7 @@ StyleSheet(
                 len: 1,
               )),
               value: AnimationTimingFunctionStyleValue([
-                (Literal(CubicBezierFunction(CubicBezierFunction(
+                (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                   name: Function(Cursor(
                     kind: "Function",
                     offset: SourceOffset(549698),
@@ -523712,7 +523712,7 @@ StyleSheet(
                     offset: SourceOffset(549728),
                     len: 1,
                   )),
-                ))), None),
+                )))), None),
               ]),
               important: None,
               semicolon: None,
@@ -524000,11 +524000,11 @@ StyleSheet(
                 len: 1,
               )),
               value: AnimationTimingFunctionStyleValue([
-                (Literal(Linear(Ident(Cursor(
+                (r#Some(Literal(Linear(Ident(Cursor(
                   kind: "Ident",
                   offset: SourceOffset(549900),
                   len: 6,
-                )))), None),
+                ))))), None),
               ]),
               important: None,
               semicolon: Some(Semicolon(Cursor(

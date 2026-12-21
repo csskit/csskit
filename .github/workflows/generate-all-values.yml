@@ -35,6 +35,10 @@ jobs:
       - name: Generate all values
         run: mise run generate-all-values
 
+      - name: Generate node classes
+        run: mise run generate-node-classes
+        continue-on-error: true
+
       - name: Cargo fmt
         run: cargo fmt
 
@@ -42,7 +46,7 @@ jobs:
         run: |
           git update-ref -d refs/heads/generate-all-values || true
           git switch -c generate-all-values
-          git add crates/css_ast/src/values/ crates/css_feature_data/src/data.rs .csswg-drafts-sha
+          git add crates/css_ast/src/values/ crates/css_feature_data/src/data.rs .csswg-drafts-sha packages/csskit/nodes.js packages/csskit/nodes.d.ts
 
       - name: Create PR
         uses: ./.github/actions/create-pr

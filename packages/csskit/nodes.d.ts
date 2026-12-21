@@ -27,6 +27,7 @@ export declare class AnimationDelayStartStyleValue extends Node { static readonl
 export declare class AnimationDelayStyleValue extends Node { static readonly tag: 'animation-delay-style-value'; }
 export declare class AnimationDirectionStyleValue extends Node { static readonly tag: 'animation-direction-style-value'; }
 export declare class AnimationDurationStyleValue extends Node { static readonly tag: 'animation-duration-style-value'; }
+export declare class AnimationEasingStyleValue extends Node { static readonly tag: 'animation-easing-style-value'; }
 export declare class AnimationFillModeStyleValue extends Node { static readonly tag: 'animation-fill-mode-style-value'; }
 export declare class AnimationIterationCountStyleValue extends Node { static readonly tag: 'animation-iteration-count-style-value'; }
 export declare class AnimationNameStyleValue extends Node { static readonly tag: 'animation-name-style-value'; }
@@ -378,6 +379,7 @@ export declare class DirectionStyleValue extends Node { static readonly tag: 'di
 export declare class DiscretionaryLigValues extends Node { static readonly tag: 'discretionary-lig-values'; }
 export declare class DisplayModeMediaFeature extends Node { static readonly tag: 'display-mode-media-feature'; }
 export declare class DisplayStyleValue extends Node { static readonly tag: 'display-style-value'; }
+export declare class DisplayVisibilityStyleValue extends Node { static readonly tag: 'display-visibility-style-value'; }
 export declare class DocumentMatcher extends Node { static readonly tag: 'document-matcher'; }
 export declare class DocumentRule extends Node { static readonly tag: 'document-rule'; }
 export declare class DominantBaselineStyleValue extends Node { static readonly tag: 'dominant-baseline-style-value'; }

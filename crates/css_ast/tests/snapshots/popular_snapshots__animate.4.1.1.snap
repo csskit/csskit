@@ -4251,7 +4251,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(4064),
@@ -4299,7 +4299,7 @@ StyleSheet(
                         offset: SourceOffset(4098),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -4528,7 +4528,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(4313),
@@ -4576,7 +4576,7 @@ StyleSheet(
                         offset: SourceOffset(4350),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -4830,7 +4830,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(4590),
@@ -4878,7 +4878,7 @@ StyleSheet(
                         offset: SourceOffset(4627),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -5651,7 +5651,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(5302),
@@ -5699,7 +5699,7 @@ StyleSheet(
                         offset: SourceOffset(5336),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -5928,7 +5928,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(5551),
@@ -5976,7 +5976,7 @@ StyleSheet(
                         offset: SourceOffset(5588),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -6230,7 +6230,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(5828),
@@ -6278,7 +6278,7 @@ StyleSheet(
                         offset: SourceOffset(5865),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -8372,11 +8372,11 @@ StyleSheet(
                 len: 1,
               )),
               value: AnimationTimingFunctionStyleValue([
-                (Literal(EaseInOut(Ident(Cursor(
+                (r#Some(Literal(EaseInOut(Ident(Cursor(
                   kind: "Ident",
                   offset: SourceOffset(7667),
                   len: 11,
-                )))), None),
+                ))))), None),
               ]),
               important: None,
               semicolon: Some(Semicolon(Cursor(
@@ -14036,11 +14036,11 @@ StyleSheet(
                 len: 1,
               )),
               value: AnimationTimingFunctionStyleValue([
-                (Literal(EaseInOut(Ident(Cursor(
+                (r#Some(Literal(EaseInOut(Ident(Cursor(
                   kind: "Ident",
                   offset: SourceOffset(12266),
                   len: 11,
-                )))), None),
+                ))))), None),
               ]),
               important: None,
               semicolon: Some(Semicolon(Cursor(
@@ -24285,11 +24285,11 @@ StyleSheet(
                 len: 1,
               )),
               value: AnimationTimingFunctionStyleValue([
-                (Literal(EaseInOut(Ident(Cursor(
+                (r#Some(Literal(EaseInOut(Ident(Cursor(
                   kind: "Ident",
                   offset: SourceOffset(20423),
                   len: 11,
-                )))), None),
+                ))))), None),
               ]),
               important: None,
               semicolon: Some(Semicolon(Cursor(
@@ -32459,7 +32459,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(27396),
@@ -32507,7 +32507,7 @@ StyleSheet(
                         offset: SourceOffset(27430),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -33541,7 +33541,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(28251),
@@ -33589,7 +33589,7 @@ StyleSheet(
                         offset: SourceOffset(28285),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -34939,7 +34939,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(29412),
@@ -34987,7 +34987,7 @@ StyleSheet(
                         offset: SourceOffset(29446),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -35995,7 +35995,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(30257),
@@ -36043,7 +36043,7 @@ StyleSheet(
                         offset: SourceOffset(30291),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -37136,7 +37136,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(31209),
@@ -37184,7 +37184,7 @@ StyleSheet(
                         offset: SourceOffset(31243),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -38192,7 +38192,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(32050),
@@ -38240,7 +38240,7 @@ StyleSheet(
                         offset: SourceOffset(32084),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -39333,7 +39333,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(32999),
@@ -39381,7 +39381,7 @@ StyleSheet(
                         offset: SourceOffset(33033),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -40389,7 +40389,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(33843),
@@ -40437,7 +40437,7 @@ StyleSheet(
                         offset: SourceOffset(33877),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -41530,7 +41530,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(34794),
@@ -41578,7 +41578,7 @@ StyleSheet(
                         offset: SourceOffset(34828),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -42586,7 +42586,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(35639),
@@ -42634,7 +42634,7 @@ StyleSheet(
                         offset: SourceOffset(35673),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -66364,11 +66364,11 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(EaseOut(Ident(Cursor(
+                    (r#Some(Literal(EaseOut(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(55649),
                       len: 8,
-                    )))), None),
+                    ))))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -66726,11 +66726,11 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(EaseOut(Ident(Cursor(
+                    (r#Some(Literal(EaseOut(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(55980),
                       len: 8,
-                    )))), None),
+                    ))))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -67088,11 +67088,11 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(EaseIn(Ident(Cursor(
+                    (r#Some(Literal(EaseIn(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(56310),
                       len: 7,
-                    )))), None),
+                    ))))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -67450,11 +67450,11 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(EaseIn(Ident(Cursor(
+                    (r#Some(Literal(EaseIn(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(56643),
                       len: 7,
-                    )))), None),
+                    ))))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -67812,11 +67812,11 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(EaseIn(Ident(Cursor(
+                    (r#Some(Literal(EaseIn(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(56957),
                       len: 7,
-                    )))), None),
+                    ))))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -68200,11 +68200,11 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(EaseOut(Ident(Cursor(
+                    (r#Some(Literal(EaseOut(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(57299),
                       len: 8,
-                    )))), None),
+                    ))))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -68562,11 +68562,11 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(EaseOut(Ident(Cursor(
+                    (r#Some(Literal(EaseOut(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(57630),
                       len: 8,
-                    )))), None),
+                    ))))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -68924,11 +68924,11 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(EaseIn(Ident(Cursor(
+                    (r#Some(Literal(EaseIn(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(57960),
                       len: 7,
-                    )))), None),
+                    ))))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -69286,11 +69286,11 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(EaseIn(Ident(Cursor(
+                    (r#Some(Literal(EaseIn(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(58293),
                       len: 7,
-                    )))), None),
+                    ))))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -69648,11 +69648,11 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(EaseIn(Ident(Cursor(
+                    (r#Some(Literal(EaseIn(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(58607),
                       len: 7,
-                    )))), None),
+                    ))))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -70047,11 +70047,11 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(EaseIn(Ident(Cursor(
+                    (r#Some(Literal(EaseIn(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(59032),
                       len: 7,
-                    )))), None),
+                    ))))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -70300,11 +70300,11 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(EaseIn(Ident(Cursor(
+                    (r#Some(Literal(EaseIn(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(59279),
                       len: 7,
-                    )))), None),
+                    ))))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -71037,11 +71037,11 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(EaseIn(Ident(Cursor(
+                    (r#Some(Literal(EaseIn(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(59919),
                       len: 7,
-                    )))), None),
+                    ))))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -71290,11 +71290,11 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(EaseIn(Ident(Cursor(
+                    (r#Some(Literal(EaseIn(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(60166),
                       len: 7,
-                    )))), None),
+                    ))))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -72180,11 +72180,11 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(EaseIn(Ident(Cursor(
+                    (r#Some(Literal(EaseIn(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(60992),
                       len: 7,
-                    )))), None),
+                    ))))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -72433,11 +72433,11 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(EaseIn(Ident(Cursor(
+                    (r#Some(Literal(EaseIn(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(61239),
                       len: 7,
-                    )))), None),
+                    ))))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -73170,11 +73170,11 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(EaseIn(Ident(Cursor(
+                    (r#Some(Literal(EaseIn(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(61879),
                       len: 7,
-                    )))), None),
+                    ))))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -73423,11 +73423,11 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(EaseIn(Ident(Cursor(
+                    (r#Some(Literal(EaseIn(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(62126),
                       len: 7,
-                    )))), None),
+                    ))))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -78229,11 +78229,11 @@ StyleSheet(
                 len: 1,
               )),
               value: AnimationTimingFunctionStyleValue([
-                (Literal(EaseOut(Ident(Cursor(
+                (r#Some(Literal(EaseOut(Ident(Cursor(
                   kind: "Ident",
                   offset: SourceOffset(66338),
                   len: 8,
-                )))), None),
+                ))))), None),
               ]),
               important: None,
               semicolon: Some(Semicolon(Cursor(
@@ -79488,11 +79488,11 @@ StyleSheet(
                 len: 1,
               )),
               value: AnimationTimingFunctionStyleValue([
-                (Literal(EaseOut(Ident(Cursor(
+                (r#Some(Literal(EaseOut(Ident(Cursor(
                   kind: "Ident",
                   offset: SourceOffset(67433),
                   len: 8,
-                )))), None),
+                ))))), None),
               ]),
               important: None,
               semicolon: Some(Semicolon(Cursor(
@@ -80143,11 +80143,11 @@ StyleSheet(
                 len: 1,
               )),
               value: AnimationTimingFunctionStyleValue([
-                (Literal(EaseIn(Ident(Cursor(
+                (r#Some(Literal(EaseIn(Ident(Cursor(
                   kind: "Ident",
                   offset: SourceOffset(68053),
                   len: 7,
-                )))), None),
+                ))))), None),
               ]),
               important: None,
               semicolon: Some(Semicolon(Cursor(
@@ -80798,11 +80798,11 @@ StyleSheet(
                 len: 1,
               )),
               value: AnimationTimingFunctionStyleValue([
-                (Literal(EaseIn(Ident(Cursor(
+                (r#Some(Literal(EaseIn(Ident(Cursor(
                   kind: "Ident",
                   offset: SourceOffset(68675),
                   len: 7,
-                )))), None),
+                ))))), None),
               ]),
               important: None,
               semicolon: Some(Semicolon(Cursor(
@@ -88165,11 +88165,11 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(EaseInOut(Ident(Cursor(
+                    (r#Some(Literal(EaseInOut(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(75135),
                       len: 11,
-                    )))), None),
+                    ))))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -88370,11 +88370,11 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(EaseInOut(Ident(Cursor(
+                    (r#Some(Literal(EaseInOut(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(75341),
                       len: 11,
-                    )))), None),
+                    ))))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -88575,11 +88575,11 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(EaseInOut(Ident(Cursor(
+                    (r#Some(Literal(EaseInOut(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(75547),
                       len: 11,
-                    )))), None),
+                    ))))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -88851,11 +88851,11 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(EaseInOut(Ident(Cursor(
+                    (r#Some(Literal(EaseInOut(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(75809),
                       len: 11,
-                    )))), None),
+                    ))))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -89056,11 +89056,11 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(EaseInOut(Ident(Cursor(
+                    (r#Some(Literal(EaseInOut(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(76015),
                       len: 11,
-                    )))), None),
+                    ))))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -89261,11 +89261,11 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(EaseInOut(Ident(Cursor(
+                    (r#Some(Literal(EaseInOut(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(76221),
                       len: 11,
-                    )))), None),
+                    ))))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -93495,7 +93495,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(79924),
@@ -93543,7 +93543,7 @@ StyleSheet(
                         offset: SourceOffset(79961),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -93852,7 +93852,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(80246),
@@ -93900,7 +93900,7 @@ StyleSheet(
                         offset: SourceOffset(80280),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -94235,7 +94235,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(80588),
@@ -94283,7 +94283,7 @@ StyleSheet(
                         offset: SourceOffset(80625),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -94592,7 +94592,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(80910),
@@ -94640,7 +94640,7 @@ StyleSheet(
                         offset: SourceOffset(80944),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -95060,7 +95060,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(81353),
@@ -95108,7 +95108,7 @@ StyleSheet(
                         offset: SourceOffset(81390),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -95417,7 +95417,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(81675),
@@ -95465,7 +95465,7 @@ StyleSheet(
                         offset: SourceOffset(81709),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -95800,7 +95800,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(82017),
@@ -95848,7 +95848,7 @@ StyleSheet(
                         offset: SourceOffset(82054),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -96157,7 +96157,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(82339),
@@ -96205,7 +96205,7 @@ StyleSheet(
                         offset: SourceOffset(82373),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -96625,7 +96625,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(82781),
@@ -96673,7 +96673,7 @@ StyleSheet(
                         offset: SourceOffset(82818),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -96982,7 +96982,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(83105),
@@ -97030,7 +97030,7 @@ StyleSheet(
                         offset: SourceOffset(83139),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -97365,7 +97365,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(83446),
@@ -97413,7 +97413,7 @@ StyleSheet(
                         offset: SourceOffset(83483),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -97722,7 +97722,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(83770),
@@ -97770,7 +97770,7 @@ StyleSheet(
                         offset: SourceOffset(83804),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -98190,7 +98190,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(84212),
@@ -98238,7 +98238,7 @@ StyleSheet(
                         offset: SourceOffset(84249),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -98547,7 +98547,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(84536),
@@ -98595,7 +98595,7 @@ StyleSheet(
                         offset: SourceOffset(84570),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -98930,7 +98930,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(84874),
@@ -98978,7 +98978,7 @@ StyleSheet(
                         offset: SourceOffset(84911),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -99287,7 +99287,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(85198),
@@ -99335,7 +99335,7 @@ StyleSheet(
                         offset: SourceOffset(85232),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -100386,7 +100386,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(86145),
@@ -100434,7 +100434,7 @@ StyleSheet(
                         offset: SourceOffset(86182),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -100743,7 +100743,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(86458),
@@ -100791,7 +100791,7 @@ StyleSheet(
                         offset: SourceOffset(86492),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -101126,7 +101126,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(86808),
@@ -101174,7 +101174,7 @@ StyleSheet(
                         offset: SourceOffset(86845),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -101483,7 +101483,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(87121),
@@ -101531,7 +101531,7 @@ StyleSheet(
                         offset: SourceOffset(87155),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -104011,7 +104011,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(89392),
@@ -104059,7 +104059,7 @@ StyleSheet(
                         offset: SourceOffset(89429),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -104368,7 +104368,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(89707),
@@ -104416,7 +104416,7 @@ StyleSheet(
                         offset: SourceOffset(89741),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -104751,7 +104751,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(90053),
@@ -104799,7 +104799,7 @@ StyleSheet(
                         offset: SourceOffset(90090),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
@@ -105108,7 +105108,7 @@ StyleSheet(
                     len: 1,
                   )),
                   value: AnimationTimingFunctionStyleValue([
-                    (Literal(CubicBezierFunction(CubicBezierFunction(
+                    (r#Some(Literal(CubicBezierFunction(CubicBezierFunction(
                       name: Function(Cursor(
                         kind: "Function",
                         offset: SourceOffset(90368),
@@ -105156,7 +105156,7 @@ StyleSheet(
                         offset: SourceOffset(90402),
                         len: 1,
                       )),
-                    ))), None),
+                    )))), None),
                   ]),
                   important: None,
                   semicolon: Some(Semicolon(Cursor(
