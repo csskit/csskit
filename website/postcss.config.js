@@ -23,8 +23,6 @@ export default {
         },
       },
     }),
-    cssnano({
-      preset: "default",
-    }),
+    cssnano(),
   ],
 };
