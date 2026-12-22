@@ -51,19 +51,13 @@ impl<'a> Peek<'a> for ImageFunctionParams<'a> {
 		ImageTags::PEEK_KINDSET.combine(UrlOrString::PEEK_KINDSET).combine(Color::PEEK_KINDSET);
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		ImageTags::peek(p, c) || UrlOrString::peek(p, c) || Color::peek(p, c)
 	}
 }
 
 impl<'a> Parse<'a> for ImageFunctionParams<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let tags = p.parse_if_peek::<ImageTags>()?;
 		let src = p.parse_if_peek::<UrlOrString>()?;
 		// Omitting the `<image-src>` also omits the comma, in which case the `<color>` is required.

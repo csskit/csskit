@@ -57,10 +57,7 @@ where
 	V: DeclarationValue<'a, M>,
 	M: NodeMetadata,
 {
-	fn parse<Iter>(p: &mut Parser<'a, Iter>) -> Result<Self>
-	where
-		Iter: Iterator<Item = crate::Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> Result<Self> {
 		let nested = p.is(State::Nested);
 		let open_curly = p.parse::<T!['{']>()?;
 		let mut declarations = Vec::new_in(p.alloc());

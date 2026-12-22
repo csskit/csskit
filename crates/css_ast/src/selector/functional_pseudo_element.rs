@@ -33,19 +33,13 @@ impl<'a> Peek<'a> for FunctionalPseudoElement<'a> {
 	const PEEK_KINDSET: KindSet = KindSet::new(&[Kind::Colon]);
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, _: css_lexer::Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, _: css_lexer::Cursor) -> bool {
 		p.peek::<T![::]>() && p.peek_n(3) == Kind::Function
 	}
 }
 
 impl<'a> Parse<'a> for FunctionalPseudoElement<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		match p.to_atom::<CssAtomSet>(p.peek_n(3)) {
 			CssAtomSet::Highlight => p.parse::<HighlightPseudoElement>().map(Self::Highlight),
 			CssAtomSet::Part => p.parse::<PartPseudoElement>().map(Self::Part),

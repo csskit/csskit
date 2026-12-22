@@ -86,10 +86,7 @@ pub struct LinearFunctionParams<'a>(
 );
 
 impl<'a> Parse<'a> for LinearFunctionParams<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let mut num = p.parse_if_peek::<NumericValue<T![Number]>>()?;
 		let percent = p.parse_if_peek::<CalcableValue<Percentage>>()?;
 		let percent2 = p.parse_if_peek::<CalcableValue<Percentage>>()?;

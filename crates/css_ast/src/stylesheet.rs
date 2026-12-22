@@ -45,10 +45,7 @@ impl<'a> Peek<'a> for StyleSheet<'a> {
 // alternate implementations such as SCSS.
 // AtRules vs QualifiedRules are differentiated by two different functions.
 impl<'a> Parse<'a> for StyleSheet<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let (rules, meta) = Self::parse_stylesheet(p)?;
 		Ok(Self { rules, meta })
 	}
@@ -164,10 +161,7 @@ impl<'a> RuleVariants<'a> for Rule<'a> {
 	type DeclarationValue = StyleValue<'a>;
 	type Metadata = CssMetadata;
 
-	fn parse_at_rule<I>(p: &mut Parser<'a, I>, c: Cursor) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_at_rule(p: &mut Parser<'a>, c: Cursor) -> ParserResult<Self> {
 		let checkpoint = p.checkpoint();
 		macro_rules! parse_rule {
 			( $(
@@ -204,24 +198,15 @@ impl<'a> RuleVariants<'a> for Rule<'a> {
 		Ok(Self::UnknownAt(unknown))
 	}
 
-	fn parse_unknown_at_rule<I>(p: &mut Parser<'a, I>, _name: Cursor) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_unknown_at_rule(p: &mut Parser<'a>, _name: Cursor) -> ParserResult<Self> {
 		p.parse::<Box<UnknownAtRule>>().map(Self::UnknownAt)
 	}
 
-	fn parse_qualified_rule<I>(p: &mut Parser<'a, I>, _name: Cursor) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_qualified_rule(p: &mut Parser<'a>, _name: Cursor) -> ParserResult<Self> {
 		p.parse::<Box<StyleRule>>().map(Self::Style)
 	}
 
-	fn parse_unknown_qualified_rule<I>(p: &mut Parser<'a, I>, _name: Cursor) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_unknown_qualified_rule(p: &mut Parser<'a>, _name: Cursor) -> ParserResult<Self> {
 		p.parse::<Box<UnknownQualifiedRule>>().map(Self::Unknown)
 	}
 
@@ -235,10 +220,7 @@ impl<'a> Peek<'a> for Rule<'a> {
 }
 
 impl<'a> Parse<'a> for Rule<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		Self::parse_rule_variants(p)
 	}
 }

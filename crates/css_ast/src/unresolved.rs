@@ -33,10 +33,7 @@ pub struct Unresolved<'a> {
 	pub start: SourceOffset,
 }
 
-pub(crate) fn substitutions_in<'a, I>(p: &Parser<'a, I>, values: &ComponentValues<'a>) -> SubstitutionKinds
-where
-	I: Iterator<Item = Cursor> + Clone,
-{
+pub(crate) fn substitutions_in<'a>(p: &Parser<'a>, values: &ComponentValues<'a>) -> SubstitutionKinds {
 	values.values.iter().fold(SubstitutionKinds::none(), |kinds, value| match value {
 		ComponentValue::Function(function) => {
 			let cursor: Cursor = function.name.into();
@@ -49,10 +46,7 @@ where
 }
 
 impl<'a> ParseInfallible<'a> for Unresolved<'a> {
-	fn parse_infallible<I>(p: &mut Parser<'a, I>) -> Self
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_infallible(p: &mut Parser<'a>) -> Self {
 		let start = p.peek_n(1).offset();
 		let tokens = p.parse_infallible::<ComponentValues>();
 		let substitutions = substitutions_in(p, &tokens);

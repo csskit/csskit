@@ -17,10 +17,7 @@ impl<'a> Peek<'a> for ComponentValues<'a> {
 
 impl<'a> ParseInfallible<'a> for ComponentValues<'a> {
 	// https://drafts.csswg.org/css-syntax-3/#consume-list-of-components
-	fn parse_infallible<Iter>(p: &mut Parser<'a, Iter>) -> Self
-	where
-		Iter: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_infallible(p: &mut Parser<'a>) -> Self {
 		let state = p.state;
 		let nested = state.contains(State::NestedComponentValues);
 		p.state = state | State::NestedComponentValues;
@@ -129,31 +126,19 @@ impl<'a, M: NodeMetadata> NodeWithMetadata<M> for ComponentValues<'a> {
 }
 
 impl<'a> DeclarationValue<'a, ()> for ComponentValues<'a> {
-	fn parse_custom_declaration_value<Iter>(p: &mut Parser<'a, Iter>, _name: Cursor) -> Result<Self>
-	where
-		Iter: Iterator<Item = crate::Cursor> + Clone,
-	{
+	fn parse_custom_declaration_value(p: &mut Parser<'a>, _name: Cursor) -> Result<Self> {
 		Self::parse(p)
 	}
 
-	fn is_computed_declaration_value<Iter>(p: &Parser<'a, Iter>, c: Cursor) -> bool
-	where
-		Iter: Iterator<Item = crate::Cursor> + Clone,
-	{
+	fn is_computed_declaration_value(p: &Parser<'a>, c: Cursor) -> bool {
 		<Self as Peek>::peek(p, c)
 	}
 
-	fn parse_computed_declaration_value<Iter>(p: &mut Parser<'a, Iter>, _name: Cursor) -> Result<Self>
-	where
-		Iter: Iterator<Item = crate::Cursor> + Clone,
-	{
+	fn parse_computed_declaration_value(p: &mut Parser<'a>, _name: Cursor) -> Result<Self> {
 		Self::parse(p)
 	}
 
-	fn parse_unknown_declaration_value<Iter>(p: &mut Parser<'a, Iter>, _name: Cursor) -> Result<Self>
-	where
-		Iter: Iterator<Item = crate::Cursor> + Clone,
-	{
+	fn parse_unknown_declaration_value(p: &mut Parser<'a>, _name: Cursor) -> Result<Self> {
 		Self::parse(p)
 	}
 }

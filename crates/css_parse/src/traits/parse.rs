@@ -18,14 +18,9 @@ use super::prelude::*;
 /// If a Node can construct itself from a single [Cursor][crate::Cursor] it should implement
 /// [Peek][crate::Peek] and [Parse], where [Parse::parse()] calls [Parser::next()] and constructs from the cursor.
 pub trait Parse<'a>: Sized {
-	fn parse<I>(p: &mut Parser<'a, I>) -> Result<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone;
+	fn parse(p: &mut Parser<'a>) -> Result<Self>;
 
-	fn try_parse<I>(p: &mut Parser<'a, I>) -> Result<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn try_parse(p: &mut Parser<'a>) -> Result<Self> {
 		let checkpoint = p.checkpoint();
 		Self::parse(p)
 			.and_then(|value| match p.diagnostic_since(&checkpoint) {
@@ -41,16 +36,11 @@ pub trait Parse<'a>: Sized {
 /// Implementors keep the tokens they could not parse (for example in a `Bad` variant) and record the failure with
 /// [Parser::diagnose()]. Every [ParseInfallible] node is also [Parse], so it can be used anywhere a fallible node can.
 pub trait ParseInfallible<'a>: Sized {
-	fn parse_infallible<I>(p: &mut Parser<'a, I>) -> Self
-	where
-		I: Iterator<Item = Cursor> + Clone;
+	fn parse_infallible(p: &mut Parser<'a>) -> Self;
 }
 
 impl<'a, T: ParseInfallible<'a>> Parse<'a> for T {
-	fn parse<I>(p: &mut Parser<'a, I>) -> Result<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> Result<Self> {
 		Ok(T::parse_infallible(p))
 	}
 }
@@ -59,10 +49,7 @@ impl<'a, T> Parse<'a> for Option<T>
 where
 	T: Peek<'a> + Parse<'a>,
 {
-	fn parse<Iter>(p: &mut Parser<'a, Iter>) -> Result<Self>
-	where
-		Iter: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> Result<Self> {
 		p.parse_if_peek::<T>()
 	}
 }
@@ -71,10 +58,7 @@ impl<'a, T> Parse<'a> for Vec<'a, T>
 where
 	T: Peek<'a> + Parse<'a>,
 {
-	fn parse<Iter>(p: &mut Parser<'a, Iter>) -> Result<Self>
-	where
-		Iter: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> Result<Self> {
 		let mut vec = Vec::new_in(p.alloc());
 		while let Some(item) = p.parse_if_peek::<T>()? {
 			vec.push(item);
@@ -91,10 +75,7 @@ macro_rules! impl_tuple {
         {
             #[allow(non_snake_case)]
             #[allow(unused)]
-            fn parse<Iter>(p: &mut Parser<'a, Iter>) -> Result<Self>
-            where
-                Iter: Iterator<Item = Cursor> + Clone,
-            {
+            fn parse(p: &mut Parser<'a>) -> Result<Self> {
                 $(let $T = p.parse::<$T>()?;)*
                 Ok(($($T),*))
             }

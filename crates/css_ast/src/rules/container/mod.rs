@@ -58,10 +58,7 @@ impl<'a> Peek<'a> for ContainerCondition<'a> {
 }
 
 impl<'a> Parse<'a> for ContainerCondition<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let mut name = None;
 		let c = p.peek_n(1);
 		if c == Kind::Ident {
@@ -94,41 +91,26 @@ impl<'a> Peek<'a> for ContainerQuery<'a> {
 	const PEEK_KINDSET: KindSet = ContainerFeature::PEEK_KINDSET.combine(<T![Ident]>::PEEK_KINDSET);
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		<ContainerFeature>::peek(p, c) || (<T![Ident]>::peek(p, c) && p.to_atom::<CssAtomSet>(c) == CssAtomSet::Not)
 	}
 }
 
 impl<'a> Parse<'a> for ContainerQuery<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		Self::parse_condition(p)
 	}
 }
 
 impl<'a> FeatureConditionList<'a> for ContainerQuery<'a> {
 	type FeatureCondition = ContainerFeature<'a>;
-	fn keyword_is_not<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn keyword_is_not(p: &Parser<'a>, c: Cursor) -> bool {
 		p.equals_atom(c, &CssAtomSet::Not)
 	}
-	fn keyword_is_and<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn keyword_is_and(p: &Parser<'a>, c: Cursor) -> bool {
 		p.equals_atom(c, &CssAtomSet::And)
 	}
-	fn keyword_is_or<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn keyword_is_or(p: &Parser<'a>, c: Cursor) -> bool {
 		p.equals_atom(c, &CssAtomSet::Or)
 	}
 	fn build_is(feature: ContainerFeature<'a>) -> Self {
@@ -174,10 +156,7 @@ impl<'a> Peek<'a> for ContainerFeature<'a> {
 	const PEEK_KINDSET: KindSet = KindSet::new(&[Kind::LeftParen, Kind::Function]);
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		let c2 = p.peek_n(2);
 		(c == Kind::LeftParen && (c2 == Kind::Ident || <crate::QueryValue<'a, crate::Length>>::peek(p, c2)))
 			|| (c == Kind::Function
@@ -186,10 +165,7 @@ impl<'a> Peek<'a> for ContainerFeature<'a> {
 }
 
 impl<'a> Parse<'a> for ContainerFeature<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		if p.peek::<T![Function]>() {
 			let function = p.parse::<T![Function]>()?;
 			return match p.to_atom::<CssAtomSet>(function.into()) {

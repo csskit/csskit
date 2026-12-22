@@ -20,10 +20,7 @@ pub struct DisplayListitem {
 }
 
 impl<'a> Parse<'a> for DisplayListitem {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		// Spec grammar: `<display-outside>? && [ flow | flow-root ]? && list-item`.
 		// For parsing convenience we accept these components in any order (as if using
 		// `||`), then explicitly require `list-item` so the result matches the spec.

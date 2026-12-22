@@ -80,10 +80,7 @@ impl<'a> Peek<'a> for CustomElementTag {
 	const PEEK_KINDSET: KindSet = KindSet::new(&[Kind::Ident]);
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		let str = p.to_source_cursor(c).parse(p.alloc());
 		if Self::is_invalid(p.to_atom(c)) {
 			return false;
@@ -125,10 +122,7 @@ impl<'a> Peek<'a> for CustomElementTag {
 }
 
 impl<'a> Parse<'a> for CustomElementTag {
-	fn parse<I>(p: &mut Parser<'a, I>) -> Result<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> Result<Self> {
 		if p.peek::<Self>() {
 			p.parse::<T![Ident]>().map(Self)
 		} else {

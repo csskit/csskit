@@ -60,10 +60,7 @@ pub enum FontFeatureValuesRuleStyleValue<'a> {
 }
 
 impl<'a> DeclarationValue<'a, CssMetadata> for FontFeatureValuesRuleStyleValue<'a> {
-	fn valid_declaration_name<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn valid_declaration_name(p: &Parser<'a>, c: Cursor) -> bool {
 		matches!(p.to_atom::<CssAtomSet>(c), CssAtomSet::FontDisplay)
 	}
 
@@ -75,10 +72,7 @@ impl<'a> DeclarationValue<'a, CssMetadata> for FontFeatureValuesRuleStyleValue<'
 		matches!(self, Self::Unknown(_))
 	}
 
-	fn parse_declaration_value<I>(p: &mut Parser<'a, I>, c: Cursor) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_declaration_value(p: &mut Parser<'a>, c: Cursor) -> ParserResult<Self> {
 		Ok(match p.to_atom::<CssAtomSet>(c) {
 			CssAtomSet::FontDisplay => Self::FontDisplay(p.parse::<FontDisplayValue>()?),
 			_ => Self::Unknown(p.parse::<ComponentValues<'a>>()?),
@@ -157,10 +151,7 @@ impl<'a> RuleVariants<'a> for FontFeatureValueTypeRule<'a> {
 	type DeclarationValue = FontFeatureValuesRuleStyleValue<'a>;
 	type Metadata = CssMetadata;
 
-	fn parse_at_rule<I>(p: &mut Parser<'a, I>, name: Cursor) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_at_rule(p: &mut Parser<'a>, name: Cursor) -> ParserResult<Self> {
 		let at_keyword = p.parse::<T![AtKeyword]>()?;
 		Ok(match p.to_atom::<CssAtomSet>(name) {
 			CssAtomSet::Stylistic => Self::Stylistic(at_keyword, p.parse::<FontFeatureValueBlock<'a>>()?),
@@ -176,10 +167,7 @@ impl<'a> RuleVariants<'a> for FontFeatureValueTypeRule<'a> {
 		})
 	}
 
-	fn parse_unknown_at_rule<I>(p: &mut Parser<'a, I>, _: Cursor) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_unknown_at_rule(p: &mut Parser<'a>, _: Cursor) -> ParserResult<Self> {
 		p.parse::<UnknownAtRule>().map(Self::UnknownAt)
 	}
 
@@ -193,10 +181,7 @@ impl<'a> RuleVariants<'a> for FontFeatureValueTypeRule<'a> {
 }
 
 impl<'a> Parse<'a> for FontFeatureValueTypeRule<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		Self::parse_rule_variants(p)
 	}
 }
@@ -297,17 +282,11 @@ macro_rules! font_feature_value {
 				matches!(self, Self::Unknown(_))
 			}
 
-			fn parse_specified_declaration_value<I>(p: &mut Parser<'a, I>, _: Cursor) -> ParserResult<Self>
-			where
-				I: Iterator<Item = Cursor> + Clone,
-			{
+			fn parse_specified_declaration_value(p: &mut Parser<'a>, _: Cursor) -> ParserResult<Self> {
 				Ok(Self::Index(p.parse::<$index<'a>>()?))
 			}
 
-			fn parse_unknown_declaration_value<I>(p: &mut Parser<'a, I>, _: Cursor) -> ParserResult<Self>
-			where
-				I: Iterator<Item = Cursor> + Clone,
-			{
+			fn parse_unknown_declaration_value(p: &mut Parser<'a>, _: Cursor) -> ParserResult<Self> {
 				Ok(Self::Unknown(p.parse::<ComponentValues<'a>>()?))
 			}
 		}

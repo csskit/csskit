@@ -31,10 +31,7 @@ use crate::KindSet;
 pub trait Peek<'a>: Sized {
 	const PEEK_KINDSET: KindSet = KindSet::ANY;
 
-	fn peek<I>(_: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(_: &Parser<'a>, c: Cursor) -> bool {
 		c == Self::PEEK_KINDSET
 	}
 }
@@ -43,10 +40,7 @@ impl<'a, T: Peek<'a>> Peek<'a> for Option<T> {
 	const PEEK_KINDSET: KindSet = T::PEEK_KINDSET;
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		T::peek(p, c)
 	}
 }
@@ -55,10 +49,7 @@ impl<'a, T: Peek<'a>, A: Allocator> Peek<'a> for Vec<'a, T, A> {
 	const PEEK_KINDSET: KindSet = T::PEEK_KINDSET;
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		T::peek(p, c)
 	}
 }
@@ -71,10 +62,7 @@ macro_rules! impl_tuple {
         {
             const PEEK_KINDSET: KindSet = A::PEEK_KINDSET;
 
-            fn peek<Iter>(p: &Parser<'a, Iter>, c: Cursor) -> bool
-            where
-                Iter: Iterator<Item = Cursor> + Clone,
-            {
+            fn peek(p: &Parser<'a>, c: Cursor) -> bool {
                 A::peek(p, c)
             }
         }

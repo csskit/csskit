@@ -23,10 +23,7 @@ use crate::{BadDeclaration, Box, Kind, KindSet, NodeMetadata, NodeWithMetadata, 
 pub trait StyleSheet<'a, M: NodeMetadata>: Sized + Parse<'a> {
 	type Rule: Parse<'a> + NodeWithMetadata<M> + RuleVariants<'a>;
 
-	fn parse_stylesheet<I>(p: &mut Parser<'a, I>) -> Result<(Vec<'a, Self::Rule>, M)>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_stylesheet(p: &mut Parser<'a>) -> Result<(Vec<'a, Self::Rule>, M)> {
 		let mut rules: Vec<'a, Self::Rule> = Vec::new_in(p.alloc());
 		let mut meta: M = Default::default();
 		loop {

@@ -14,10 +14,7 @@ use csskit_proc_macro::node;
 pub struct NonNegative<T>(pub T);
 
 impl<'a, T: Parse<'a> + ToNumberValue> Parse<'a> for NonNegative<T> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> Result<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> Result<Self> {
 		let cursor = p.peek_n(1);
 		let value = p.parse::<T>()?;
 		if let Some(num) = value.to_number_value()
@@ -53,10 +50,7 @@ impl<T> NonNegative<T> {
 pub struct Positive<T>(pub T);
 
 impl<'a, T: Parse<'a> + ToNumberValue> Parse<'a> for Positive<T> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> Result<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> Result<Self> {
 		let cursor = p.peek_n(1);
 		let value = p.parse::<T>()?;
 
@@ -93,10 +87,7 @@ impl<T> Positive<T> {
 pub struct NonZero<T>(pub T);
 
 impl<'a, T: Parse<'a> + ToNumberValue> Parse<'a> for NonZero<T> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> Result<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> Result<Self> {
 		let cursor = p.peek_n(1);
 		let value = p.parse::<T>()?;
 
@@ -135,10 +126,7 @@ pub struct Ranged<T, const MIN: i32, const MAX: i32>(pub T);
 impl<'a, T: Peek<'a>, const MIN: i32, const MAX: i32> Peek<'a> for Ranged<T, MIN, MAX> {
 	const PEEK_KINDSET: KindSet = T::PEEK_KINDSET;
 
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		if !T::peek(p, c) {
 			return false;
 		}
@@ -153,10 +141,7 @@ impl<'a, T: Peek<'a>, const MIN: i32, const MAX: i32> Peek<'a> for Ranged<T, MIN
 }
 
 impl<'a, T: Parse<'a> + ToNormalisedValue, const MIN: i32, const MAX: i32> Parse<'a> for Ranged<T, MIN, MAX> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> Result<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> Result<Self> {
 		let cursor = p.peek_n(1);
 		let value = p.parse::<T>()?;
 
@@ -201,10 +186,7 @@ pub struct Exact<T, const VALUE: i32>(pub T);
 impl<'a, T: Peek<'a>, const VALUE: i32> Peek<'a> for Exact<T, VALUE> {
 	const PEEK_KINDSET: KindSet = T::PEEK_KINDSET;
 
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		if !T::peek(p, c) {
 			return false;
 		}
@@ -218,10 +200,7 @@ impl<'a, T: Peek<'a>, const VALUE: i32> Peek<'a> for Exact<T, VALUE> {
 }
 
 impl<'a, T: Parse<'a> + ToNumberValue, const VALUE: i32> Parse<'a> for Exact<T, VALUE> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> Result<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> Result<Self> {
 		let cursor = p.peek_n(1);
 		let value = p.parse::<T>()?;
 
@@ -270,10 +249,7 @@ impl<'a, T, Item> Parse<'a> for NonEmpty<T>
 where
 	T: Peek<'a> + Parse<'a> + std::ops::Deref<Target = [Item]>,
 {
-	fn parse<I>(p: &mut Parser<'a, I>) -> Result<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> Result<Self> {
 		let cursor = p.peek_n(1);
 		let value = p.parse::<T>()?;
 		if value.is_empty() {

@@ -31,10 +31,7 @@ impl<'a, M: NodeMetadata> NodeWithMetadata<M> for SimpleBlock<'a> {
 
 // https://drafts.csswg.org/css-syntax-3/#consume-a-simple-block
 impl<'a> Parse<'a> for SimpleBlock<'a> {
-	fn parse<Iter>(p: &mut Parser<'a, Iter>) -> Result<Self>
-	where
-		Iter: Iterator<Item = crate::Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> Result<Self> {
 		let open = p.parse::<T![PairWiseStart]>()?;
 		let stop = p.set_stop(KindSet::new(&[open.end()]));
 		let mut values = p.parse_infallible::<ComponentValues>();

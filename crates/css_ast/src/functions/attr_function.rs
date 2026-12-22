@@ -47,10 +47,7 @@ impl<'a> Peek<'a> for AttrName {
 }
 
 impl<'a> Parse<'a> for AttrName {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let a = p.parse_if_peek::<T![Ident]>()?;
 		let b = p.parse_if_peek::<T![|]>()?;
 

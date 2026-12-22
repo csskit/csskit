@@ -47,10 +47,7 @@ where
 	R: Parse<'a> + NodeWithMetadata<M> + crate::RuleVariants<'a, DeclarationValue = D, Metadata = M>,
 	M: NodeMetadata,
 {
-	fn parse<Iter>(p: &mut Parser<'a, Iter>) -> Result<Self>
-	where
-		Iter: Iterator<Item = crate::Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> Result<Self> {
 		let c = p.peek_n(1);
 		// Let rule be a new qualified rule with its prelude, declarations, and child rules all initially set to empty lists.
 
@@ -165,10 +162,7 @@ mod tests {
 	}
 
 	impl<'a> DeclarationValue<'a, ()> for Decl {
-		fn parse_specified_declaration_value<Iter>(p: &mut Parser<'a, Iter>, _: Cursor) -> Result<Self>
-		where
-			Iter: Iterator<Item = crate::Cursor> + Clone,
-		{
+		fn parse_specified_declaration_value(p: &mut Parser<'a>, _: Cursor) -> Result<Self> {
 			p.parse::<T![Ident]>().map(Self)
 		}
 	}
@@ -195,10 +189,7 @@ mod tests {
 	struct Rule(T![Ident]);
 
 	impl<'a> Parse<'a> for Rule {
-		fn parse<I>(p: &mut Parser<'a, I>) -> Result<Self>
-		where
-			I: Iterator<Item = Cursor> + Clone,
-		{
+		fn parse(p: &mut Parser<'a>) -> Result<Self> {
 			Ok(Self(p.parse::<T![Ident]>()?))
 		}
 	}

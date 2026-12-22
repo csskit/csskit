@@ -190,19 +190,13 @@ pub enum RelativeChannelValue<'a, K> {
 }
 
 impl<'a, K: Peek<'a> + Parse<'a>> Peek<'a> for RelativeChannelValue<'a, K> {
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		K::peek(p, c) || NoneOr::<NumericValue<NumberOrPercentage>>::peek(p, c)
 	}
 }
 
 impl<'a, K: Parse<'a> + Peek<'a>> Parse<'a> for RelativeChannelValue<'a, K> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		// Try keyword first (channel keywords are single idents like r, g, b)
 		if let Some(kw) = p.parse_if_peek::<K>()? {
 			Ok(Self::Keyword(kw))
@@ -225,19 +219,13 @@ pub enum RelativeHueValue<'a, K> {
 }
 
 impl<'a, K: Peek<'a> + Parse<'a>> Peek<'a> for RelativeHueValue<'a, K> {
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		K::peek(p, c) || NoneOr::<NumericValue<AngleOrNumber>>::peek(p, c)
 	}
 }
 
 impl<'a, K: Parse<'a> + Peek<'a>> Parse<'a> for RelativeHueValue<'a, K> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		if let Some(kw) = p.parse_if_peek::<K>()? {
 			Ok(Self::Keyword(kw))
 		} else {
@@ -392,10 +380,7 @@ pub struct RgbRelativeFunction<'a> {
 }
 
 impl<'a> Peek<'a> for RgbRelativeFunction<'a> {
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		<T![Function]>::peek(p, c)
 			&& p.equals_atom(c, &CssAtomSet::Rgb)
 			&& p.equals_atom(p.peek_n(2), &CssAtomSet::From)
@@ -422,10 +407,7 @@ pub struct RgbaRelativeFunction<'a> {
 }
 
 impl<'a> Peek<'a> for RgbaRelativeFunction<'a> {
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		<T![Function]>::peek(p, c)
 			&& p.equals_atom(c, &CssAtomSet::Rgba)
 			&& p.equals_atom(p.peek_n(2), &CssAtomSet::From)
@@ -452,10 +434,7 @@ pub struct HslRelativeFunction<'a> {
 }
 
 impl<'a> Peek<'a> for HslRelativeFunction<'a> {
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		<T![Function]>::peek(p, c)
 			&& p.equals_atom(c, &CssAtomSet::Hsl)
 			&& p.equals_atom(p.peek_n(2), &CssAtomSet::From)
@@ -482,10 +461,7 @@ pub struct HslaRelativeFunction<'a> {
 }
 
 impl<'a> Peek<'a> for HslaRelativeFunction<'a> {
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		<T![Function]>::peek(p, c)
 			&& p.equals_atom(c, &CssAtomSet::Hsla)
 			&& p.equals_atom(p.peek_n(2), &CssAtomSet::From)
@@ -512,10 +488,7 @@ pub struct HwbRelativeFunction<'a> {
 }
 
 impl<'a> Peek<'a> for HwbRelativeFunction<'a> {
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		<T![Function]>::peek(p, c)
 			&& p.equals_atom(c, &CssAtomSet::Hwb)
 			&& p.equals_atom(p.peek_n(2), &CssAtomSet::From)
@@ -542,10 +515,7 @@ pub struct LabRelativeFunction<'a> {
 }
 
 impl<'a> Peek<'a> for LabRelativeFunction<'a> {
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		<T![Function]>::peek(p, c)
 			&& p.equals_atom(c, &CssAtomSet::Lab)
 			&& p.equals_atom(p.peek_n(2), &CssAtomSet::From)
@@ -572,10 +542,7 @@ pub struct LchRelativeFunction<'a> {
 }
 
 impl<'a> Peek<'a> for LchRelativeFunction<'a> {
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		<T![Function]>::peek(p, c)
 			&& p.equals_atom(c, &CssAtomSet::Lch)
 			&& p.equals_atom(p.peek_n(2), &CssAtomSet::From)
@@ -602,10 +569,7 @@ pub struct OklabRelativeFunction<'a> {
 }
 
 impl<'a> Peek<'a> for OklabRelativeFunction<'a> {
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		<T![Function]>::peek(p, c)
 			&& p.equals_atom(c, &CssAtomSet::Oklab)
 			&& p.equals_atom(p.peek_n(2), &CssAtomSet::From)
@@ -632,10 +596,7 @@ pub struct OklchRelativeFunction<'a> {
 }
 
 impl<'a> Peek<'a> for OklchRelativeFunction<'a> {
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		<T![Function]>::peek(p, c)
 			&& p.equals_atom(c, &CssAtomSet::Oklch)
 			&& p.equals_atom(p.peek_n(2), &CssAtomSet::From)
@@ -662,10 +623,7 @@ pub struct ColorRelativeFunction<'a> {
 }
 
 impl<'a> Peek<'a> for ColorRelativeFunction<'a> {
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		<T![Function]>::peek(p, c)
 			&& p.equals_atom(c, &CssAtomSet::Color)
 			&& p.equals_atom(p.peek_n(2), &CssAtomSet::From)

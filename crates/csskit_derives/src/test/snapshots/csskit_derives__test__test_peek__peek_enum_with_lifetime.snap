@@ -8,10 +8,7 @@ impl<'a> ::css_parse::Peek<'a> for CssValue<'a> {
         &[::css_lexer::Kind::Ident, ::css_lexer::Kind::String],
     );
     #[inline]
-    fn peek<I>(p: &::css_parse::Parser<'a, I>, c: ::css_parse::Cursor) -> bool
-    where
-        I: ::std::iter::Iterator<Item = ::css_parse::Cursor> + ::std::clone::Clone,
-    {
+    fn peek(p: &::css_parse::Parser<'a>, c: ::css_parse::Cursor) -> bool {
         use ::css_parse::Peek;
         c == Self::PEEK_KINDSET || <Length>::peek(p, c)
     }

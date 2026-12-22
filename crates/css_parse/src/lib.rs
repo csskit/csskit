@@ -52,10 +52,7 @@
 //!   dimension: T![Dimension],
 //! }
 //! impl<'a> Parse<'a> for MyProperty {
-//!   fn parse<I>(p: &mut Parser<'a, I>) -> Result<Self>
-//!   where
-//!     I: Iterator<Item = Cursor> + Clone,
-//!   {
+//!   fn parse(p: &mut Parser<'a>) -> Result<Self> {
 //!     let ident = p.parse::<T![Ident]>()?;
 //!     let colon = p.parse::<T![Colon]>()?;
 //!     let dimension = p.parse::<T![Dimension]>()?;
@@ -137,10 +134,7 @@
 //!   const PEEK_KINDSET: KindSet = KindSet::new(&[Kind::Dimension, Kind::Ident]);
 //! }
 //! impl<'a> Parse<'a> for LengthOrAuto {
-//!   fn parse<I>(p: &mut Parser<'a, I>) -> Result<Self>
-//!   where
-//!     I: Iterator<Item = Cursor> + Clone,
-//!   {
+//!   fn parse(p: &mut Parser<'a>) -> Result<Self> {
 //!     if p.peek::<T![Dimension]>() {
 //!       p.parse::<T![Dimension]>().map(Self::Length)
 //!     } else {
@@ -255,10 +249,7 @@
 //! }
 //!
 //! impl<'a> Parse<'a> for MyProperty {
-//!   fn parse<I>(p: &mut Parser<'a, I>) -> Result<Self>
-//!   where
-//!     I: Iterator<Item = Cursor> + Clone,
-//!   {
+//!   fn parse(p: &mut Parser<'a>) -> Result<Self> {
 //!     let ident = p.parse::<T![Ident]>()?;
 //!     let colon = p.parse::<T![Colon]>()?;
 //!     let dimension = p.parse::<T![Dimension]>()?;
@@ -309,6 +300,7 @@ pub mod syntax;
 pub mod test_helpers;
 /// Various macros that expand to AST nodes that wrap [Tokens][Token].
 pub mod token_macros;
+mod tokens;
 mod traits;
 
 pub type Result<T> = std::result::Result<T, diagnostics::Diagnostic>;
@@ -335,4 +327,5 @@ pub use parser::*;
 pub use parser_checkpoint::*;
 pub use parser_return::*;
 pub use syntax::*;
+pub use tokens::*;
 pub use traits::*;

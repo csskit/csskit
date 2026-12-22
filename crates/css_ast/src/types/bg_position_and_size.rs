@@ -20,19 +20,13 @@ impl<'a> Peek<'a> for BgPositionAndSize<'a> {
 	const PEEK_KINDSET: KindSet = BgPosition::PEEK_KINDSET;
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		BgPosition::peek(p, c)
 	}
 }
 
 impl<'a> Parse<'a> for BgPositionAndSize<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let position = p.parse::<BgPosition>()?;
 		let size = if p.peek::<T![/]>() {
 			let slash = p.parse::<T![/]>()?;

@@ -705,10 +705,7 @@ pub fn derive(input: DeriveInput) -> Result<TokenStream> {
 	Ok(quote! {
 		#[automatically_derived]
 		impl #impl_generics ::css_parse::Parse<'a> for #ident #type_generics #where_clause {
-			fn parse<I>(p: &mut css_parse::Parser<'a, I>) -> css_parse::Result<Self>
-			where
-				I: ::std::iter::Iterator<Item = ::css_parse::Cursor> + ::std::clone::Clone,
-			{
+			fn parse(p: &mut css_parse::Parser<'a>) -> css_parse::Result<Self> {
 				use css_parse::{Parse, Peek};
 				#pre
 				#body

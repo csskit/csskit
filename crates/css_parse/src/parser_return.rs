@@ -1,5 +1,6 @@
 use crate::{
-	Cursor, CursorInterleaveSink, CursorSink, CursorToSourceCursorSink, Diagnostic, SourceCursorSink, ToCursors, Vec,
+	Cursor, CursorInterleaveSink, CursorSink, CursorToSourceCursorSink, Diagnostic, SourceCursorSink, ToCursors,
+	Tokens, Vec,
 };
 
 #[derive(Debug)]
@@ -9,6 +10,9 @@ where
 {
 	pub output: Option<T>,
 	pub source_text: &'a str,
+	/// The whole table the parser read from: every token of `source_text`, including those in `trivia`, after any
+	/// tokens the table already held.
+	pub tokens: Tokens<'a>,
 	pub errors: Vec<'a, Diagnostic>,
 	output_text: Option<&'a str>,
 	/// Skipped cursors in source order.
@@ -22,11 +26,12 @@ impl<'a, T: ToCursors> ParserReturn<'a, T> {
 	pub(crate) fn new(
 		output: Option<T>,
 		source_text: &'a str,
+		tokens: Tokens<'a>,
 		errors: Vec<'a, Diagnostic>,
 		trivia: Vec<'a, Cursor>,
 		trivia_runs: Vec<'a, (u32, Cursor)>,
 	) -> Self {
-		Self { output, source_text, errors, output_text: None, trivia, trivia_runs, with_trivia: false }
+		Self { output, source_text, tokens, errors, output_text: None, trivia, trivia_runs, with_trivia: false }
 	}
 
 	pub fn with_trivia(mut self) -> Self {
@@ -45,9 +50,12 @@ impl<'a, T: ToCursors> ParserReturn<'a, T> {
 	}
 
 	/// Edits the tree and updates its backing text. The returned text must retain the input text as a prefix.
-	pub fn edit<R>(&mut self, edit: impl FnOnce(&mut T, &'a str) -> (R, Option<&'a str>)) -> Option<R> {
+	pub fn edit<R>(
+		&mut self,
+		edit: impl FnOnce(&mut T, &'a str, &mut Tokens<'a>) -> (R, Option<&'a str>),
+	) -> Option<R> {
 		let text = self.output_text();
-		let (result, appended) = edit(self.output.as_mut()?, text);
+		let (result, appended) = edit(self.output.as_mut()?, text, &mut self.tokens);
 		if let Some(appended) = appended {
 			self.output_text = Some(appended);
 		}

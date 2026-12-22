@@ -14,10 +14,7 @@ pub struct UnknownRuleBlock<'a, D = ComponentValues<'a>, M = ()> {
 }
 
 impl<'a, D, M> Parse<'a> for UnknownRuleBlock<'a, D, M> {
-	fn parse<Iter>(p: &mut Parser<'a, Iter>) -> Result<Self>
-	where
-		Iter: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> Result<Self> {
 		ComponentValues::parse(p).map(|values| Self { values, _phantom: std::marker::PhantomData })
 	}
 }

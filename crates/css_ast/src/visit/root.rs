@@ -1,7 +1,7 @@
 use super::{NodeId, NodeVisitor, Visitable};
 use crate::*;
 use css_lexer::Lexer;
-use css_parse::{Arena, Box, Diagnostic, NodeWithMetadata, Parse, Parser, ToCursors, ToSpan, Vec};
+use css_parse::{Arena, Box, Diagnostic, NodeWithMetadata, Parse, Parser, ToCursors, ToSpan, Tokens, Vec};
 use std::marker::PhantomData;
 use visit_flow::VisitFlow;
 
@@ -22,6 +22,8 @@ impl<T: ToSpan + Visitable + NodeWithMetadata<CssMetadata>> ErasedNode for T {
 pub struct ParsedRoot<'a> {
 	/// The root node, or `None` if the source does not parse as the node kind.
 	pub root: Option<&'a dyn ErasedNode>,
+	/// Every token of the source.
+	pub tokens: Tokens<'a>,
 	pub diagnostics: Vec<'a, Diagnostic>,
 }
 
@@ -35,7 +37,7 @@ where
 		let lexer = Lexer::new(&CssAtomSet::ATOMS, source);
 		let result = Parser::new(arena, source, lexer).parse_entirely::<T>();
 		let root = result.output.map(|value| &*Box::new_in(arena, value).leak() as &'a dyn ErasedNode);
-		Some(ParsedRoot { root, diagnostics: result.errors })
+		Some(ParsedRoot { root, tokens: result.tokens, diagnostics: result.errors })
 	}
 }
 

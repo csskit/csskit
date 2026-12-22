@@ -1,12 +1,9 @@
 use super::{RotateStyleValue, TransformOriginStyleValue};
 use crate::{Angle, CalcableValue, CssAtomSet, KeywordValue, Length, Number, NumericValue, PositionOne, PositionTwo};
-use css_parse::{Cursor, Diagnostic, Parse, Parser, Peek, Result as ParseResult, T};
+use css_parse::{Diagnostic, Parse, Parser, Peek, Result as ParseResult, T};
 
 impl<'a> Parse<'a> for TransformOriginStyleValue<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParseResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParseResult<Self> {
 		let first = p.parse::<PositionOne>()?;
 		if !p.peek::<PositionOne>() {
 			return Ok(Self::PositionOne(crate::Value::Literal(first)));
@@ -21,10 +18,7 @@ impl<'a> Parse<'a> for TransformOriginStyleValue<'a> {
 type Vector<'a> = (NumericValue<'a, Number>, NumericValue<'a, Number>, NumericValue<'a, Number>);
 
 impl<'a> Parse<'a> for RotateStyleValue<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParseResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParseResult<Self> {
 		let c = p.peek_n(1);
 		if <T![Ident]>::peek(p, c) {
 			let variant = match p.to_atom::<CssAtomSet>(c) {

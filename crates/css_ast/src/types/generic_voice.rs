@@ -59,19 +59,13 @@ impl<'a> Peek<'a> for GenericVoice<'a> {
 	const PEEK_KINDSET: KindSet = VoiceAge::PEEK_KINDSET.combine(VoiceGender::PEEK_KINDSET);
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		VoiceAge::peek(p, c) || VoiceGender::peek(p, c)
 	}
 }
 
 impl<'a> Parse<'a> for GenericVoice<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let age = p.parse_if_peek::<VoiceAge>()?;
 		let gender = p.parse::<VoiceGender>()?;
 		let variant = p.parse_if_peek::<NumericValue<T![Number]>>()?;

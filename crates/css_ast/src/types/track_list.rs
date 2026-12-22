@@ -24,10 +24,7 @@ impl<'a> Peek<'a> for TrackList<'a> {
 		LineNames::PEEK_KINDSET.combine(TrackSize::PEEK_KINDSET).combine(TrackRepeat::PEEK_KINDSET);
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		LineNames::peek(p, c) || TrackSize::peek(p, c) || TrackRepeat::peek(p, c)
 	}
 }
@@ -60,10 +57,7 @@ impl<'a> Peek<'a> for AutoTrackList<'a> {
 		.combine(AutoRepeat::PEEK_KINDSET);
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		LineNames::peek(p, c) || FixedSize::peek(p, c) || FixedRepeat::peek(p, c) || AutoRepeat::peek(p, c)
 	}
 }
@@ -89,10 +83,7 @@ impl<'a> Peek<'a> for ExplicitTrackList<'a> {
 	const PEEK_KINDSET: KindSet = LineNames::PEEK_KINDSET.combine(TrackSize::PEEK_KINDSET);
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		LineNames::peek(p, c) || TrackSize::peek(p, c)
 	}
 }

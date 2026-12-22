@@ -54,10 +54,7 @@ impl<'a> Peek<'a> for PositionArea {
 		.combine(PositionAreaSelfPosition::PEEK_KINDSET);
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		PositionAreaPhsyicalVertical::peek(p, c)
 			|| PositionAreaPhsyicalHorizontal::peek(p, c)
 			|| PositionAreaBlock::peek(p, c)
@@ -70,10 +67,7 @@ impl<'a> Peek<'a> for PositionArea {
 }
 
 impl<'a> Parse<'a> for PositionArea {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let shared = |c: Cursor| p.equals_atom(c, &CssAtomSet::Center) || p.equals_atom(c, &CssAtomSet::SpanAll);
 		let first = p.peek_n(1);
 		let leads = !shared(first);
@@ -106,9 +100,8 @@ impl<'a> Parse<'a> for PositionArea {
 	}
 }
 
-fn parse_pair<'a, I, A, B>(p: &mut Parser<'a, I>, leads: bool) -> ParserResult<(A, Option<B>)>
+fn parse_pair<'a, A, B>(p: &mut Parser<'a>, leads: bool) -> ParserResult<(A, Option<B>)>
 where
-	I: Iterator<Item = Cursor> + Clone,
 	A: Parse<'a>,
 	B: Peek<'a> + Parse<'a>,
 {

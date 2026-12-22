@@ -12,10 +12,7 @@ use csskit_proc_macro::node;
 
 /// Whether `cursor` is the name of an arbitrary substitution function.
 #[inline]
-pub(crate) fn is_substitution_function<'a, I>(p: &Parser<'a, I>, cursor: Cursor) -> bool
-where
-	I: Iterator<Item = Cursor> + Clone,
-{
+pub(crate) fn is_substitution_function<'a>(p: &Parser<'a>, cursor: Cursor) -> bool {
 	cursor == Kind::Function && SubstitutionKinds::of_function(cursor, p.to_atom(cursor)).is_some()
 }
 
@@ -27,10 +24,7 @@ where
 macro_rules! impl_value_slot_parse {
 	($ty:ident, $sub:ident, $lit:ty) => {
 		impl<'a, T: ::css_parse::Parse<'a> + ::css_parse::Peek<'a>> ::css_parse::ParseInfallible<'a> for $ty<'a, T> {
-			fn parse_infallible<I>(p: &mut ::css_parse::Parser<'a, I>) -> Self
-			where
-				I: ::std::iter::Iterator<Item = ::css_parse::Cursor> + ::std::clone::Clone,
-			{
+			fn parse_infallible(p: &mut ::css_parse::Parser<'a>) -> Self {
 				let checkpoint = p.checkpoint();
 				let result = if p.peek::<$sub<T>>() {
 					if !p.enter_substitution() {
@@ -379,10 +373,7 @@ macro_rules! impl_value_slot_traits {
 				+ NodeWithMetadata<CssMetadata>
 				+ DeclarationValue<'a, CssMetadata>,
 		{
-			fn is_computed_declaration_value<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-			where
-				I: Iterator<Item = Cursor> + Clone,
-			{
+			fn is_computed_declaration_value(p: &Parser<'a>, c: Cursor) -> bool {
 				<Self as Peek>::peek(p, c)
 			}
 
@@ -407,10 +398,7 @@ macro_rules! impl_value_slot_traits {
 			fn needs_computing(&self) -> bool {
 				self.self_metadata().has_computed()
 			}
-			fn parse_specified_declaration_value<Iter>(p: &mut Parser<'a, Iter>, name: Cursor) -> Result<Self>
-			where
-				Iter: Iterator<Item = Cursor> + Clone,
-			{
+			fn parse_specified_declaration_value(p: &mut Parser<'a>, name: Cursor) -> Result<Self> {
 				let _ = name;
 				p.parse()
 			}
@@ -550,7 +538,7 @@ mod tests {
 		use css_lexer::Lexer;
 		use css_parse::{Arena, Parser};
 
-		let depth = (Parser::<std::vec::IntoIter<css_parse::Cursor>>::MAX_SUBSTITUTION_DEPTH as usize) + 5;
+		let depth = (Parser::MAX_SUBSTITUTION_DEPTH as usize) + 5;
 		let mut input = String::new();
 		for _ in 0..depth {
 			input.push_str("var(--a,");

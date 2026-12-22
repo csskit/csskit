@@ -27,10 +27,7 @@ pub enum CursorImage<'a> {
 }
 
 impl<'a> Parse<'a> for CursorImage<'a> {
-	fn parse<I>(p: &mut css_parse::Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut css_parse::Parser<'a>) -> ParserResult<Self> {
 		if p.peek::<ImageSetFunction>() {
 			let image_set = p.parse::<ImageSetFunction>()?;
 			let mut numbers = None;

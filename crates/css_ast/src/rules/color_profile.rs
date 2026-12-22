@@ -117,10 +117,7 @@ pub enum RenderingIntentValue {
 pub struct ComponentsValue<'a>(pub CommaSeparated<'a, T![Ident], 1>);
 
 impl<'a> DeclarationValue<'a, CssMetadata> for ColorProfileRuleStyleValue<'a> {
-	fn valid_declaration_name<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn valid_declaration_name(p: &Parser<'a>, c: Cursor) -> bool {
 		matches!(p.to_atom::<CssAtomSet>(c), CssAtomSet::Src | CssAtomSet::RenderingIntent | CssAtomSet::Components)
 	}
 
@@ -132,10 +129,7 @@ impl<'a> DeclarationValue<'a, CssMetadata> for ColorProfileRuleStyleValue<'a> {
 		matches!(self, Self::Unknown(_))
 	}
 
-	fn parse_declaration_value<I>(p: &mut Parser<'a, I>, c: Cursor) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_declaration_value(p: &mut Parser<'a>, c: Cursor) -> ParserResult<Self> {
 		Ok(match p.to_atom::<CssAtomSet>(c) {
 			CssAtomSet::Src => Self::Src(p.parse::<ColorProfileSrcValue>()?),
 			CssAtomSet::RenderingIntent => Self::RenderingIntent(p.parse::<RenderingIntentValue>()?),

@@ -35,10 +35,7 @@ pub struct Unknown<'a> {
 }
 
 impl<'a> ParseInfallible<'a> for Unknown<'a> {
-	fn parse_infallible<I>(p: &mut Parser<'a, I>) -> Self
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_infallible(p: &mut Parser<'a>) -> Self {
 		let old_state = p.set_state(State::Nested);
 		let tokens = p.parse_infallible::<ComponentValues>();
 		p.set_state(old_state);
@@ -282,10 +279,7 @@ impl<'a> DeclarationValue<'a, CssMetadata> for StyleValue<'a> {
 		}
 		apply_properties!(property_metadata)
 	}
-	fn valid_declaration_name<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn valid_declaration_name(p: &Parser<'a>, c: Cursor) -> bool {
 		let atom = p.to_atom::<CssAtomSet>(c);
 		c.token().is_dashed_ident()
 			|| crate::property_atoms::CSS_PROPERTY_ATOMS.binary_search(&atom).is_ok()
@@ -328,32 +322,20 @@ impl<'a> DeclarationValue<'a, CssMetadata> for StyleValue<'a> {
 		self.metadata().has_computed()
 	}
 
-	fn parse_custom_declaration_value<I>(p: &mut Parser<'a, I>, _name: Cursor) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_custom_declaration_value(p: &mut Parser<'a>, _name: Cursor) -> ParserResult<Self> {
 		p.parse::<Custom>().map(Self::Custom)
 	}
 
-	fn is_computed_declaration_value<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn is_computed_declaration_value(p: &Parser<'a>, c: Cursor) -> bool {
 		values::is_substitution_function(p, c)
 			|| <T![Function]>::peek(p, c) && crate::is_math_function(p.to_atom::<CssAtomSet>(c))
 	}
 
-	fn parse_computed_declaration_value<I>(p: &mut Parser<'a, I>, _name: Cursor) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_computed_declaration_value(p: &mut Parser<'a>, _name: Cursor) -> ParserResult<Self> {
 		p.parse::<Box<Unresolved>>().map(Self::Unresolved)
 	}
 
-	fn parse_specified_declaration_value<I>(p: &mut Parser<'a, I>, name: Cursor) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_specified_declaration_value(p: &mut Parser<'a>, name: Cursor) -> ParserResult<Self> {
 		let c = p.peek_n(1);
 		if c == Kind::Ident {
 			match p.to_atom::<CssAtomSet>(c) {
@@ -377,10 +359,7 @@ impl<'a> DeclarationValue<'a, CssMetadata> for StyleValue<'a> {
 		apply_properties!(parse_declaration_value)
 	}
 
-	fn parse_unknown_declaration_value<I>(p: &mut Parser<'a, I>, name: Cursor) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_unknown_declaration_value(p: &mut Parser<'a>, name: Cursor) -> ParserResult<Self> {
 		let old_stop = p.set_stop(if Self::valid_declaration_name(p, name) {
 			KindSet::RIGHT_CURLY_SEMICOLON_OR_RIGHT_PAREN
 		} else {

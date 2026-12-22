@@ -136,10 +136,7 @@ impl<'a> CompoundSelectorTrait<'a> for QueryCompoundSelector<'a> {
 }
 
 impl<'a> Parse<'a> for QueryCompoundSelector<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> Result<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> Result<Self> {
 		let mut parts = Vec::new_in(p.alloc());
 		let mut metadata = QuerySelectorMetadata::default();
 
@@ -248,10 +245,7 @@ impl<'a> QuerySelectorComponent<'a> {
 }
 
 impl<'a> Parse<'a> for QuerySelectorComponent<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> Result<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> Result<Self> {
 		Self::parse_selector_component(p)
 	}
 }
@@ -281,10 +275,7 @@ impl<'a> Peek<'a> for NeverMatch {
 }
 
 impl<'a> Parse<'a> for NeverMatch {
-	fn parse<I>(p: &mut Parser<'a, I>) -> Result<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> Result<Self> {
 		Err(Diagnostic::new(p.next(), Diagnostic::unexpected))?
 	}
 }
@@ -636,10 +627,7 @@ pub enum QueryFunctionalPseudoClass<'a> {
 }
 
 impl<'a> Parse<'a> for QueryFunctionalPseudoClass<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> Result<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> Result<Self> {
 		let c = p.peek_n(2);
 		let atom = p.to_atom::<CsskitAtomSet>(c);
 
@@ -751,10 +739,7 @@ pub struct QueryHasPseudo<'a> {
 }
 
 impl<'a> Parse<'a> for QueryHasPseudo<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> Result<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> Result<Self> {
 		// Check for nested :has() which is disallowed by CSS spec
 		if p.is(State::DisallowRelativeSelector) {
 			Err(Diagnostic::new(p.peek_n(2), Diagnostic::nested_has_not_allowed))?;

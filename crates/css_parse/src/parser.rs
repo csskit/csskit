@@ -1,30 +1,21 @@
 use crate::{
-	Arena, Cursor, Diagnostic, Feature, Kind, KindSet, ParserCheckpoint, ParserReturn, Result, SourceOffset, ToCursors,
-	Token, Vec,
+	Arena, Cursor, Diagnostic, Feature, Kind, KindSet, ParserCheckpoint, ParserReturn, Result, SourceOffset, Span,
+	ToCursors, Token, Tokens, Vec,
 	traits::{Parse, ParseInfallible, Peek},
 };
 use atom_set::{AtomSet, DynAtomSet};
 use bitmask_enum::bitmask;
 use css_lexer::SourceCursor;
-use std::mem;
-
-// This is chosen rather arbitrarily, but:
-// - It needs to be a number larger than BUFFER_REFILL_INDEX (the largest `peek_n` distance we currently peek).
-// - It would be nice to keep Parser aligned to 64. It's not moved/copied... ever, so struct size doesn't really matter
-//   but making it, say, 1000, doesn't really improve performance. Always benchmark when changing!
-const BUFFER_LEN: usize = 12;
-// This number is chosen specifically because we peek_n(5) at most. Ensuring the buffer is always full enough that
-// peeks only use the buffer and don't end up cloning the lexer. While cloning the lexer is quite cheap, it's definitely
-// cheaper to simply look into the buffer. If we ever peek more than 5 tokens, we should change this number.
-const BUFFER_REFILL_INDEX: usize = BUFFER_LEN - 5;
+use std::{iter, mem};
 
 #[derive(Debug)]
-pub struct Parser<'a, I: Iterator<Item = Cursor> + Clone> {
+pub struct Parser<'a> {
 	pub(crate) source_text: &'a str,
 
 	base_offset: u32,
 
-	pub(crate) cursor_iter: I,
+	tokens: Tokens<'a>,
+	position: usize,
 
 	#[allow(dead_code)]
 	pub(crate) features: Feature,
@@ -41,9 +32,6 @@ pub struct Parser<'a, I: Iterator<Item = Cursor> + Clone> {
 	skip: KindSet,
 
 	stop: KindSet,
-
-	buffer: [Cursor; BUFFER_LEN],
-	buffer_index: usize,
 
 	/// Nesting depth of substitution functions (`var()`, `env()`, etc.) currently being parsed.
 	/// Guards against stack overflow from deeply-nested fallbacks like `var(--a, var(--a, ...))`.
@@ -66,32 +54,36 @@ pub enum State {
 	WhitespaceAfterColon = 0b0000_1000,
 }
 
-#[inline]
-fn eof_cursor(base_offset: u32, len: usize) -> Cursor {
-	let eof_offset = css_lexer::SourceOffset(base_offset + len as u32);
-	Cursor::new(eof_offset, css_lexer::Token::EOF)
-}
-
-impl<'a, I> Parser<'a, I>
-where
-	I: Iterator<Item = Cursor> + Clone,
-{
+impl<'a> Parser<'a> {
 	/// Create a new parser with an iterator over cursors
-	pub fn new(alloc: &'a Arena, source_text: &'a str, cursor_iter: I) -> Self {
-		Self::new_at(alloc, source_text, SourceOffset(0), cursor_iter)
+	pub fn new(alloc: &'a Arena, source_text: &'a str, cursors: impl Iterator<Item = Cursor>) -> Self {
+		let span = Span::new(SourceOffset(0), SourceOffset(source_text.len() as u32));
+		Self::over_table(alloc, Tokens::new(alloc, span, cursors), source_text)
 	}
 
-	/// Create a new parser over `source_text` whose first byte sits at `base_offset`, so the cursors of
-	/// `cursor_iter` take offsets from `base_offset` rather than from zero.
-	pub fn new_at(alloc: &'a Arena, source_text: &'a str, base_offset: SourceOffset, mut cursor_iter: I) -> Self {
-		let eof_cursor = eof_cursor(base_offset.0, source_text.len());
-		let mut buffer = [eof_cursor; BUFFER_LEN];
-		buffer.fill_with(|| cursor_iter.next().unwrap_or(eof_cursor));
+	/// Parses `source_text` against an existing table: its `cursors` and an EOF are appended after everything in
+	/// `tokens`, and the parser reads only those.
+	///
+	/// The first byte of `source_text` sits at `base_offset`, so `cursors` take offsets from `base_offset` rather than
+	/// from zero.
+	pub fn with_tokens(
+		alloc: &'a Arena,
+		mut tokens: Tokens<'a>,
+		source_text: &'a str,
+		base_offset: SourceOffset,
+		cursors: impl Iterator<Item = Cursor>,
+	) -> Self {
+		let span = Span::new(base_offset, SourceOffset(base_offset.0 + source_text.len() as u32));
+		let position = tokens.add_fragment(span, cursors);
+		Self { base_offset: base_offset.0, position, ..Self::over_table(alloc, tokens, source_text) }
+	}
 
+	fn over_table(alloc: &'a Arena, tokens: Tokens<'a>, source_text: &'a str) -> Self {
 		Self {
 			source_text,
-			base_offset: base_offset.0,
-			cursor_iter,
+			base_offset: 0,
+			tokens,
+			position: 0,
 			features: Feature::none(),
 			errors: Vec::new_in(alloc),
 			trivia: Vec::new_in(alloc),
@@ -99,8 +91,6 @@ where
 			state: State::none(),
 			skip: KindSet::TRIVIA,
 			stop: KindSet::NONE,
-			buffer,
-			buffer_index: 0,
 			substitution_depth: 0,
 			alloc,
 			#[cfg(debug_assertions)]
@@ -113,15 +103,11 @@ where
 		self
 	}
 
-	fn fill_buffer(&mut self, from: usize) {
-		// Shift remaining buffer cursors left to the start of the slice.
-		self.buffer.copy_within(from..BUFFER_LEN, 0);
-		// Re-fill the buffer with new cursors.
-		let eof = eof_cursor(self.base_offset, self.source_text.len());
-		for i in BUFFER_LEN - from..BUFFER_LEN {
-			self.buffer[i] = self.cursor_iter.next().unwrap_or(eof);
-		}
-		self.buffer_index = 0;
+	/// The table the parser reads from. [`Self::parse_entirely`] moves it to its [`ParserReturn`], after which only a
+	/// [`Kind::Eof`] cursor is left here.
+	#[inline]
+	pub fn tokens(&self) -> &Tokens<'a> {
+		&self.tokens
 	}
 
 	#[inline]
@@ -227,10 +213,13 @@ where
 				self.errors.push(Diagnostic::new(start, Diagnostic::expected_end).with_end_cursor(end));
 			}
 		}
+		let end = self.offset();
+		let tokens = mem::replace(&mut self.tokens, Tokens::new(self.alloc, Span::new(end, end), iter::empty()));
+		self.position = 0;
 		let errors = mem::replace(&mut self.errors, Vec::new_in(self.alloc));
 		let trivia = mem::replace(&mut self.trivia, Vec::new_in(self.alloc));
 		let trivia_runs = mem::replace(&mut self.trivia_runs, Vec::new_in(self.alloc));
-		ParserReturn::new(output, self.source_text, errors, trivia, trivia_runs)
+		ParserReturn::new(output, self.source_text, tokens, errors, trivia, trivia_runs)
 	}
 
 	pub fn parse<T: Parse<'a>>(&mut self) -> Result<T> {
@@ -267,7 +256,7 @@ where
 	/// Returns the first diagnostic recorded after `checkpoint`, if any. A parse that recorded a diagnostic recovered
 	/// from an error, so its result is not clean.
 	#[inline]
-	pub fn diagnostic_since(&self, checkpoint: &ParserCheckpoint<I>) -> Option<Diagnostic> {
+	pub fn diagnostic_since(&self, checkpoint: &ParserCheckpoint) -> Option<Diagnostic> {
 		self.errors.get(checkpoint.errors_pos as usize).copied()
 	}
 
@@ -322,27 +311,29 @@ where
 	}
 
 	#[inline]
+	fn current(&self) -> Cursor {
+		self.tokens[self.position]
+	}
+
+	#[inline]
 	pub fn offset(&self) -> SourceOffset {
-		self.buffer[self.buffer_index].offset()
+		self.current().offset()
 	}
 
 	#[inline]
 	pub fn at_end(&self) -> bool {
-		self.buffer[self.buffer_index] == Kind::Eof
+		self.current() == Kind::Eof
 	}
 
-	pub fn rewind(&mut self, checkpoint: ParserCheckpoint<I>) {
-		let ParserCheckpoint { iter, errors_pos, trivia_pos, buffer, buffer_index, skip, stop, state, .. } = checkpoint;
+	pub fn rewind(&mut self, checkpoint: ParserCheckpoint) {
+		let ParserCheckpoint { cursor: _, position, errors_pos, trivia_pos, skip, stop, state } = checkpoint;
 
-		self.cursor_iter = iter;
+		self.position = position as usize;
 
 		self.errors.truncate(errors_pos as usize);
 		self.trivia.truncate(trivia_pos as usize);
 		let retained_runs = self.trivia_runs.partition_point(|(end, _)| *end <= trivia_pos);
 		self.trivia_runs.truncate(retained_runs);
-
-		self.buffer = buffer;
-		self.buffer_index = buffer_index;
 
 		self.skip = skip;
 		self.stop = stop;
@@ -355,14 +346,12 @@ where
 	}
 
 	#[inline]
-	pub fn checkpoint(&self) -> ParserCheckpoint<I> {
+	pub fn checkpoint(&self) -> ParserCheckpoint {
 		ParserCheckpoint {
-			cursor: self.buffer[self.buffer_index],
+			cursor: self.current(),
+			position: self.position as u32,
 			errors_pos: self.errors.len() as u32,
 			trivia_pos: self.trivia.len() as u32,
-			iter: self.cursor_iter.clone(),
-			buffer: self.buffer,
-			buffer_index: self.buffer_index,
 			skip: self.skip,
 			stop: self.stop,
 			state: self.state,
@@ -371,48 +360,15 @@ where
 
 	#[inline]
 	pub fn next_is_stop(&self) -> bool {
-		for c in &self.buffer[self.buffer_index..BUFFER_LEN] {
-			if c != self.skip {
-				return c == self.stop;
-			}
-		}
-
-		let mut iter = self.cursor_iter.clone();
-		loop {
-			let Some(cursor) = iter.next() else {
-				return false;
-			};
-			if cursor != self.skip {
-				return cursor == self.stop;
-			}
-		}
+		self.peek_n(1) == self.stop
 	}
 
 	#[inline]
 	pub(crate) fn peek_n_with_skip(&self, n: u8, skip: KindSet) -> Cursor {
 		let mut remaining = n;
-
-		for c in &self.buffer[self.buffer_index..BUFFER_LEN] {
-			if c == Kind::Eof {
-				return *c;
-			}
-			if c != skip {
-				remaining -= 1;
-				if remaining == 0 {
-					return *c;
-				}
-			}
-		}
-		self.peek_n_from_iter(remaining, skip)
-	}
-
-	#[inline(never)]
-	fn peek_n_from_iter(&self, mut remaining: u8, skip: KindSet) -> Cursor {
-		let mut iter = self.cursor_iter.clone();
+		let mut position = self.position;
 		loop {
-			let Some(cursor) = iter.next() else {
-				return eof_cursor(self.base_offset, self.source_text.len());
-			};
+			let cursor = self.tokens[position];
 			if cursor == Kind::Eof {
 				return cursor;
 			}
@@ -422,6 +378,7 @@ where
 					return cursor;
 				}
 			}
+			position += 1;
 		}
 	}
 
@@ -441,52 +398,39 @@ where
 	}
 
 	pub fn consume_trivia(&mut self) -> Vec<'a, Cursor> {
+		let content = self.content_position();
 		let mut trivia = Vec::new_in(self.alloc);
-		self.advance_past_trivia(|_, cursor| trivia.push(cursor));
+		for position in self.position..content {
+			trivia.push(self.tokens[position]);
+		}
+		self.position = content;
 		trivia
+	}
+
+	#[inline]
+	fn content_position(&self) -> usize {
+		let mut position = self.position;
+		while self.tokens[position] != Kind::Eof && self.tokens[position] == self.skip {
+			position += 1;
+		}
+		position
 	}
 
 	/// Advances past trivia without collecting it.
 	pub fn skip_trivia(&mut self) {
-		self.advance_past_trivia(|_, _| {});
+		self.position = self.content_position();
 	}
 
-	fn advance_past_trivia(&mut self, mut on_trivia: impl FnMut(&mut Self, Cursor)) {
-		for i in self.buffer_index..BUFFER_LEN {
-			let c = self.buffer[i];
-			if c == Kind::Eof {
-				self.buffer_index = i;
-				return;
-			} else if c == self.skip {
-				on_trivia(self, c);
-			} else {
-				self.buffer_index = i;
-				self.fill_buffer(i);
-				return;
-			}
-		}
-
-		let eof = eof_cursor(self.base_offset, self.source_text.len());
+	fn advance_past_trivia(&mut self) -> Cursor {
+		let start = self.trivia.len();
 		loop {
-			let Some(c) = self.cursor_iter.next() else {
-				self.buffer = [eof; BUFFER_LEN];
-				self.buffer_index = 0;
-				return;
-			};
-			if c == Kind::Eof {
-				self.buffer = [eof; BUFFER_LEN];
-				self.buffer_index = 0;
-				return;
-			} else if c == self.skip {
-				on_trivia(self, c);
-			} else {
-				self.buffer[0] = c;
-				for i in 1..BUFFER_LEN {
-					self.buffer[i] = self.cursor_iter.next().unwrap_or(eof);
-				}
-				self.buffer_index = 0;
-				return;
+			let cursor = self.current();
+			if cursor == Kind::Eof || cursor != self.skip {
+				self.finish_trivia(start, cursor);
+				return cursor;
 			}
+			self.record_trivia(cursor);
+			self.position += 1;
 		}
 	}
 
@@ -494,9 +438,7 @@ where
 	/// This should be called when you want to consume whitespace/comments but preserve
 	/// them for round-trip output fidelity.
 	pub fn consume_trivia_as_leading(&mut self) {
-		let start = self.trivia.len();
-		self.advance_past_trivia(Self::record_trivia);
-		self.finish_trivia(start, self.peek_n(1));
+		self.advance_past_trivia();
 	}
 
 	fn finish_trivia(&mut self, start: usize, anchor: Cursor) {
@@ -526,38 +468,22 @@ where
 
 	/// Consume trivia, attaching it to the next content token only when it holds a comment.
 	pub fn consume_trivia_keeping_comments(&mut self) {
-		let start = self.trivia.len();
-		let mut pending = None;
-		let mut has_comment = false;
-		self.advance_past_trivia(|parser, cursor| {
-			has_comment |= cursor == Kind::Comment;
-			if !has_comment && pending.is_none() && parser.trivia.len() == start {
-				pending = Some(cursor);
-			} else {
-				if let Some(first) = pending.take() {
-					parser.record_trivia(first);
-				}
-				parser.record_trivia(cursor);
-			}
-		});
-		if has_comment {
-			self.finish_trivia(start, self.peek_n(1));
+		let content = self.content_position();
+		if (self.position..content).any(|position| self.tokens[position] == Kind::Comment) {
+			self.advance_past_trivia();
 		} else {
-			self.trivia.truncate(start);
+			self.position = content;
 		}
 	}
 
 	#[allow(clippy::should_implement_trait)]
 	#[inline]
 	pub fn next(&mut self) -> Cursor {
-		let index = self.buffer_index;
-		if index + 1 < BUFFER_REFILL_INDEX {
-			let cursor = self.buffer[index];
-			if cursor != Kind::Eof && cursor != self.skip {
-				self.buffer_index = index + 1;
-				self.track_last_cursor(cursor);
-				return cursor;
-			}
+		let cursor = self.current();
+		if cursor != Kind::Eof && cursor != self.skip {
+			self.position += 1;
+			self.track_last_cursor(cursor);
+			return cursor;
 		}
 		self.next_with_trivia()
 	}
@@ -575,53 +501,30 @@ where
 
 	#[inline(never)]
 	fn next_with_trivia(&mut self) -> Cursor {
-		let start = self.trivia.len();
-
-		loop {
-			if self.buffer_index >= BUFFER_REFILL_INDEX {
-				self.fill_buffer(self.buffer_index);
+		let cursor = self.advance_past_trivia();
+		if cursor == Kind::Eof {
+			#[cfg(debug_assertions)]
+			{
+				self.last_cursor = None;
 			}
-
-			for i in self.buffer_index..BUFFER_LEN {
-				let c = self.buffer[i];
-				if c == Kind::Eof {
-					self.buffer_index = i;
-					#[cfg(debug_assertions)]
-					{
-						self.last_cursor = None;
-					}
-					self.finish_trivia(start, c);
-					return c;
-				} else if c == self.skip {
-					self.record_trivia(c);
-				} else {
-					self.buffer_index = i + 1;
-					if self.buffer_index >= BUFFER_REFILL_INDEX {
-						self.fill_buffer(self.buffer_index);
-					}
-					self.track_last_cursor(c);
-					self.finish_trivia(start, c);
-					return c;
-				}
-			}
-
-			// Buffer exhausted with only skip tokens. Refill so buffer_index stays valid.
-			self.fill_buffer(BUFFER_LEN);
+			return cursor;
 		}
+		self.position += 1;
+		self.track_last_cursor(cursor);
+		cursor
 	}
 }
 
 #[test]
-fn test_filling_buffer_with_skip_tokens() {
+fn next_passes_long_run_of_skip_tokens() {
 	let str = "/*x*//*x*//*x*//*x*//*x*//*x*//*x*//*x*//*x*//*x*//*x*/a";
 	let alloc = crate::Arena::default();
 	let lexer = css_lexer::Lexer::new(&css_lexer::EmptyAtomSet::ATOMS, str);
 	let mut p = Parser::new(&alloc, str, lexer);
 	let c = p.next();
 	assert_eq!(c.token(), Kind::Ident);
-	// Must not panic:
-	let _ = p.at_end();
-	let _ = p.offset();
+	assert!(p.at_end());
+	assert_eq!(p.offset(), str.len() as u32);
 }
 
 #[test]
@@ -734,12 +637,17 @@ fn peek_and_next_with_whitsespace() {
 	assert_eq!(c.token(), Kind::Eof);
 }
 
+#[cfg(test)]
+fn cursors_from(source: &str, base_offset: u32) -> impl Iterator<Item = Cursor> {
+	css_lexer::Lexer::new(&css_lexer::EmptyAtomSet::ATOMS, source)
+		.map(move |cursor| Cursor::new(SourceOffset(base_offset + cursor.offset().0), cursor.token()))
+}
+
 #[test]
-fn new_at_offsets_cursors_from_base() {
+fn with_tokens_offsets_cursors_from_base() {
 	let str = "a b";
 	let alloc = crate::Arena::default();
-	let lexer = css_lexer::Lexer::new_at(&css_lexer::EmptyAtomSet::ATOMS, str, SourceOffset(100));
-	let mut p = Parser::new_at(&alloc, str, SourceOffset(100), lexer);
+	let mut p = Parser::with_tokens(&alloc, Tokens::empty(&alloc), str, SourceOffset(100), cursors_from(str, 100));
 	assert_eq!(p.offset(), 100);
 	assert_eq!(p.source_from(SourceOffset(101)), " b");
 	let first = p.next();
@@ -755,12 +663,11 @@ fn new_at_offsets_cursors_from_base() {
 }
 
 #[test]
-fn new_at_eof_after_buffer_refill() {
+fn with_tokens_eof_follows_last_token() {
 	let str = "0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21";
 	let end = 1000 + str.len() as u32;
 	let alloc = crate::Arena::default();
-	let lexer = css_lexer::Lexer::new_at(&css_lexer::EmptyAtomSet::ATOMS, str, SourceOffset(1000));
-	let mut p = Parser::new_at(&alloc, str, SourceOffset(1000), lexer);
+	let mut p = Parser::with_tokens(&alloc, Tokens::empty(&alloc), str, SourceOffset(1000), cursors_from(str, 1000));
 	let peeked = p.peek_n(23);
 	assert_eq!(peeked.token(), Kind::Eof);
 	assert_eq!(peeked.offset(), end);
@@ -771,6 +678,107 @@ fn new_at_eof_after_buffer_refill() {
 	let eof = p.next();
 	assert_eq!(eof.token(), Kind::Eof);
 	assert_eq!(eof.offset(), end);
+}
+
+#[test]
+fn empty_source_stays_at_eof() {
+	let alloc = crate::Arena::default();
+	let mut parser = Parser::with_tokens(&alloc, Tokens::empty(&alloc), "", SourceOffset(100), cursors_from("", 100));
+	assert!(parser.at_end());
+	for _ in 0..2 {
+		for cursor in [parser.peek_n(1), parser.peek_n(5), parser.next()] {
+			assert_eq!(cursor.token(), Kind::Eof);
+			assert_eq!(cursor.offset(), 100);
+		}
+	}
+}
+
+#[test]
+fn starts_where_an_advanced_lexer_stopped() {
+	let source = "a b";
+	let alloc = crate::Arena::default();
+	let mut lexer = css_lexer::Lexer::new(&css_lexer::EmptyAtomSet::ATOMS, source);
+	lexer.next();
+	let mut parser = Parser::new(&alloc, source, lexer);
+	assert_eq!(parser.offset(), 1);
+	assert_eq!(parser.next().offset(), 2);
+	let eof = parser.next();
+	assert_eq!(eof.token(), Kind::Eof);
+	assert_eq!(eof.offset(), 3);
+}
+
+#[test]
+fn parse_entirely_returns_every_token() {
+	let source = " a /**/ b ";
+	let alloc = crate::Arena::default();
+	let expected: std::vec::Vec<Cursor> = cursors_from(source, 100).collect();
+	let mut parser =
+		Parser::with_tokens(&alloc, Tokens::empty(&alloc), source, SourceOffset(100), cursors_from(source, 100));
+	let result = parser.parse_entirely::<crate::ComponentValues>();
+	for (position, cursor) in expected.iter().enumerate() {
+		assert_eq!(result.tokens[position], *cursor);
+	}
+	let eof = result.tokens[expected.len()];
+	assert_eq!(eof.token(), Kind::Eof);
+	assert_eq!(eof.offset(), 110);
+	assert!(parser.at_end());
+	assert_eq!(parser.offset(), 110);
+}
+
+#[test]
+fn with_tokens_reads_only_its_own_fragment() {
+	let alloc = crate::Arena::default();
+	let source = "a b";
+	let tokens = Parser::new(&alloc, source, cursors_from(source, 0)).parse_entirely::<crate::ComponentValues>().tokens;
+	let mut expected: std::vec::Vec<Cursor> = cursors_from(source, 0).collect();
+	expected.push(Cursor::new(SourceOffset(3), Token::EOF));
+
+	let mut first = Parser::with_tokens(&alloc, tokens, "c d", SourceOffset(3), cursors_from("c d", 3));
+	let tokens = first.parse_entirely::<crate::ComponentValues>().tokens;
+	expected.extend(cursors_from("c d", 3));
+	expected.push(Cursor::new(SourceOffset(6), Token::EOF));
+
+	let mut second = Parser::with_tokens(&alloc, tokens, "e", SourceOffset(6), cursors_from("e", 6));
+	let peeked = second.peek_n(2);
+	assert_eq!((peeked.token().kind(), peeked.offset().0), (Kind::Eof, 7));
+	let ident = second.next();
+	assert_eq!(second.to_source_cursor(ident).source(), "e");
+	for _ in 0..2 {
+		let eof = second.next();
+		assert_eq!((eof.token().kind(), eof.offset().0), (Kind::Eof, 7));
+	}
+	let tokens = second.parse_entirely::<crate::ComponentValues>().tokens;
+	expected.push(ident);
+	expected.push(Cursor::new(SourceOffset(7), Token::EOF));
+
+	assert_eq!(tokens.added_len(), 6);
+	for (position, cursor) in expected.iter().enumerate() {
+		assert_eq!(tokens[position], *cursor, "position {position}");
+	}
+}
+
+#[test]
+fn truncate_added_undoes_only_the_last_fragment() {
+	let alloc = crate::Arena::default();
+	let source = Tokens::new(&alloc, Span::new(SourceOffset(0), SourceOffset(1)), cursors_from("a", 0));
+	let kept = Parser::with_tokens(&alloc, source, "b", SourceOffset(1), cursors_from("b", 1))
+		.parse_entirely::<crate::T![Ident]>()
+		.tokens;
+	let kept_len = kept.added_len();
+
+	let rejected = Parser::with_tokens(&alloc, kept, "c d", SourceOffset(2), cursors_from("c d", 2))
+		.parse_entirely::<crate::T![Ident]>();
+	assert!(!rejected.errors.is_empty());
+	let mut tokens = rejected.tokens;
+	assert!(tokens.added_len() > kept_len);
+	tokens.truncate_added(kept_len);
+	assert_eq!(tokens.added_len(), kept_len);
+
+	let tokens = Parser::with_tokens(&alloc, tokens, "e", SourceOffset(2), cursors_from("e", 2))
+		.parse_entirely::<crate::T![Ident]>()
+		.tokens;
+	let offsets: std::vec::Vec<u32> = (0..6).map(|position| tokens[position].offset().0).collect();
+	assert_eq!(offsets, [0, 1, 1, 2, 2, 3]);
 }
 
 #[test]
@@ -818,7 +826,7 @@ fn next_matches_next_with_trivia() {
 			let got = fast.next();
 			let want = slow.next_with_trivia();
 			assert_eq!((got.offset(), got.token()), (want.offset(), want.token()), "skip {skip:?} step {step}");
-			assert_eq!(fast.buffer_index, slow.buffer_index, "skip {skip:?} step {step}");
+			assert_eq!(fast.position, slow.position, "skip {skip:?} step {step}");
 			assert_eq!(fast.trivia, slow.trivia, "skip {skip:?} step {step}");
 		}
 	}

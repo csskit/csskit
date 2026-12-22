@@ -5,37 +5,35 @@ use crate::{Cursor, Kind, KindSet, Span, State, ToSpan, Token};
 /// Don't use this directly, instead retrieve a checkpoint with [Parser::checkpoint()][crate::Parser::checkpoint] and
 /// rewind the parser to a checkpoint with [Parser::rewind()][crate::Parser::rewind()].
 #[derive(Debug, Clone)]
-pub struct ParserCheckpoint<I> {
+pub struct ParserCheckpoint {
 	pub(crate) cursor: Cursor,
+	pub(crate) position: u32,
 	pub(crate) errors_pos: u32,
 	pub(crate) trivia_pos: u32,
-	pub(crate) iter: I,
-	pub(crate) buffer: [Cursor; 12],
-	pub(crate) buffer_index: usize,
 	pub(crate) skip: KindSet,
 	pub(crate) stop: KindSet,
 	pub(crate) state: State,
 }
 
-impl<I> From<ParserCheckpoint<I>> for Cursor {
-	fn from(value: ParserCheckpoint<I>) -> Self {
+impl From<ParserCheckpoint> for Cursor {
+	fn from(value: ParserCheckpoint) -> Self {
 		value.cursor
 	}
 }
 
-impl<I> From<ParserCheckpoint<I>> for Token {
-	fn from(value: ParserCheckpoint<I>) -> Self {
+impl From<ParserCheckpoint> for Token {
+	fn from(value: ParserCheckpoint) -> Self {
 		value.cursor.token()
 	}
 }
 
-impl<I> From<ParserCheckpoint<I>> for Kind {
-	fn from(value: ParserCheckpoint<I>) -> Self {
+impl From<ParserCheckpoint> for Kind {
+	fn from(value: ParserCheckpoint) -> Self {
 		value.cursor.token().kind()
 	}
 }
 
-impl<I> ToSpan for ParserCheckpoint<I> {
+impl ToSpan for ParserCheckpoint {
 	fn to_span(&self) -> Span {
 		self.cursor.span()
 	}

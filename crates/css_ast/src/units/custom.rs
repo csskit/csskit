@@ -15,20 +15,14 @@ impl<'a> Peek<'a> for CustomDimension {
 	const PEEK_KINDSET: KindSet = KindSet::new(&[Kind::Dimension]);
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		<T![Dimension]>::peek(p, c)
 			&& p.to_source_cursor(c).source()[c.token().numeric_len() as usize..].starts_with("--")
 	}
 }
 
 impl<'a> Parse<'a> for CustomDimension {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		if p.peek::<Self>() {
 			p.parse::<T![Dimension]>().map(Self)
 		} else {

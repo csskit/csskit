@@ -44,10 +44,7 @@ impl<'a> Peek<'a> for SingleAnimation<'a> {
 		.combine(<NoneOr<KeyframesName>>::PEEK_KINDSET);
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		<AutoOr<NonNegative<CalcableValue<'a, Time>>>>::peek(p, c)
 			|| EasingFunction::peek(p, c)
 			|| <CalcableValue<'a, Time>>::peek(p, c)
@@ -57,10 +54,7 @@ impl<'a> Peek<'a> for SingleAnimation<'a> {
 }
 
 impl<'a> Parse<'a> for SingleAnimation<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let (duration, easing, delay, iteration_count, direction, fill_mode, play_state, name, timeline) = parse_optionals!(
 			p,
 			duration: AutoOr<NonNegative<CalcableValue<Time>>>,

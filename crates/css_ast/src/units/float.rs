@@ -23,19 +23,13 @@ impl<'a> Peek<'a> for CSSFloat {
 	const PEEK_KINDSET: KindSet = KindSet::new(&[Kind::Number]);
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		<T![Number]>::peek(p, c) && c.token().is_float()
 	}
 }
 
 impl<'a> Parse<'a> for CSSFloat {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		if p.peek::<Self>() {
 			p.parse::<T![Number]>().map(Self)
 		} else {

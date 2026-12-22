@@ -33,10 +33,7 @@ impl<'a, Items, Count: Peek<'a>> Peek<'a> for RepeatFunction<Items, Count> {
 	const PEEK_KINDSET: KindSet = KindSet::new(&[Kind::Function]);
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		<css_parse::token_macros::Function>::peek(p, c)
 			&& p.equals_atom(c, &CssAtomSet::Repeat)
 			&& Count::peek(p, p.peek_n(2))

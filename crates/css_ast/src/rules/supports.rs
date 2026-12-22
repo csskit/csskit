@@ -73,22 +73,13 @@ pub enum SupportsCondition<'a> {
 
 impl<'a> FeatureConditionList<'a> for SupportsCondition<'a> {
 	type FeatureCondition = SupportsFeature<'a>;
-	fn keyword_is_not<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn keyword_is_not(p: &Parser<'a>, c: Cursor) -> bool {
 		p.equals_atom(c, &CssAtomSet::Not)
 	}
-	fn keyword_is_and<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn keyword_is_and(p: &Parser<'a>, c: Cursor) -> bool {
 		p.equals_atom(c, &CssAtomSet::And)
 	}
-	fn keyword_is_or<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn keyword_is_or(p: &Parser<'a>, c: Cursor) -> bool {
 		p.equals_atom(c, &CssAtomSet::Or)
 	}
 	fn build_is(feature: SupportsFeature<'a>) -> Self {
@@ -106,10 +97,7 @@ impl<'a> FeatureConditionList<'a> for SupportsCondition<'a> {
 }
 
 impl<'a> Parse<'a> for SupportsCondition<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		Self::parse_condition(p)
 	}
 }
@@ -167,10 +155,7 @@ impl<'a> Peek<'a> for SupportsFeature<'a> {
 	const PEEK_KINDSET: KindSet = KindSet::new(&[Kind::LeftParen, Kind::Function]);
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		<T!['(']>::peek(p, c)
 			|| (<T![Function]>::peek(p, c)
 				&& matches!(
@@ -180,10 +165,7 @@ impl<'a> Peek<'a> for SupportsFeature<'a> {
 	}
 }
 impl<'a> Parse<'a> for SupportsFeature<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		if let Some(open) = p.parse_if_peek::<T!['(']>()? {
 			let is_declaration = p.peek_n(1) == Kind::Ident && p.peek_n(2) == Kind::Colon;
 			if is_declaration {

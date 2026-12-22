@@ -15,10 +15,7 @@ impl<'a> Peek<'a> for Class {
 	const PEEK_KINDSET: KindSet = KindSet::new(&[Kind::Delim]);
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		c == Kind::Delim && c == '.' && p.peek_n(2) == Kind::Ident
 	}
 }

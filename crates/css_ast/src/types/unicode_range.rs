@@ -33,10 +33,7 @@ impl UnicodeRange {
 impl<'a> Peek<'a> for UnicodeRange {
 	const PEEK_KINDSET: KindSet = KindSet::new(&[Kind::Ident]);
 
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		if c != Kind::Ident {
 			return false;
 		}
@@ -48,10 +45,7 @@ impl<'a> Peek<'a> for UnicodeRange {
 }
 
 impl<'a> Parse<'a> for UnicodeRange {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let c = p.peek_n(1);
 		if !p.peek::<Self>() {
 			Err(Diagnostic::new(c, Diagnostic::invalid_unicode_range))?

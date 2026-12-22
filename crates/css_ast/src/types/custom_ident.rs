@@ -15,10 +15,7 @@ impl<'a> Peek<'a> for CustomIdent {
 	const PEEK_KINDSET: KindSet = KindSet::new(&[Kind::Ident]);
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		if !<T![Ident]>::peek(p, c) {
 			return false;
 		}
@@ -35,10 +32,7 @@ impl<'a> Peek<'a> for CustomIdent {
 }
 
 impl<'a> Parse<'a> for CustomIdent {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let c = p.peek_n(1);
 		if !Self::peek(p, c) {
 			return Err(Diagnostic::new(c, Diagnostic::unexpected_ident));

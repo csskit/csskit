@@ -44,10 +44,7 @@ pub enum SyntaxComponent {
 }
 
 impl SyntaxComponent {
-	fn parse_bracketed<'a, I>(p: &mut Parser<'a, I>, open: T![<]) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_bracketed<'a>(p: &mut Parser<'a>, open: T![<]) -> ParserResult<Self> {
 		let c = p.peek_n(1);
 		if c == Kind::Ident && p.to_atom::<CssAtomSet>(c) == CssAtomSet::TransformList {
 			let ident = p.parse::<T![Ident]>()?;
@@ -64,19 +61,13 @@ impl SyntaxComponent {
 impl<'a> Peek<'a> for SyntaxComponent {
 	const PEEK_KINDSET: KindSet = KindSet::new(&[Kind::Ident, Kind::Delim]);
 
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		c == Kind::Ident || <T![<] as Peek>::peek(p, c)
 	}
 }
 
 impl<'a> Parse<'a> for SyntaxComponent {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		if p.peek::<T![Ident]>() {
 			let ident = p.parse::<T![Ident]>()?;
 			let skip = p.set_skip(KindSet::NONE);

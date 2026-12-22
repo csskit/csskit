@@ -42,19 +42,13 @@ impl<'a> Peek<'a> for ColorStripe<'a> {
 	const PEEK_KINDSET: KindSet = Color::PEEK_KINDSET.combine(CalcableValue::<LengthPercentageOrFlex>::PEEK_KINDSET);
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		Color::peek(p, c) || CalcableValue::<LengthPercentageOrFlex>::peek(p, c)
 	}
 }
 
 impl<'a> Parse<'a> for ColorStripe<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let mut color = p.parse_if_peek::<Color>()?;
 		let thickness = p.parse_if_peek::<CalcableValue<LengthPercentageOrFlex>>()?;
 		if color.is_none() {

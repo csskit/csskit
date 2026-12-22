@@ -66,19 +66,13 @@ impl<'a> Peek<'a> for PseudoElement {
 	const PEEK_KINDSET: KindSet = KindSet::new(&[Kind::Colon]);
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, _: css_lexer::Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, _: css_lexer::Cursor) -> bool {
 		p.peek::<T![::]>() && p.peek_n(3) == Kind::Ident
 	}
 }
 
 impl<'a> Parse<'a> for PseudoElement {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let c = p.peek_n(3);
 		macro_rules! match_keyword {
 			( $($(#[$meta:meta])* $ident: ident: $pat: pat $(,)*)+ ) => {

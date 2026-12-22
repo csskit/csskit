@@ -51,10 +51,7 @@ impl KeyframesName {
 
 // Must use Parse rather than Build so ReservedKeyframeName errors can be emitted
 impl<'a> Parse<'a> for KeyframesName {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		if p.peek::<T![String]>() {
 			return Ok(Self::String(p.parse::<T![String]>()?));
 		}
@@ -104,10 +101,7 @@ impl<'a> RuleVariants<'a> for Keyframe<'a> {
 	type DeclarationValue = StyleValue<'a>;
 	type Metadata = CssMetadata;
 
-	fn parse_qualified_rule<I>(p: &mut Parser<'a, I>, _name: Cursor) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_qualified_rule(p: &mut Parser<'a>, _name: Cursor) -> ParserResult<Self> {
 		p.parse().map(Self::Keyframe)
 	}
 
@@ -117,10 +111,7 @@ impl<'a> RuleVariants<'a> for Keyframe<'a> {
 }
 
 impl<'a> Parse<'a> for Keyframe<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		Self::parse_rule_variants(p)
 	}
 }

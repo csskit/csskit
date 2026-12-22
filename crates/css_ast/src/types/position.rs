@@ -21,19 +21,13 @@ impl<'a> Peek<'a> for Position<'a> {
 	const PEEK_KINDSET: KindSet = PositionOne::PEEK_KINDSET;
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		PositionOne::peek(p, c)
 	}
 }
 
 impl<'a> Parse<'a> for Position<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let first = p.parse::<PositionOne>()?;
 		if !p.peek::<PositionOne>() {
 			return Ok(Self::One(first));
@@ -236,24 +230,18 @@ impl<'a> Peek<'a> for PositionTwo<'a> {
 	const PEEK_KINDSET: KindSet = PositionOne::PEEK_KINDSET;
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		PositionOne::peek(p, c)
 	}
 }
 
 impl<'a> PositionTwo<'a> {
-	pub(crate) fn from_two<I>(
-		_p: &mut Parser<'a, I>,
+	pub(crate) fn from_two(
+		_p: &mut Parser<'a>,
 		first: PositionOne<'a>,
 		second: PositionOne<'a>,
 		second_c: Cursor,
-	) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	) -> ParserResult<Self> {
 		// Try physical form: one must be horizontal, the other vertical
 		let h = first.to_horizontal();
 		let v = second.to_vertical();
@@ -332,15 +320,12 @@ pub enum PositionFour<'a> {
 }
 
 impl<'a> PositionFour<'a> {
-	pub(crate) fn from_four<I>(
-		p: &mut Parser<'a, I>,
+	pub(crate) fn from_four(
+		p: &mut Parser<'a>,
 		first: PositionOne<'a>,
 		second: PositionOne<'a>,
 		second_c: Cursor,
-	) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	) -> ParserResult<Self> {
 		// second must be a <length-percentage> in all four-value forms.
 		// Pattern: <keyword> <lp> <keyword> <lp>  (or reversed)
 		let PositionOne::LengthPercentage(lp1) = second else {

@@ -26,10 +26,7 @@ impl<'a> Peek<'a> for AttributeOperator {
 }
 
 impl<'a> Parse<'a> for AttributeOperator {
-	fn parse<I>(p: &mut Parser<'a, I>) -> Result<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> Result<Self> {
 		if p.peek::<T![~=]>() {
 			p.parse::<T![~=]>().map(Self::SpaceList)
 		} else if p.peek::<T![|=]>() {

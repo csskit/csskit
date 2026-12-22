@@ -11,10 +11,7 @@ pub trait CompoundSelector<'a>: Sized + Parse<'a> {
 
 	/// Parse the next selector component, or return Ok(None) if at a terminator.
 	/// This allows implementors to process components incrementally without building the full Vec first.
-	fn parse_compound_selector_part<I>(p: &mut Parser<'a, I>) -> Result<Option<Self::SelectorComponent>>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_compound_selector_part(p: &mut Parser<'a>) -> Result<Option<Self::SelectorComponent>> {
 		// If a stop token has been reached (skipping whitespace), return None
 		let skip = p.set_skip(KindSet::TRIVIA);
 		let next = p.peek_n(1);
@@ -28,9 +25,8 @@ pub trait CompoundSelector<'a>: Sized + Parse<'a> {
 	/// True when `c` can start a compound selector. A terminator never does, even after whitespace that would peek as a
 	/// descendant combinator: [CompoundSelector::parse_compound_selector] trims that whitespace and rejects an empty
 	/// compound.
-	fn peek_compound_selector<I>(p: &Parser<'a, I>, c: Cursor) -> bool
+	fn peek_compound_selector(p: &Parser<'a>, c: Cursor) -> bool
 	where
-		I: Iterator<Item = Cursor> + Clone,
 		Self::SelectorComponent: Peek<'a>,
 	{
 		c != Kind::Eof
@@ -38,10 +34,7 @@ pub trait CompoundSelector<'a>: Sized + Parse<'a> {
 			&& <Self::SelectorComponent>::peek(p, c)
 	}
 
-	fn parse_compound_selector<I>(p: &mut Parser<'a, I>) -> Result<Vec<'a, Self::SelectorComponent>>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_compound_selector(p: &mut Parser<'a>) -> Result<Vec<'a, Self::SelectorComponent>> {
 		let mut components = Vec::new_in(p.alloc());
 		p.consume_trivia_keeping_comments();
 		while let Some(component) = Self::parse_compound_selector_part(p)? {
@@ -81,10 +74,7 @@ pub trait SelectorComponent<'a>: Sized {
 	fn build_functional_pseudo_class(node: Self::FunctionalPseudoClass) -> Self;
 	fn build_functional_pseudo_element(node: Self::FunctionalPseudoElement) -> Self;
 
-	fn parse_selector_component<I>(p: &mut Parser<'a, I>) -> Result<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_selector_component(p: &mut Parser<'a>) -> Result<Self> {
 		let skip = p.set_skip(KindSet::COMMENTS);
 		let c = p.peek_n(1);
 		let t = c.token();
@@ -210,14 +200,10 @@ pub trait Nth<'a>: Sized {
 	const NTH_KINDSET: KindSet = KindSet::new(&[Kind::Number, Kind::Ident, Kind::Dimension, Kind::Delim]);
 
 	/// Returns true if the cursor is the `odd` keyword.
-	fn peek_odd<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone;
+	fn peek_odd(p: &Parser<'a>, c: Cursor) -> bool;
 
 	/// Returns true if the cursor is the `even` keyword.
-	fn peek_even<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone;
+	fn peek_even(p: &Parser<'a>, c: Cursor) -> bool;
 
 	fn build_odd(node: T![Ident]) -> Self;
 	fn build_even(node: T![Ident]) -> Self;
@@ -234,10 +220,7 @@ pub trait Nth<'a>: Sized {
 		}
 	}
 
-	fn parse_nth<I>(p: &mut Parser<'a, I>) -> Result<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_nth(p: &mut Parser<'a>) -> Result<Self> {
 		if p.peek::<T![Number]>() && p.peek_n(1).token().is_int() {
 			return p.parse::<T![Number]>().map(|number| Self::build_integer(number.preserve_type()));
 		} else if p.peek::<T![Ident]>() {

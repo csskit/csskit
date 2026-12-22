@@ -12,10 +12,7 @@ impl<'a> BadDeclaration<'a> {
 		self.0.is_empty()
 	}
 
-	pub(crate) fn stray<I>(p: &Parser<'a, I>, value: ComponentValue<'a>) -> Self
-	where
-		I: Iterator<Item = crate::Cursor> + Clone,
-	{
+	pub(crate) fn stray(p: &Parser<'a>, value: ComponentValue<'a>) -> Self {
 		let mut values = Vec::with_capacity_in(1, p.alloc());
 		values.push(value);
 		Self(values)
@@ -25,10 +22,7 @@ impl<'a> BadDeclaration<'a> {
 	/// including the next `;` or `{}` block, or up to a `}`. A stray `}` is consumed alone.
 	#[cold]
 	#[inline(never)]
-	pub(crate) fn parse_stray<I>(p: &mut Parser<'a, I>) -> Result<Self>
-	where
-		I: Iterator<Item = crate::Cursor> + Clone,
-	{
+	pub(crate) fn parse_stray(p: &mut Parser<'a>) -> Result<Self> {
 		let cursor = p.peek_n(1);
 		let value = Self::parse_value(p)?;
 		p.diagnose(Diagnostic::new(cursor, Diagnostic::unexpected));
@@ -55,10 +49,7 @@ impl<'a> BadDeclaration<'a> {
 		}
 	}
 
-	pub(crate) fn parse_until<I>(p: &mut Parser<'a, I>, end: css_lexer::SourceOffset) -> Result<Self>
-	where
-		I: Iterator<Item = crate::Cursor> + Clone,
-	{
+	pub(crate) fn parse_until(p: &mut Parser<'a>, end: css_lexer::SourceOffset) -> Result<Self> {
 		let mut values = Vec::new_in(p.alloc());
 		while !p.at_end() && p.peek_n(1).offset() < end {
 			if <T!['}']>::peek(p, p.peek_n(1)) && p.next_is_stop() {
@@ -71,10 +62,7 @@ impl<'a> BadDeclaration<'a> {
 
 	/// Consumes one component value, keeping tokens a component value cannot hold (stray closers, bad strings and
 	/// urls) as error variants.
-	pub(crate) fn parse_value<Iter>(p: &mut Parser<'a, Iter>) -> Result<ComponentValue<'a>>
-	where
-		Iter: Iterator<Item = crate::Cursor> + Clone,
-	{
+	pub(crate) fn parse_value(p: &mut Parser<'a>) -> Result<ComponentValue<'a>> {
 		if let Some(closer) = p.parse_if_peek::<T![PairWiseEnd]>()? {
 			return Ok(ComponentValue::StrayCloser(closer));
 		}
@@ -93,10 +81,7 @@ impl<'a> BadDeclaration<'a> {
 
 // https://drafts.csswg.org/css-syntax-3/#consume-the-remnants-of-a-bad-declaration
 impl<'a> Parse<'a> for BadDeclaration<'a> {
-	fn parse<Iter>(p: &mut Parser<'a, Iter>) -> Result<Self>
-	where
-		Iter: Iterator<Item = crate::Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> Result<Self> {
 		let mut values = Vec::new_in(p.alloc());
 		// To consume the remnants of a bad declaration from a token stream input, given a bool nested:
 		//

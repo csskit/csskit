@@ -1,14 +1,11 @@
 use super::{VoicePitchStyleValue, VoiceRangeStyleValue};
 use crate::{CalcableValue, CssAtomSet, Frequency, KeywordValue, NonNegative, Percentage, Semitones, Value};
-use css_parse::{Cursor, Diagnostic, Parse, Parser, Peek, Result as ParseResult, T};
+use css_parse::{Diagnostic, Parse, Parser, Peek, Result as ParseResult, T};
 
 macro_rules! voice_pitch_parse {
 	($ty:ident) => {
 		impl<'a> Parse<'a> for $ty<'a> {
-			fn parse<I>(p: &mut Parser<'a, I>) -> ParseResult<Self>
-			where
-				I: Iterator<Item = Cursor> + Clone,
-			{
+			fn parse(p: &mut Parser<'a>) -> ParseResult<Self> {
 				let c = p.peek_n(1);
 				let mut keyword = None;
 				if <T![Ident]>::peek(p, c) {

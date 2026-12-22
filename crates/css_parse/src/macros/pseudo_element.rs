@@ -55,10 +55,7 @@ macro_rules! pseudo_element {
 			const PEEK_KINDSET: $crate::KindSet = $crate::KindSet::new(&[$crate::Kind::Colon]);
 
 			#[inline]
-			fn peek<I>(p: &$crate::Parser<'a, I>, c: $crate::Cursor) -> bool
-			where
-				I: Iterator<Item = $crate::Cursor> + Clone,
-			{
+			fn peek(p: &$crate::Parser<'a>, c: $crate::Cursor) -> bool {
 				let c2 = p.peek_n_including_whitespace(2);
 				let c3 = p.peek_n_including_whitespace(3);
 				c == $crate::Kind::Colon
@@ -69,10 +66,7 @@ macro_rules! pseudo_element {
 		}
 
 		impl<'a> $crate::Parse<'a> for $name {
-			fn parse<I>(p: &mut $crate::Parser<'a, I>) -> $crate::Result<Self>
-			where
-				I: Iterator<Item = $crate::Cursor> + Clone,
-			{
+			fn parse(p: &mut $crate::Parser<'a>) -> $crate::Result<Self> {
 				let colons = p.parse::<$crate::T![::]>()?;
 				let skip = p.set_skip($crate::KindSet::NONE);
 				let ident = p.parse::<$crate::T![Ident]>();
