@@ -1470,6 +1470,7 @@ fn size_pseudo_match() {
 	assert_query!(".a, .b, .c {}", "selector-list:size(<=3)", 1, [NodeId::SelectorList]);
 	assert_query!(".a, .b, .c {}", "selector-list:size(<=5)", 1, [NodeId::SelectorList]);
 	assert_query!(".a {} .x, .y {}", "selector-list:size(<=2)", 2, [NodeId::SelectorList, NodeId::SelectorList]);
+	assert_query!(".a, .b, .c {}", "selector-list:size(!=2)", 1, [NodeId::SelectorList]);
 }
 
 #[test]
@@ -1487,6 +1488,7 @@ fn size_pseudo_no_match() {
 	assert_query!(".a, .b {}", "selector-list:size(>=3)", 0);
 	assert_query!(".a, .b {}", "selector-list:size(<=1)", 0);
 	assert_query!(".a, .b, .c {}", "selector-list:size(<=2)", 0);
+	assert_query!(".a, .b {}", "selector-list:size(!=2)", 0);
 }
 
 #[test]
