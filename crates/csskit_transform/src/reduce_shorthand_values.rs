@@ -164,6 +164,27 @@ mod tests {
 	use css_ast::{CssAtomSet, StyleSheet};
 
 	#[test]
+	fn reduces_equal_math_functions() {
+		assert_transform!(
+			CssMinifierFeature::ReduceShorthandValues,
+			CssAtomSet,
+			StyleSheet,
+			"a { margin: calc(1px + 2em) calc(1px + 2em); padding: calc(2 * 3em) calc(2 * 3em); inset: round(up, 5em, 2px) round(up, 5em, 2px); }",
+			"a { margin: calc(1px + 2em); padding: calc(2 * 3em); inset: round(up, 5em, 2px); }"
+		);
+	}
+
+	#[test]
+	fn keeps_math_functions_with_different_operators() {
+		assert_no_transform!(
+			CssMinifierFeature::ReduceShorthandValues,
+			CssAtomSet,
+			StyleSheet,
+			"a { margin: calc(1px + 2em) calc(1px - 2em); padding: calc(3em * 2) calc(3em / 2); inset: round(up, 5em, 2px) round(down, 5em, 2px); }"
+		);
+	}
+
+	#[test]
 	fn reduces_four_value_shorthands() {
 		assert_transform!(
 			CssMinifierFeature::ReduceShorthandValues,
