@@ -413,7 +413,7 @@ mod tests {
 		// Only the last selector is kept, thus a new selector displaces the one before it.
 		assert_eq!(ast.query("*[name=color]").unwrap().len(), 2);
 		assert!(!Rc::ptr_eq(&ast.query("style-rule").unwrap(), &rules));
-		assert_eq!(arena(), before, "no query allocates from the parse arena");
+		assert_eq!(arena(), before, "no query advances the parse arena");
 	}
 
 	#[test]

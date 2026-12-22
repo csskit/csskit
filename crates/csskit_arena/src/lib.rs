@@ -67,18 +67,22 @@ struct Chunk {
 	prev: Option<NonNull<Chunk>>,
 }
 
+const SMALLEST_VACATED: usize = 64;
+
 /// Where the target allows it the region begins at a 4 GiB-aligned address and is at most [`MAX_BLOCK_SIZE`] bytes, so
-/// the low 32 bits of any interior pointer equal its byte offset within the region. Allocation is a pointer bump;
-/// deallocation of individual items is a no-op (every chunk is freed at once on drop; or never if using borrowed
-/// memory).
+/// the low 32 bits of any interior pointer equal its byte offset within the region. Allocation is a pointer bump, or
+/// takes storage that an earlier allocation left when it grew elsewhere; deallocation of individual items is a no-op
+/// (every chunk is freed at once on drop; or never if using borrowed memory).
 pub struct Arena {
 	/// Current region: base, size, and backing.
 	region: Cell<Region>,
 	/// Bump cursor: byte offset of the next free position within the chunk.
 	cursor: Cell<usize>,
-	/// High-water mark of [`Arena::cursor`] for this chunk. A reset rewinds the cursor but not the pages behind it, so
+	/// High-water mark of bytes handed out from this chunk. A reset rewinds the cursor but not the pages behind it, so
 	/// this and not the cursor is how much of the chunk is resident.
 	resident: Cell<usize>,
+	limit: Cell<usize>,
+	frontier: Cell<Option<usize>>,
 	/// Bytes of the chunk backed by physical memory. Windows has no lazy commit, so the arena commits as it bumps.
 	#[cfg(windows)]
 	committed: Cell<usize>,
@@ -146,6 +150,8 @@ impl Arena {
 		Self {
 			region: Cell::new(region),
 			cursor: Cell::new(0),
+			limit: Cell::new(region.size),
+			frontier: Cell::new(None),
 			resident: Cell::new(0),
 			#[cfg(windows)]
 			committed: Cell::new(if matches!(region.backing, Backing::Reservation { .. }) { 0 } else { region.size }),
@@ -196,10 +202,10 @@ impl Arena {
 		(vm::RESERVABLE && self.prev.get().is_none() && base.is_multiple_of(BLOCK_ALIGN)).then_some(base)
 	}
 
-	/// Number of bytes handed out so far.
+	/// Number of bytes the arena has advanced past. An allocation placed in reused storage does not add to it.
 	#[inline]
 	pub fn used_bytes(&self) -> usize {
-		self.prev_used.get() + self.cursor.get()
+		self.prev_used.get() + self.frontier_offset()
 	}
 	/// Total usable capacity of every chunk in bytes.
 	#[inline]
@@ -214,6 +220,7 @@ impl Arena {
 	pub fn reset(&mut self) {
 		self.resident.set(self.resident_bytes());
 		self.cursor.set(0);
+		self.frontier.set(None);
 		while let Some(node) = self.prev.get() {
 			// SAFETY: every chunk in the chain came from `Box::into_non_null`, and `&mut self` proves nothing allocated from
 			// the chunk being dropped is still live.
@@ -227,6 +234,7 @@ impl Arena {
 			#[cfg(windows)]
 			self.committed.set(chunk.region.size);
 		}
+		self.limit.set(self.region.get().size);
 		self.prev_used.set(0);
 		self.prev_size.set(0);
 	}
@@ -234,7 +242,12 @@ impl Arena {
 	/// How many bytes of the chunk being bumped from have ever been handed out, and so how much of it is resident.
 	#[inline]
 	fn resident_bytes(&self) -> usize {
-		self.resident.get().max(self.cursor.get())
+		self.resident.get().max(self.frontier_offset())
+	}
+
+	#[inline]
+	fn frontier_offset(&self) -> usize {
+		self.frontier.get().unwrap_or(self.cursor.get())
 	}
 }
 
@@ -322,6 +335,7 @@ impl Arena {
 		self.prev.set(Some(std::boxed::Box::into_non_null(std::boxed::Box::new(retired))));
 		self.region.set(new_region);
 		self.cursor.set(0);
+		self.limit.set(new_region.size);
 		self.resident.set(0);
 		// A chunk from the global allocator is backed in full.
 		#[cfg(windows)]
@@ -345,8 +359,8 @@ impl Arena {
 		// chunk from the global allocator is only CHUNK_ALIGN aligned, so an aligned offset within it need not be one.
 		let aligned = start + pad_to(region.base.as_ptr() as usize + start, align);
 		let end = aligned.checked_add(bytes)?;
-		if end > region.size {
-			return self.grow_chunk(layout);
+		if end > self.limit.get() {
+			return self.bump_past_limit(layout);
 		}
 		#[cfg(windows)]
 		if end > self.committed.get() && !self.commit_to(end) {
@@ -354,10 +368,37 @@ impl Arena {
 		}
 		debug_assert!(aligned >= start && end >= aligned, "bump must advance the cursor monotonically");
 		self.cursor.set(end);
-		// SAFETY: `aligned + bytes <= size`, so the range is within the chunk.
+		// SAFETY: `aligned + bytes <= limit <= size`, so the range is within the chunk.
 		let ptr = unsafe { region.base.add(aligned) };
 		debug_assert_eq!(ptr.as_ptr() as usize % align, 0, "returned pointer must satisfy the requested alignment");
 		Some(NonNull::slice_from_raw_parts(ptr, bytes))
+	}
+
+	#[inline(never)]
+	fn bump_past_limit(&self, layout: Layout) -> Option<NonNull<[u8]>> {
+		let Some(frontier) = self.frontier.take() else {
+			return self.grow_chunk(layout);
+		};
+		let region = self.region.get();
+		let start = self.cursor.replace(frontier);
+		let end = self.limit.replace(region.size);
+		let block = self.bump(layout);
+		if end - start >= SMALLEST_VACATED && self.region.get().base == region.base {
+			self.fill_vacated(start, end);
+		}
+		block
+	}
+
+	#[inline]
+	fn fill_vacated(&self, start: usize, end: usize) {
+		self.frontier.set(Some(self.frontier_offset()));
+		self.cursor.set(start);
+		self.limit.set(end);
+	}
+
+	#[inline]
+	fn vacated_bytes(&self) -> usize {
+		if self.frontier.get().is_some() { self.limit.get() - self.cursor.get() } else { 0 }
 	}
 
 	/// A zero-length allocation at the cursor.
@@ -437,33 +478,41 @@ unsafe impl Allocator for &Arena {
 			return self.bump(new_layout).ok_or(AllocError);
 		}
 		debug_assert!(new_layout.size() >= old_layout.size(), "grow must not shrink");
-		// If `ptr` is the most recent allocation, extend it in place by bumping the cursor, avoiding
-		// stranding the old bytes. This is the common case for a `Vec` growing while it is the last
-		// thing allocated. A pointer from a chunk the arena has bumped past falls through to the copy
-		// below: chunks never overlap, so its offset within this one cannot also be the live cursor.
 		let region = self.region.get();
 		let addr = ptr.as_ptr() as usize;
 		let base = region.base.as_ptr() as usize;
 		let offset = addr.wrapping_sub(base);
-		if new_layout.align() <= old_layout.align()
-			&& offset < region.size
-			&& offset + old_layout.size() == self.cursor.get()
-			&& offset + new_layout.size() <= region.size
-		{
-			let end = offset + new_layout.size();
-			#[cfg(windows)]
-			if end > self.committed.get() && !self.commit_to(end) {
-				return Err(AllocError);
+		let old_end = offset.wrapping_add(old_layout.size());
+		let new_end = offset.wrapping_add(new_layout.size());
+		let in_region = offset < region.size;
+		if in_region && new_layout.align() <= old_layout.align() {
+			let extends_cursor = old_end == self.cursor.get() && new_end <= self.limit.get();
+			let extends_frontier = self.frontier.get() == Some(old_end) && new_end <= region.size;
+			if extends_cursor || extends_frontier {
+				#[cfg(windows)]
+				if new_end > self.committed.get() && !self.commit_to(new_end) {
+					return Err(AllocError);
+				}
+				if extends_cursor {
+					self.cursor.set(new_end);
+				} else {
+					self.frontier.set(Some(new_end));
+				}
+				return Ok(NonNull::slice_from_raw_parts(ptr, new_layout.size()));
 			}
-			self.cursor.set(end);
-			return Ok(NonNull::slice_from_raw_parts(ptr, new_layout.size()));
 		}
-		// Otherwise allocate fresh and copy the old bytes over.
 		let new = self.bump(new_layout).ok_or(AllocError)?;
 		// SAFETY: `ptr` holds `old_layout.size()` initialised bytes; `new` has room for at least that
-		// many; the regions do not overlap (fresh allocation).
+		// many; the regions do not overlap, as `ptr` is only marked vacated below.
 		unsafe {
 			ptr.copy_to_nonoverlapping(new.cast::<u8>(), old_layout.size());
+		}
+		if in_region
+			&& self.region.get().base == region.base
+			&& old_layout.size() >= SMALLEST_VACATED
+			&& old_layout.size() > self.vacated_bytes()
+		{
+			self.fill_vacated(offset, old_end);
 		}
 		Ok(new)
 	}
@@ -485,9 +534,14 @@ unsafe impl Allocator for &Arena {
 		}
 		let region = self.region.get();
 		let offset = (ptr.as_ptr() as usize).wrapping_sub(region.base.as_ptr() as usize);
-		if offset < region.size && offset + old_layout.size() == self.cursor.get() {
+		let old_end = offset.wrapping_add(old_layout.size());
+		let new_end = offset.wrapping_add(new_layout.size());
+		if offset < region.size && old_end == self.cursor.get() {
 			self.resident.set(self.resident_bytes());
-			self.cursor.set(offset + new_layout.size());
+			self.cursor.set(new_end);
+		} else if offset < region.size && self.frontier.get() == Some(old_end) {
+			self.resident.set(self.resident_bytes());
+			self.frontier.set(Some(new_end));
 		}
 		Ok(NonNull::slice_from_raw_parts(ptr, new_layout.size()))
 	}
@@ -713,6 +767,166 @@ mod test {
 		let b = unsafe { (&arena).grow(a.cast::<u8>(), old, new) }.unwrap();
 		assert_eq!(a.as_ptr() as *mut u8, b.as_ptr() as *mut u8, "the last allocation grows without moving");
 		assert_eq!(arena.used_bytes(), 4096, "growing in place strands nothing");
+	}
+
+	fn words(count: usize) -> Layout {
+		Layout::array::<u64>(count).unwrap()
+	}
+
+	fn grow_elsewhere(arena: &Arena, old: Layout, new: Layout) -> usize {
+		let block = arena.allocate(old).unwrap().cast::<u8>();
+		let _latest = arena.allocate(words(1)).unwrap();
+		// SAFETY: `block` was allocated by this arena with `old`.
+		let moved = unsafe { arena.grow(block, old, new) }.unwrap().cast::<u8>();
+		assert_ne!(moved, block);
+		block.as_ptr() as usize
+	}
+
+	#[test]
+	fn allocations_fill_storage_left_by_growth() {
+		let arena = &Arena::new();
+		let vacated = grow_elsewhere(arena, words(16), words(32));
+		let used = arena.used_bytes();
+		for index in 0..16 {
+			assert_eq!(arena.allocate(words(1)).unwrap().cast::<u8>().as_ptr() as usize, vacated + index * 8);
+		}
+		assert_eq!(arena.used_bytes(), used);
+		let _ = arena.allocate(words(1)).unwrap();
+		assert_eq!(arena.used_bytes(), used + 8);
+	}
+
+	#[test]
+	fn a_request_too_large_for_vacated_storage_leaves_it_usable() {
+		let arena = &Arena::new();
+		let vacated = grow_elsewhere(arena, words(16), words(32));
+		let used = arena.used_bytes();
+		let byte = arena.allocate(Layout::new::<u8>()).unwrap().cast::<u8>();
+		let large = arena.allocate(words(16)).unwrap().cast::<u8>();
+		let word = arena.allocate(words(1)).unwrap().cast::<u8>();
+		assert_eq!(byte.as_ptr() as usize, vacated);
+		assert!(large.as_ptr() as usize >= vacated + 128);
+		assert_eq!(word.as_ptr() as usize, vacated + align_of::<u64>());
+		assert_eq!(arena.used_bytes(), used + 128);
+	}
+
+	#[test]
+	fn growth_extends_into_vacated_storage() {
+		let arena = &Arena::new();
+		let vacated = grow_elsewhere(arena, words(16), words(32));
+		let used = arena.used_bytes();
+		let block = arena.allocate(words(2)).unwrap().cast::<u8>();
+		// SAFETY: `block` was allocated by this arena with `words(2)`.
+		let grown = unsafe { arena.grow(block, words(2), words(16)) }.unwrap().cast::<u8>();
+		assert_eq!(grown, block);
+		assert_eq!(grown.as_ptr() as usize, vacated);
+		assert_eq!(arena.used_bytes(), used);
+		let _ = arena.allocate(words(1)).unwrap();
+		assert_eq!(arena.used_bytes(), used + 8);
+	}
+
+	#[test]
+	fn the_furthest_allocation_resizes_in_place_while_vacated_storage_fills() {
+		let arena = &Arena::new();
+		grow_elsewhere(arena, words(16), words(32));
+		let furthest = arena.allocate(words(20)).unwrap().cast::<u8>();
+		let _filler = arena.allocate(words(1)).unwrap();
+		let used = arena.used_bytes();
+		// SAFETY: `furthest` was allocated by this arena with `words(20)`.
+		let grown = unsafe { arena.grow(furthest, words(20), words(40)) }.unwrap().cast::<u8>();
+		assert_eq!(grown, furthest);
+		assert_eq!(arena.used_bytes(), used + 160);
+		// SAFETY: `grown` now has the layout `words(40)`.
+		let shrunk = unsafe { arena.shrink(grown, words(40), words(10)) }.unwrap().cast::<u8>();
+		assert_eq!(shrunk, furthest);
+		assert_eq!(arena.used_bytes(), used - 80);
+	}
+
+	#[test]
+	fn vacated_storage_is_dropped_when_a_chunk_is_added() {
+		let arena = &growing(1024);
+		grow_elsewhere(arena, words(16), words(32));
+		let large = arena.allocate(words(1024)).unwrap().cast::<u8>().as_ptr() as usize;
+		let word = arena.allocate(words(1)).unwrap().cast::<u8>().as_ptr() as usize;
+		assert_eq!(word, large + 8192);
+	}
+
+	#[test]
+	fn growing_into_a_new_chunk_keeps_the_new_storage_exclusive() {
+		let arena = &growing(1024);
+		let block = arena.allocate(words(16)).unwrap().cast::<u8>();
+		// SAFETY: `block` was allocated by this arena with `words(16)`.
+		let grown = unsafe { arena.grow(block, words(16), words(1024)) }.unwrap();
+		let moved = grown.cast::<u8>().as_ptr() as usize;
+		let word = arena.allocate(words(1)).unwrap().cast::<u8>().as_ptr() as usize;
+		assert_eq!(word, moved + 8192);
+	}
+
+	#[test]
+	fn a_failed_allocation_leaves_vacated_storage_usable() {
+		let backing = Arena::new();
+		let block = (&backing).allocate(words(64)).unwrap().cast::<u8>();
+		// SAFETY: `block` is 512 live bytes at the base of `backing`, which outlives `borrowed`.
+		let borrowed = &unsafe { Arena::from_raw_parts(block, 512) };
+		let vacated = grow_elsewhere(borrowed, words(16), words(32));
+		assert!(borrowed.allocate(words(64)).is_err());
+		assert_eq!(borrowed.allocate(words(1)).unwrap().cast::<u8>().as_ptr() as usize, vacated);
+	}
+
+	#[test]
+	fn the_furthest_allocation_never_grows_past_the_region() {
+		let backing = Arena::new();
+		let block = (&backing).allocate(words(64)).unwrap().cast::<u8>();
+		// SAFETY: `block` is 512 live bytes at the base of `backing`, which outlives `borrowed`.
+		let borrowed = &unsafe { Arena::from_raw_parts(block, 512) };
+		grow_elsewhere(borrowed, words(16), words(32));
+		let _filler = borrowed.allocate(words(2)).unwrap();
+		let furthest = borrowed.allocate(words(15)).unwrap().cast::<u8>();
+		assert_eq!(borrowed.used_bytes(), 512);
+		// SAFETY: `furthest` was allocated by this arena with `words(15)`.
+		assert!(unsafe { borrowed.grow(furthest, words(15), words(16)) }.is_err());
+		assert_eq!(borrowed.used_bytes(), 512);
+	}
+
+	#[test]
+	fn interleaved_growth_preserves_contents() {
+		for arena in [Arena::new(), growing(1024)] {
+			let mut lists: Vec<Vec<u64, &Arena>> = (0..8).map(|_| Vec::new_in(&arena)).collect();
+			for value in 0..500 {
+				for (index, list) in lists.iter_mut().enumerate() {
+					if value % (index as u64 + 1) == 0 {
+						list.push(value * 8 + index as u64);
+					}
+				}
+			}
+			for (index, list) in lists.iter().enumerate() {
+				let index = index as u64;
+				let expected = (0..500).filter(|value| value % (index + 1) == 0).map(|value| value * 8 + index);
+				assert!(list.iter().copied().eq(expected), "list {index} was overwritten");
+			}
+		}
+	}
+
+	#[test]
+	fn reset_forgets_vacated_storage() {
+		let mut arena = growing(1024);
+		let base = arena.base_ptr();
+		grow_elsewhere(&arena, words(16), words(32));
+		arena.reset();
+		assert_eq!((&arena).allocate(words(128)).unwrap().cast::<u8>(), base);
+		assert_eq!(arena.used_bytes(), 1024);
+		assert_eq!(arena.capacity(), 1024);
+	}
+
+	#[test]
+	fn reset_from_an_added_chunk_restores_the_first_limit() {
+		let mut arena = growing(1024);
+		let _ = (&arena).allocate(words(1024)).unwrap();
+		grow_elsewhere(&arena, words(16), words(32));
+		arena.reset();
+		let _ = (&arena).allocate(words(128)).unwrap();
+		assert_eq!(arena.capacity(), 1024);
+		let _ = (&arena).allocate(words(1)).unwrap();
+		assert!(arena.capacity() > 1024);
 	}
 
 	#[test]
