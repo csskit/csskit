@@ -84,7 +84,7 @@ impl FromMeta for StopArg {
 	}
 }
 
-/// Parsed from `#[parse(state = State::Variant)]`.
+/// Parsed from `#[parse(state = State::Variant)]` or `#[parse(unset_state = State::Variant)]`.
 ///
 /// Stores just the variant ident (the `State::` prefix is validated then discarded).
 #[derive(Debug, Clone)]
@@ -101,7 +101,7 @@ impl FromMeta for StateArg {
 				}
 				Ok(Self(last))
 			}
-			_ => Err(darling::Error::custom("expected `state = State::Variant`").with_span(meta)),
+			_ => Err(darling::Error::custom("expected a `State::Variant` value").with_span(meta)),
 		}
 	}
 }

@@ -181,6 +181,12 @@ where
 		old
 	}
 
+	/// Clears `state`, keeping any other state, and returns the state before the change.
+	#[inline]
+	pub fn unset_state(&mut self, state: State) -> State {
+		self.set_state(self.state & !state)
+	}
+
 	#[inline]
 	pub fn set_skip(&mut self, skip: KindSet) -> KindSet {
 		let old = self.skip;
