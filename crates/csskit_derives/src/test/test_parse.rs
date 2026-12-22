@@ -130,6 +130,17 @@ fn parse_with_state_attribute() {
 }
 
 #[test]
+fn parse_with_unset_state_attribute() {
+	let data = to_deriveinput! {
+		#[parse(unset_state = State::InValue)]
+		struct ValueOutOfState {
+			content: String,
+		}
+	};
+	assert_parse_snapshot!(data, "parse_with_unset_state_attribute");
+}
+
+#[test]
 fn parse_with_stop_kind_attribute() {
 	let data = to_deriveinput! {
 		#[parse(stop = Kind::Semicolon)]

@@ -23,6 +23,7 @@ use syn::{Data, DeriveInput, Error, Fields, Member, Result, Type, parse_quote};
 #[darling(attributes(parse))]
 struct ParseArg {
 	pub state: Option<StateArg>,
+	pub unset_state: Option<StateArg>,
 	pub stop: Option<StopArg>,
 	#[darling(default)]
 	pub all_must_occur: bool,
@@ -62,6 +63,9 @@ impl Field {
 			.enumerate()
 			.map(|(i, (view, field))| {
 				let arg = ParseArg::from_attributes(&field.attrs)?;
+				if arg.unset_state.is_some() {
+					return Err(Error::new_spanned(field, "unset_state is only supported on the whole type"));
+				}
 				Ok(Self {
 					var: format_ident!("v{i}"),
 					member: view.member,
@@ -643,8 +647,14 @@ pub fn derive(input: DeriveInput) -> Result<TokenStream> {
 	let mut pre = quote! {};
 	let mut post = quote! {};
 	let arg = ParseArg::from_attributes(&input.attrs)?;
-	if let Some(StateArg(state)) = &arg.state {
-		pre = quote! { let state = p.set_state(State::#state); #pre };
+	let set_state = match (&arg.state, &arg.unset_state) {
+		(Some(_), Some(_)) => return Err(Error::new(ident.span(), "Cannot use both state and unset_state")),
+		(Some(StateArg(state)), None) => Some(quote! { p.set_state(State::#state) }),
+		(None, Some(StateArg(state))) => Some(quote! { p.unset_state(State::#state) }),
+		(None, None) => None,
+	};
+	if let Some(set_state) = set_state {
+		pre = quote! { let state = #set_state; #pre };
 		post = quote! { #post p.set_state(state); };
 	}
 	if let Some(stop) = &arg.stop {
@@ -669,6 +679,9 @@ pub fn derive(input: DeriveInput) -> Result<TokenStream> {
 			let mut variants = vec![];
 			for variant in &data.variants {
 				let arg = ParseArg::from_attributes(&variant.attrs)?;
+				if arg.unset_state.is_some() {
+					return Err(Error::new_spanned(variant, "unset_state is only supported on the whole type"));
+				}
 				if arg.skip {
 					continue;
 				}
