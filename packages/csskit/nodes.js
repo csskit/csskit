@@ -85,6 +85,7 @@ export class BackgroundRepeatXStyleValue extends Node { static tag = 'background
 export class BackgroundRepeatYStyleValue extends Node { static tag = 'background-repeat-y-style-value'; }
 export class BackgroundSizeStyleValue extends Node { static tag = 'background-size-style-value'; }
 export class BackgroundStyleValue extends Node { static tag = 'background-style-value'; }
+export class BadDeclaration extends Node { static tag = 'bad-declaration'; }
 export class BasePaletteValue extends Node { static tag = 'base-palette-value'; }
 export class BaselineMetric extends Node { static tag = 'baseline-metric'; }
 export class BaselinePosition extends Node { static tag = 'baseline-position'; }
