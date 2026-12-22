@@ -907,6 +907,12 @@ mod tests {
 	}
 
 	#[test]
+	fn test_parse_size_not_equal() {
+		assert_parse!(CsskitAtomSet::ATOMS, QueryCompoundSelector, "*:size(!=3)");
+		assert_parse_error!(CsskitAtomSet::ATOMS, QueryCompoundSelector, "*:size(*=3)");
+	}
+
+	#[test]
 	fn test_parse_attribute_selector() {
 		assert_parse!(CsskitAtomSet::ATOMS, QueryCompoundSelector, "[name=color]");
 	}

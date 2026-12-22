@@ -855,7 +855,7 @@ pub mod double {
 		/// Represents a two consecutive tokens with [Kind::Delim] that cannot be separated by any
 		/// other token. The first token has the char `!` while the second has the char `=`, representing `!=`. Use
 		/// [T![!=]][crate::T] to refer to this.
-		BangEqual, '*', '='
+		BangEqual, '!', '='
 	}
 
 	/// Represents a two consecutive tokens with [Kind::Colon] that cannot be separated by any other token, representing
