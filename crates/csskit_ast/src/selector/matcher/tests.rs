@@ -661,6 +661,21 @@ fn unknown_pseudo_no_match() {
 }
 
 #[test]
+fn bad_declaration_type() {
+	assert_query!(
+		"a { *zoom: 1; color: red } @media screen { a { +x: y } }",
+		"bad-declaration",
+		2,
+		[NodeId::BadDeclaration, NodeId::BadDeclaration]
+	);
+}
+
+#[test]
+fn bad_declaration_inside_style_rule() {
+	assert_query!("a { *zoom: 1 } @font-face { *src: x }", "style-rule bad-declaration", 1, [NodeId::BadDeclaration]);
+}
+
+#[test]
 fn at_rule_pseudo() {
 	assert_query!(
 		"@media screen {} a {} @keyframes foo {}",

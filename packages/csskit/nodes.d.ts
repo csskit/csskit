@@ -85,6 +85,7 @@ export declare class BackgroundRepeatXStyleValue extends Node { static readonly 
 export declare class BackgroundRepeatYStyleValue extends Node { static readonly tag: 'background-repeat-y-style-value'; }
 export declare class BackgroundSizeStyleValue extends Node { static readonly tag: 'background-size-style-value'; }
 export declare class BackgroundStyleValue extends Node { static readonly tag: 'background-style-value'; }
+export declare class BadDeclaration extends Node { static readonly tag: 'bad-declaration'; }
 export declare class BasePaletteValue extends Node { static readonly tag: 'base-palette-value'; }
 export declare class BaselineMetric extends Node { static readonly tag: 'baseline-metric'; }
 export declare class BaselinePosition extends Node { static readonly tag: 'baseline-position'; }

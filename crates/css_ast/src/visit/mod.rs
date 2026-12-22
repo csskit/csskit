@@ -16,7 +16,6 @@ macro_rules! apply_visit_mut_hooks {
 				enter_declaration,
 				exit_declaration
 				[T: $crate::DeclarationValue<'a, $crate::CssMetadata>] ($crate::Declaration<'a, T, $crate::CssMetadata>) [];
-				scoped visit_bad_declaration, exit_bad_declaration [] ($crate::__css_parse::syntax::BadDeclaration<'a>) [];
 				scoped visit_string, exit_string [] ($crate::__css_parse::token_macros::String) [];
 				scoped visit_comparison, exit_comparison [] ($crate::__css_parse::Comparison) [];
 				feature
@@ -244,12 +243,6 @@ macro_rules! visit_trait {
 				VisitFlow::DESCEND
 			}
 			fn exit_declaration<'a, T: DeclarationValue<'a, CssMetadata>>(&mut self, _rule: &Declaration<'a, T, CssMetadata>, _node: VisitNode) -> VisitFlow {
-				VisitFlow::DESCEND
-			}
-			fn visit_bad_declaration<'a>(&mut self, _rule: &BadDeclaration<'a>) -> VisitFlow {
-				VisitFlow::DESCEND
-			}
-			fn exit_bad_declaration<'a>(&mut self, _rule: &BadDeclaration<'a>) -> VisitFlow {
 				VisitFlow::DESCEND
 			}
 			fn visit_string(&mut self, _str: &token_macros::String) -> VisitFlow {
@@ -855,16 +848,37 @@ where
 
 impl<'a> VisitableMut<'a> for BadDeclaration<'a> {
 	fn accept_mut<V: VisitMut<'a>>(&mut self, v: &mut V) -> VisitFlow {
-		try_visit!(v.visit_bad_declaration(self));
-		try_visit!(v.exit_bad_declaration(self));
+		if let VisitAction::SkipChildren = try_visit!(v.consider_node(QueryableNode::visit_node(&*self))) {
+			return VisitFlow::DESCEND;
+		}
+		if let VisitAction::Descend = try_visit!(v.enter_node(QueryableNode::visit_node(&*self))) {
+			try_visit!(v.visit_bad_declaration(self));
+			try_visit!(v.exit_bad_declaration(self));
+		}
+		try_visit!(v.exit_node(QueryableNode::visit_node(&*self)));
 		VisitFlow::DESCEND
 	}
+
+	fn element_node(&self) -> Option<VisitNode<'_>> {
+		Some(QueryableNode::visit_node(self))
+	}
+}
+
+impl<'a> QueryableNode for BadDeclaration<'a> {
+	const NODE_ID: NodeId = NodeId::BadDeclaration;
 }
 
 impl<'a> Visitable for BadDeclaration<'a> {
 	fn accept<V: Visit>(&self, v: &mut V) -> VisitFlow {
-		try_visit!(v.visit_bad_declaration(self));
-		try_visit!(v.exit_bad_declaration(self));
+		let node = QueryableNode::visit_node(self);
+		if let VisitAction::SkipChildren = try_visit!(v.consider_node(node)) {
+			return VisitFlow::DESCEND;
+		}
+		if let VisitAction::Descend = try_visit!(v.enter_node(node)) {
+			try_visit!(v.visit_bad_declaration(self));
+			try_visit!(v.exit_bad_declaration(self));
+		}
+		try_visit!(v.exit_node(node));
 		VisitFlow::DESCEND
 	}
 }
@@ -1077,7 +1091,7 @@ where
 	fn element_node(&self) -> Option<VisitNode<'_>> {
 		match self {
 			Self::Declaration(d) => d.element_node(),
-			Self::Bad(_) => None,
+			Self::Bad(b) => b.element_node(),
 		}
 	}
 }

@@ -28,7 +28,9 @@ mod test_helpers;
 
 pub use constraints::*;
 pub use css_atom_set::*;
-pub use css_parse::{AttributeOperator, ComponentValue, ComponentValues, Declaration, DeclarationValue, Diagnostic};
+pub use css_parse::{
+	AttributeOperator, BadDeclaration, ComponentValue, ComponentValues, Declaration, DeclarationValue, Diagnostic,
+};
 pub use encoding_label::*;
 pub use functions::*;
 pub use metadata::*;

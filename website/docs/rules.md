@@ -108,6 +108,7 @@ compound-selector:has(:nth-child(4)) {
 Select CSS properties and values:
 
 - `declaration` - A CSS property declaration (e.g., `color: red;`)
+- `bad-declaration` - A declaration that could not be parsed (e.g., `*zoom: 1;`)
 - `style-value` - Any CSS value (colors, functions, dimensions, keywords, etc.)
 
 Example:
