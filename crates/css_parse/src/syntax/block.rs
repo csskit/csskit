@@ -129,6 +129,7 @@ where
 		// Per CSS Syntax spec: maintain a buffer of declarations to flush when we encounter rules.
 		// This enables proper interleaving of declarations and rules.
 		let mut decls: Vec<'a, DeclarationOrBad<'a, D, M>> = Vec::new_in(p.alloc());
+		let groups = R::from_declaration_group(DeclarationGroup { declarations: Vec::new_in(p.alloc()) }).is_some();
 
 		// Flush the decls buffer into the rules list as a DeclarationGroup.
 		// Per spec: "If decls is not empty, append it to rules, and set decls to a fresh empty list"
@@ -147,12 +148,12 @@ where
 
 		macro_rules! push_bad {
 			($bad:expr, $cursor:expr) => {
-				if R::from_declaration_group(DeclarationGroup { declarations: Vec::new_in(p.alloc()) }).is_some() {
+				let bad = $bad;
+				if groups {
 					p.diagnose(Diagnostic::new($cursor, Diagnostic::unexpected));
-					decls.push(DeclarationOrBad::Bad($bad));
-				} else if let Some(rule) = R::bad_declaration(crate::Box::new_in(p.alloc(), $bad)) {
+					decls.push(DeclarationOrBad::Bad(bad));
+				} else if let Some(rule) = R::bad_declaration(crate::Box::new_in(p.alloc(), bad)) {
 					p.diagnose(Diagnostic::new($cursor, Diagnostic::unexpected));
-					flush_decls!();
 					rules.push(rule);
 				}
 			};
@@ -176,7 +177,7 @@ where
 				continue;
 			}
 			if c == stray_kinds {
-				if R::from_declaration_group(DeclarationGroup { declarations: Vec::new_in(p.alloc()) }).is_some() {
+				if groups {
 					let value = BadDeclaration::parse_value(p)?;
 					p.diagnose(Diagnostic::new(c, Diagnostic::unexpected));
 					decls.push(DeclarationOrBad::Bad(BadDeclaration::stray(p, value)));
@@ -186,7 +187,6 @@ where
 				let value = BadDeclaration::parse_value(p)?;
 				if let Some(rule) = R::bad_declaration(crate::Box::new_in(p.alloc(), BadDeclaration::stray(p, value))) {
 					p.diagnose(Diagnostic::new(c, Diagnostic::unexpected));
-					flush_decls!();
 					rules.push(rule);
 					continue;
 				}
@@ -219,8 +219,9 @@ where
 					Err(_) => {
 						p.rewind(checkpoint);
 						p.set_state(State::Nested);
-						if let Ok(bad_decl) = p.parse::<BadDeclaration>() {
-							p.set_state(old_state);
+						let bad_decl = p.parse::<BadDeclaration>();
+						p.set_state(old_state);
+						if let Ok(bad_decl) = bad_decl {
 							push_bad!(bad_decl, c);
 						}
 					}
@@ -278,8 +279,9 @@ where
 						// Failed as both declaration and rule - consume as bad declaration for error recovery
 						p.rewind(checkpoint);
 						p.set_state(State::Nested);
-						if let Ok(bad_decl) = p.parse::<BadDeclaration>() {
-							p.set_state(old_state);
+						let bad_decl = p.parse::<BadDeclaration>();
+						p.set_state(old_state);
+						if let Ok(bad_decl) = bad_decl {
 							push_bad!(bad_decl, c);
 						}
 					}
