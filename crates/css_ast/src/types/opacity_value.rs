@@ -13,11 +13,6 @@ pub enum OpacityValue {
 	Percent(Percentage),
 }
 
-impl OpacityValue {
-	#[allow(non_upper_case_globals)]
-	pub const Zero: OpacityValue = OpacityValue::Number(<T![Number]>::NUMBER_ZERO);
-}
-
 impl From<OpacityValue> for i32 {
 	fn from(value: OpacityValue) -> Self {
 		match value {

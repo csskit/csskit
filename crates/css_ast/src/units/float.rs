@@ -7,11 +7,6 @@ use super::prelude::*;
 #[derive(csskit_derives::NodeWithMetadata)]
 pub struct CSSFloat(T![Number]);
 
-impl CSSFloat {
-	#[allow(non_upper_case_globals)]
-	pub const Zero: CSSFloat = CSSFloat(<T![Number]>::ZERO);
-}
-
 impl From<CSSFloat> for i32 {
 	fn from(value: CSSFloat) -> Self {
 		value.0.into()

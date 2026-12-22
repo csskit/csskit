@@ -1,6 +1,4 @@
-use crate::{
-	Cursor, CursorSink, Kind, KindSet, Parse, Parser, Peek, Result, Span, ToNormalisedValue, ToNumberValue, Token,
-};
+use crate::{Cursor, CursorSink, Kind, KindSet, Parse, Parser, Peek, Result, Span, ToNormalisedValue, ToNumberValue};
 
 macro_rules! cursor_wrapped {
 	($ident:ident) => {
@@ -41,15 +39,11 @@ macro_rules! cursor_wrapped {
 macro_rules! define_kind_common {
 	($(#[$meta:meta])* $ident:ident) => {
 		$(#[$meta])*
-		#[derive(Debug, Default, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+		#[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 		#[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 		pub struct $ident($crate::Cursor);
 
 		impl $ident {
-			pub const fn dummy() -> Self {
-				Self($crate::Cursor::dummy($crate::Token::dummy($crate::Kind::$ident)))
-			}
-
 			/// Records that this token is missing and returns a zero-length stand-in at the next token's offset.
 			pub fn missing<'a, I>(p: &mut $crate::Parser<'a, I>) -> Self
 			where
@@ -146,7 +140,7 @@ macro_rules! define_kind_idents {
 	($($(#[$meta:meta])* $ident:ident,)*) => {
 		$(
 		$(#[$meta])*
-		#[derive(Debug, Default, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+		#[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 		#[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 		pub struct $ident($crate::Cursor);
 
@@ -206,10 +200,6 @@ macro_rules! define_kind_idents {
 			pub fn is_dashed_ident(&self) -> bool {
 				self.0.token().is_dashed_ident()
 			}
-
-			pub const fn dummy() -> Self {
-				Self($crate::Cursor::dummy($crate::Token::dummy($crate::Kind::$ident)))
-			}
 		}
 		)*
 	};
@@ -232,7 +222,7 @@ macro_rules! define_kind_idents {
 macro_rules! custom_delim {
 	($(#[$meta:meta])* $ident:ident, $ch:literal) => {
 		$(#[$meta])*
-		#[derive(Debug, Default, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+		#[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 		#[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 		pub struct $ident($crate::T![Delim]);
 
@@ -328,12 +318,6 @@ macro_rules! custom_double_delim {
 		#[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 		#[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 		pub struct $ident(pub $crate::T![Delim], pub $crate::T![Delim]);
-
-		impl $ident {
-			pub const fn dummy() -> Self {
-				Self(<$crate::T![Delim]>::dummy(), <$crate::T![Delim]>::dummy())
-			}
-		}
 
 		impl<'a> $crate::Peek<'a> for $ident {
 			fn peek<I>(p: &$crate::Parser<'a, I>, c: $crate::Cursor) -> bool
@@ -467,7 +451,7 @@ define_kind_idents! {
 
 /// Represents a token with [Kind::Whitespace]. Use [T![Whitespace]][crate::T] to refer to
 /// this.
-#[derive(Debug, Default, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 pub struct Whitespace(Cursor);
 cursor_wrapped!(Whitespace);
@@ -515,7 +499,7 @@ impl<'a> Parse<'a> for Whitespace {
 
 /// Represents a token with [Kind::Ident] that also begins with two HYPHEN MINUS (`--`)
 /// characters. Use [T![DashedIdent]][crate::T] to refer to this.
-#[derive(Debug, Default, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 pub struct DashedIdent(Ident);
 cursor_wrapped!(DashedIdent);
@@ -603,9 +587,6 @@ pub struct Number(Cursor);
 cursor_wrapped!(Number);
 
 impl Number {
-	pub const NUMBER_ZERO: Number = Number(Cursor::dummy(Token::NUMBER_ZERO));
-	pub const ZERO: Number = Number(Cursor::dummy(Token::NUMBER_ZERO));
-
 	/// Returns the [f32] representation of the number's value.
 	pub fn value(&self) -> f32 {
 		self.0.token().value()
@@ -864,12 +845,6 @@ pub mod double {
 	#[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 	pub struct ColonColon(T![:], T![:]);
 
-	impl ColonColon {
-		pub const fn dummy() -> Self {
-			Self(<T![:]>::dummy(), <T![:]>::dummy())
-		}
-	}
-
 	impl<'a> Peek<'a> for ColonColon {
 		fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
 		where
@@ -942,7 +917,7 @@ impl<'a> Parse<'a> for Any {
 
 /// Represents a token with either [Kind::LeftCurly], [Kind::LeftParen] or [Kind::LeftSquare]. Use
 /// [T![PairWiseStart]][crate::T] to refer to this.
-#[derive(Debug, Default, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 pub struct PairWiseStart(Cursor);
 cursor_wrapped!(PairWiseStart);
@@ -978,7 +953,7 @@ impl<'a> Parse<'a> for PairWiseStart {
 
 /// Represents a token with either [Kind::RightCurly], [Kind::RightParen] or [Kind::RightSquare]. Use
 /// [T![PairWiseEnd]][crate::T] to refer to this.
-#[derive(Debug, Default, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 pub struct PairWiseEnd(Cursor);
 cursor_wrapped!(PairWiseEnd);
@@ -1081,7 +1056,7 @@ macro_rules! T {
 mod fixed_kind_semantic_eq_tests {
 	use super::*;
 	use crate::SemanticEq;
-	use css_lexer::{AssociatedWhitespaceRules, SourceOffset};
+	use css_lexer::{AssociatedWhitespaceRules, SourceOffset, Token};
 
 	// Colon, Semicolon, Comma, and the paren/curly/square brackets are "delim-like": they
 	// share Delim's bit layout and can carry non-semantic associated-whitespace formatting
