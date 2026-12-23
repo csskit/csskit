@@ -18,7 +18,8 @@ This kind of memory management comes with some trade-offs, which may be
 significant depending on your application:
 
 - Total usable capacity is capped at [`MAX_BLOCK_SIZE`] (`2 GiB - 16` bytes).
-- Individual allocations cannot be reclaimed.
+- Individual allocations cannot be reclaimed, except for storage left behind
+  when one grows elsewhere.
 - Borrowed arenas cannot grow.
 - Adding a chunk loses the single-region raw-transfer guarantee.
 - The arena is intended for groups of values with a shared lifetime, not
@@ -160,16 +161,19 @@ manage resources.
 
 `&Arena` implements the allocator operations as follows:
 
-- `allocate` aligns the current cursor and advances it by the requested size;
+- `allocate` uses storage left behind by `grow` when the request fits there,
+  otherwise it aligns the current cursor and advances it by the requested size;
 - zero-sized allocations receive an aligned pointer inside the current region
   without moving the cursor;
 - `deallocate` does nothing;
-- `grow` extends the latest allocation in place when possible, otherwise it
-  allocates new storage and copies the old bytes;
+- `grow` extends an allocation in place when the space after it is free,
+  otherwise it allocates new storage and copies the old bytes. The arena keeps
+  one block of at least 64 bytes left behind this way for later allocations;
 - exhausting an owned chunk adds a larger chunk while the arena remains below
   [`MAX_BLOCK_SIZE`].
 
-`used_bytes()` reports bytes handed out across all chunks. `capacity()` reports
+`used_bytes()` reports how far the cursors have advanced across all chunks, so
+an allocation placed in reused storage does not add to it. `capacity()` reports
 total usable capacity across those chunks. Alignment padding can make used
 storage larger than the sum of requested object sizes.
 

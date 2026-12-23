@@ -103,8 +103,8 @@ impl<T> RawVec<T> {
 		self.finish_grow(required, alloc)
 	}
 
-	/// Uses [`Allocator::grow`] so a bump allocator can extend the allocation in place when this is the most recent
-	/// allocation (avoiding stranding the old buffer); otherwise it falls back to a fresh allocation plus a copy.
+	/// Uses [`Allocator::grow`] so a bump allocator can extend the allocation in place when the space after it is free
+	/// (avoiding a copy); otherwise it falls back to a fresh allocation plus a copy.
 	#[inline(never)]
 	fn finish_grow<A: Allocator>(&mut self, cap: u32, alloc: &A) -> Result<(), TryReserveError> {
 		debug_assert!(cap > self.cap, "grow must strictly increase capacity");
