@@ -10524,6 +10524,11 @@ StyleSheet(
                       offset: SourceOffset(7479),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(7480),
+                      len: 1,
+                    )))),
                     Wildcard(Wildcard(Star(Delim(Cursor(
                       kind: "Delim",
                       offset: SourceOffset(7481),
@@ -10784,6 +10789,11 @@ StyleSheet(
                       offset: SourceOffset(7624),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(7625),
+                      len: 1,
+                    )))),
                     FunctionalPseudoClass(Is(IsPseudoFunction(
                       colon: Colon(Cursor(
                         kind: "Colon",
@@ -11585,6 +11595,11 @@ StyleSheet(
                       offset: SourceOffset(8183),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(8184),
+                      len: 1,
+                    )))),
                     Tag(Html(H1(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(8185),
@@ -11601,6 +11616,11 @@ StyleSheet(
                       offset: SourceOffset(8191),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(8192),
+                      len: 1,
+                    )))),
                     Tag(Html(H2(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(8193),
@@ -11617,6 +11637,11 @@ StyleSheet(
                       offset: SourceOffset(8199),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(8200),
+                      len: 1,
+                    )))),
                     Tag(Html(H3(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(8201),
@@ -11633,6 +11658,11 @@ StyleSheet(
                       offset: SourceOffset(8207),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(8208),
+                      len: 1,
+                    )))),
                     Tag(Html(H4(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(8209),
@@ -11649,6 +11679,11 @@ StyleSheet(
                       offset: SourceOffset(8215),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(8216),
+                      len: 1,
+                    )))),
                     Tag(Html(H5(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(8217),
@@ -11665,6 +11700,11 @@ StyleSheet(
                       offset: SourceOffset(8223),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(8224),
+                      len: 1,
+                    )))),
                     Tag(Html(H6(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(8225),
@@ -15648,6 +15688,11 @@ StyleSheet(
                       offset: SourceOffset(11202),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(11203),
+                      len: 1,
+                    )))),
                     Tag(Html(Em(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(11204),
@@ -15664,6 +15709,11 @@ StyleSheet(
                       offset: SourceOffset(11210),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(11211),
+                      len: 1,
+                    )))),
                     Tag(Html(Cite(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(11212),
@@ -15680,6 +15730,11 @@ StyleSheet(
                       offset: SourceOffset(11220),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(11221),
+                      len: 1,
+                    )))),
                     Tag(Html(Dfn(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(11222),
@@ -15696,6 +15751,11 @@ StyleSheet(
                       offset: SourceOffset(11229),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(11230),
+                      len: 1,
+                    )))),
                     Tag(Html(Var(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(11231),
@@ -15712,6 +15772,11 @@ StyleSheet(
                       offset: SourceOffset(11238),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(11239),
+                      len: 1,
+                    )))),
                     Tag(Html(I(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(11240),
@@ -15728,6 +15793,11 @@ StyleSheet(
                       offset: SourceOffset(11245),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(11246),
+                      len: 1,
+                    )))),
                     Tag(Html(Address(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(11247),
@@ -15784,6 +15854,11 @@ StyleSheet(
                       offset: SourceOffset(11287),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(11288),
+                      len: 1,
+                    )))),
                     Tag(Html(Footer(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(11289),
@@ -15985,6 +16060,11 @@ StyleSheet(
                       offset: SourceOffset(11432),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(11433),
+                      len: 1,
+                    )))),
                     Combinator(Nesting(And(Delim(Cursor(
                       kind: "Delim",
                       offset: SourceOffset(11434),
@@ -17360,6 +17440,11 @@ StyleSheet(
                         len: 13,
                       )),
                     )),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(12412),
+                      len: 1,
+                    )))),
                     Combinator(Nesting(And(Delim(Cursor(
                       kind: "Delim",
                       offset: SourceOffset(12413),
@@ -18830,6 +18915,11 @@ StyleSheet(
                       offset: SourceOffset(13703),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(13704),
+                      len: 1,
+                    )))),
                     Tag(Html(Em(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(13705),
@@ -18846,6 +18936,11 @@ StyleSheet(
                       offset: SourceOffset(13711),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(13712),
+                      len: 1,
+                    )))),
                     Tag(Html(Cite(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(13713),
@@ -18862,6 +18957,11 @@ StyleSheet(
                       offset: SourceOffset(13721),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(13722),
+                      len: 1,
+                    )))),
                     Tag(Html(Dfn(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(13723),
@@ -18878,6 +18978,11 @@ StyleSheet(
                       offset: SourceOffset(13730),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(13731),
+                      len: 1,
+                    )))),
                     Tag(Html(Var(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(13732),
@@ -18894,6 +18999,11 @@ StyleSheet(
                       offset: SourceOffset(13739),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(13740),
+                      len: 1,
+                    )))),
                     Tag(Html(I(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(13741),
@@ -18910,6 +19020,11 @@ StyleSheet(
                       offset: SourceOffset(13746),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(13747),
+                      len: 1,
+                    )))),
                     Tag(Html(Address(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(13748),
@@ -29081,6 +29196,11 @@ StyleSheet(
                       offset: SourceOffset(20892),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(20893),
+                      len: 1,
+                    )))),
                     Tag(Html(Option(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(20894),
@@ -36882,6 +37002,11 @@ StyleSheet(
                       offset: SourceOffset(27697),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(27698),
+                      len: 1,
+                    )))),
                     Tag(Html(A(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(27699),
@@ -37497,6 +37622,11 @@ StyleSheet(
                       offset: SourceOffset(28037),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(28038),
+                      len: 1,
+                    )))),
                     Tag(Html(Header(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(28039),
@@ -37521,6 +37651,11 @@ StyleSheet(
                               offset: SourceOffset(28052),
                               len: 1,
                             ))))),
+                            Combinator(Descendant(Whitespace(Cursor(
+                              kind: "Whitespace",
+                              offset: SourceOffset(28053),
+                              len: 1,
+                            )))),
                             Tag(Html(Li(Ident(Cursor(
                               kind: "Ident",
                               offset: SourceOffset(28054),
@@ -37619,6 +37754,11 @@ StyleSheet(
                               offset: SourceOffset(28112),
                               len: 1,
                             ))))),
+                            Combinator(Descendant(Whitespace(Cursor(
+                              kind: "Whitespace",
+                              offset: SourceOffset(28113),
+                              len: 1,
+                            )))),
                             Tag(Html(A(Ident(Cursor(
                               kind: "Ident",
                               offset: SourceOffset(28114),
@@ -38483,6 +38623,11 @@ StyleSheet(
                       offset: SourceOffset(28729),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(28730),
+                      len: 1,
+                    )))),
                     Tag(Html(Ul(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(28731),
@@ -38499,6 +38644,11 @@ StyleSheet(
                       offset: SourceOffset(28737),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(28738),
+                      len: 1,
+                    )))),
                     Tag(Html(Ol(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(28739),
@@ -38555,6 +38705,11 @@ StyleSheet(
                       offset: SourceOffset(28779),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(28780),
+                      len: 1,
+                    )))),
                     FunctionalPseudoClass(Is(IsPseudoFunction(
                       colon: Colon(Cursor(
                         kind: "Colon",
@@ -38685,6 +38840,11 @@ StyleSheet(
                       offset: SourceOffset(28838),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(28839),
+                      len: 1,
+                    )))),
                     Tag(Html(Li(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(28840),
@@ -38983,6 +39143,11 @@ StyleSheet(
                       offset: SourceOffset(29062),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(29063),
+                      len: 1,
+                    )))),
                     Attribute(Attribute(
                       open: LeftSquare(Cursor(
                         kind: "LeftSquare",
@@ -39023,6 +39188,11 @@ StyleSheet(
                       offset: SourceOffset(29087),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(29088),
+                      len: 1,
+                    )))),
                     Attribute(Attribute(
                       open: LeftSquare(Cursor(
                         kind: "LeftSquare",
@@ -40060,6 +40230,11 @@ StyleSheet(
                               offset: SourceOffset(29873),
                               len: 1,
                             ))))),
+                            Combinator(Descendant(Whitespace(Cursor(
+                              kind: "Whitespace",
+                              offset: SourceOffset(29874),
+                              len: 1,
+                            )))),
                             Tag(Html(Ul(Ident(Cursor(
                               kind: "Ident",
                               offset: SourceOffset(29875),
@@ -40157,6 +40332,11 @@ StyleSheet(
                       offset: SourceOffset(29928),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(29929),
+                      len: 1,
+                    )))),
                     Wildcard(Wildcard(Star(Delim(Cursor(
                       kind: "Delim",
                       offset: SourceOffset(29930),
@@ -40313,6 +40493,11 @@ StyleSheet(
                               offset: SourceOffset(30026),
                               len: 1,
                             ))))),
+                            Combinator(Descendant(Whitespace(Cursor(
+                              kind: "Whitespace",
+                              offset: SourceOffset(30027),
+                              len: 1,
+                            )))),
                             Tag(Html(Nav(Ident(Cursor(
                               kind: "Ident",
                               offset: SourceOffset(30028),
@@ -40408,6 +40593,11 @@ StyleSheet(
                               offset: SourceOffset(30113),
                               len: 1,
                             ))))),
+                            Combinator(Descendant(Whitespace(Cursor(
+                              kind: "Whitespace",
+                              offset: SourceOffset(30114),
+                              len: 1,
+                            )))),
                             Tag(Html(Nav(Ident(Cursor(
                               kind: "Ident",
                               offset: SourceOffset(30115),
@@ -40487,6 +40677,11 @@ StyleSheet(
                       offset: SourceOffset(30178),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(30179),
+                      len: 1,
+                    )))),
                     Tag(Html(Hr(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(30180),
@@ -40543,6 +40738,11 @@ StyleSheet(
                       offset: SourceOffset(30216),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(30217),
+                      len: 1,
+                    )))),
                     Tag(Html(Nav(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(30218),
@@ -40701,6 +40901,11 @@ StyleSheet(
                               offset: SourceOffset(30311),
                               len: 1,
                             ))))),
+                            Combinator(Descendant(Whitespace(Cursor(
+                              kind: "Whitespace",
+                              offset: SourceOffset(30312),
+                              len: 1,
+                            )))),
                             Wildcard(Wildcard(Star(Delim(Cursor(
                               kind: "Delim",
                               offset: SourceOffset(30313),
@@ -40766,6 +40971,11 @@ StyleSheet(
                       offset: SourceOffset(30351),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(30352),
+                      len: 1,
+                    )))),
                     Tag(Html(Nav(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(30353),
@@ -40861,6 +41071,11 @@ StyleSheet(
                       offset: SourceOffset(30408),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(30409),
+                      len: 1,
+                    )))),
                     FunctionalPseudoClass(Is(IsPseudoFunction(
                       colon: Colon(Cursor(
                         kind: "Colon",
@@ -41149,6 +41364,11 @@ StyleSheet(
                       offset: SourceOffset(30600),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(30601),
+                      len: 1,
+                    )))),
                     Attribute(Attribute(
                       open: LeftSquare(Cursor(
                         kind: "LeftSquare",
@@ -41229,6 +41449,11 @@ StyleSheet(
                       offset: SourceOffset(30654),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(30655),
+                      len: 1,
+                    )))),
                     Attribute(Attribute(
                       open: LeftSquare(Cursor(
                         kind: "LeftSquare",
@@ -56130,6 +56355,11 @@ StyleSheet(
                       offset: SourceOffset(41773),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(41774),
+                      len: 1,
+                    )))),
                     PseudoClass(FirstChild(Colon(Cursor(
                       kind: "Colon",
                       offset: SourceOffset(41775),
@@ -56287,6 +56517,11 @@ StyleSheet(
                                     offset: SourceOffset(41895),
                                     len: 1,
                                   ))))),
+                                  Combinator(Descendant(Whitespace(Cursor(
+                                    kind: "Whitespace",
+                                    offset: SourceOffset(41896),
+                                    len: 1,
+                                  )))),
                                   Tag(Html(Dt(Ident(Cursor(
                                     kind: "Ident",
                                     offset: SourceOffset(41897),
@@ -56412,6 +56647,11 @@ StyleSheet(
                                     offset: SourceOffset(42026),
                                     len: 1,
                                   ))))),
+                                  Combinator(Descendant(Whitespace(Cursor(
+                                    kind: "Whitespace",
+                                    offset: SourceOffset(42027),
+                                    len: 1,
+                                  )))),
                                   Tag(Html(Dd(Ident(Cursor(
                                     kind: "Ident",
                                     offset: SourceOffset(42028),
@@ -67574,6 +67814,11 @@ StyleSheet(
                       offset: SourceOffset(49707),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(49708),
+                      len: 1,
+                    )))),
                     Tag(Html(Em(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(49709),
@@ -67590,6 +67835,11 @@ StyleSheet(
                       offset: SourceOffset(49715),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(49716),
+                      len: 1,
+                    )))),
                     Tag(Html(Cite(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(49717),
@@ -67606,6 +67856,11 @@ StyleSheet(
                       offset: SourceOffset(49725),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(49726),
+                      len: 1,
+                    )))),
                     Tag(Html(Dfn(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(49727),
@@ -67622,6 +67877,11 @@ StyleSheet(
                       offset: SourceOffset(49734),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(49735),
+                      len: 1,
+                    )))),
                     Tag(Html(Var(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(49736),
@@ -67638,6 +67898,11 @@ StyleSheet(
                       offset: SourceOffset(49743),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(49744),
+                      len: 1,
+                    )))),
                     Tag(Html(I(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(49745),
@@ -67654,6 +67919,11 @@ StyleSheet(
                       offset: SourceOffset(49750),
                       len: 1,
                     ))))),
+                    Combinator(Descendant(Whitespace(Cursor(
+                      kind: "Whitespace",
+                      offset: SourceOffset(49751),
+                      len: 1,
+                    )))),
                     Tag(Html(Address(Ident(Cursor(
                       kind: "Ident",
                       offset: SourceOffset(49752),
@@ -68972,6 +69242,11 @@ StyleSheet(
                             offset: SourceOffset(50678),
                             len: 1,
                           ))))),
+                          Combinator(Descendant(Whitespace(Cursor(
+                            kind: "Whitespace",
+                            offset: SourceOffset(50679),
+                            len: 1,
+                          )))),
                           Wildcard(Wildcard(Star(Delim(Cursor(
                             kind: "Delim",
                             offset: SourceOffset(50680),
@@ -69309,6 +69584,11 @@ StyleSheet(
                             offset: SourceOffset(50875),
                             len: 1,
                           ))))),
+                          Combinator(Descendant(Whitespace(Cursor(
+                            kind: "Whitespace",
+                            offset: SourceOffset(50876),
+                            len: 1,
+                          )))),
                           Wildcard(Wildcard(Star(Delim(Cursor(
                             kind: "Delim",
                             offset: SourceOffset(50877),
@@ -69424,6 +69704,11 @@ StyleSheet(
                             offset: SourceOffset(50954),
                             len: 1,
                           ))))),
+                          Combinator(Descendant(Whitespace(Cursor(
+                            kind: "Whitespace",
+                            offset: SourceOffset(50955),
+                            len: 1,
+                          )))),
                           FunctionalPseudoClass(Is(IsPseudoFunction(
                             colon: Colon(Cursor(
                               kind: "Colon",
@@ -69887,6 +70172,11 @@ StyleSheet(
                             offset: SourceOffset(51302),
                             len: 1,
                           ))))),
+                          Combinator(Descendant(Whitespace(Cursor(
+                            kind: "Whitespace",
+                            offset: SourceOffset(51303),
+                            len: 1,
+                          )))),
                           Wildcard(Wildcard(Star(Delim(Cursor(
                             kind: "Delim",
                             offset: SourceOffset(51304),

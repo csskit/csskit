@@ -1266,12 +1266,12 @@ ColumnsStyleValue: size=112 align=8 {
     1: 64
 }
 Combinator: size=28 align=4
-    0: Child
-    1: NextSibling
-    2: SubsequentSibling
-    3: Column
-    4: Nesting
-    5: Descendant
+    0: Descendant
+    1: Child
+    2: NextSibling
+    3: SubsequentSibling
+    4: Column
+    5: Nesting
 CommaOrSlash: size=12 align=4 {
     0: 0
 }

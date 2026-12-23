@@ -7,12 +7,12 @@ use super::prelude::*;
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit(self))]
 #[derive(csskit_derives::NodeWithMetadata)]
 pub enum Combinator {
+	Descendant(T![' ']),
 	Child(#[semantic_eq(skip)] T![>]),
 	NextSibling(#[semantic_eq(skip)] T![+]),
 	SubsequentSibling(#[semantic_eq(skip)] T![~]),
 	Column(#[semantic_eq(skip)] T![||]),
 	Nesting(#[semantic_eq(skip)] T![&]),
-	Descendant(T![' ']),
 }
 
 #[cfg(test)]

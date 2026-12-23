@@ -682,12 +682,8 @@ FAIL merging/0042
 +.a,.b{color:red;margin:1px}.b{margin:0}
 
 FAIL nesting/0007
--.foo{color:red;&.bar{margin:0}}
+-.foo{color:red;& .bar{margin:0}}
 +.foo{color:red;.bar{margin:0}}
-
-FAIL nesting/0009
--.foo{color:red;.parent&{margin:0}}
-+.foo{color:red;.parent &{margin:0}}
 
 FAIL nesting/0010
 -.nav{display:flex}.nav a{color:red}.nav a:hover{margin:0}
@@ -758,7 +754,7 @@ FAIL nesting/0028
 +.a{color:red;~.b{color:tan}}
 
 FAIL nesting/0029
--.foo{color:red;&p{margin:0}&#bar{padding:0}&*{border:0}}
+-.foo{color:red;& p{margin:0}& #bar{padding:0}& *{border:0}}
 +.foo{color:red;p{margin:0}#bar{padding:0}*{border:0}}
 
 FAIL nesting/0030
