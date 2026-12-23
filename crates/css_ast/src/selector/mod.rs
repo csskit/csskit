@@ -332,7 +332,13 @@ mod tests {
 		assert_visits!("a ~ b", CompoundSelector, Tag, HtmlTag, Combinator, Tag, HtmlTag);
 		assert_visits!(".foo > .bar + .baz", CompoundSelector, Class, Combinator, Class, Combinator, Class);
 		assert_visits!("a >/**/ b", CompoundSelector, Tag, HtmlTag, Combinator, Tag, HtmlTag);
-		assert_visits!("a &/**/ b", CompoundSelector, Tag, HtmlTag, Combinator, Tag, HtmlTag);
+		assert_visits!("a &/**/ b", CompoundSelector, Tag, HtmlTag, Combinator, Combinator, Combinator, Tag, HtmlTag);
+		assert_visits!("& .foo", CompoundSelector, Combinator, Combinator, Class);
+		assert_visits!(".foo &", CompoundSelector, Class, Combinator, Combinator);
+		assert_visits!("&.foo", CompoundSelector, Combinator, Class);
+		assert_visits!(".foo&", CompoundSelector, Class, Combinator);
+		assert_visits!("& > .foo", CompoundSelector, Combinator, Combinator, Class);
+		assert_visits!(".foo > &", CompoundSelector, Class, Combinator, Combinator);
 		assert_visits!("a +/**/ /**/ b", CompoundSelector, Tag, HtmlTag, Combinator, Tag, HtmlTag);
 	}
 
