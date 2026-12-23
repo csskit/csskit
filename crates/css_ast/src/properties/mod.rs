@@ -4,8 +4,8 @@ use crate::{
 };
 use css_lexer::Kind;
 use css_parse::{
-	Box, ComponentValues, Cursor, Declaration, DeclarationValue, Diagnostic, KindSet, NodeMetadata, NodeWithMetadata,
-	Parser, Peek, Result as ParserResult, SemanticEq as SemanticEqTrait, State, T,
+	AtomSet, Box, ComponentValues, Cursor, Declaration, DeclarationValue, Diagnostic, KindSet, NodeMetadata,
+	NodeWithMetadata, Parser, Peek, Result as ParserResult, SemanticEq as SemanticEqTrait, State, T,
 };
 use csskit_derives::*;
 use csskit_proc_macro::node;
@@ -75,7 +75,11 @@ impl<'a> NodeWithMetadata<CssMetadata> for StyleValue<'a> {
 				match self {
 					$(Self::$name(v) => v.merge_metadata(&mut meta),)+
 					Self::Unresolved(v) => v.merge_metadata(&mut meta),
-					Self::Unknown(v) => meta.substitutions |= crate::unresolved::substitutions_in(&v.0),
+					Self::Unknown(v) => {
+						meta.substitutions |= crate::unresolved::substitutions_in(&v.0, &|cursor| {
+							CssAtomSet::from_bits(cursor.token().atom_bits())
+						})
+					}
 					_ => {}
 				}
 			};
@@ -314,11 +318,8 @@ impl<'a> DeclarationValue<'a, CssMetadata> for StyleValue<'a> {
 	where
 		I: Iterator<Item = Cursor> + Clone,
 	{
-		if !<T![Function]>::peek(p, c) {
-			return false;
-		}
-		let atom = p.to_atom::<CssAtomSet>(c);
-		values::is_substitution_function(atom) || crate::is_math_function(atom)
+		values::is_substitution_function(p, c)
+			|| <T![Function]>::peek(p, c) && crate::is_math_function(p.to_atom::<CssAtomSet>(c))
 	}
 
 	fn parse_computed_declaration_value<I>(p: &mut Parser<'a, I>, _name: Cursor) -> ParserResult<Self>
@@ -503,6 +504,49 @@ mod tests {
 			Property,
 			"background:var(--background) var(--select-arrow) calc(100% - 12px) 50%",
 			Property { value: StyleValue::Unresolved(_), .. }
+		);
+		assert_parse!(
+			CssAtomSet::ATOMS,
+			Property,
+			"margin:--spacing(1px) 2px",
+			Property { value: StyleValue::Unresolved(_), .. }
+		);
+		assert_parse!(
+			CssAtomSet::ATOMS,
+			Property,
+			"width:inherit(--width, 1px)",
+			Property { value: StyleValue::Unresolved(_), .. }
+		);
+		assert_parse!(CssAtomSet::ATOMS, Property, "width:inherit", Property { value: StyleValue::Inherit(_), .. });
+		assert_parse!(
+			CssAtomSet::ATOMS,
+			Property,
+			"width:random(--foo, 10px, 20%)",
+			Property { value: StyleValue::Width(_), .. }
+		);
+		assert_parse!(
+			CssAtomSet::ATOMS,
+			Property,
+			"z-index:random(25, 50, 5)",
+			Property { value: StyleValue::ZIndex(_), .. }
+		);
+		assert_parse!(
+			CssAtomSet::ATOMS,
+			Property,
+			"color:random-item(auto, red, green, blue)",
+			Property { value: StyleValue::Color(_), .. }
+		);
+		assert_parse!(
+			CssAtomSet::ATOMS,
+			Property,
+			"font-family:random-item(--x, {Times, serif}, sans-serif, {monospace})",
+			Property { value: StyleValue::FontFamily(_), .. }
+		);
+		assert_parse!(
+			CssAtomSet::ATOMS,
+			Property,
+			"margin:random-item(--x, {1px 2px}, 3px)",
+			Property { value: StyleValue::Margin(_), .. }
 		);
 		// Should still parse unknown properties
 		assert_parse!(CssAtomSet::ATOMS, Property, "dunno:like whatever");

@@ -258,6 +258,11 @@ mod tests {
 		assert_parse!(CssAtomSet::ATOMS, StyleSheet, "body{width:1px;}");
 		assert_parse!(CssAtomSet::ATOMS, StyleSheet, "body{width:1px;}.a{width:2px;}");
 		assert_parse!(CssAtomSet::ATOMS, StyleSheet, "one:1;a{two:2}");
+		assert_parse!(CssAtomSet::ATOMS, StyleSheet, "a{color:random-item({fixed 0},red,blue);width:1px}", |sheet| {
+			let Some(Rule::Style(style)) = sheet.rules.first() else { panic!("expected a style rule") };
+			assert_eq!(style.rule.block.declarations.len(), 2);
+			assert!(!sheet.metadata().has_unknown());
+		});
 		assert_parse!(CssAtomSet::ATOMS, Rule, "@media screen{}", Rule::Media(_));
 		assert_parse!(CssAtomSet::ATOMS, Rule, "@layer foo{}", Rule::Layer(_));
 	}

@@ -1,7 +1,8 @@
 use super::prelude::*;
 use crate::{
 	Angle, AngleOrNumber, AttrFunction, EnvFunction, FirstValidFunction, Frequency, IfFunction, Length, NoneOr, Number,
-	Resolution, Time, TreeCountingFunction, Unresolved, VarFunction,
+	RandomItemFunction, RandomItemValue, RandomKey, RandomKeyArgument, Resolution, Time, TreeCountingFunction,
+	Unresolved, VarFunction, values::is_substitution_function,
 };
 use css_parse::{AtomSet, SemanticEq, Token};
 
@@ -27,6 +28,7 @@ use css_parse::{AtomSet, SemanticEq, Token};
 /// <exp()>   = exp( <calc-sum> )
 /// <abs()>   = abs( <calc-sum> )
 /// <sign()>  = sign( <calc-sum> )
+/// <random()> = random( <random-key>? , <calc-sum>, <calc-sum>, <calc-sum>? )
 /// <calc-sum> = <calc-product> [ [ '+' | '-' ] <calc-product> ]*
 /// <calc-product> = <calc-value> [ [ '*' | / ] <calc-value> ]*
 /// <calc-value> = <number> | <dimension> | <percentage> |
@@ -62,6 +64,7 @@ pub enum MathFunction<'a, T> {
 	ExpFunction(ExpFunction<'a>),
 	AbsFunction(AbsFunction<'a, T>),
 	SignFunction(SignFunction<'a, T>),
+	RandomFunction(Box<'a, RandomFunction<'a, T>>),
 }
 
 /// Returns true if the given atom is a CSS math function name.
@@ -89,6 +92,7 @@ pub fn is_math_function(atom: CssAtomSet) -> bool {
 			| CssAtomSet::Exp
 			| CssAtomSet::Abs
 			| CssAtomSet::Sign
+			| CssAtomSet::Random
 	)
 }
 
@@ -563,6 +567,117 @@ pub struct SignFunction<'a, T> {
 	pub close: RightParen,
 }
 
+/// <https://drafts.csswg.org/css-values-5/#random>
+///
+/// ```text,ignore
+/// random( <random-key>? , <calc-sum>, <calc-sum>, <calc-sum>? )
+/// ```
+#[node]
+#[derive(Parse, Peek, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
+#[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit)]
+#[derive(csskit_derives::NodeWithMetadata)]
+#[metadata(declaration_kinds = Computed, node_kinds = Function)]
+pub struct RandomFunction<'a, T> {
+	#[cfg_attr(feature = "visitable", visit(skip))]
+	#[atom(CssAtomSet::Random)]
+	pub name: Function,
+	pub key: RandomFunctionKey<'a>,
+	pub min: CalcSum<'a, T>,
+	#[cfg_attr(feature = "visitable", visit(skip))]
+	#[semantic_eq(skip)]
+	pub comma: Comma,
+	pub max: CalcSum<'a, T>,
+	pub step: Option<(Comma, CalcSum<'a, T>)>,
+	#[cfg_attr(feature = "visitable", visit(skip))]
+	#[semantic_eq(skip)]
+	pub close: RightParen,
+}
+
+/// The optional `<random-key>` of a [`RandomFunction`], with the comma which follows it.
+///
+/// A leading substitution function such as `var()` could belong to a key or to a `<calc-sum>`. It belongs to a key
+/// only if the arguments would not match without one.
+#[node]
+#[derive(ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
+#[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit(children))]
+#[derive(csskit_derives::NodeWithMetadata)]
+pub struct RandomFunctionKey<'a>(pub Option<(RandomKeyArgument<'a>, Comma)>);
+
+impl<'a> RandomFunctionKey<'a> {
+	fn is_next<I>(p: &mut Parser<'a, I>) -> bool
+	where
+		I: Iterator<Item = Cursor> + Clone,
+	{
+		let start = p.peek_n(1);
+		if RandomKey::peek(p, start) {
+			return true;
+		}
+		if !is_substitution_function(p, start) {
+			return false;
+		}
+		let checkpoint = p.checkpoint();
+		let is_key = Self::substitution_is_key(p);
+		p.rewind(checkpoint);
+		is_key
+	}
+
+	/// Consumes the arguments, so the caller must rewind.
+	fn substitution_is_key<I>(p: &mut Parser<'a, I>) -> bool
+	where
+		I: Iterator<Item = Cursor> + Clone,
+	{
+		let mut depth = 0u32;
+		let mut commas = 0;
+		let mut in_first_function = true;
+		loop {
+			let cursor = p.next();
+			if cursor == Kind::Eof || depth == 0 && cursor == KindSet::PAIRWISE_END {
+				return false;
+			}
+			if cursor == KindSet::PAIRWISE_START.add(Kind::Function) {
+				depth += 1;
+			} else if cursor == KindSet::PAIRWISE_END {
+				depth -= 1;
+				if depth == 0 && in_first_function {
+					in_first_function = false;
+					let next = p.peek_n(1);
+					let ends_argument = next == KindSet::new(&[Kind::Comma, Kind::RightParen, Kind::Eof]);
+					let is_operator = next == '+' || next == '-' || next == '*' || next == '/';
+					if !ends_argument && !is_operator {
+						return true;
+					}
+				}
+			} else if depth == 0 && cursor == Kind::Comma {
+				commas += 1;
+				if commas == 3 {
+					return true;
+				}
+			}
+		}
+	}
+}
+
+impl<'a> Parse<'a> for RandomFunctionKey<'a> {
+	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
+	where
+		I: Iterator<Item = Cursor> + Clone,
+	{
+		if !Self::is_next(p) {
+			return Ok(Self(None));
+		}
+		let start = p.peek_n(1);
+		let key = p.parse::<RandomKeyArgument>()?;
+		if let RandomItemValue::Unresolved(value) = &key.0
+			&& value.substitutions.is_none()
+		{
+			return Err(Diagnostic::new(start, Diagnostic::unexpected));
+		}
+		Ok(Self(Some((key, p.parse::<Comma>()?))))
+	}
+}
+
 /// <https://drafts.csswg.org/css-values-4/#typedef-calc-sum>
 ///
 /// ```text,ignore
@@ -625,7 +740,7 @@ impl<'a> Parse<'a> for CalcSumOperator {
 
 /// A single operand of a `<calc-product>`: either a literal `<calc-value>` (number, dimension,
 /// percentage, calc-keyword, or parenthesized `<calc-sum>`), or an arbitrary substitution
-/// function (`var()`/`env()`/`attr()`/`if()`/`first-valid()`) per
+/// function (`var()`/`env()`/`attr()`/`if()`/`first-valid()`/`random-item()`) per
 /// <https://drafts.csswg.org/css-values-5/#arbitrary-substitution-function>.
 #[node]
 #[derive(Peek, ToCursors, ToSpan, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -720,6 +835,9 @@ fn calc_operand_substitution_eq<'a, T: SemanticEq>(
 		(CalcOperandSubstitutionFunction::FirstValid(a), CalcOperandSubstitutionFunction::FirstValid(b)) => {
 			a.semantic_eq(b, source_text)
 		}
+		(CalcOperandSubstitutionFunction::RandomItem(a), CalcOperandSubstitutionFunction::RandomItem(b)) => {
+			a.semantic_eq(b, source_text)
+		}
 		_ => false,
 	}
 }
@@ -760,6 +878,7 @@ fn math_function_eq<'a, T: SemanticEq>(a: &MathFunction<'a, T>, b: &MathFunction
 		(ExpFunction(a), ExpFunction(b)) => a.semantic_eq(b, source_text),
 		(AbsFunction(a), AbsFunction(b)) => a.semantic_eq(b, source_text),
 		(SignFunction(a), SignFunction(b)) => calc_sum_eq(&a.params, &b.params, source_text),
+		(RandomFunction(a), RandomFunction(b)) => a.semantic_eq(b, source_text),
 		_ => false,
 	}
 }
@@ -802,6 +921,7 @@ pub enum CalcOperandSubstitutionFunction<'a, T> {
 	Attr(Box<'a, AttrFunction<'a>>),
 	If(IfFunction<'a, CalcOperand<'a, T>>),
 	FirstValid(FirstValidFunction<'a, CalcOperand<'a, T>>),
+	RandomItem(Box<'a, RandomItemFunction<'a, CalcOperand<'a, T>>>),
 }
 
 /// <https://drafts.csswg.org/css-values-4/#typedef-calc-product>
@@ -1201,8 +1321,8 @@ impl<'a, T> CalcValue<'a, T> {
 #[cfg(test)]
 mod tests {
 	use super::*;
-	use crate::{CssAtomSet, Length};
-	use css_parse::{assert_parse, assert_parse_error, assert_peek_false};
+	use crate::{CssAtomSet, Length, SubstitutionKinds};
+	use css_parse::{NodeWithMetadata, assert_parse, assert_parse_error, assert_peek_false};
 
 	type LengthMathFunction<'a> = MathFunction<'a, Length>;
 
@@ -1332,6 +1452,68 @@ mod tests {
 		assert_parse!(CssAtomSet::ATOMS, LengthMathFunction, "calc(sibling-index() * 10px)");
 		assert_parse!(CssAtomSet::ATOMS, LengthMathFunction, "calc(10px * sibling-count())");
 		assert_parse!(CssAtomSet::ATOMS, LengthMathFunction, "min(sibling-index(), 4)");
+	}
+
+	#[test]
+	fn test_random() {
+		assert_parse!(CssAtomSet::ATOMS, LengthMathFunction, "random(0px, 100px)");
+		assert_parse!(CssAtomSet::ATOMS, LengthMathFunction, "random(0px, 100px, 3px)");
+		assert_parse!(CssAtomSet::ATOMS, LengthMathFunction, "random(10 * 100px, 200em / 2)");
+		assert_parse!(CssAtomSet::ATOMS, LengthMathFunction, "random(auto, 0px, 100px)");
+		assert_parse!(CssAtomSet::ATOMS, LengthMathFunction, "random(fixed 0.5, 0px, 100px, 3px)");
+		assert_parse!(CssAtomSet::ATOMS, LengthMathFunction, "random(--foo element-scoped ua-width-1, 0px, 100px)");
+		assert_parse!(CssAtomSet::ATOMS, LengthMathFunction, "random(var(--min), var(--max))");
+		assert_parse!(CssAtomSet::ATOMS, LengthMathFunction, "calc(2 * random(--foo, 0px, 100px))");
+		assert_eq!(reduce("random(1px, 1px)"), None);
+	}
+
+	#[test]
+	fn test_random_substituted_keys() {
+		macro_rules! assert_key_and_step {
+			($source:literal, $has_key:literal, $has_step:literal) => {
+				assert_key_and_step!($source, $has_key, $has_step, SubstitutionKinds::Var);
+			};
+			($source:literal, $has_key:literal, $has_step:literal, $kinds:expr) => {
+				assert_parse!(CssAtomSet::ATOMS, RandomFunction<Length>, $source, |node| {
+					assert_eq!((node.key.0.is_some(), node.step.is_some()), ($has_key, $has_step), $source);
+					assert_eq!(node.metadata().substitutions, $kinds, $source);
+				});
+			};
+		}
+		assert_key_and_step!("random(var(--key), 1px, 2px, 3px)", true, true);
+		assert_key_and_step!("random(var(--key, a, b), 1px, 2px, 3px)", true, true);
+		assert_key_and_step!("random(--foo var(--scope), 1px, 2px)", true, false);
+		assert_key_and_step!("random(var(--scope) --foo, 1px, 2px)", true, false);
+		assert_key_and_step!("random(var(--name) var(--scope), 1px, 2px, 3px)", true, true);
+		assert_key_and_step!("random(fixed var(--base), 1px, 2px)", true, false);
+		assert_key_and_step!("random(var(--min), 1px, 2px)", false, true);
+		assert_key_and_step!("random(var(--min, 1px), 2px)", false, false);
+		assert_key_and_step!("random(var(--min) * 2, 1px, 2px)", false, true);
+		assert_key_and_step!("random(var(--min) + 2px, max(1px, 2px, 3px, 4px))", false, false);
+		assert_key_and_step!("random(--foo --f(), 1px, 2px)", true, false, SubstitutionKinds::CustomFunction);
+		assert_key_and_step!("random(--f(a, b), 1px, 2px, 3px)", true, true, SubstitutionKinds::CustomFunction);
+		assert_key_and_step!("random(--f() --foo, 1px, 2px)", true, false, SubstitutionKinds::CustomFunction);
+		assert_key_and_step!("random(--foo inherit(--scope), 1px, 2px)", true, false, SubstitutionKinds::Inherit);
+		assert_key_and_step!("random(--foo inh\\65rit(--scope), 1px, 2px)", true, false, SubstitutionKinds::Inherit);
+	}
+
+	#[test]
+	fn test_random_errors() {
+		assert_parse_error!(CssAtomSet::ATOMS, LengthMathFunction, "random()");
+		assert_parse_error!(CssAtomSet::ATOMS, LengthMathFunction, "random(1px)");
+		assert_parse_error!(CssAtomSet::ATOMS, LengthMathFunction, "random(1px,)");
+		assert_parse_error!(CssAtomSet::ATOMS, LengthMathFunction, "random(,1px)");
+		assert_parse_error!(CssAtomSet::ATOMS, LengthMathFunction, "random(1px, 2px,)");
+		assert_parse_error!(CssAtomSet::ATOMS, LengthMathFunction, "random(1px, 2px, 1px,)");
+		assert_parse_error!(CssAtomSet::ATOMS, LengthMathFunction, "random(foo, 1px, 2px)");
+		assert_parse_error!(CssAtomSet::ATOMS, LengthMathFunction, "random(--foo --bar, 1px, 2px)");
+		assert_parse_error!(CssAtomSet::ATOMS, LengthMathFunction, "random(element-scoped 1px, 2px)");
+		assert_parse_error!(CssAtomSet::ATOMS, LengthMathFunction, "random(fixed 0.5 --foo, 1px, 2px)");
+		assert_parse_error!(CssAtomSet::ATOMS, LengthMathFunction, "random(fixed -1, 1px, 2px)");
+		assert_parse_error!(CssAtomSet::ATOMS, LengthMathFunction, "random(10deg, 20deg)");
+		assert_parse_error!(CssAtomSet::ATOMS, LengthMathFunction, "random({var(--key)}, 1px, 2px)");
+		assert_parse_error!(CssAtomSet::ATOMS, LengthMathFunction, "random(var(--key) !, 1px, 2px)");
+		assert_parse_error!(CssAtomSet::ATOMS, LengthMathFunction, "random(var(--key), 1px, 2px, 3px, 4px)");
 	}
 
 	#[test]

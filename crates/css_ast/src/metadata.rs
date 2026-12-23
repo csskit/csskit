@@ -6,7 +6,7 @@ use crate::{
 };
 use bitmask_enum::bitmask;
 use css_lexer::{Span, ToSpan};
-use css_parse::{NodeMetadata, SemanticEq, ToCursors};
+use css_parse::{Cursor, NodeMetadata, SemanticEq, ToCursors};
 
 /// How unitless zero (0 without a unit) resolves in a given context.
 ///
@@ -208,6 +208,19 @@ pub enum SubstitutionKinds {
 	If,
 	/// `first-valid()`
 	FirstValid,
+	/// `random-item()`
+	RandomItem,
+	/// `inherit()`
+	Inherit,
+	/// A custom function, such as `--foo()`
+	CustomFunction,
+}
+
+impl SubstitutionKinds {
+	/// Returns the kind of the function whose name is `function`, with `atom` being the atom of that name.
+	pub(crate) fn of_function(function: Cursor, atom: CssAtomSet) -> Option<Self> {
+		if function.token().is_dashed_ident() { Some(Self::CustomFunction) } else { Self::try_from(atom).ok() }
+	}
 }
 
 impl TryFrom<CssAtomSet> for SubstitutionKinds {
@@ -219,6 +232,8 @@ impl TryFrom<CssAtomSet> for SubstitutionKinds {
 			CssAtomSet::Attr => Ok(Self::Attr),
 			CssAtomSet::If => Ok(Self::If),
 			CssAtomSet::FirstValid => Ok(Self::FirstValid),
+			CssAtomSet::RandomItem => Ok(Self::RandomItem),
+			CssAtomSet::Inherit => Ok(Self::Inherit),
 			_ => Err(()),
 		}
 	}
@@ -1135,6 +1150,30 @@ mod tests {
 		assert!(meta.has_unknown());
 		assert_eq!(meta.substitutions, SubstitutionKinds::Var);
 		assert_eq!(stylesheet_metadata("a { quotes: \"a\" foo(x) 1px }").substitutions, SubstitutionKinds::none());
+	}
+
+	#[test]
+	fn substitution_kinds_reach_rule_metadata_from_bad_values() {
+		assert_eq!(
+			stylesheet_metadata("a { color: rgb(0 0 var(--x, 10 / 50%)) }").substitutions,
+			SubstitutionKinds::Var
+		);
+	}
+
+	#[test]
+	fn substitution_kinds_include_inherit_and_custom_functions() {
+		for (source, kinds) in [
+			("a { width: --f() }", SubstitutionKinds::CustomFunction),
+			("a { width: calc(1em + --f(1px)) }", SubstitutionKinds::CustomFunction),
+			("a { color: rgb(0 0 --f()) }", SubstitutionKinds::CustomFunction),
+			("a { width: inherit(--x) }", SubstitutionKinds::Inherit),
+			("a { width: calc(1em + INHERIT(--x)) }", SubstitutionKinds::Inherit),
+			("a { width: calc(1em + inh\\65rit(--x)) }", SubstitutionKinds::Inherit),
+			("a { width: calc(1em + (1px r\\61ndom-item(auto, + 2px))) }", SubstitutionKinds::RandomItem),
+			("a { width: inherit; height: foo(--x) }", SubstitutionKinds::none()),
+		] {
+			assert_eq!(stylesheet_metadata(source).substitutions, kinds, "{source}");
+		}
 	}
 
 	#[test]

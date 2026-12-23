@@ -329,7 +329,7 @@ impl ToType for Def {
 /// The substitution wrapper a `<type>` reference should be wrapped in.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum WrapperKind {
-	/// `Value<'a, T>` — arbitrary substitution functions only (var/env/attr/if/first-valid).
+	/// `Value<'a, T>` — arbitrary substitution functions only (var/env/attr/if/first-valid/random-item).
 	Value,
 	/// `CalcableValue<'a, T>` — substitution functions plus typed math functions (calc/min/...).
 	Calcable,

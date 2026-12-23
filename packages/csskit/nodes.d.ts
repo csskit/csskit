@@ -1115,6 +1115,10 @@ export declare class PtNameAndClassSelector extends Node { static readonly tag: 
 export declare class Quote extends Node { static readonly tag: 'quote'; }
 export declare class QuotesStyleValue extends Node { static readonly tag: 'quotes-style-value'; }
 export declare class RadialGradientFunction extends Node { static readonly tag: 'radial-gradient-function'; }
+export declare class RandomCacheKey extends Node { static readonly tag: 'random-cache-key'; }
+export declare class RandomFunction extends Node { static readonly tag: 'random-function'; static parse(source: string): never; }
+export declare class RandomItemFunction extends Node { static readonly tag: 'random-item-function'; static parse(source: string): never; }
+export declare class RandomKey extends Node { static readonly tag: 'random-key'; }
 export declare class RangeStyleValue extends Node { static readonly tag: 'range-style-value'; }
 export declare class Ratio extends Node { static readonly tag: 'ratio'; }
 export declare class RayFunction extends Node { static readonly tag: 'ray-function'; }
