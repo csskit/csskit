@@ -335,10 +335,6 @@ impl Token {
 	/// Represents a single `\n` token.
 	pub const NEWLINE: Token = Token::new_whitespace(Whitespace::Newline, 1);
 
-	/// Represents the Number `0`. This is not equal to other representations of zero, such as `00`, `0e0`, `0.0` and so
-	/// on.
-	pub const NUMBER_ZERO: Token = Token((((Kind::Number as u32) | 0b100_00000) << 24) & KIND_MASK, 1);
-
 	/// Represents the `:` token.
 	pub const COLON: Token = Token::new_delim(':');
 
