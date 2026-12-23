@@ -32,7 +32,7 @@
 	},
 	"devDependencies": {
 		"@11ty/eleventy": "3.1.8",
-		"@11ty/eleventy-plugin-rss": "3.1.0",
+		"@11ty/eleventy-plugin-rss": "4.0.1",
 		"@11ty/eleventy-plugin-syntaxhighlight": "5.0.2",
 		"@manustays/eleventy-plugin-generate-social-images": "4.1.0",
 		"cssnano": "10.2.0",
