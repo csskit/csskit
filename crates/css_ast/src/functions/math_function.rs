@@ -681,10 +681,9 @@ fn calc_sum_eq<'a, T: SemanticEq>(a: &CalcSum<'a, T>, b: &CalcSum<'a, T>, source
 		return false;
 	}
 	calc_product_eq(&a.first, &b.first, source_text)
-		&& a.rest
-			.iter()
-			.zip(b.rest.iter())
-			.all(|((op_a, p_a), (op_b, p_b))| op_a == op_b && calc_product_eq(p_a, p_b, source_text))
+		&& a.rest.iter().zip(b.rest.iter()).all(|((op_a, p_a), (op_b, p_b))| {
+			op_a.semantic_eq(op_b, source_text) && calc_product_eq(p_a, p_b, source_text)
+		})
 }
 
 fn calc_product_eq<'a, T: SemanticEq>(a: &CalcProduct<'a, T>, b: &CalcProduct<'a, T>, source_text: &str) -> bool {
@@ -692,10 +691,9 @@ fn calc_product_eq<'a, T: SemanticEq>(a: &CalcProduct<'a, T>, b: &CalcProduct<'a
 		return false;
 	}
 	calc_operand_eq(&a.first, &b.first, source_text)
-		&& a.rest
-			.iter()
-			.zip(b.rest.iter())
-			.all(|((op_a, p_a), (op_b, p_b))| op_a == op_b && calc_operand_eq(p_a, p_b, source_text))
+		&& a.rest.iter().zip(b.rest.iter()).all(|((op_a, p_a), (op_b, p_b))| {
+			op_a.semantic_eq(op_b, source_text) && calc_operand_eq(p_a, p_b, source_text)
+		})
 }
 
 fn calc_operand_substitution_eq<'a, T: SemanticEq>(
@@ -738,7 +736,7 @@ fn math_function_eq<'a, T: SemanticEq>(a: &MathFunction<'a, T>, b: &MathFunction
 				&& calc_sum_or_none_eq(&a.max, &b.max, source_text)
 		}
 		(RoundFunction(a), RoundFunction(b)) => {
-			a.strategy == b.strategy
+			a.strategy.semantic_eq(&b.strategy, source_text)
 				&& calc_sum_eq(&a.value, &b.value, source_text)
 				&& calc_sum_opt_eq(&a.step, &b.step, source_text)
 		}
