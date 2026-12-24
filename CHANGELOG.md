@@ -1,4 +1,60 @@
-## [0.0.43] - 2026-11-28
+## [0.0.44] - 2026-12-24
+
+### Other Changes
+- Build: Update backtrace to 0.3.77 (#1777) ([#1777](https://github.com/csskit/csskit/pull/1777))
+- Chore(deps): update dependencies (patch) (#1795) ([#1795](https://github.com/csskit/csskit/pull/1795))
+- Chore(deps): update dependencies (patch) (#1806) ([#1806](https://github.com/csskit/csskit/pull/1806))
+
+
+### Css_ast
+- csskit_spec_generator/css_feature_data: Fix popularity and compact feature data (#1778) ([#1778](https://github.com/csskit/csskit/pull/1778))
+- Regenerate css_ast/src/values from csswg drafts (#1779) ([#1779](https://github.com/csskit/csskit/pull/1779))
+- css_ast: Calculate specificity of :host()/:host-context()/::slotted() selectors (#1785) ([#1785](https://github.com/csskit/csskit/pull/1785))
+- css_ast: Ensure physical positions containing a length-percentage are invalid (#1786) ([#1786](https://github.com/csskit/csskit/pull/1786))
+- css_ast: Add at-rule metadata on ImportRule (#1787) ([#1787](https://github.com/csskit/csskit/pull/1787))
+- css_ast: Fix position-area parsing (#1788) ([#1788](https://github.com/csskit/csskit/pull/1788))
+- css_ast: Visit angles inside rotate and skew transform functions (#1790) ([#1790](https://github.com/csskit/csskit/pull/1790))
+- css_ast: Record substitutions in Unknown style values (#1789) ([#1789](https://github.com/csskit/csskit/pull/1789))
+- css_ast: Visit children of font src functions (#1791) ([#1791](https://github.com/csskit/csskit/pull/1791))
+- css_ast: Mark duplicate !important declarations inert, drop InvalidInModernBrowsers (#1792) ([#1792](https://github.com/csskit/csskit/pull/1792))
+- csskit_derives: Extend ordered enum variants into all_must_occur supersets (#1805) ([#1805](https://github.com/csskit/csskit/pull/1805))
+- Regenerate css_ast/src/values from csswg drafts (#1794) ([#1794](https://github.com/csskit/csskit/pull/1794))
+- css_ast/csskit_ast: Give BadDeclaration a NodeId (#1809) ([#1809](https://github.com/csskit/csskit/pull/1809))
+- css_parse/css_ast/css_lexer: Remove dummy tokens (#1817) ([#1817](https://github.com/csskit/csskit/pull/1817))
+- css_ast: Compare calc operators semantically (#1818) ([#1818](https://github.com/csskit/csskit/pull/1818))
+- csskit_arena: Reuse storage left behind by growing allocations (#1815) ([#1815](https://github.com/csskit/csskit/pull/1815))
+- css_parse/css_ast: Preserve whitespace around the nesting selector (#1819) ([#1819](https://github.com/csskit/csskit/pull/1819))
+- css_ast/css_parse/csskit_transform: Support random()/random-item() (#1820) ([#1820](https://github.com/csskit/csskit/pull/1820))
+- css_ast: Mark bad values with substitutions as computed (#1821) ([#1821](https://github.com/csskit/csskit/pull/1821))
+- css_parse: Keep comments around top-level rules and stray semicolons (#1822) ([#1822](https://github.com/csskit/csskit/pull/1822))
+- css_parse/csskit: Keep comments when formatting (#1823) ([#1823](https://github.com/csskit/csskit/pull/1823))
+
+
+### Css_lexer
+- css_lexer: Parse short decimals without str::parse (#1775) ([#1775](https://github.com/csskit/csskit/pull/1775))
+
+
+### Css_parse
+- css_parse/csskit_derives: Add an unset_state parse attribute (#1810) ([#1810](https://github.com/csskit/csskit/pull/1810))
+- css_parse: Restore parser state when bad declaration recovery fails (#1811) ([#1811](https://github.com/csskit/csskit/pull/1811))
+- css_parse: Fix T![!=] (#1814) ([#1814](https://github.com/csskit/csskit/pull/1814))
+
+
+### Csskit
+- Update dependencies (patch) (#1780) ([#1780](https://github.com/csskit/csskit/pull/1780))
+
+
+### Csskit_napi
+- chore(deps): update dependency @napi-rs/cli to v3.11.1 (#1798) ([#1798](https://github.com/csskit/csskit/pull/1798))
+- chore(deps): update dependency @napi-rs/cli to v3.12.0 (#1800) ([#1800](https://github.com/csskit/csskit/pull/1800))
+
+
+### Csskit_vscode
+- chore(deps): update dependency @types/vscode to v1.150.0 (#1801) ([#1801](https://github.com/csskit/csskit/pull/1801))
+- chore(deps): update dependencies (patch) (#1799) ([#1799](https://github.com/csskit/csskit/pull/1799))
+- chore(deps): update dependency @vscode/test-electron to v4 (#1803) ([#1803](https://github.com/csskit/csskit/pull/1803))
+
+## [0.0.43] - 2026-11-29
 
 ### Other Changes
 - Fuzz: Seed corpus from real-world CSS and persist it between nightly runs (#1758) ([#1758](https://github.com/csskit/csskit/pull/1758))
@@ -21,12 +77,18 @@
 - css_lexer: Token Debug output (#1754) ([#1754](https://github.com/csskit/csskit/pull/1754))
 - css_lexer: Write verbatim-escaped idents as one slice (#1760) ([#1760](https://github.com/csskit/csskit/pull/1760))
 - csskit_transform: Lex reparsed text at a base offset (#1766) ([#1766](https://github.com/csskit/csskit/pull/1766))
+- css_lexer: Take compact number digits from source (#1773) ([#1773](https://github.com/csskit/csskit/pull/1773))
 
 
 ### Css_parse
 - css_parse: Add BlockContents for parsing a block's contents without braces (#1751) ([#1751](https://github.com/csskit/csskit/pull/1751))
 - css_parse: Return buffered cursors from Parser::next without the trivia loop (#1756) ([#1756](https://github.com/csskit/csskit/pull/1756))
 - css_parse: Reuse the block checkpoint when parsing declarations (#1765) ([#1765](https://github.com/csskit/csskit/pull/1765))
+
+
+### Csskit
+- Release v0.0.43 (#1753) ([#1753](https://github.com/csskit/csskit/pull/1753))
+- csskit_napi/csskit_wasm: Ensure minify doesn't throw (#1774) ([#1774](https://github.com/csskit/csskit/pull/1774))
 
 
 ### Csskit_arena
