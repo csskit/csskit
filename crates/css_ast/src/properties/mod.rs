@@ -1,11 +1,12 @@
 use crate::{
 	AppliesTo, BoxPortion, BoxSide, CssAtomSet, CssMetadata, DeclarationKind, DeclarationMetadata, Inherits, Longhand,
-	NodeKinds, PropertyGroup, PropertyKind, Shorthand, Unresolved, values,
+	NodeKinds, PropertyGroup, PropertyKind, Shorthand, SubstitutionKinds, Unresolved, unresolved::substitutions_in,
+	values,
 };
 use css_lexer::Kind;
 use css_parse::{
-	AtomSet, Box, ComponentValues, Cursor, Declaration, DeclarationValue, Diagnostic, KindSet, NodeMetadata,
-	NodeWithMetadata, Parser, Peek, Result as ParserResult, SemanticEq as SemanticEqTrait, State, T,
+	Box, ComponentValues, Cursor, Declaration, DeclarationValue, Diagnostic, KindSet, NodeMetadata, NodeWithMetadata,
+	ParseInfallible, Parser, Peek, Result as ParserResult, SemanticEq as SemanticEqTrait, State, T,
 };
 use csskit_derives::*;
 use csskit_proc_macro::node;
@@ -22,12 +23,36 @@ include!(concat!(env!("OUT_DIR"), "/css_apply_properties.rs"));
 pub struct Custom<'a>(pub ComponentValues<'a>);
 
 #[node]
-#[derive(Parse, ToSpan, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(ToSpan, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable))]
-#[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
-#[parse(state = State::Nested, stop = KindSet::RIGHT_CURLY_SEMICOLON_OR_RIGHT_PAREN)]
 #[derive(csskit_derives::NodeWithMetadata)]
-pub struct Unknown<'a>(pub ComponentValues<'a>);
+pub struct Unknown<'a> {
+	pub tokens: ComponentValues<'a>,
+	#[cfg_attr(feature = "visitable", visit(skip))]
+	#[metadata(skip)]
+	#[semantic_eq(skip)]
+	pub substitutions: SubstitutionKinds,
+}
+
+impl<'a> ParseInfallible<'a> for Unknown<'a> {
+	fn parse_infallible<I>(p: &mut Parser<'a, I>) -> Self
+	where
+		I: Iterator<Item = Cursor> + Clone,
+	{
+		let old_state = p.set_state(State::Nested);
+		let tokens = p.parse_infallible::<ComponentValues>();
+		p.set_state(old_state);
+		let substitutions = substitutions_in(p, &tokens);
+		Self { tokens, substitutions }
+	}
+}
+
+#[cfg(feature = "serde")]
+impl serde::Serialize for Unknown<'_> {
+	fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+		serializer.serialize_newtype_struct("Unknown", &self.tokens)
+	}
+}
 
 macro_rules! style_value {
 	( $( $name: ident: $ty: ident$(<$a: lifetime>)? = $str: tt,)+ ) => {
@@ -75,11 +100,7 @@ impl<'a> NodeWithMetadata<CssMetadata> for StyleValue<'a> {
 				match self {
 					$(Self::$name(v) => v.merge_metadata(&mut meta),)+
 					Self::Unresolved(v) => v.merge_metadata(&mut meta),
-					Self::Unknown(v) => {
-						meta.substitutions |= crate::unresolved::substitutions_in(&v.0, &|cursor| {
-							CssAtomSet::from_bits(cursor.token().atom_bits())
-						})
-					}
+					Self::Unknown(v) => meta.substitutions |= v.substitutions,
 					_ => {}
 				}
 			};
@@ -360,15 +381,14 @@ impl<'a> DeclarationValue<'a, CssMetadata> for StyleValue<'a> {
 	where
 		I: Iterator<Item = Cursor> + Clone,
 	{
-		if Self::valid_declaration_name(p, name) {
-			return p.parse::<Unknown>().map(Self::Unknown);
-		}
-		let old_state = p.set_state(State::Nested);
-		let old_stop = p.set_stop(KindSet::new(&[Kind::LeftCurly, Kind::RightCurly, Kind::Semicolon]));
-		let value = p.parse::<ComponentValues>();
+		let old_stop = p.set_stop(if Self::valid_declaration_name(p, name) {
+			KindSet::RIGHT_CURLY_SEMICOLON_OR_RIGHT_PAREN
+		} else {
+			KindSet::new(&[Kind::LeftCurly, Kind::RightCurly, Kind::Semicolon])
+		});
+		let value = p.parse_infallible::<Unknown>();
 		p.set_stop(old_stop);
-		p.set_state(old_state);
-		Ok(Self::Unknown(Unknown(value?)))
+		Ok(Self::Unknown(value))
 	}
 }
 

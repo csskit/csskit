@@ -144,7 +144,10 @@ impl<'a> DeclarationValue<'a, CssMetadata> for FontFaceRuleStyleValue<'a> {
 	where
 		I: Iterator<Item = Cursor> + Clone,
 	{
-		p.parse::<Unknown>().map(Self::Unknown)
+		let old_stop = p.set_stop(KindSet::RIGHT_CURLY_SEMICOLON_OR_RIGHT_PAREN);
+		let value = p.parse_infallible::<Unknown>();
+		p.set_stop(old_stop);
+		Ok(Self::Unknown(value))
 	}
 }
 

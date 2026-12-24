@@ -12294,8 +12294,9 @@ UnicodeBidiStyleValue: size=32 align=8
 UnicodeRange: size=12 align=4 {
     0: 0
 }
-Unknown: size=24 align=8 {
-    0: 0
+Unknown: size=32 align=8 {
+    tokens: 0
+    substitutions: 24
 }
 UnknownAtRule: size=112 align=8 {
     name: 0
