@@ -1161,6 +1161,23 @@ mod tests {
 	}
 
 	#[test]
+	fn bad_values_with_substitutions_are_computed() {
+		for (source, computed) in [
+			("a { color: --f() }", true),
+			("a { color: inherit(--x) }", true),
+			("a { color: inh\\65rit(--x) }", true),
+			("a { color: rgb(--f() 0 0) }", true),
+			("a { color: rgb(0 0 var(--x, 10 / 50%)) }", true),
+			("a { background: --f() }", true),
+			("a { color: foo() }", false),
+			("a { color: inherit }", false),
+			("a { color: }", false),
+		] {
+			assert_eq!(stylesheet_metadata(source).has_computed(), computed, "{source}");
+		}
+	}
+
+	#[test]
 	fn substitution_kinds_include_inherit_and_custom_functions() {
 		for (source, kinds) in [
 			("a { width: --f() }", SubstitutionKinds::CustomFunction),

@@ -337,12 +337,18 @@ macro_rules! impl_value_slot_traits {
 
 		impl<'a, T: NodeWithMetadata<CssMetadata>> NodeWithMetadata<CssMetadata> for $ty<'a, T> {
 			fn self_metadata(&self) -> CssMetadata {
-				match self {
-					Self::Literal(_) | Self::Bad(_) => CssMetadata::default(),
-					Self::Substituted(_) | Self::Unresolved(_) => CssMetadata {
-						declaration_kinds: crate::DeclarationKind::Computed,
-						..CssMetadata::default()
+				let computed = match self {
+					Self::Literal(_) => false,
+					Self::Substituted(_) | Self::Unresolved(_) => true,
+					Self::Bad(u) => !u.substitutions.is_none(),
+				};
+				CssMetadata {
+					declaration_kinds: if computed {
+						crate::DeclarationKind::Computed
+					} else {
+						crate::DeclarationKind::none()
 					},
+					..CssMetadata::default()
 				}
 			}
 
@@ -364,7 +370,10 @@ macro_rules! impl_value_slot_traits {
 						u.merge_metadata(meta);
 						*meta = css_parse::NodeMetadata::merge(*meta, self.self_metadata());
 					}
-					Self::Bad(u) => meta.substitutions |= u.substitutions,
+					Self::Bad(u) => {
+						meta.substitutions |= u.substitutions;
+						*meta = css_parse::NodeMetadata::merge(*meta, self.self_metadata());
+					}
 				}
 			}
 		}
@@ -405,7 +414,7 @@ macro_rules! impl_value_slot_traits {
 				matches!(self, Self::Literal(t) if t.is_revert_rule())
 			}
 			fn needs_computing(&self) -> bool {
-				matches!(self, Self::Substituted(_) | Self::Unresolved(_))
+				self.self_metadata().has_computed()
 			}
 			fn parse_specified_declaration_value<Iter>(p: &mut Parser<'a, Iter>, name: Cursor) -> Result<Self>
 			where
