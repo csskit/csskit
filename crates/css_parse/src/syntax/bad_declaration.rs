@@ -21,7 +21,8 @@ impl<'a> BadDeclaration<'a> {
 		Self(values)
 	}
 
-	/// Consumes one stray token as a diagnosed bad declaration.
+	/// Consumes a stray token and what it makes invalid as a diagnosed bad declaration. That is everything up to and
+	/// including the next `;` or `{}` block, or up to a `}`. A stray `}` is consumed alone.
 	#[cold]
 	#[inline(never)]
 	pub(crate) fn parse_stray<I>(p: &mut Parser<'a, I>) -> Result<Self>
@@ -31,7 +32,27 @@ impl<'a> BadDeclaration<'a> {
 		let cursor = p.peek_n(1);
 		let value = Self::parse_value(p)?;
 		p.diagnose(Diagnostic::new(cursor, Diagnostic::unexpected));
-		Ok(Self::stray(p, value))
+		let mut declaration = Self::stray(p, value);
+		if cursor == Kind::RightCurly {
+			return Ok(declaration);
+		}
+		loop {
+			let next = p.peek_n(1);
+			if next == KindSet::new(&[Kind::Eof, Kind::RightCurly]) {
+				return Ok(declaration);
+			}
+			if let Some(semicolon) = p.parse_if_peek::<T![;]>()? {
+				declaration.0.push(ComponentValue::Semicolon(semicolon));
+				return Ok(declaration);
+			}
+			let value = Self::parse_value(p)?;
+			let ends_run =
+				matches!(&value, ComponentValue::SimpleBlock(block) if Cursor::from(block.open) == Kind::LeftCurly);
+			declaration.0.push(value);
+			if ends_run {
+				return Ok(declaration);
+			}
+		}
 	}
 
 	pub(crate) fn parse_until<I>(p: &mut Parser<'a, I>, end: css_lexer::SourceOffset) -> Result<Self>
@@ -89,8 +110,8 @@ impl<'a> Parse<'a> for BadDeclaration<'a> {
 			if c == Kind::Eof {
 				return Ok(Self(values));
 			}
-			if <T![;]>::peek(p, c) {
-				values.push(p.parse::<ComponentValue>()?);
+			if let Some(semicolon) = p.parse_if_peek::<T![;]>()? {
+				values.push(ComponentValue::Semicolon(semicolon));
 				return Ok(Self(values));
 			}
 

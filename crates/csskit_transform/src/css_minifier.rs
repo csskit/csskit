@@ -150,6 +150,47 @@ mod tests {
 	}
 
 	#[test]
+	fn keeps_block_contents_in_source_order() {
+		for (input, expected) in [
+			("a{foo:a) b;color:red}", "a{foo:a) b;color:red}"),
+			("a{width:1px;foo:a) b;color:red;height:2px}", "a{width:1px;foo:a) b;color:red;height:2px}"),
+			("a{foo:a] b;color:red}", "a{foo:a] b;color:red}"),
+			("a{*zoom:1;color:red}", "a{*zoom:1;color:red}"),
+			("a{*zoom:1 ;color:red}", "a{*zoom:1;color:red}"),
+			("a{color:red;*zoom:1;width:1px;*top:1}", "a{color:red;*zoom:1;width:1px;*top:1}"),
+			("a{&:hover{color:red}color:blue}", "a{&:hover{color:red}color:blue}"),
+			("a{width:1px;b{top:0}color:red;c{top:0}height:2px}", "a{width:1px;b{top:0}color:red;c{top:0}height:2px}"),
+			("@page{margin:a) b;color:red}", "@page{margin:a) b;color:red}"),
+			("a{color:red);width:1px}", "a{color:red);width:1px}"),
+			("a{color:red ) ;width:1px}", "a{color:red);width:1px}"),
+			("a{color:red));width:1px}", "a{color:red));width:1px}"),
+			("a{color:red!important);width:1px}", "a{color:red!important);width:1px}"),
+			("a{color:red);}", "a{color:red)}"),
+			("@page{margin:1px);color:red}", "@page{margin:1px);color:red}"),
+			("@font-face{font-family:a);src:url(x)}", "@font-face{font-family:a);src:url(x)}"),
+		] {
+			let (output, _) = minify(input, CssMinifierFeature::all_bits());
+			assert_eq!(output, expected, "input: {}", input);
+		}
+	}
+
+	#[test]
+	fn keeps_what_ends_an_invalid_run() {
+		for (input, expected) in [
+			("a{top:0;)b{}width:1px;}", "a{top:0;)b{}width:1px}"),
+			("a{top:0;) b {} c{} width:1px;}", "a{top:0;) b{}width:1px}"),
+			("a{color:red)b{}width:1px;}", "a{color:red)b{}width:1px}"),
+			("a{-->b{}width:1px;}", "a{-->b{}width:1px}"),
+			("@media print{a{color:red;)b{}width:1px;}}", "@media print{a{color:red;)b{}width:1px}}"),
+			("a{top:1px)color:red!important!important;left:0}", "a{top:1px)color:red!important!important;left:0}"),
+			("a{margin-top:1px;)margin:2px}", "a{margin-top:1px;)margin:2px}"),
+		] {
+			let (output, _) = minify(input, CssMinifierFeature::all_bits());
+			assert_eq!(output, expected, "input: {}", input);
+		}
+	}
+
+	#[test]
 	fn keeps_important_suffix_within_its_declaration() {
 		for (input, expected) in [
 			("a{color:red !foo;background:tan}", "a{color:red !foo;background:tan}"),

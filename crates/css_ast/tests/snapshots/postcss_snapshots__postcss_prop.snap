@@ -126,6 +126,8 @@ StyleSheet(
                   len: 1,
                 )),
               ])),
+            ],
+            [
               Bad(BadDeclaration([
                 Delim(Cursor(
                   kind: "Delim",
