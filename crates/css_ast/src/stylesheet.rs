@@ -320,6 +320,21 @@ mod tests {
 	}
 
 	#[test]
+	fn comments_between_rules_are_kept() {
+		assert_parse!(CssAtomSet::ATOMS, StyleSheet, "/* x */ a{}");
+		assert_parse!(CssAtomSet::ATOMS, StyleSheet, "a{} /* x */ b{}");
+		assert_parse!(CssAtomSet::ATOMS, StyleSheet, "a{}\n/* x */\n/* y */\nb{}");
+		assert_parse!(CssAtomSet::ATOMS, StyleSheet, "a{}\n/* x */");
+	}
+
+	#[test]
+	fn comments_before_stray_semicolons_are_kept() {
+		assert_parse!(CssAtomSet::ATOMS, StyleSheet, "a{/* x */;}");
+		assert_parse!(CssAtomSet::ATOMS, StyleSheet, "a{b:c;/* x */;/* y */ d:e}");
+		assert_parse!(CssAtomSet::ATOMS, StyleSheet, "@media print{/* x */;a{}}");
+	}
+
+	#[test]
 	fn stray_top_level_closer_keeps_tokens() {
 		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "}", "}");
 		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, ")", ")");

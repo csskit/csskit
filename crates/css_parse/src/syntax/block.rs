@@ -167,15 +167,15 @@ where
 			// component values and are not consumed by the declaration/rule/bad-declaration recovery paths below. Left
 			// unconsumed they cause a zero-progress loop and unbounded allocation. Per CSS Syntax they are only meaningful
 			// at the stylesheet top level, so discard them here, mirroring the stylesheet top-level loop.
-			p.consume_trivia_as_leading();
-			let stray_kinds = if in_braces { STRAY_KINDS } else { STRAY_KINDS.add(Kind::RightCurly) };
-			let c = p.peek_n(1);
-			if c == Kind::Semicolon {
+			if p.peek_n(1) == Kind::Semicolon {
 				let old_skip = p.set_skip(KindSet::TRIVIA.add(Kind::Semicolon));
 				p.consume_trivia_as_leading();
 				p.set_skip(old_skip);
 				continue;
 			}
+			p.consume_trivia_as_leading();
+			let stray_kinds = if in_braces { STRAY_KINDS } else { STRAY_KINDS.add(Kind::RightCurly) };
+			let c = p.peek_n(1);
 			if c == stray_kinds {
 				if groups {
 					let value = BadDeclaration::parse_value(p)?;
