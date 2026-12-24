@@ -1,6 +1,17 @@
 use crate::prelude::*;
-use css_ast::{ColumnGapStyleValue, DeclarationValue, RowGapStyleValue, StyleValue, VisitMut, VisitNode};
-use css_parse::{Declaration, SemanticEq};
+use css_ast::{ColumnGapStyleValue, CssAtomSet, DeclarationValue, RowGapStyleValue, StyleValue, VisitMut, VisitNode};
+use css_parse::{Cursor, CursorSink, Declaration, Kind, SemanticEq, ToCursors};
+
+struct VaryingFunctionFinder<'a, 'ctx, N: NodeWithMetadata<CssMetadata>> {
+	transformer: &'ctx Transformer<'a, CssMetadata, N, CssMinifierFeature>,
+	found: bool,
+}
+
+impl<N: NodeWithMetadata<CssMetadata>> CursorSink for VaryingFunctionFinder<'_, '_, N> {
+	fn append(&mut self, c: Cursor) {
+		self.found |= c == Kind::Function && self.transformer.to_atom::<CssAtomSet>(c) == CssAtomSet::Random;
+	}
+}
 
 /// Removes redundant parts from values of CSS shorthand declarations, for example `margin: 1px 1px 1px 1px` becomes
 /// `margin: 1px`.
@@ -12,8 +23,14 @@ impl<'a, 'ctx, N> ReduceShorthandValues<'a, 'ctx, N>
 where
 	N: NodeWithMetadata<CssMetadata>,
 {
-	fn values_equal<T: SemanticEq>(&self, first: &T, second: &T) -> bool {
-		first.semantic_eq(second, &self.transformer.text())
+	fn values_equal<T: SemanticEq + ToCursors>(&self, first: &T, second: &T) -> bool {
+		first.semantic_eq(second, &self.transformer.text()) && !self.may_vary_between_uses(first)
+	}
+
+	fn may_vary_between_uses(&self, value: &impl ToCursors) -> bool {
+		let mut finder = VaryingFunctionFinder { transformer: self.transformer, found: false };
+		value.to_cursors(&mut finder);
+		finder.found
 	}
 
 	fn delete<T>(&self, value: &mut Option<T>) {
@@ -21,7 +38,7 @@ where
 		self.transformer.mark_changed();
 	}
 
-	fn reduce_two<T: SemanticEq>(&self, first: &T, second: &mut Option<T>) {
+	fn reduce_two<T: SemanticEq + ToCursors>(&self, first: &T, second: &mut Option<T>) {
 		if let Some(second_value) = second
 			&& self.values_equal(second_value, first)
 		{
@@ -29,7 +46,7 @@ where
 		}
 	}
 
-	fn reduce_four<T: SemanticEq>(
+	fn reduce_four<T: SemanticEq + ToCursors>(
 		&self,
 		first: &T,
 		second: &mut Option<T>,
@@ -126,6 +143,7 @@ where
 				let value = &mut **value;
 				if let Some(second) = &value.1
 					&& gap_values_equal(&value.0, second, &self.transformer.text())
+					&& !self.may_vary_between_uses(second)
 				{
 					self.delete(&mut value.1);
 				}
@@ -181,6 +199,56 @@ mod tests {
 			CssAtomSet,
 			StyleSheet,
 			"a { margin: calc(1px + 2em) calc(1px - 2em); padding: calc(3em * 2) calc(3em / 2); inset: round(up, 5em, 2px) round(down, 5em, 2px); }"
+		);
+	}
+
+	#[test]
+	fn keeps_math_functions_with_different_rounding_arguments() {
+		assert_no_transform!(
+			CssMinifierFeature::ReduceShorthandValues,
+			CssAtomSet,
+			StyleSheet,
+			"a { margin: round(5em, 2px) round(up, 5em, 2px); padding: round(5em) round(5em, 1px); }"
+		);
+	}
+
+	#[test]
+	fn keeps_values_with_random_functions() {
+		assert_no_transform!(
+			CssMinifierFeature::ReduceShorthandValues,
+			CssAtomSet,
+			StyleSheet,
+			"a { margin: calc(1em + random(1px, 9px)) calc(1em + random(1px, 9px)); padding: random(1px, 9px) random(1px, 9px); inset: RANDOM(1px, 9px) RANDOM(1px, 9px); gap: calc(2 * random(1px, 9px)) calc(2 * random(1px, 9px)); }"
+		);
+	}
+
+	#[test]
+	fn keeps_values_which_may_substitute_random_functions() {
+		assert_no_transform!(
+			CssMinifierFeature::ReduceShorthandValues,
+			CssAtomSet,
+			StyleSheet,
+			"a { margin: calc(1em + --f()) calc(1em + --f()); padding: calc(1em + inherit(--x)) calc(1em + inherit(--x)); inset: calc(1em + random-item(--x, 1px, 2px)) calc(1em + random-item(--x, 1px, 2px)); gap: calc(1em + --f()) calc(1em + --f()); }"
+		);
+	}
+
+	#[test]
+	fn keeps_colors_with_substitutions_in_channels() {
+		assert_no_transform!(
+			CssMinifierFeature::ReduceShorthandValues,
+			CssAtomSet,
+			StyleSheet,
+			"a { border-color: rgb(0 0 random-item(auto, 10 / 50%, 20)) rgb(0 0 random-item(auto, 10 / 50%, 20)); } b { border-color: rgb(from red r g random-item(auto, b, r)) rgb(from red r g random-item(auto, b, r)); } c { border-color: rgb(0 0 var(--x, 10 / 50%)) rgb(0 0 var(--x, 10 / 50%)); }"
+		);
+	}
+
+	#[test]
+	fn keeps_values_with_escaped_random_functions() {
+		assert_no_transform!(
+			CssMinifierFeature::ReduceShorthandValues,
+			CssAtomSet,
+			StyleSheet,
+			"a { margin: calc(1px + (1px r\\61ndom-item(auto, + 2px, + 9px))) calc(1px + (1px r\\61ndom-item(auto, + 2px, + 9px))); padding: r\\61ndom(1px, 9px) r\\61ndom(1px, 9px); inset: calc(1em + inh\\65rit(--x)) calc(1em + inh\\65rit(--x)); gap: calc(1em + \\2d-f()) calc(1em + \\2d-f()); }"
 		);
 	}
 

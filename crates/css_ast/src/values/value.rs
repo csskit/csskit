@@ -1,19 +1,22 @@
 use crate::{
-	AttrFunction, CssAtomSet, CssMetadata, EnvFunction, FirstValidFunction, IdentFunction, IfFunction, MathFunction,
-	ReducedCalc, TreeCountingFunction, Unresolved, VarFunction,
+	AttrFunction, CssMetadata, EnvFunction, FirstValidFunction, IdentFunction, IfFunction, MathFunction,
+	RandomItemFunction, ReducedCalc, SubstitutionKinds, TreeCountingFunction, Unresolved, VarFunction,
 };
 use css_lexer::ToSpan;
 use css_parse::{
-	Box, Cursor, DeclarationValue, NodeWithMetadata, Parse, Parser, Peek, Result, SemanticEq, ToCursors,
+	Box, Cursor, DeclarationValue, Kind, NodeWithMetadata, Parse, Parser, Peek, Result, SemanticEq, ToCursors,
 	ToNormalisedValue, ToNumberValue, Token,
 };
 use csskit_derives::*;
 use csskit_proc_macro::node;
 
-/// Classifies a function atom as an arbitrary substitution function.
+/// Whether `cursor` is the name of an arbitrary substitution function.
 #[inline]
-pub(crate) fn is_substitution_function(atom: CssAtomSet) -> bool {
-	crate::SubstitutionKinds::try_from(atom).is_ok()
+pub(crate) fn is_substitution_function<'a, I>(p: &Parser<'a, I>, cursor: Cursor) -> bool
+where
+	I: Iterator<Item = Cursor> + Clone,
+{
+	cursor == Kind::Function && SubstitutionKinds::of_function(cursor, p.to_atom(cursor)).is_some()
 }
 
 /// Generates the `ParseInfallible` impl for a value-slot enum with the shape
@@ -86,7 +89,7 @@ impl_value_slot!(NumericValue, NumericSubstitutionFunction);
 impl_value_slot!(QueryValue, QuerySubstitutionFunction);
 
 /// Generic wrapper for CSS values whose grammar permits arbitrary substitution functions
-/// (`var()`, `env()`, `attr()`, `if()`, `first-valid()`), but **not** typed math functions.
+/// (`var()`, `env()`, `attr()`, `if()`, `first-valid()`, `random-item()`), but **not** typed math functions.
 ///
 /// <https://drafts.csswg.org/css-values-5/#arbitrary-substitution-function>
 #[node]
@@ -120,6 +123,7 @@ pub enum SubstitutionFunction<'a, T> {
 	Attr(Box<'a, AttrFunction<'a>>),
 	If(IfFunction<'a, Value<'a, T>>),
 	FirstValid(FirstValidFunction<'a, Value<'a, T>>),
+	RandomItem(Box<'a, RandomItemFunction<'a, Value<'a, T>>>),
 }
 
 /// Generic wrapper for numeric CSS values whose grammar permits both arbitrary substitution
@@ -161,7 +165,7 @@ impl<'a, T: Copy + Into<Token>> CalcableValue<'a, T> {
 /// A substitution or math function appearing in a [`CalcableValue`] slot.
 ///
 /// `Math` covers `calc()`, `min()`, `max()`, `clamp()`, `round()`, `mod()`, `rem()`, the
-/// trigonometric/exponential functions, and `abs()`/`sign()` (see [`MathFunction`]). It's
+/// trigonometric/exponential functions, `abs()`/`sign()`, and `random()` (see [`MathFunction`]). It's
 /// parametrized by the same `T` as the surrounding [`CalcableValue`], since most of these
 /// functions are "type-transparent" (their arguments and result share `T`'s type).
 #[node]
@@ -177,6 +181,7 @@ pub enum CalcableSubstitutionFunction<'a, T> {
 	Attr(Box<'a, AttrFunction<'a>>),
 	If(IfFunction<'a, CalcableValue<'a, T>>),
 	FirstValid(FirstValidFunction<'a, CalcableValue<'a, T>>),
+	RandomItem(Box<'a, RandomItemFunction<'a, CalcableValue<'a, T>>>),
 }
 
 /// Generic wrapper for CSS values whose grammar is an `<integer>` or `<number>`, which permit
@@ -231,6 +236,7 @@ pub enum NumericSubstitutionFunction<'a, T> {
 	Attr(Box<'a, AttrFunction<'a>>),
 	If(IfFunction<'a, NumericValue<'a, T>>),
 	FirstValid(FirstValidFunction<'a, NumericValue<'a, T>>),
+	RandomItem(Box<'a, RandomItemFunction<'a, NumericValue<'a, T>>>),
 }
 
 /// Generic wrapper for CSS keyword values whose grammar permits arbitrary substitution functions
@@ -273,6 +279,7 @@ pub enum KeywordSubstitutionFunction<'a, T> {
 	Attr(Box<'a, AttrFunction<'a>>),
 	If(IfFunction<'a, KeywordValue<'a, T>>),
 	FirstValid(FirstValidFunction<'a, KeywordValue<'a, T>>),
+	RandomItem(Box<'a, RandomItemFunction<'a, KeywordValue<'a, T>>>),
 }
 
 /// Generic wrapper for values in media and container query features, which permit typed math
@@ -357,7 +364,7 @@ macro_rules! impl_value_slot_traits {
 						u.merge_metadata(meta);
 						*meta = css_parse::NodeMetadata::merge(*meta, self.self_metadata());
 					}
-					Self::Bad(_) => {}
+					Self::Bad(u) => meta.substitutions |= u.substitutions,
 				}
 			}
 		}
@@ -420,7 +427,7 @@ impl_value_slot_traits!(QueryValue);
 #[cfg(test)]
 mod tests {
 	use super::*;
-	use crate::{CSSInt, Color, Length};
+	use crate::{CSSInt, Color, CssAtomSet, Length};
 	use css_parse::{assert_parse, assert_peek_false};
 
 	type ValueColor<'a> = Value<'a, Color<'a>>;

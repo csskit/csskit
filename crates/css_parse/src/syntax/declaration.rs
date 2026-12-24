@@ -143,7 +143,8 @@ where
 		// If the third token is a `Colon` then it's likely a Pseudo Element selector. Colons are not valid value tokens
 		// inside of a declaration at current, however this is _technically_ a non-standard affordance that may be removed
 		// in future.
-		if p.peek_n(3) == Kind::Colon {
+		let third = p.peek_n(3);
+		if third == Kind::Colon {
 			return false;
 		}
 
@@ -152,7 +153,11 @@ where
 		// <{-token>, and then while parsing the declaration's value you encounter a <{-token>, you can immediately stop
 		// parsing as a declaration and reparse as a rule instead.
 		// (That is, font:bar {... is guaranteed to be an invalid property.)"
-		if p.peek_n(4) == Kind::LeftCurly || p.peek_n(5) == Kind::LeftCurly {
+		let fourth = p.peek_n(4);
+		let fifth_is_in_function = fourth == Kind::Function || third == Kind::Function && fourth != Kind::RightParen;
+		if fourth == Kind::LeftCurly && third != Kind::Function
+			|| p.peek_n(5) == Kind::LeftCurly && !fifth_is_in_function
+		{
 			return false;
 		}
 
@@ -314,5 +319,23 @@ mod tests {
 		let mut parser = Parser::new(&alloc, source, lexer);
 
 		assert!(parser.parse::<Declaration<Decl, ()>>().is_err());
+	}
+
+	#[test]
+	fn peeks_curly_blocks_inside_functions_as_declarations() {
+		for (source, expected) in [
+			("color:foo({x})", true),
+			("color:foo({x},y)", true),
+			("color:foo(a {x})", true),
+			("color:bar foo({x})", true),
+			("a:hover {}", false),
+			("a:hover b {}", false),
+			("a:is() {}", false),
+		] {
+			let alloc = Arena::new();
+			let lexer = css_lexer::Lexer::new(&EmptyAtomSet::ATOMS, source);
+			let parser = Parser::new(&alloc, source, lexer);
+			assert_eq!(parser.peek::<Declaration<Decl, ()>>(), expected, "{source}");
+		}
 	}
 }

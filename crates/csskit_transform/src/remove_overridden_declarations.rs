@@ -325,7 +325,7 @@ mod tests {
 			CssMinifierFeature::RemoveOverriddenDeclarations,
 			CssAtomSet,
 			StyleSheet,
-			"a { margin-top: 1px; margin: var(--margin); } b { margin-top: 1px; margin: attr(data-margin type(<length>)); }"
+			"a { margin-top: 1px; margin: var(--margin); } b { margin-top: 1px; margin: attr(data-margin type(<length>)); } c { margin-top: 1px; margin: random-item(auto, auto, 1px); } d { margin-top: 1px; margin: var(--margin, 1px 2px); } e { margin-top: 1px; margin: calc(1em + --f()); } f { margin-top: 1px; margin: calc(1em + inherit(--x)); } g { margin-top: 1px; margin: --f(); } h { margin-top: 1px; margin: calc(1em + inh\\65rit(--x)); }"
 		);
 	}
 
