@@ -247,7 +247,7 @@ impl<'a> Parse<'a> for Rule<'a> {
 mod tests {
 	use super::*;
 	use crate::CssAtomSet;
-	use css_parse::{assert_parse, assert_parse_recovers};
+	use css_parse::{assert_formats, assert_parse, assert_parse_recovers};
 
 	#[test]
 	fn test_writes() {
@@ -343,6 +343,175 @@ mod tests {
 		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "P0A}808G", "P0A}808G");
 		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "a b 1%);c:d;}e{}", "a b 1%);c:d;}e{}");
 		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "a{b:url(/x}c{d:e}", "a{b:url(/x}c{d:e})}");
+	}
+
+	#[test]
+	fn formatting_keeps_comments_between_rules() {
+		assert_formats!(
+			CssAtomSet::ATOMS,
+			StyleSheet,
+			"/* note */ .a { /* why */ color: red; }",
+			r#"
+/* note */
+.a {
+	/* why */
+	color:red;
+}
+"#
+		);
+		assert_formats!(
+			CssAtomSet::ATOMS,
+			StyleSheet,
+			r#"
+a{b:c;} /* x */
+
+/* y */
+d{e:f;}
+/* z */"#,
+			r#"
+a {
+	b:c;
+} /* x */
+/* y */
+d {
+	e:f;
+}
+/* z */
+"#
+		);
+		assert_formats!(
+			CssAtomSet::ATOMS,
+			StyleSheet,
+			"@media print{/* x */ a{b:c;}}",
+			r#"
+@media print {
+	/* x */
+	a {
+		b:c;
+	}
+}
+"#
+		);
+	}
+
+	#[test]
+	fn formatting_keeps_comments_in_declaration_blocks() {
+		assert_formats!(
+			CssAtomSet::ATOMS,
+			StyleSheet,
+			r#"
+a{b:c; /* x */
+/* y */ d:e}"#,
+			r#"
+a {
+	b:c; /* x */
+	/* y */
+	d:e}
+"#
+		);
+		assert_formats!(
+			CssAtomSet::ATOMS,
+			StyleSheet,
+			"a{/* x */}",
+			r#"
+a {
+	/* x */
+}
+"#
+		);
+		assert_formats!(
+			CssAtomSet::ATOMS,
+			StyleSheet,
+			"a{b:c /* x */;}",
+			r#"
+a {
+	b:c /* x */;
+}
+"#
+		);
+	}
+
+	#[test]
+	fn formatting_keeps_comments_in_selectors() {
+		assert_formats!(CssAtomSet::ATOMS, StyleSheet, "a/* x */.b /* y */ .c{}", "a/* x */.b /* y */ .c {}\n");
+		assert_formats!(
+			CssAtomSet::ATOMS,
+			StyleSheet,
+			r#"
+a, /* x */
+b /* y */
+{c:d;}"#,
+			r#"
+a, /* x */
+b /* y */ {
+	c:d;
+}
+"#
+		);
+	}
+
+	#[test]
+	fn formatting_drops_stray_semicolons_but_keeps_comments() {
+		assert_formats!(
+			CssAtomSet::ATOMS,
+			StyleSheet,
+			"a{b:c;;}",
+			r#"
+a {
+	b:c;
+}
+"#
+		);
+		assert_formats!(
+			CssAtomSet::ATOMS,
+			StyleSheet,
+			"a{/* x */;}",
+			r#"
+a {
+	/* x */
+}
+"#
+		);
+		assert_formats!(
+			CssAtomSet::ATOMS,
+			StyleSheet,
+			"a{b:c;/* x */;/* y */ d:e}",
+			r#"
+a {
+	b:c; /* x */ /* y */
+	d:e}
+"#
+		);
+		assert_formats!(
+			CssAtomSet::ATOMS,
+			StyleSheet,
+			"@media print{/* x */;a{}}",
+			r#"
+@media print {
+	/* x */
+	a {}
+}
+"#
+		);
+	}
+
+	#[test]
+	fn formatting_keeps_unclosed_comments() {
+		assert_formats!(CssAtomSet::ATOMS, StyleSheet, "/* open", "/* open");
+		assert_formats!(
+			CssAtomSet::ATOMS,
+			StyleSheet,
+			r#"
+a{b:c;}
+/* x */
+/* open"#,
+			r#"
+a {
+	b:c;
+}
+/* x */
+/* open"#
+		);
 	}
 
 	#[test]

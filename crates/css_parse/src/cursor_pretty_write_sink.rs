@@ -17,6 +17,8 @@ pub struct CursorPrettyWriteSink<'a, T: SourceCursorSink<'a>> {
 	expand_tab: Option<u8>,
 	quotes: QuoteStyle,
 	unclosed: Option<&'static str>,
+	trivia_gap: Whitespace,
+	comment_is_statement: bool,
 }
 
 const SPACE_AFTER_KINDSET: KindSet = KindSet::new(&[Kind::Comma]);
@@ -37,6 +39,8 @@ impl<'a, T: SourceCursorSink<'a>> CursorPrettyWriteSink<'a, T> {
 			expand_tab,
 			quotes,
 			unclosed: None,
+			trivia_gap: Whitespace::none(),
+			comment_is_statement: false,
 		}
 	}
 
@@ -66,6 +70,27 @@ impl<'a, T: SourceCursorSink<'a>> CursorPrettyWriteSink<'a, T> {
 		)
 	}
 
+	fn newline_between(&self, last: Token, token: Token, gap: Whitespace) -> bool {
+		if token == Kind::Comment {
+			gap.contains(Whitespace::Newline) || last == '{'
+		} else if last == Kind::Comment {
+			token != Kind::Whitespace
+				&& token != Kind::LeftCurly
+				&& (self.comment_is_statement || gap.contains(Whitespace::Newline))
+		} else {
+			Self::newline_after(last, token)
+		}
+	}
+
+	fn space_between(&self, last: Token, token: Token, gap: Whitespace) -> bool {
+		let has_gap = gap != Whitespace::none();
+		let beside_comment =
+			(token == Kind::Comment && (has_gap || self.comment_is_statement)) || (last == Kind::Comment && has_gap);
+		(beside_comment && last != Kind::Whitespace && token != Kind::Whitespace)
+			|| self.space_before(last, token)
+			|| Self::space_after(last, token)
+	}
+
 	fn write(&mut self, c: SourceCursor<'a>) {
 		let token = c.token();
 		if token == INCREASE_INDENT_LEVEL_KINDSET {
@@ -87,18 +112,23 @@ impl<'a, T: SourceCursorSink<'a>> CursorPrettyWriteSink<'a, T> {
 				_ => None,
 			};
 		}
+		let gap = std::mem::replace(&mut self.trivia_gap, Whitespace::none());
+		if token == Kind::Comment && self.last_token.is_none_or(|last| last != Kind::Comment) {
+			self.comment_is_statement = self.last_token.is_none_or(|last| last == NEWLINE_AFTER_KINDSET);
+		}
+		if token == Kind::Comment && CursorWriteSink::<String>::unclosed(token, c.source()).is_some() {
+			self.comment_is_statement = false;
+		}
 		if let Some(last) = self.last_token {
 			let last_needs_newline = last == Kind::BadString || (last == Kind::Delim && last.char() == Some('\\'));
 			if last_needs_newline && token == Kind::Whitespace {
 				return;
 			}
-			if Self::newline_after(last, token) || last_needs_newline {
+			let newline = last_needs_newline || self.newline_between(last, token, gap);
+			if newline {
 				self.sink.append(if self.after_escaped_cr { SourceCursor::FORM_FEED } else { SourceCursor::NEWLINE });
 			}
-			if Self::newline_after(last, token)
-				|| last_needs_newline
-				|| last == Kind::Whitespace && last.whitespace_style() == Whitespace::Newline
-			{
+			if newline || last == Kind::Whitespace && last.whitespace_style() == Whitespace::Newline {
 				let (c, count) = if let Some(len) = self.expand_tab {
 					(SourceCursor::SPACE, self.indent_level.saturating_mul(len as u32))
 				} else {
@@ -107,7 +137,7 @@ impl<'a, T: SourceCursorSink<'a>> CursorPrettyWriteSink<'a, T> {
 				for _ in 0..count {
 					self.sink.append(c);
 				}
-			} else if self.space_before(last, token) || Self::space_after(last, token) {
+			} else if self.space_between(last, token, gap) {
 				self.sink.append(SourceCursor::SPACE);
 			}
 		}
@@ -125,6 +155,14 @@ impl<'a, T: SourceCursorSink<'a>> CursorPrettyWriteSink<'a, T> {
 impl<'a, T: SourceCursorSink<'a>> CursorSink for CursorPrettyWriteSink<'a, T> {
 	fn append(&mut self, c: Cursor) {
 		self.write(SourceCursor::from(c, c.str_slice(self.source_text)))
+	}
+
+	fn append_trivia(&mut self, c: Cursor) {
+		if c == Kind::Whitespace {
+			self.trivia_gap |= c.token().whitespace_style();
+		} else if c != Kind::Semicolon {
+			CursorSink::append(self, c);
+		}
 	}
 }
 

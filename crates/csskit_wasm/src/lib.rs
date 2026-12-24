@@ -92,7 +92,7 @@ pub fn format(source_text: String, options: JsValue) -> Result<String, serde_was
 fn format_with_options(source_text: &str, options: FormatOptions) -> Result<String, String> {
 	let allocator = Arena::default();
 	let lexer = Lexer::new(&CssAtomSet::ATOMS, source_text);
-	let result = Parser::new(&allocator, source_text, lexer).parse_entirely::<StyleSheet>();
+	let result = Parser::new(&allocator, source_text, lexer).parse_entirely::<StyleSheet>().with_trivia();
 	if result.output.is_none() {
 		let Some(first_error) = result.errors.first() else { return Err("Parse error".to_owned()) };
 		let DiagnosticMeta { code, message, help, .. } = first_error.meta(source_text);

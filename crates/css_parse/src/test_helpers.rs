@@ -320,6 +320,71 @@ macro_rules! assert_semantic_ne {
 	};
 }
 
+/// (Requires feature "testing") Given a Node, a string and the string it should be formatted to, this will expand to
+/// code that parses the string as the given Node, writes it out using [crate::CursorPrettyWriteSink] (with tabs and
+/// double quotes), and asserts that the result is exactly the expected string. It then formats the expected string,
+/// asserting that it is unchanged. Otherwise this macro will [panic] with a readable failure.
+///
+/// One leading newline is removed from each string, so that raw strings can start on their own line. All other
+/// whitespace is significant, including any trailing newline.
+///
+/// Recovered parse errors are ignored; use [assert_parse] to check for a clean parse. Nodes that keep source whitespace
+/// as tokens, such as [ComponentValues][crate::ComponentValues] containing `{}` blocks, are not stable when reformatted,
+/// so will fail.
+///
+/// ```
+/// use css_parse::*;
+/// assert_formats!(EmptyAtomSet::ATOMS, ComponentValues, "a,b", "a, b");
+/// assert_formats!(
+///     EmptyAtomSet::ATOMS,
+///     ComponentValues,
+///     "div>td",
+///     r#"
+/// div > td"#
+/// );
+/// ```
+#[macro_export]
+macro_rules! assert_formats {
+	($atomset: path, $ty: ty, $str: literal, $expected: literal) => {{
+		let format = |source_text: &str| {
+			let alloc = $crate::Arena::default();
+			let lexer = css_lexer::Lexer::new(&$atomset, source_text);
+			let mut parser = $crate::Parser::new(&alloc, source_text, lexer);
+			let result = parser.parse_entirely::<$ty>().with_trivia();
+			if result.output.is_none() {
+				panic!("\n\nParse failed. ({:?}) saw error {:?}", source_text, result.errors.first());
+			}
+			let mut actual = ::std::string::String::new();
+			{
+				use $crate::ToCursors;
+				result.to_cursors(&mut $crate::CursorPrettyWriteSink::new(
+					source_text,
+					&mut actual,
+					None,
+					$crate::QuoteStyle::Double,
+				));
+			}
+			actual
+		};
+		let source_text = $str.strip_prefix('\n').unwrap_or($str);
+		let expected = $expected.strip_prefix('\n').unwrap_or($expected);
+		let actual = format(source_text);
+		if expected != actual {
+			panic!(
+				"\n\nFormat did not match expected output:\n\n   parser input: {:?}\n  format output: {:?}\n       expected: {:?}\n",
+				source_text, actual, expected
+			);
+		}
+		let reformatted = format(expected);
+		if expected != reformatted {
+			panic!(
+				"\n\nFormatting is not stable:\n\n   first format: {:?}\n  second format: {:?}\n",
+				expected, reformatted
+			);
+		}
+	}};
+}
+
 #[doc(hidden)]
 #[macro_export]
 macro_rules! __assert_semantic {

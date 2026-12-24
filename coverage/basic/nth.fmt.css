@@ -1,3 +1,4 @@
+/* Various nth patterns for testing */
 :nth-child(n+1) {}
 :nth-child(n-1) {}
 :nth-child(+n) {}

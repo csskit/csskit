@@ -44,7 +44,7 @@ impl Fmt {
 			let source_text = css_parse::String::from_reader_in(source, &alloc)?.into_str();
 			let lexer = Lexer::new(&CssAtomSet::ATOMS, source_text);
 			let mut parser = Parser::new(&alloc, source_text, lexer);
-			let result = parser.parse_entirely::<StyleSheet>();
+			let result = parser.parse_entirely::<StyleSheet>().with_trivia();
 			if let Some(stylesheet) = result.output.as_ref() {
 				let mut str = css_parse::String::new_in(&alloc);
 				if color {
