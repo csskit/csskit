@@ -29,7 +29,7 @@ pub(crate) struct TreeNode {
 	/// Whether this node or any ancestor is a StyleRule.
 	pub is_nested: bool,
 	/// Indices of child nodes (only populated for nodes that could be ancestors).
-	pub children: SmallVec<[usize; 4]>,
+	pub children: SmallVec<usize, 4>,
 }
 
 /// Collector visitor for building the node tree.
@@ -48,7 +48,7 @@ impl<'x, 'a, 'b> NodeCollector<'x, 'a, 'b> {
 	}
 
 	pub fn finalize(mut self, needs_type_tracking: bool) -> Vec<TreeNode> {
-		let roots: SmallVec<[usize; 4]> =
+		let roots: SmallVec<usize, 4> =
 			self.nodes.iter().enumerate().filter(|(_, n)| n.parent_idx.is_none()).map(|(i, _)| i).collect();
 
 		self.compute_sibling_info(&roots, needs_type_tracking);

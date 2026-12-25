@@ -667,7 +667,7 @@ dependencies = [
  "serde",
  "serde_json",
  "similar 3.2.1",
- "smallvec",
+ "smallvec 2.0.0",
  "stable-type-layout",
  "syn 3.0.10",
  "thiserror 2.0.21",
@@ -722,7 +722,7 @@ dependencies = [
  "miette",
  "serde",
  "serde_json",
- "smallvec",
+ "smallvec 2.0.0",
  "source_tools",
  "stable-type-layout",
  "thiserror 2.0.21",
@@ -794,7 +794,7 @@ dependencies = [
  "indexmap",
  "miette",
  "pprof",
- "smallvec",
+ "smallvec 2.0.0",
  "visit-flow",
 ]
 
@@ -853,7 +853,7 @@ dependencies = [
  "ropey",
  "serde_json",
  "similar 3.2.1",
- "smallvec",
+ "smallvec 2.0.0",
  "strum",
  "tracing",
 ]
@@ -971,7 +971,7 @@ dependencies = [
  "dtoa-short",
  "itoa",
  "phf",
- "smallvec",
+ "smallvec 1.16.7",
 ]
 
 [[package]]
@@ -1517,7 +1517,7 @@ dependencies = [
  "itoa",
  "pin-project-lite",
  "pin-utils",
- "smallvec",
+ "smallvec 1.16.7",
  "tokio",
  "want",
 ]
@@ -1601,7 +1601,7 @@ dependencies = [
  "icu_normalizer_data",
  "icu_properties",
  "icu_provider",
- "smallvec",
+ "smallvec 1.16.7",
  "zerovec",
 ]
 
@@ -1663,7 +1663,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3b0875f23caa03898994f6ddc501886a45c7d3d62d04d2d90788d47be1b1e4de"
 dependencies = [
  "idna_adapter",
- "smallvec",
+ "smallvec 1.16.7",
  "utf8_iter",
 ]
 
@@ -1752,7 +1752,7 @@ checksum = "3640c1c38b8e4e43584d8df18be5fc6b0aa314ce6ebf51b53313d4306cca8e46"
 dependencies = [
  "hermit-abi",
  "libc",
- "windows-sys 0.60.2",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2236,7 +2236,7 @@ dependencies = [
  "cfg-if",
  "libc",
  "redox_syscall",
- "smallvec",
+ "smallvec 1.16.7",
  "windows-targets 0.52.6",
 ]
 
@@ -2364,7 +2364,7 @@ dependencies = [
  "log",
  "nix",
  "once_cell",
- "smallvec",
+ "smallvec 1.16.7",
  "spin",
  "symbolic-demangle",
  "tempfile",
@@ -2658,7 +2658,7 @@ version = "1.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "93411e420bcd1a75ddd1dc3caf18c23155eda2c090631a85af21ba19e97093b5"
 dependencies = [
- "smallvec",
+ "smallvec 1.16.7",
  "str_indices",
 ]
 
@@ -2756,7 +2756,7 @@ dependencies = [
  "security-framework",
  "security-framework-sys",
  "webpki-root-certs",
- "windows-sys 0.60.2",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2858,7 +2858,7 @@ dependencies = [
  "precomputed-hash",
  "rustc-hash 2.1.2",
  "servo_arc",
- "smallvec",
+ "smallvec 1.16.7",
 ]
 
 [[package]]
@@ -3025,8 +3025,14 @@ name = "smallvec"
 version = "1.16.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a45c9b37f353e2af7d6d19bee9af91fb0c46dec0cdf92fa014e882ee916cb56b"
+
+[[package]]
+name = "smallvec"
+version = "2.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "67e30a71d94fb456138fe66a47afec4a944113e0ae911e6f58237c089ed39915"
 dependencies = [
- "serde",
+ "serde_core",
 ]
 
 [[package]]
@@ -3578,7 +3584,7 @@ checksum = "9e98ad6ef3fc67ef03a0d0907ced80cb96de58862a9bcca4cb7b97405178c213"
 dependencies = [
  "nu-ansi-term",
  "sharded-slab",
- "smallvec",
+ "smallvec 1.16.7",
  "thread_local",
  "tracing-core",
  "tracing-log",
@@ -3891,7 +3897,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.60.2",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

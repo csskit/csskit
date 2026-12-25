@@ -59,7 +59,7 @@ pub struct QueryCompoundSelector<'a> {
 	metadata: QuerySelectorMetadata,
 	/// Pre-split segments in forward order (leftmost first).
 	/// Each segment has the combinator that follows it.
-	segments: SmallVec<[SelectorSegment; 4]>,
+	segments: SmallVec<SelectorSegment, 4>,
 	/// Leading combinator for :has() inner selectors (e.g., `>` in `:has(> A)`).
 	/// None for normal selectors or :has() without leading combinator.
 	leading_combinator: Option<QueryCombinator>,
@@ -144,7 +144,7 @@ impl<'a> Parse<'a> for QueryCompoundSelector<'a> {
 		let mut metadata = QuerySelectorMetadata::default();
 
 		// Build segments in forward order. Each segment stores the combinator that follows it.
-		let mut segments: SmallVec<[SelectorSegment; 4]> = SmallVec::new();
+		let mut segments: SmallVec<SelectorSegment, 4> = SmallVec::new();
 		let mut segment_start = 0u16;
 
 		// Track rightmost segment's type for rightmost_type_id computation
