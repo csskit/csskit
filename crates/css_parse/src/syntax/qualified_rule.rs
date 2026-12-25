@@ -119,7 +119,7 @@ impl<'a, P, D, R, M> ToCursors for QualifiedRule<'a, P, D, R, M>
 where
 	D: DeclarationValue<'a, M> + ToCursors,
 	P: ToCursors,
-	R: ToCursors,
+	R: ToCursors + ToSpan,
 	M: NodeMetadata,
 {
 	fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized)) {

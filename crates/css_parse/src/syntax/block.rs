@@ -177,16 +177,13 @@ where
 			let stray_kinds = if in_braces { STRAY_KINDS } else { STRAY_KINDS.add(Kind::RightCurly) };
 			let c = p.peek_n(1);
 			if c == stray_kinds {
+				let checkpoint = p.checkpoint();
+				let bad = BadDeclaration::parse_stray(p)?;
 				if groups {
-					let value = BadDeclaration::parse_value(p)?;
-					p.diagnose(Diagnostic::new(c, Diagnostic::unexpected));
-					decls.push(DeclarationOrBad::Bad(BadDeclaration::stray(p, value)));
+					decls.push(DeclarationOrBad::Bad(bad));
 					continue;
 				}
-				let checkpoint = p.checkpoint();
-				let value = BadDeclaration::parse_value(p)?;
-				if let Some(rule) = R::bad_declaration(crate::Box::new_in(p.alloc(), BadDeclaration::stray(p, value))) {
-					p.diagnose(Diagnostic::new(c, Diagnostic::unexpected));
+				if let Some(rule) = R::bad_declaration(crate::Box::new_in(p.alloc(), bad)) {
 					rules.push(rule);
 					continue;
 				}
@@ -263,6 +260,7 @@ where
 					p.parse::<Declaration<'a, D, M>>().ok();
 				}
 				p.set_state(old_state);
+				flush_decls!();
 				meta = meta.merge(decl.metadata());
 				declarations.push(decl);
 			} else {
@@ -295,16 +293,42 @@ where
 	}
 }
 
+/// Writes `declarations` and `rules` in source order. Each is already in source order, but either may start first.
+fn contents_to_cursors<'a, D, R, M>(
+	declarations: &[Declaration<'a, D, M>],
+	rules: &[R],
+	sink: &mut (impl CursorSink + ?Sized),
+) where
+	D: DeclarationValue<'a, M> + ToCursors,
+	R: ToCursors + ToSpan,
+	M: NodeMetadata,
+{
+	let mut declarations = declarations.iter().peekable();
+	for rule in rules {
+		if declarations.peek().is_some() {
+			let rule_start = rule.to_span().start();
+			while let Some(declaration) =
+				declarations.next_if(|declaration| declaration.name.to_span().start() < rule_start)
+			{
+				ToCursors::to_cursors(declaration, sink);
+			}
+		}
+		ToCursors::to_cursors(rule, sink);
+	}
+	for declaration in declarations {
+		ToCursors::to_cursors(declaration, sink);
+	}
+}
+
 impl<'a, D, R, M> ToCursors for Block<'a, D, R, M>
 where
 	D: DeclarationValue<'a, M> + ToCursors,
-	R: ToCursors,
+	R: ToCursors + ToSpan,
 	M: NodeMetadata,
 {
 	fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized)) {
 		ToCursors::to_cursors(&self.open_curly, s);
-		ToCursors::to_cursors(&self.declarations, s);
-		ToCursors::to_cursors(&self.rules, s);
+		contents_to_cursors(&self.declarations, &self.rules, s);
 		ToCursors::to_cursors(&self.close_curly, s);
 	}
 }
@@ -337,12 +361,11 @@ where
 impl<'a, D, R, M> ToCursors for BlockContents<'a, D, R, M>
 where
 	D: DeclarationValue<'a, M> + ToCursors,
-	R: ToCursors,
+	R: ToCursors + ToSpan,
 	M: NodeMetadata,
 {
 	fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized)) {
-		ToCursors::to_cursors(&self.declarations, s);
-		ToCursors::to_cursors(&self.rules, s);
+		contents_to_cursors(&self.declarations, &self.rules, s);
 	}
 }
 
