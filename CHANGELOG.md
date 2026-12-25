@@ -1,3 +1,9 @@
+## [0.0.45] - 2026-12-25
+
+### Css_ast
+- css_ast: Share metadata merging between value slot variants (#1825) ([#1825](https://github.com/csskit/csskit/pull/1825))
+- css_parse: Write block contents in source order (#1826) ([#1826](https://github.com/csskit/csskit/pull/1826))
+
 ## [0.0.44] - 2026-12-24
 
 ### Other Changes
@@ -42,6 +48,7 @@
 
 ### Csskit
 - Update dependencies (patch) (#1780) ([#1780](https://github.com/csskit/csskit/pull/1780))
+- Release v0.0.44 (#1776) ([#1776](https://github.com/csskit/csskit/pull/1776))
 
 
 ### Csskit_napi
