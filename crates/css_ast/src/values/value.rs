@@ -361,20 +361,11 @@ macro_rules! impl_value_slot_traits {
 			#[inline]
 			fn merge_metadata(&self, meta: &mut CssMetadata) {
 				match self {
-					Self::Literal(t) => t.merge_metadata(meta),
-					Self::Substituted(f) => {
-						f.merge_metadata(meta);
-						*meta = css_parse::NodeMetadata::merge(*meta, self.self_metadata());
-					}
-					Self::Unresolved(u) => {
-						u.merge_metadata(meta);
-						*meta = css_parse::NodeMetadata::merge(*meta, self.self_metadata());
-					}
-					Self::Bad(u) => {
-						meta.substitutions |= u.substitutions;
-						*meta = css_parse::NodeMetadata::merge(*meta, self.self_metadata());
-					}
+					Self::Literal(t) => return t.merge_metadata(meta),
+					Self::Substituted(f) => f.merge_metadata(meta),
+					Self::Unresolved(u) | Self::Bad(u) => meta.substitutions |= u.substitutions,
 				}
+				*meta = css_parse::NodeMetadata::merge(*meta, self.self_metadata());
 			}
 		}
 
