@@ -102,7 +102,7 @@ pub type Stats = HashMap<Atom<CsskitAtomSet>, (StatType, usize)>;
 /// Extracted rule data from rule block declarations.
 struct ExtractedRuleData<'a> {
 	/// Stats to collect when this rule matches
-	collectors: SmallVec<[Atom<CsskitAtomSet>; 1]>,
+	collectors: SmallVec<Atom<CsskitAtomSet>, 1>,
 	/// Optional diagnostic to emit (level, message template components)
 	diagnostic: Option<(ResolvedDiagnosticLevel, &'a [DiagnosticComponent])>,
 	/// Stats referenced in diagnostic message (as atom bits) - need to be snapshotted
@@ -115,7 +115,7 @@ pub struct CollectionRule<'a> {
 	/// The selector to match against CSS nodes (None for conditional diagnostics without selectors)
 	pub selector: Option<&'a QuerySelectorList<'a>>,
 	/// The stat names to collect when nodes match
-	pub collectors: SmallVec<[Atom<CsskitAtomSet>; 1]>,
+	pub collectors: SmallVec<Atom<CsskitAtomSet>, 1>,
 	/// Per-match diagnostics to emit (level, message template components)
 	pub diagnostic: Option<(ResolvedDiagnosticLevel, &'a [DiagnosticComponent])>,
 	/// Stats referenced in the diagnostic message (as atom bits) - need to be snapshotted

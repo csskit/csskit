@@ -19,7 +19,7 @@ pub struct MatchOutput {
 	pub size: u16,
 	/// Snapshot of stat counter values at match time (for diagnostic interpolation).
 	/// Only contains stats referenced in the diagnostic message. Empty during matching, populated during collection.
-	pub stat_snapshot: SmallVec<[(u32, usize); 1]>,
+	pub stat_snapshot: SmallVec<(u32, usize), 1>,
 }
 
 pub type Matches = IndexSet<MatchOutput>;
