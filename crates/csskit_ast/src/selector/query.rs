@@ -2,7 +2,7 @@ use super::metadata::{QuerySelectorMetadata, SelectorRequirements, SelectorStruc
 use crate::{CsskitAtomSet, diagnostics::QueryDiagnostic};
 use css_ast::{CssMetadata, Nth, PropertyGroup, PropertyKind, VendorPrefixes, visit::NodeId};
 use css_lexer::{Span, ToSpan};
-use css_parse::Vec;
+use css_parse::{Arena, Vec};
 use css_parse::{
 	AtomSet, AttributeOperator, CompoundSelector as CompoundSelectorTrait, Cursor, CursorSink, Diagnostic, KindSet,
 	NodeMetadata, NodeWithMetadata, Parse, Parser, Peek, Result, SelectorComponent as SelectorComponentTrait,
@@ -59,7 +59,7 @@ pub struct QueryCompoundSelector<'a> {
 	metadata: QuerySelectorMetadata,
 	/// Pre-split segments in forward order (leftmost first).
 	/// Each segment has the combinator that follows it.
-	segments: SmallVec<SelectorSegment, 4>,
+	segments: SmallVec<SelectorSegment, 4, &'a Arena>,
 	/// Leading combinator for :has() inner selectors (e.g., `>` in `:has(> A)`).
 	/// None for normal selectors or :has() without leading combinator.
 	leading_combinator: Option<QueryCombinator>,
@@ -144,7 +144,7 @@ impl<'a> Parse<'a> for QueryCompoundSelector<'a> {
 		let mut metadata = QuerySelectorMetadata::default();
 
 		// Build segments in forward order. Each segment stores the combinator that follows it.
-		let mut segments: SmallVec<SelectorSegment, 4> = SmallVec::new();
+		let mut segments = SmallVec::new_in(p.alloc());
 		let mut segment_start = 0u16;
 
 		// Track rightmost segment's type for rightmost_type_id computation

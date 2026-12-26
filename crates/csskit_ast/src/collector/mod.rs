@@ -102,7 +102,7 @@ pub type Stats = HashMap<Atom<CsskitAtomSet>, (StatType, usize)>;
 /// Extracted rule data from rule block declarations.
 struct ExtractedRuleData<'a> {
 	/// Stats to collect when this rule matches
-	collectors: SmallVec<Atom<CsskitAtomSet>, 1>,
+	collectors: SmallVec<Atom<CsskitAtomSet>, 1, &'a Arena>,
 	/// Optional diagnostic to emit (level, message template components)
 	diagnostic: Option<(ResolvedDiagnosticLevel, &'a [DiagnosticComponent])>,
 	/// Stats referenced in diagnostic message (as atom bits) - need to be snapshotted
@@ -115,7 +115,7 @@ pub struct CollectionRule<'a> {
 	/// The selector to match against CSS nodes (None for conditional diagnostics without selectors)
 	pub selector: Option<&'a QuerySelectorList<'a>>,
 	/// The stat names to collect when nodes match
-	pub collectors: SmallVec<Atom<CsskitAtomSet>, 1>,
+	pub collectors: SmallVec<Atom<CsskitAtomSet>, 1, &'a Arena>,
 	/// Per-match diagnostics to emit (level, message template components)
 	pub diagnostic: Option<(ResolvedDiagnosticLevel, &'a [DiagnosticComponent])>,
 	/// Stats referenced in the diagnostic message (as atom bits) - need to be snapshotted
@@ -127,7 +127,25 @@ pub struct CollectionRule<'a> {
 	/// Used for bytes/lines collection when there's no selector to match against
 	pub parent_span: Span,
 	/// A collection of matches with stat snapshots for diagnostic message resolution
-	matches: Vec<'a, MatchOutput>,
+	matches: Vec<'a, CollectedMatch<'a>>,
+}
+
+#[derive(Debug, Clone)]
+struct CollectedMatch<'a> {
+	output: MatchOutput,
+	stat_snapshot: SmallVec<(u32, usize), 1, &'a Arena>,
+}
+
+impl<'a> CollectionRule<'a> {
+	fn push_match(&mut self, output: MatchOutput, stats: &Stats, allocator: &'a Arena) {
+		let mut stat_snapshot = SmallVec::new_in(allocator);
+		for &stat_bits in &self.diagnostic_stats {
+			if let Some((name, &(_, count))) = stats.iter().find(|(name, _)| name.as_bits() == stat_bits) {
+				stat_snapshot.push((name.as_bits(), count));
+			}
+		}
+		self.matches.push(CollectedMatch { output, stat_snapshot });
+	}
 }
 
 /// The main collector that executes collection rules against CSS.
@@ -148,7 +166,7 @@ impl<'a> Collector<'a> {
 		&mut self,
 		declarations: &'a [css_parse::Declaration<'a, RuleDeclarationValue<'a>, ()>],
 	) -> ExtractedRuleData<'a> {
-		let mut collectors = SmallVec::new();
+		let mut collectors = SmallVec::new_in(self.allocator);
 		let mut diagnostic_level = ResolvedDiagnosticLevel::Advice;
 		let mut diagnostic_components = None;
 
@@ -319,7 +337,7 @@ impl<'a> Collector<'a> {
 	fn resolve_diagnostic_message(
 		&self,
 		components: &[DiagnosticComponent],
-		match_output: &MatchOutput,
+		matched: &CollectedMatch<'_>,
 		css_source: &str,
 	) -> String {
 		let mut message = String::new();
@@ -333,7 +351,7 @@ impl<'a> Collector<'a> {
 				}
 				DiagnosticComponent::DashedIdent(dashed_ident) => {
 					let stat_bits = Cursor::from(*dashed_ident).token().atom_bits();
-					let count = match_output
+					let count = matched
 						.stat_snapshot
 						.iter()
 						.find(|(bits, _)| *bits == stat_bits)
@@ -346,7 +364,7 @@ impl<'a> Collector<'a> {
 						let atom = CsskitAtomSet::from_bits(Cursor::from(attr_func.name).token().atom_bits());
 						let property_kind = atom.to_property_kind();
 						let value = match property_kind {
-							Some(PropertyKind::Name) => match_output.properties.name,
+							Some(PropertyKind::Name) => matched.output.properties.name,
 							_ => None,
 						};
 						if let Some(cursor) = value {
@@ -354,7 +372,7 @@ impl<'a> Collector<'a> {
 						}
 					}
 					DiagnosticFunction::Size(_size_func) => {
-						message.push_str(&match_output.size.to_string());
+						message.push_str(&matched.output.size.to_string());
 					}
 				},
 			}
@@ -394,32 +412,22 @@ impl<'a> Collector<'a> {
 	/// Process a single rule, collecting matches and updating stats.
 	/// Returns true if rule had any effect (matches or is a non-selector diagnostic).
 	fn process_rule(&mut self, rule_idx: usize, stylesheet: &StyleSheet<'_>, css_source: &str) -> bool {
-		let (selector, diagnostic_stats, collectors) = {
-			let rule = &self.collection_rules[rule_idx];
-			(rule.selector, rule.diagnostic_stats.clone(), rule.collectors.clone())
-		};
+		let rule = &mut self.collection_rules[rule_idx];
 
-		let Some(selector) = selector else {
-			let parent_span = self.collection_rules[rule_idx].parent_span;
+		let Some(selector) = rule.selector else {
+			let parent_span = rule.parent_span;
 
-			let mut match_output = MatchOutput {
+			let match_output = MatchOutput {
 				span: parent_span,
 				node_id: css_ast::NodeId::StyleRule,
 				node_key: None,
 				properties: Default::default(),
 				size: 0,
-				stat_snapshot: SmallVec::new(),
 			};
 
-			for &stat_bits in &diagnostic_stats {
-				if let Some((name, &(_, count))) = self.stats.iter().find(|(name, _)| name.as_bits() == stat_bits) {
-					match_output.stat_snapshot.push((name.as_bits(), count));
-				}
-			}
+			rule.push_match(match_output, &self.stats, self.allocator);
 
-			self.collection_rules[rule_idx].matches.push(match_output);
-
-			for collector_name in &collectors {
+			for collector_name in &rule.collectors {
 				if let Some(&mut (stat_type, ref mut count)) = self.stats.get_mut(collector_name) {
 					match stat_type {
 						StatType::Counter => {
@@ -444,18 +452,12 @@ impl<'a> Collector<'a> {
 		let matcher = SelectorMatcher::new(selector, self.source, css_source);
 		let mut had_matches = false;
 
-		for mut match_output in matcher.run(stylesheet) {
+		for match_output in matcher.run(stylesheet) {
 			had_matches = true;
 			let span = match_output.span;
 
-			for &stat_bits in &diagnostic_stats {
-				if let Some((name, &(_, count))) = self.stats.iter().find(|(name, _)| name.as_bits() == stat_bits) {
-					match_output.stat_snapshot.push((name.as_bits(), count));
-				}
-			}
-
-			self.collection_rules[rule_idx].matches.push(match_output);
-			for collector_name in &collectors {
+			rule.push_match(match_output, &self.stats, self.allocator);
+			for collector_name in &rule.collectors {
 				if let Some(&mut (stat_type, ref mut count)) = self.stats.get_mut(collector_name) {
 					match stat_type {
 						StatType::Counter => {
@@ -531,9 +533,9 @@ impl<'a> Collector<'a> {
 			};
 
 			let mut diagnostics = vec_in![in self.allocator];
-			for match_output in rule.matches.iter() {
-				let message = self.resolve_diagnostic_message(components, match_output, css_source);
-				diagnostics.push(CollectorDiagnostic::new(*severity, match_output.span, message));
+			for matched in rule.matches.iter() {
+				let message = self.resolve_diagnostic_message(components, matched, css_source);
+				diagnostics.push(CollectorDiagnostic::new(*severity, matched.output.span, message));
 			}
 			diagnostics.into_iter()
 		})
