@@ -5,8 +5,7 @@ use crate::{
 };
 use css_ast::PropertyKind;
 use css_ast::visit::{ErasedNode, NodeId};
-use css_parse::NodeWithMetadata;
-use smallvec::SmallVec;
+use css_parse::{Arena, NodeWithMetadata};
 
 /// Prefilter for :has() candidate nodes based on the first-matched segment's metadata.
 /// Allows skipping nodes that definitely can't match before doing full matching.
@@ -108,7 +107,8 @@ impl<'a, 'b> SelectorMatcher<'a, 'b> {
 		});
 
 		let buckets = SelectorBuckets::new(&self.selectors);
-		let nodes = self.collect_nodes(root, &buckets);
+		let scratch = Arena::with_capacity(1024);
+		let nodes = self.collect_nodes(root, &buckets, &scratch);
 		for (idx, node) in nodes.iter().enumerate() {
 			for selector in buckets.selectors_for_node(&node.data) {
 				if self.matches_selector(selector, idx, &nodes) {
@@ -118,7 +118,6 @@ impl<'a, 'b> SelectorMatcher<'a, 'b> {
 						node_key: Some(node.data.node_key),
 						properties: node.data.properties,
 						size: node.data.metadata.size,
-						stat_snapshot: SmallVec::new(),
 					});
 				}
 			}
@@ -127,13 +126,18 @@ impl<'a, 'b> SelectorMatcher<'a, 'b> {
 		self.matches.into_iter()
 	}
 
-	fn collect_nodes<T: ErasedNode + ?Sized>(&self, root: &T, buckets: &SelectorBuckets<'a, 'b>) -> Vec<TreeNode> {
-		let mut collector = NodeCollector::new(buckets);
+	fn collect_nodes<'scratch, T: ErasedNode + ?Sized>(
+		&self,
+		root: &T,
+		buckets: &SelectorBuckets<'a, 'b>,
+		scratch: &'scratch Arena,
+	) -> Vec<TreeNode<'scratch>> {
+		let mut collector = NodeCollector::new(buckets, scratch);
 		let _ = root.accept_dyn(&mut collector);
 		collector.finalize(self.needs_type_tracking)
 	}
 
-	fn matches_selector(&self, selector: &QueryCompoundSelector<'b>, node_idx: usize, nodes: &[TreeNode]) -> bool {
+	fn matches_selector(&self, selector: &QueryCompoundSelector<'b>, node_idx: usize, nodes: &[TreeNode<'_>]) -> bool {
 		let node = &nodes[node_idx];
 		let meta = selector.metadata();
 
@@ -173,7 +177,7 @@ impl<'a, 'b> SelectorMatcher<'a, 'b> {
 		segments: &[SelectorSegment],
 		parts: &[QuerySelectorComponent<'b>],
 		start_idx: usize,
-		nodes: &[TreeNode],
+		nodes: &[TreeNode<'_>],
 		boundary: Option<usize>,
 	) -> bool {
 		if segments.len() <= 1 {
@@ -198,7 +202,7 @@ impl<'a, 'b> SelectorMatcher<'a, 'b> {
 		parts: &[QuerySelectorComponent<'b>],
 		idx: usize,
 		start_idx: usize,
-		nodes: &[TreeNode],
+		nodes: &[TreeNode<'_>],
 		boundary: Option<usize>,
 	) -> bool {
 		let segment = &segments[idx];
@@ -288,7 +292,7 @@ impl<'a, 'b> SelectorMatcher<'a, 'b> {
 		parts: &[QuerySelectorComponent<'b>],
 		ctx: &MatchContext<'a, 'b>,
 		node_idx: usize,
-		nodes: &[TreeNode],
+		nodes: &[TreeNode<'_>],
 	) -> bool {
 		for part in parts {
 			match part {
@@ -316,7 +320,7 @@ impl<'a, 'b> SelectorMatcher<'a, 'b> {
 
 	/// Check if any descendant/sibling matches the :has() inner selector.
 	/// The inner selector can have a leading combinator (e.g., `:has(> child)`, `:has(+ sibling)`).
-	fn matches_has(&self, inner: &QueryCompoundSelector<'b>, anchor_idx: usize, nodes: &[TreeNode]) -> bool {
+	fn matches_has(&self, inner: &QueryCompoundSelector<'b>, anchor_idx: usize, nodes: &[TreeNode<'_>]) -> bool {
 		let parts = inner.parts();
 		if parts.is_empty() {
 			return false;
@@ -343,7 +347,7 @@ impl<'a, 'b> SelectorMatcher<'a, 'b> {
 		inner: &QueryCompoundSelector<'b>,
 		candidate_idx: usize,
 		anchor_idx: usize,
-		nodes: &[TreeNode],
+		nodes: &[TreeNode<'_>],
 	) -> bool {
 		if inner.leading_combinator().is_some() {
 			self.matches_has_forward(inner, candidate_idx, nodes)
@@ -354,7 +358,12 @@ impl<'a, 'b> SelectorMatcher<'a, 'b> {
 
 	/// Match :has() with leading combinator (e.g., :has(> A > B)).
 	/// Candidate matches FIRST segment, then we walk forward through remaining segments.
-	fn matches_has_forward(&self, inner: &QueryCompoundSelector<'b>, candidate_idx: usize, nodes: &[TreeNode]) -> bool {
+	fn matches_has_forward(
+		&self,
+		inner: &QueryCompoundSelector<'b>,
+		candidate_idx: usize,
+		nodes: &[TreeNode<'_>],
+	) -> bool {
 		let parts = inner.parts();
 		let segments = inner.segments();
 		let first_selector_parts = segments[0].parts(parts);
@@ -375,7 +384,7 @@ impl<'a, 'b> SelectorMatcher<'a, 'b> {
 		inner: &QueryCompoundSelector<'b>,
 		candidate_idx: usize,
 		anchor_idx: usize,
-		nodes: &[TreeNode],
+		nodes: &[TreeNode<'_>],
 	) -> bool {
 		let parts = inner.parts();
 		let segments = inner.segments();
@@ -396,7 +405,7 @@ impl<'a, 'b> SelectorMatcher<'a, 'b> {
 		&self,
 		combinator: Option<&QueryCombinator>,
 		from_idx: usize,
-		nodes: &[TreeNode],
+		nodes: &[TreeNode<'_>],
 		prefilter: Option<&HasPrefilter>,
 		matcher: &F,
 	) -> bool
@@ -436,7 +445,7 @@ impl<'a, 'b> SelectorMatcher<'a, 'b> {
 	fn walk_descendants<F>(
 		&self,
 		from_idx: usize,
-		nodes: &[TreeNode],
+		nodes: &[TreeNode<'_>],
 		prefilter: Option<&HasPrefilter>,
 		matcher: &F,
 	) -> bool
@@ -469,7 +478,7 @@ impl<'a, 'b> SelectorMatcher<'a, 'b> {
 		inner: &QueryCompoundSelector<'b>,
 		segment_idx: usize,
 		start_idx: usize,
-		nodes: &[TreeNode],
+		nodes: &[TreeNode<'_>],
 	) -> bool {
 		let segments = inner.segments();
 		let parts = inner.parts();
@@ -489,7 +498,7 @@ impl<'a, 'b> SelectorMatcher<'a, 'b> {
 	}
 
 	#[inline]
-	fn make_context(&self, node: &TreeNode) -> MatchContext<'a, 'b> {
+	fn make_context(&self, node: &TreeNode<'_>) -> MatchContext<'a, 'b> {
 		MatchContext {
 			node: node.data,
 			sibling_index: node.sibling.sibling_index,

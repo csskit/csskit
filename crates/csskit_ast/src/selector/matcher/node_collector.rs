@@ -1,8 +1,9 @@
 use super::{NodeData, SelectorBuckets};
 use css_ast::VisitNode;
 use css_ast::visit::{NodeId, NodeVisitor, Visit, visitor};
+use css_parse::Arena;
 use smallvec::SmallVec;
-use std::collections::HashMap;
+use std::{collections::HashMap, mem};
 use visit_flow::{VisitFlow, VisitFlowExt};
 
 /// Sibling position data, computed lazily only when needed.
@@ -19,8 +20,7 @@ pub(crate) struct SiblingData {
 }
 
 /// A node in the collected tree.
-#[derive(Clone)]
-pub(crate) struct TreeNode {
+pub(crate) struct TreeNode<'a> {
 	pub data: NodeData,
 	/// Index of parent node in the nodes array, None for root.
 	pub parent_idx: Option<usize>,
@@ -29,34 +29,36 @@ pub(crate) struct TreeNode {
 	/// Whether this node or any ancestor is a StyleRule.
 	pub is_nested: bool,
 	/// Indices of child nodes (only populated for nodes that could be ancestors).
-	pub children: SmallVec<usize, 4>,
+	pub children: SmallVec<usize, 4, &'a Arena>,
 }
 
 /// Collector visitor for building the node tree.
-pub(crate) struct NodeCollector<'x, 'a, 'b> {
+pub(crate) struct NodeCollector<'x, 'a, 'b, 'arena> {
 	/// All collected nodes.
-	nodes: Vec<TreeNode>,
+	nodes: Vec<TreeNode<'arena>>,
 	/// Stack of (node_index, children_nested) for tracking parent during traversal.
 	stack: Vec<(usize, bool)>,
 	/// Bucketed selectors, consulted to skip subtrees that can't contain any match.
 	buckets: &'x SelectorBuckets<'a, 'b>,
+	allocator: &'arena Arena,
 }
 
-impl<'x, 'a, 'b> NodeCollector<'x, 'a, 'b> {
-	pub fn new(buckets: &'x SelectorBuckets<'a, 'b>) -> Self {
-		Self { nodes: Vec::new(), stack: Vec::new(), buckets }
+impl<'x, 'a, 'b, 'arena> NodeCollector<'x, 'a, 'b, 'arena> {
+	pub fn new(buckets: &'x SelectorBuckets<'a, 'b>, allocator: &'arena Arena) -> Self {
+		Self { nodes: Vec::new(), stack: Vec::new(), buckets, allocator }
 	}
 
-	pub fn finalize(mut self, needs_type_tracking: bool) -> Vec<TreeNode> {
-		let roots: SmallVec<usize, 4> =
-			self.nodes.iter().enumerate().filter(|(_, n)| n.parent_idx.is_none()).map(|(i, _)| i).collect();
+	pub fn finalize(mut self, needs_type_tracking: bool) -> Vec<TreeNode<'arena>> {
+		let mut roots = SmallVec::<_, 4, _>::new_in(self.allocator);
+		roots.extend(self.nodes.iter().enumerate().filter(|(_, n)| n.parent_idx.is_none()).map(|(i, _)| i));
 
 		self.compute_sibling_info(&roots, needs_type_tracking);
 
 		for idx in 0..self.nodes.len() {
-			let children = self.nodes[idx].children.clone();
-			if !children.is_empty() {
+			if !self.nodes[idx].children.is_empty() {
+				let children = mem::replace(&mut self.nodes[idx].children, SmallVec::new_in(self.allocator));
 				self.compute_sibling_info(&children, needs_type_tracking);
+				self.nodes[idx].children = children;
 			}
 		}
 
@@ -95,7 +97,7 @@ impl<'x, 'a, 'b> NodeCollector<'x, 'a, 'b> {
 }
 
 #[visitor]
-impl<'x, 'a, 'b> Visit for NodeCollector<'x, 'a, 'b> {
+impl<'x, 'a, 'b, 'arena> Visit for NodeCollector<'x, 'a, 'b, 'arena> {
 	fn consider_node(&self, node: VisitNode) -> VisitFlow {
 		// Only prune queryable nodes (which carry aggregated subtree metadata).
 		// Transparent nodes use VisitNode::new_transparent with empty metadata,
@@ -121,7 +123,7 @@ impl<'x, 'a, 'b> Visit for NodeCollector<'x, 'a, 'b> {
 			parent_idx,
 			sibling: SiblingData::default(),
 			is_nested,
-			children: SmallVec::new(),
+			children: SmallVec::new_in(self.allocator),
 		});
 
 		if let Some(parent_idx) = parent_idx {
