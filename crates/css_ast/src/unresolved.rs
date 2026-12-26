@@ -1,4 +1,4 @@
-use crate::{CssAtomSet, CssMetadata, CssTypes, DeclarationKind, SubstitutionKinds};
+use crate::{CssMetadata, CssTypes, DeclarationKind, SubstitutionKinds};
 use css_lexer::{SourceOffset, Span, ToSpan};
 use css_parse::{
 	ComponentValue, ComponentValues, Cursor, CursorSink, NodeWithMetadata, ParseInfallible, Parser, ToCursors,
@@ -33,14 +33,17 @@ pub struct Unresolved<'a> {
 	pub start: SourceOffset,
 }
 
-pub(crate) fn substitutions_in(values: &ComponentValues, to_atom: &impl Fn(Cursor) -> CssAtomSet) -> SubstitutionKinds {
+pub(crate) fn substitutions_in<'a, I>(p: &Parser<'a, I>, values: &ComponentValues<'a>) -> SubstitutionKinds
+where
+	I: Iterator<Item = Cursor> + Clone,
+{
 	values.values.iter().fold(SubstitutionKinds::none(), |kinds, value| match value {
 		ComponentValue::Function(function) => {
 			let cursor: Cursor = function.name.into();
-			let own = SubstitutionKinds::of_function(cursor, to_atom(cursor)).unwrap_or(SubstitutionKinds::none());
-			kinds | own | substitutions_in(&function.params, to_atom)
+			let own = SubstitutionKinds::of_function(cursor, p.to_atom(cursor)).unwrap_or(SubstitutionKinds::none());
+			kinds | own | substitutions_in(p, &function.params)
 		}
-		ComponentValue::SimpleBlock(block) => kinds | substitutions_in(&block.values, to_atom),
+		ComponentValue::SimpleBlock(block) => kinds | substitutions_in(p, &block.values),
 		_ => kinds,
 	})
 }
@@ -52,7 +55,7 @@ impl<'a> ParseInfallible<'a> for Unresolved<'a> {
 	{
 		let start = p.peek_n(1).offset();
 		let tokens = p.parse_infallible::<ComponentValues>();
-		let substitutions = substitutions_in(&tokens, &|cursor| p.to_atom(cursor));
+		let substitutions = substitutions_in(p, &tokens);
 		Self { tokens, expected: CssTypes::ANY, substitutions, start }
 	}
 }

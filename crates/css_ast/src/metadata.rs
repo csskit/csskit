@@ -1146,9 +1146,15 @@ mod tests {
 
 	#[test]
 	fn substitution_kinds_reach_rule_metadata_from_unknown_values() {
-		let meta = stylesheet_metadata("a { quotes: \"a\" var(--q) 1px }");
-		assert!(meta.has_unknown());
-		assert_eq!(meta.substitutions, SubstitutionKinds::Var);
+		let assert_unknown = |source, kinds| {
+			let meta = stylesheet_metadata(source);
+			assert!(meta.has_unknown(), "{source}");
+			assert_eq!(meta.substitutions, kinds, "{source}");
+		};
+		assert_unknown("a { quotes: \"a\" var(--q) 1px }", SubstitutionKinds::Var);
+		assert_unknown("a { color: red inh\\65rit(--x) }", SubstitutionKinds::Inherit);
+		assert_unknown("a { color: red (r\\61ndom-item(auto, red)) }", SubstitutionKinds::RandomItem);
+		assert_unknown("a { unknown-property: foo(inh\\65rit(--x)) }", SubstitutionKinds::Inherit);
 		assert_eq!(stylesheet_metadata("a { quotes: \"a\" foo(x) 1px }").substitutions, SubstitutionKinds::none());
 	}
 
