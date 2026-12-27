@@ -257,13 +257,12 @@ pub fn minify(source: String) -> Result<String> {
 	let arena = Arena::default();
 	let lexer = Lexer::new(&CssAtomSet::ATOMS, &source);
 	let mut result = Parser::new(&arena, &source, lexer).parse_entirely::<StyleSheet>().with_trivia();
-	let Some(stylesheet) = &mut result.output else {
+	Transformer::transform(&arena, CssMinifierFeature::all_bits(), &CssAtomSet::ATOMS, &mut result);
+	if result.output.is_none() {
 		let message = result.errors.first().map_or_else(|| "parse failed".to_owned(), |err| err.meta(&source).message);
 		return Err(napi::Error::from_reason(message));
-	};
+	}
 	let mut output = String::with_capacity(source.len());
-	let mut transformer = Transformer::new_in(&arena, CssMinifierFeature::all_bits(), &CssAtomSet::ATOMS, &source);
-	transformer.transform(stylesheet);
-	result.to_cursors(&mut CursorCompactWriteSink::new(&transformer.text(), &mut output));
+	result.to_cursors(&mut CursorCompactWriteSink::new(result.output_text(), &mut output));
 	Ok(output)
 }

@@ -37,22 +37,18 @@ impl Min {
 			let lexer = Lexer::new(&CssAtomSet::ATOMS, source_text);
 			let mut parser = Parser::new(&alloc, source_text, lexer);
 			let mut result = parser.parse_entirely::<StyleSheet>().with_trivia();
-			if let Some(ref mut stylesheet) = result.output {
-				let mut transformer =
-					Transformer::new_in(&alloc, CssMinifierFeature::all_bits(), &CssAtomSet::ATOMS, source_text);
-				transformer.transform(stylesheet);
-
+			Transformer::transform(&alloc, CssMinifierFeature::all_bits(), &CssAtomSet::ATOMS, &mut result);
+			if let Some(stylesheet) = &result.output {
 				let mut str = css_parse::String::with_capacity_in(source_text.len(), &alloc);
-				let text = transformer.text();
+				let text = result.output_text();
 				if color {
 					let mut highlighter = TokenHighlighter::new();
 					let _ = stylesheet.accept(&mut highlighter);
 					let ansi = AnsiHighlightCursorStream::new(&mut str, &highlighter, DefaultAnsiTheme);
-					result.to_cursors(&mut CursorCompactWriteSink::new(&text, ansi));
+					result.to_cursors(&mut CursorCompactWriteSink::new(text, ansi));
 				} else {
-					result.to_cursors(&mut CursorCompactWriteSink::new(&text, &mut str));
+					result.to_cursors(&mut CursorCompactWriteSink::new(text, &mut str));
 				};
-				drop(text);
 				if *check {
 					if str != source_text {
 						println!("{str}");
