@@ -31,7 +31,8 @@ pub struct Parser<'a, I: Iterator<Item = Cursor> + Clone> {
 
 	pub(crate) errors: Vec<'a, Diagnostic>,
 
-	pub(crate) trivia: Vec<'a, (Vec<'a, Cursor>, Cursor)>,
+	pub(crate) trivia: Vec<'a, Cursor>,
+	pub(crate) trivia_runs: Vec<'a, (u32, Cursor)>,
 
 	pub(crate) state: State,
 
@@ -94,6 +95,7 @@ where
 			features: Feature::none(),
 			errors: Vec::new_in(alloc),
 			trivia: Vec::new_in(alloc),
+			trivia_runs: Vec::new_in(alloc),
 			state: State::none(),
 			skip: KindSet::TRIVIA,
 			stop: KindSet::NONE,
@@ -227,7 +229,8 @@ where
 		}
 		let errors = mem::replace(&mut self.errors, Vec::new_in(self.alloc));
 		let trivia = mem::replace(&mut self.trivia, Vec::new_in(self.alloc));
-		ParserReturn::new(output, self.source_text, errors, trivia)
+		let trivia_runs = mem::replace(&mut self.trivia_runs, Vec::new_in(self.alloc));
+		ParserReturn::new(output, self.source_text, errors, trivia, trivia_runs)
 	}
 
 	pub fn parse<T: Parse<'a>>(&mut self) -> Result<T> {
@@ -335,6 +338,8 @@ where
 
 		self.errors.truncate(errors_pos as usize);
 		self.trivia.truncate(trivia_pos as usize);
+		let retained_runs = self.trivia_runs.partition_point(|(end, _)| *end <= trivia_pos);
+		self.trivia_runs.truncate(retained_runs);
 
 		self.buffer = buffer;
 		self.buffer_index = buffer_index;
@@ -437,23 +442,23 @@ where
 
 	pub fn consume_trivia(&mut self) -> Vec<'a, Cursor> {
 		let mut trivia = Vec::new_in(self.alloc);
-		self.advance_past_trivia(|c| trivia.push(c));
+		self.advance_past_trivia(|_, cursor| trivia.push(cursor));
 		trivia
 	}
 
 	/// Advances past trivia without collecting it.
 	pub fn skip_trivia(&mut self) {
-		self.advance_past_trivia(|_| {});
+		self.advance_past_trivia(|_, _| {});
 	}
 
-	fn advance_past_trivia(&mut self, mut on_trivia: impl FnMut(Cursor)) {
+	fn advance_past_trivia(&mut self, mut on_trivia: impl FnMut(&mut Self, Cursor)) {
 		for i in self.buffer_index..BUFFER_LEN {
 			let c = self.buffer[i];
 			if c == Kind::Eof {
 				self.buffer_index = i;
 				return;
 			} else if c == self.skip {
-				on_trivia(c)
+				on_trivia(self, c);
 			} else {
 				self.buffer_index = i;
 				self.fill_buffer(i);
@@ -473,7 +478,7 @@ where
 				self.buffer_index = 0;
 				return;
 			} else if c == self.skip {
-				on_trivia(c)
+				on_trivia(self, c);
 			} else {
 				self.buffer[0] = c;
 				for i in 1..BUFFER_LEN {
@@ -489,45 +494,56 @@ where
 	/// This should be called when you want to consume whitespace/comments but preserve
 	/// them for round-trip output fidelity.
 	pub fn consume_trivia_as_leading(&mut self) {
-		let trivia = self.consume_trivia();
-		if !trivia.is_empty() {
-			// Peek the next content token to attach trivia to it
-			let next = self.peek_n(1);
-			self.push_trivia(trivia, next);
+		let start = self.trivia.len();
+		self.advance_past_trivia(Self::record_trivia);
+		self.finish_trivia(start, self.peek_n(1));
+	}
+
+	fn finish_trivia(&mut self, start: usize, anchor: Cursor) {
+		if self.trivia.len() != start {
+			self.trivia_runs.push((self.trivia.len() as u32, anchor));
 		}
 	}
 
-	fn push_trivia(&mut self, trivia: Vec<'a, Cursor>, next: Cursor) {
-		let len = self.trivia.len();
-		if len == self.trivia.capacity() {
-			let source_len = self.source_text.len() as u64;
-			let consumed = u64::from(next.offset().0).max(1);
-			let projected = len as u64 * source_len / consumed;
-			let target =
-				(projected + projected / 8).clamp(2 * len as u64, 8 * len as u64).min(source_len).max(len as u64 + 1);
-			self.trivia.reserve(usize::try_from(target).unwrap_or(usize::MAX) - len);
+	#[inline]
+	fn record_trivia(&mut self, cursor: Cursor) {
+		if self.trivia.len() == self.trivia.capacity() {
+			self.reserve_trivia(cursor.end_offset());
 		}
-		self.trivia.push((trivia, next));
+		self.trivia.push(cursor);
+	}
+
+	#[cold]
+	fn reserve_trivia(&mut self, consumed: SourceOffset) {
+		let len = self.trivia.len();
+		let source_len = self.source_text.len() as u64;
+		let consumed = u64::from(consumed.0).max(1);
+		let projected = len as u64 * source_len / consumed;
+		let target =
+			(projected + projected / 8).clamp(2 * len as u64, 8 * len as u64).min(source_len).max(len as u64 + 1);
+		self.trivia.reserve(usize::try_from(target).unwrap_or(usize::MAX) - len);
 	}
 
 	/// Consume trivia, attaching it to the next content token only when it holds a comment.
 	pub fn consume_trivia_keeping_comments(&mut self) {
-		let alloc = self.alloc;
+		let start = self.trivia.len();
 		let mut pending = None;
-		let mut trivia: Option<Vec<'a, Cursor>> = None;
-		self.advance_past_trivia(|cursor| match &mut trivia {
-			Some(collected) => collected.push(cursor),
-			None if cursor == Kind::Comment || pending.is_some() => {
-				let mut collected = Vec::new_in(alloc);
-				collected.extend(pending.take());
-				collected.push(cursor);
-				trivia = Some(collected);
+		let mut has_comment = false;
+		self.advance_past_trivia(|parser, cursor| {
+			has_comment |= cursor == Kind::Comment;
+			if !has_comment && pending.is_none() && parser.trivia.len() == start {
+				pending = Some(cursor);
+			} else {
+				if let Some(first) = pending.take() {
+					parser.record_trivia(first);
+				}
+				parser.record_trivia(cursor);
 			}
-			None => pending = Some(cursor),
 		});
-		if let Some(trivia) = trivia.filter(|t| t.iter().any(|c| *c == Kind::Comment)) {
-			let next = self.peek_n(1);
-			self.push_trivia(trivia, next);
+		if has_comment {
+			self.finish_trivia(start, self.peek_n(1));
+		} else {
+			self.trivia.truncate(start);
 		}
 	}
 
@@ -559,8 +575,7 @@ where
 
 	#[inline(never)]
 	fn next_with_trivia(&mut self) -> Cursor {
-		// Collect trivia that should be associated with the next content token
-		let mut pending_trivia = Vec::new_in(self.alloc);
+		let start = self.trivia.len();
 
 		loop {
 			if self.buffer_index >= BUFFER_REFILL_INDEX {
@@ -571,27 +586,21 @@ where
 				let c = self.buffer[i];
 				if c == Kind::Eof {
 					self.buffer_index = i;
-					// Associate pending trivia with EOF if any
-					if !pending_trivia.is_empty() {
-						self.push_trivia(pending_trivia, c);
-					}
 					#[cfg(debug_assertions)]
 					{
 						self.last_cursor = None;
 					}
+					self.finish_trivia(start, c);
 					return c;
 				} else if c == self.skip {
-					pending_trivia.push(c);
+					self.record_trivia(c);
 				} else {
 					self.buffer_index = i + 1;
 					if self.buffer_index >= BUFFER_REFILL_INDEX {
 						self.fill_buffer(self.buffer_index);
 					}
-					// Associate all pending trivia with this content token
-					if !pending_trivia.is_empty() {
-						self.push_trivia(pending_trivia, c);
-					}
 					self.track_last_cursor(c);
+					self.finish_trivia(start, c);
 					return c;
 				}
 			}
@@ -627,8 +636,12 @@ fn rewind_keeps_trivia_past_u16() {
 	let trivia_len = parser.trivia.len();
 	assert!(trivia_len > u16::MAX as usize);
 	let checkpoint = parser.checkpoint();
+	let speculative = parser.next();
 	parser.rewind(checkpoint);
 	assert_eq!(parser.trivia.len(), trivia_len);
+	assert_eq!(parser.trivia_runs.len(), trivia_len);
+	assert_eq!(parser.next(), speculative);
+	assert_eq!(parser.trivia_runs.len(), trivia_len + 1);
 }
 
 #[test]
@@ -806,11 +819,7 @@ fn next_matches_next_with_trivia() {
 			let want = slow.next_with_trivia();
 			assert_eq!((got.offset(), got.token()), (want.offset(), want.token()), "skip {skip:?} step {step}");
 			assert_eq!(fast.buffer_index, slow.buffer_index, "skip {skip:?} step {step}");
-			assert_eq!(fast.trivia.len(), slow.trivia.len(), "skip {skip:?} step {step}");
-			for (fast_trivia, slow_trivia) in fast.trivia.iter().zip(slow.trivia.iter()) {
-				assert_eq!(fast_trivia.0.as_slice(), slow_trivia.0.as_slice(), "skip {skip:?} step {step}");
-				assert_eq!(fast_trivia.1, slow_trivia.1, "skip {skip:?} step {step}");
-			}
+			assert_eq!(fast.trivia, slow.trivia, "skip {skip:?} step {step}");
 		}
 	}
 }
