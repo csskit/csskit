@@ -34,15 +34,13 @@ fn popular(c: &mut Criterion) {
 			b.iter_with_large_drop(|| {
 				let alloc = Arena::default();
 				{
-					let mut transformer =
-						Transformer::new_in(&alloc, CssMinifierFeature::all_bits(), &CssAtomSet::ATOMS, source_text);
 					let lexer = Lexer::new(&CssAtomSet::ATOMS, source_text);
 					let mut result =
 						Parser::new(&alloc, source_text.as_str(), lexer).parse_entirely::<StyleSheet>().with_trivia();
 					let mut string = css_parse::String::with_capacity_in(source_text.len(), &alloc);
-					if let Some(stylesheet) = result.output.as_mut() {
-						transformer.transform(stylesheet);
-						result.to_cursors(&mut CursorCompactWriteSink::new(&transformer.text(), &mut string));
+					if result.output.is_some() {
+						Transformer::transform(&alloc, CssMinifierFeature::all_bits(), &CssAtomSet::ATOMS, &mut result);
+						result.to_cursors(&mut CursorCompactWriteSink::new(&result.output_text(), &mut string));
 					}
 				}
 				alloc

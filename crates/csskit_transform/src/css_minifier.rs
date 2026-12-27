@@ -45,15 +45,13 @@ mod tests {
 
 	fn minify(source_text: &str, features: CssMinifierFeature) -> (String, bool) {
 		let alloc = Arena::default();
-		let mut transformer = Transformer::new_in(&alloc, features, &CssAtomSet::ATOMS, source_text);
 		let lexer = Lexer::new(&CssAtomSet::ATOMS, source_text);
 		let mut parser = Parser::new(&alloc, source_text, lexer);
 		let mut result = parser.parse_entirely::<StyleSheet>().with_trivia();
 		let mut output = String::with_capacity(source_text.len());
-		if let Some(ref mut node) = result.output {
-			transformer.transform(node);
-			let changed = transformer.has_changed();
-			result.to_cursors(&mut CursorCompactWriteSink::new(&transformer.text(), &mut output));
+		if result.output.is_some() {
+			let changed = Transformer::transform(&alloc, features, &CssAtomSet::ATOMS, &mut result);
+			result.to_cursors(&mut CursorCompactWriteSink::new(&result.output_text(), &mut output));
 			(output, changed)
 		} else {
 			panic!("Could not transform output");

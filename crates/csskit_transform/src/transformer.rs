@@ -1,8 +1,8 @@
 use atom_set::{AtomSet, DynAtomSet};
 use css_lexer::{Cursor, KindSet, Lexer};
 use css_parse::{
-	Arena, CursorCompactWriteSink, NodeMetadata, NodeWithMetadata, Parse, Parser, SourceCursor, SourceCursorSink,
-	SourceOffset, ToCursors,
+	Arena, CursorCompactWriteSink, NodeMetadata, NodeWithMetadata, Parse, Parser, ParserReturn, SourceCursor,
+	SourceCursorSink, SourceOffset, ToCursors,
 };
 use std::{
 	cell::{Cell, Ref, RefCell},
@@ -55,39 +55,40 @@ impl Deref for TransformedText<'_, '_> {
 pub struct Transformer<'a, M: NodeMetadata, N: NodeWithMetadata<M>, F: TransformerFeatures<M, N>> {
 	alloc: &'a Arena,
 	atoms: &'static dyn DynAtomSet,
-	pub(crate) features: F,
 	changed: Cell<bool>,
 	/// The source text followed by the text of every node parsed by [Transformer::parse]; empty until the first parse.
 	text: RefCell<css_parse::String<'a>>,
 	source_text: &'a str,
-	_phantom: PhantomData<(M, N)>,
+	_phantom: PhantomData<(M, N, F)>,
 }
 
 impl<'a, M: NodeMetadata, N: NodeWithMetadata<M>, F: TransformerFeatures<M, N>> Transformer<'a, M, N, F> {
-	pub fn new_in(alloc: &'a Arena, features: F, atoms: &'static dyn DynAtomSet, source_text: &'a str) -> Self {
-		Self {
-			alloc,
-			features,
-			atoms,
-			changed: Cell::new(false),
-			text: RefCell::new(css_parse::String::new_in(alloc)),
-			source_text,
-			_phantom: PhantomData,
-		}
-	}
-
-	/// Rewrites `node` in place with every enabled transform. Nodes parsed into the tree take offsets past the end of
-	/// the source, so write `node` against [Transformer::text], and use a new transformer for each parsed tree.
-	pub fn transform(&mut self, node: &mut N)
+	/// Rewrites a parse result in place and returns whether the tree changed.
+	pub fn transform(
+		alloc: &'a Arena,
+		features: F,
+		atoms: &'static dyn DynAtomSet,
+		parsed: &mut ParserReturn<'a, N>,
+	) -> bool
 	where
-		N: css_ast::VisitableMut<'a>,
+		N: css_ast::VisitableMut<'a> + ToCursors,
 	{
-		self.changed.set(false);
-		self.features.transforms(self, node);
-	}
-
-	pub fn has_changed(&self) -> bool {
-		self.changed.get()
+		parsed
+			.edit(|node, source_text| {
+				let transformer = Self {
+					alloc,
+					atoms,
+					changed: Cell::new(false),
+					text: RefCell::new(css_parse::String::new_in(alloc)),
+					source_text,
+					_phantom: PhantomData,
+				};
+				features.transforms(&transformer, node);
+				let buffer = transformer.text.into_inner();
+				let changed = transformer.changed.get();
+				(changed, (changed && !buffer.is_empty()).then(|| buffer.into_str()))
+			})
+			.unwrap_or(false)
 	}
 
 	/// Records that a transform changed the tree without minting tokens, for example by removing a node.
@@ -218,3 +219,39 @@ macro_rules! transformer {
 			}
     };
 	}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+	use crate::CssMinifierFeature;
+	use css_ast::{CssAtomSet, StyleSheet};
+
+	#[test]
+	fn retransforming_keeps_the_text_of_earlier_replacements() {
+		let alloc = Arena::default();
+		let source = "a { width: 0px; color: #ff0000 }";
+		let mut parsed = Parser::new(&alloc, source, Lexer::new(&CssAtomSet::ATOMS, source))
+			.parse_entirely::<StyleSheet>()
+			.with_trivia();
+		assert!(Transformer::transform(&alloc, CssMinifierFeature::ReduceLengths, &CssAtomSet::ATOMS, &mut parsed));
+		assert!(Transformer::transform(&alloc, CssMinifierFeature::ReduceColors, &CssAtomSet::ATOMS, &mut parsed));
+		assert!(!Transformer::transform(&alloc, CssMinifierFeature::none(), &CssAtomSet::ATOMS, &mut parsed));
+		assert_eq!(parsed.source_text, source);
+		let mut output = String::new();
+		parsed.to_cursors(&mut CursorCompactWriteSink::new(parsed.output_text(), &mut output));
+		assert_eq!(output, "a{width:0;color:red}");
+	}
+
+	#[test]
+	fn failed_parse_has_no_transformed_output() {
+		let alloc = Arena::default();
+		let source = ")";
+		let mut parsed =
+			Parser::new(&alloc, source, Lexer::new(&CssAtomSet::ATOMS, source)).parse_entirely::<css_ast::Length>();
+		assert!(!Transformer::transform(&alloc, CssMinifierFeature::ReduceLengths, &CssAtomSet::ATOMS, &mut parsed));
+		assert!(!parsed.errors.is_empty());
+		let mut output = String::new();
+		parsed.to_cursors(&mut CursorCompactWriteSink::new(parsed.output_text(), &mut output));
+		assert_eq!(output, "");
+	}
+}

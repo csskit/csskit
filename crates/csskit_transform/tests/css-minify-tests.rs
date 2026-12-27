@@ -40,14 +40,13 @@ fn get_tests() -> Vec<CssMinifyTestCase> {
 
 fn minify(source_text: &str) -> String {
 	let alloc = Arena::default();
-	let mut transformer = Transformer::new_in(&alloc, CssMinifierFeature::all_bits(), &CssAtomSet::ATOMS, source_text);
 	let lexer = Lexer::new(&CssAtomSet::ATOMS, source_text);
 	let mut parser = Parser::new(&alloc, source_text, lexer);
 	let mut result = parser.parse_entirely::<StyleSheet>().with_trivia();
 	let mut output = String::new();
-	if let Some(ref mut node) = result.output {
-		transformer.transform(node);
-		result.to_cursors(&mut CursorCompactWriteSink::new(&transformer.text(), &mut output));
+	if result.output.is_some() {
+		Transformer::transform(&alloc, CssMinifierFeature::all_bits(), &CssAtomSet::ATOMS, &mut result);
+		result.to_cursors(&mut CursorCompactWriteSink::new(&result.output_text(), &mut output));
 	} else {
 		panic!("Could not parse source");
 	}

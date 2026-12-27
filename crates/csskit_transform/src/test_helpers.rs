@@ -18,19 +18,18 @@ macro_rules! assert_transform {
 		let eresult = eparser.parse_entirely::<$node>();
 		assert!(eresult.errors.is_empty(), "({:?}) saw error {:?}", expected, result.errors[0]);
 
-		let mut transformer: $crate::Transformer<_, $node, $crate::$features> =
-			$crate::Transformer::new_in(&allocator, $crate::$features::$transform, &$atoms::ATOMS, source_text);
 		let mut actual = String::new();
-		if let Some(ref mut output) = result.output {
-			transformer.transform(output);
+		if result.output.is_some() {
+			let changed =
+				$crate::Transformer::transform(&allocator, $crate::$features::$transform, &$atoms::ATOMS, &mut result);
 			result.output.to_cursors(&mut CursorPrettyWriteSink::new(
-				&transformer.text(),
+				&result.output_text(),
 				&mut actual,
 				None,
 				QuoteStyle::Double,
 			));
 
-			assert!(transformer.has_changed(), "Transformer did not transform {}", source_text);
+			assert!(changed, "Transformer did not transform {}", source_text);
 		} else {
 			panic!("Transformer could not transform result {:?}", result.output);
 		}
@@ -70,19 +69,18 @@ macro_rules! assert_no_transform {
 		let mut parser = Parser::new(&allocator, source_text, lexer);
 		let mut result = parser.parse_entirely::<$node>();
 
-		let mut transformer: $crate::Transformer<_, $node, $crate::$features> =
-			$crate::Transformer::new_in(&allocator, $crate::$features::$transform, &$atoms::ATOMS, source_text);
 		let mut actual = String::new();
-		if let Some(ref mut output) = result.output {
-			transformer.transform(output);
+		if result.output.is_some() {
+			let changed =
+				$crate::Transformer::transform(&allocator, $crate::$features::$transform, &$atoms::ATOMS, &mut result);
 			result.output.to_cursors(&mut CursorPrettyWriteSink::new(
-				&transformer.text(),
+				&result.output_text(),
 				&mut actual,
 				None,
 				QuoteStyle::Double,
 			));
 
-			assert!(!transformer.has_changed(), "Transformer claims to have changed! {} \"{}\"", source_text, actual);
+			assert!(!changed, "Transformer claims to have changed! {} \"{}\"", source_text, actual);
 		} else {
 			panic!("Transformer could not transform result {:?}", result.output);
 		}

@@ -65,14 +65,12 @@ pub fn minify(source_text: String) -> Result<String, serde_wasm_bindgen::Error> 
 	let allocator = Arena::default();
 	let lexer = Lexer::new(&CssAtomSet::ATOMS, source_text.as_str());
 	let mut result = Parser::new(&allocator, source_text.as_str(), lexer).parse_entirely::<StyleSheet>().with_trivia();
-	let Some(stylesheet) = &mut result.output else {
+	Transformer::transform(&allocator, CssMinifierFeature::all_bits(), &CssAtomSet::ATOMS, &mut result);
+	if result.output.is_none() {
 		return Err(serde_wasm_bindgen::Error::new("Parse error"));
-	};
+	}
 	let mut output_string = String::with_capacity(source_text.len());
-	let mut transformer =
-		Transformer::new_in(&allocator, CssMinifierFeature::all_bits(), &CssAtomSet::ATOMS, &source_text);
-	transformer.transform(stylesheet);
-	result.to_cursors(&mut CursorCompactWriteSink::new(&transformer.text(), &mut output_string));
+	result.to_cursors(&mut CursorCompactWriteSink::new(result.output_text(), &mut output_string));
 	Ok(output_string)
 }
 

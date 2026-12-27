@@ -8,6 +8,7 @@ where
 	pub output: Option<T>,
 	pub source_text: &'a str,
 	pub errors: Vec<'a, Diagnostic>,
+	output_text: Option<&'a str>,
 	/// Skipped cursors in source order.
 	trivia: Vec<'a, Cursor>,
 	/// Exclusive end index and following cursor for each trivia run.
@@ -23,12 +24,27 @@ impl<'a, T: ToCursors> ParserReturn<'a, T> {
 		trivia: Vec<'a, Cursor>,
 		trivia_runs: Vec<'a, (u32, Cursor)>,
 	) -> Self {
-		Self { output, source_text, errors, trivia, trivia_runs, with_trivia: false }
+		Self { output, source_text, errors, output_text: None, trivia, trivia_runs, with_trivia: false }
 	}
 
 	pub fn with_trivia(mut self) -> Self {
 		self.with_trivia = true;
 		self
+	}
+
+	/// Returns the backing text for output cursors, including text added by edits.
+	pub fn output_text(&self) -> &'a str {
+		self.output_text.unwrap_or(self.source_text)
+	}
+
+	/// Edits the tree and updates its backing text. The returned text must retain the input text as a prefix.
+	pub fn edit<R>(&mut self, edit: impl FnOnce(&mut T, &'a str) -> (R, Option<&'a str>)) -> Option<R> {
+		let text = self.output_text();
+		let (result, appended) = edit(self.output.as_mut()?, text);
+		if let Some(appended) = appended {
+			self.output_text = Some(appended);
+		}
+		Some(result)
 	}
 }
 
