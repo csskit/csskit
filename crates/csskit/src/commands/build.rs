@@ -1,5 +1,5 @@
 use super::prelude::*;
-use css_parse::{CursorCompactWriteSink, CursorSink, ToCursors};
+use css_parse::CursorCompactWriteSink;
 
 /// Convert one or more CSS files into production ready CSS.
 #[derive(Debug, Args)]
@@ -25,8 +25,7 @@ impl Build {
 			let mut parser = Parser::new(&alloc, source_text, lexer);
 			let result = parser.parse_entirely::<StyleSheet>();
 			if result.output.is_some() {
-				let mut stream = CursorCompactWriteSink::new(source_text, &mut str);
-				result.with_trivia().to_cursors(&mut stream as &mut dyn CursorSink);
+				result.with_trivia().to_source_cursors(&mut CursorCompactWriteSink::new(&mut str));
 			} else {
 				for compact_err in result.errors {
 					let report = crate::commands::format_diagnostic_error(&compact_err, source_text, file_name);

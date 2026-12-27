@@ -1,7 +1,7 @@
 use core::fmt::Write;
 use css_ast::{CssAtomSet, StyleSheet};
 use css_lexer::{Kind, Lexer, QuoteStyle};
-use css_parse::{Arena, CursorCompactWriteSink, CursorPrettyWriteSink, Diagnostic, DiagnosticMeta, Parser, ToCursors};
+use css_parse::{Arena, CursorCompactWriteSink, CursorPrettyWriteSink, Diagnostic, DiagnosticMeta, Parser};
 use csskit_transform::{CssMinifierFeature, Transformer};
 #[cfg(all(feature = "miette", not(feature = "fancy")))]
 use miette::JSONReportHandler;
@@ -70,7 +70,7 @@ pub fn minify(source_text: String) -> Result<String, serde_wasm_bindgen::Error> 
 		return Err(serde_wasm_bindgen::Error::new("Parse error"));
 	}
 	let mut output_string = String::with_capacity(source_text.len());
-	result.to_cursors(&mut CursorCompactWriteSink::new(result.output_text(), &mut output_string));
+	result.to_source_cursors(&mut CursorCompactWriteSink::new(&mut output_string));
 	Ok(output_string)
 }
 
@@ -106,7 +106,7 @@ fn format_with_options(source_text: &str, options: FormatOptions) -> Result<Stri
 		QuoteStyleOption::Double => QuoteStyle::Double,
 		QuoteStyleOption::Single => QuoteStyle::Single,
 	};
-	result.to_cursors(&mut CursorPrettyWriteSink::new(source_text, &mut output_string, expand_tab, quote_style));
+	result.to_source_cursors(&mut CursorPrettyWriteSink::new(&mut output_string, expand_tab, quote_style));
 	Ok(output_string)
 }
 

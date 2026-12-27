@@ -15,6 +15,11 @@ pub trait CursorSink {
 
 pub trait SourceCursorSink<'a> {
 	fn append(&mut self, c: SourceCursor<'a>);
+
+	/// Appends a source cursor skipped by the parser and retained for output.
+	fn append_trivia(&mut self, c: SourceCursor<'a>) {
+		self.append(c);
+	}
 }
 
 const SEPARATOR: Cursor = Cursor::dummy(Token::SPACE);

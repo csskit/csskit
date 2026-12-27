@@ -10,7 +10,7 @@ use crate::ast::{Ast, Diagnostic, QueryMatch};
 use css_ast::visit::{NodeId, NodeKey, NodeVisitor, VisitNode};
 use css_ast::{CssAtomSet, StyleSheet};
 use css_lexer::Lexer;
-use css_parse::{Arena, CursorCompactWriteSink, Parser, ToCursors};
+use css_parse::{Arena, CursorCompactWriteSink, Parser};
 use csskit_transform::{CssMinifierFeature, Transformer};
 use visit_flow::{VisitFlow, VisitFlowExt};
 
@@ -263,6 +263,6 @@ pub fn minify(source: String) -> Result<String> {
 		return Err(napi::Error::from_reason(message));
 	}
 	let mut output = String::with_capacity(source.len());
-	result.to_cursors(&mut CursorCompactWriteSink::new(result.output_text(), &mut output));
+	result.to_source_cursors(&mut CursorCompactWriteSink::new(&mut output));
 	Ok(output)
 }

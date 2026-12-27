@@ -355,15 +355,11 @@ macro_rules! assert_formats {
 				panic!("\n\nParse failed. ({:?}) saw error {:?}", source_text, result.errors.first());
 			}
 			let mut actual = ::std::string::String::new();
-			{
-				use $crate::ToCursors;
-				result.to_cursors(&mut $crate::CursorPrettyWriteSink::new(
-					source_text,
-					&mut actual,
-					None,
-					$crate::QuoteStyle::Double,
-				));
-			}
+			result.to_source_cursors(&mut $crate::CursorPrettyWriteSink::new(
+				&mut actual,
+				None,
+				$crate::QuoteStyle::Double,
+			));
 			actual
 		};
 		let source_text = $str.strip_prefix('\n').unwrap_or($str);

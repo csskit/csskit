@@ -41,7 +41,7 @@ mod tests {
 	use crate::Transformer;
 	use css_ast::{CssAtomSet, StyleSheet};
 	use css_lexer::Lexer;
-	use css_parse::{Arena, CursorCompactWriteSink, Parser, ToCursors};
+	use css_parse::{Arena, CursorCompactWriteSink, Parser};
 
 	fn minify(source_text: &str, features: CssMinifierFeature) -> (String, bool) {
 		let alloc = Arena::default();
@@ -51,7 +51,7 @@ mod tests {
 		let mut output = String::with_capacity(source_text.len());
 		if result.output.is_some() {
 			let changed = Transformer::transform(&alloc, features, &CssAtomSet::ATOMS, &mut result);
-			result.to_cursors(&mut CursorCompactWriteSink::new(&result.output_text(), &mut output));
+			result.to_source_cursors(&mut CursorCompactWriteSink::new(&mut output));
 			(output, changed)
 		} else {
 			panic!("Could not transform output");

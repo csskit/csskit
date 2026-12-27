@@ -2,7 +2,7 @@
 macro_rules! assert_transform {
 	($features: ident :: $transform: ident, $atoms: ident, $node: ident, $str: literal, $expected: literal) => {{
 		use css_lexer::{Lexer, QuoteStyle};
-		use css_parse::{Arena, CursorPrettyWriteSink, Parser, ToCursors};
+		use css_parse::{Arena, CursorPrettyWriteSink, Parser};
 
 		let source_text = $str;
 
@@ -22,12 +22,7 @@ macro_rules! assert_transform {
 		if result.output.is_some() {
 			let changed =
 				$crate::Transformer::transform(&allocator, $crate::$features::$transform, &$atoms::ATOMS, &mut result);
-			result.output.to_cursors(&mut CursorPrettyWriteSink::new(
-				&result.output_text(),
-				&mut actual,
-				None,
-				QuoteStyle::Double,
-			));
+			result.to_source_cursors(&mut CursorPrettyWriteSink::new(&mut actual, None, QuoteStyle::Double));
 
 			assert!(changed, "Transformer did not transform {}", source_text);
 		} else {
@@ -40,8 +35,7 @@ macro_rules! assert_transform {
 		assert!(result.errors.is_empty(), "Minified code '({:?})' saw error {:?}", source_text, result.errors[0]);
 
 		let mut expected_pretty = String::new();
-		let mut expected_sink = CursorPrettyWriteSink::new(&expected, &mut expected_pretty, None, QuoteStyle::Double);
-		eresult.output.to_cursors(&mut expected_sink);
+		eresult.to_source_cursors(&mut CursorPrettyWriteSink::new(&mut expected_pretty, None, QuoteStyle::Double));
 
 		assert!(
 			actual == expected_pretty,
@@ -60,7 +54,7 @@ pub(crate) use assert_transform;
 macro_rules! assert_no_transform {
 	($features: ident :: $transform: ident, $atoms: ident, $node: ident, $str: literal) => {{
 		use css_lexer::{Lexer, QuoteStyle};
-		use css_parse::{Arena, CursorPrettyWriteSink, Parser, ToCursors};
+		use css_parse::{Arena, CursorPrettyWriteSink, Parser};
 
 		let source_text = $str;
 
@@ -73,12 +67,7 @@ macro_rules! assert_no_transform {
 		if result.output.is_some() {
 			let changed =
 				$crate::Transformer::transform(&allocator, $crate::$features::$transform, &$atoms::ATOMS, &mut result);
-			result.output.to_cursors(&mut CursorPrettyWriteSink::new(
-				&result.output_text(),
-				&mut actual,
-				None,
-				QuoteStyle::Double,
-			));
+			result.to_source_cursors(&mut CursorPrettyWriteSink::new(&mut actual, None, QuoteStyle::Double));
 
 			assert!(!changed, "Transformer claims to have changed! {} \"{}\"", source_text, actual);
 		} else {

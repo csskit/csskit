@@ -1,14 +1,10 @@
 use crate::{
-	AssociatedWhitespaceRules, Cursor, CursorSink, CursorWriteSink, Kind, KindSet, QuoteStyle, SourceCursor,
-	SourceCursorSink, Token, Whitespace,
+	AssociatedWhitespaceRules, Cursor, CursorWriteSink, Kind, KindSet, QuoteStyle, SourceCursor, SourceCursorSink,
+	Token, Whitespace,
 };
 
-/// This is a [CursorSink] that wraps a sink (`impl SourceCursorSink`) and on each [CursorSink::append()] call, will write
-/// the contents of the cursor [Cursor] given into the given Writer - using the given `&'a str` as the original source.
-/// This also attempts to write additional newlines and indentation into the Writer to create a more aesthetically
-/// pleasing output. It can be used as a light-weight formatter for ToCursors structs.
-pub struct CursorPrettyWriteSink<'a, T: SourceCursorSink<'a>> {
-	source_text: &'a str,
+/// Formats source cursors with indentation, line breaks and the configured quotation style.
+pub struct CursorPrettyWriteSink<T> {
 	sink: T,
 	last_token: Option<Token>,
 	after_percentage: bool,
@@ -27,10 +23,9 @@ const NEWLINE_AFTER_KINDSET: KindSet = KindSet::new(&[Kind::LeftCurly, Kind::Rig
 const INCREASE_INDENT_LEVEL_KINDSET: KindSet = KindSet::new(&[Kind::LeftCurly]);
 const DECREASE_INDENT_LEVEL_KINDSET: KindSet = KindSet::new(&[Kind::RightCurly]);
 
-impl<'a, T: SourceCursorSink<'a>> CursorPrettyWriteSink<'a, T> {
-	pub fn new(source_text: &'a str, sink: T, expand_tab: Option<u8>, quotes: QuoteStyle) -> Self {
+impl<T> CursorPrettyWriteSink<T> {
+	pub fn new(sink: T, expand_tab: Option<u8>, quotes: QuoteStyle) -> Self {
 		Self {
-			source_text,
 			sink,
 			last_token: None,
 			after_percentage: false,
@@ -91,7 +86,10 @@ impl<'a, T: SourceCursorSink<'a>> CursorPrettyWriteSink<'a, T> {
 			|| Self::space_after(last, token)
 	}
 
-	fn write(&mut self, c: SourceCursor<'a>) {
+	fn write<'a>(&mut self, c: SourceCursor<'a>)
+	where
+		T: SourceCursorSink<'a>,
+	{
 		let token = c.token();
 		if token == INCREASE_INDENT_LEVEL_KINDSET {
 			self.indent_level += 1;
@@ -152,23 +150,17 @@ impl<'a, T: SourceCursorSink<'a>> CursorPrettyWriteSink<'a, T> {
 	}
 }
 
-impl<'a, T: SourceCursorSink<'a>> CursorSink for CursorPrettyWriteSink<'a, T> {
-	fn append(&mut self, c: Cursor) {
-		self.write(SourceCursor::from(c, c.str_slice(self.source_text)))
+impl<'a, T: SourceCursorSink<'a>> SourceCursorSink<'a> for CursorPrettyWriteSink<T> {
+	fn append(&mut self, c: SourceCursor<'a>) {
+		self.write(c)
 	}
 
-	fn append_trivia(&mut self, c: Cursor) {
+	fn append_trivia(&mut self, c: SourceCursor<'a>) {
 		if c == Kind::Whitespace {
 			self.trivia_gap |= c.token().whitespace_style();
 		} else if c != Kind::Semicolon {
-			CursorSink::append(self, c);
+			self.write(c);
 		}
-	}
-}
-
-impl<'a, T: SourceCursorSink<'a>> SourceCursorSink<'a> for CursorPrettyWriteSink<'a, T> {
-	fn append(&mut self, c: SourceCursor<'a>) {
-		self.write(c)
 	}
 }
 
@@ -176,8 +168,7 @@ impl<'a, T: SourceCursorSink<'a>> SourceCursorSink<'a> for CursorPrettyWriteSink
 mod test {
 	use super::*;
 	use crate::Arena;
-	use crate::ToCursors;
-	use crate::{ComponentValues, EmptyAtomSet, Parser};
+	use crate::{ComponentValues, CursorToSourceCursorSink, EmptyAtomSet, Parser, ToCursors};
 	use css_lexer::Lexer;
 
 	macro_rules! assert_format {
@@ -185,7 +176,8 @@ mod test {
 			let source_text = $before;
 			let alloc = Arena::default();
 			let mut sink = String::new();
-			let mut stream = CursorPrettyWriteSink::new(source_text, &mut sink, None, QuoteStyle::Double);
+			let writer = CursorPrettyWriteSink::new(&mut sink, None, QuoteStyle::Double);
+			let mut stream = CursorToSourceCursorSink::new(source_text, writer);
 			let lexer = Lexer::new(&EmptyAtomSet::ATOMS, source_text);
 			let mut parser = Parser::new(&alloc, source_text, lexer);
 			parser.parse_entirely::<$struct>().output.unwrap().to_cursors(&mut stream);
@@ -195,7 +187,8 @@ mod test {
 			let source_text = $before;
 			let alloc = Arena::default();
 			let mut sink = String::new();
-			let mut stream = CursorPrettyWriteSink::new(source_text, &mut sink, None, QuoteStyle::Double);
+			let writer = CursorPrettyWriteSink::new(&mut sink, None, QuoteStyle::Double);
+			let mut stream = CursorToSourceCursorSink::new(source_text, writer);
 			let lexer = Lexer::new(&EmptyAtomSet::ATOMS, source_text);
 			let mut parser = Parser::new(&alloc, source_text, lexer);
 			parser.parse_entirely::<ComponentValues>().output.unwrap().to_cursors(&mut stream);
@@ -301,10 +294,10 @@ foo[attr="bar"] {
 				let source_text = "a{".repeat(300);
 				let alloc = Arena::default();
 				let mut sink = String::new();
-				let mut stream = CursorPrettyWriteSink::new(&source_text, &mut sink, Some(4), QuoteStyle::Double);
+				let mut stream = CursorPrettyWriteSink::new(&mut sink, Some(4), QuoteStyle::Double);
 				let lexer = Lexer::new(&EmptyAtomSet::ATOMS, &source_text);
 				let mut parser = Parser::new(&alloc, &source_text, lexer);
-				parser.parse_entirely::<ComponentValues>().output.unwrap().to_cursors(&mut stream);
+				parser.parse_entirely::<ComponentValues>().to_source_cursors(&mut stream);
 				assert!(sink.contains(&format!("\n{}a {{", " ".repeat(299 * 4))));
 			})
 			.unwrap()
