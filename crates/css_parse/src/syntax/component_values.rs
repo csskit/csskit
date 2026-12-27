@@ -25,6 +25,7 @@ impl<'a> ParseInfallible<'a> for ComponentValues<'a> {
 		let nested = state.contains(State::NestedComponentValues);
 		p.state = state | State::NestedComponentValues;
 		let mut values = Vec::new_in(p.alloc());
+		let mut leading = true;
 		let mut last_was_whitespace = false;
 		let mut whitespace_after_colon = false;
 		let mut trailing_whitespace = None;
@@ -52,7 +53,7 @@ impl<'a> ParseInfallible<'a> for ComponentValues<'a> {
 				last_was_whitespace = match value {
 					ComponentValue::Whitespace(ws) => {
 						whitespace_after_colon |= matches!(values.last(), Some(ComponentValue::Colon(_)));
-						if values.iter().all(|value| matches!(value, ComponentValue::Whitespace(_))) {
+						if leading {
 							value = ComponentValue::Whitespace(ws.with_significant_whitespace(false));
 						} else if trailing_whitespace.is_none() {
 							trailing_whitespace = Some(values.len());
@@ -60,6 +61,7 @@ impl<'a> ParseInfallible<'a> for ComponentValues<'a> {
 						true
 					}
 					_ => {
+						leading = false;
 						trailing_whitespace = None;
 						false
 					}
