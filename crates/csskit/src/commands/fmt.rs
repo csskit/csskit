@@ -1,7 +1,7 @@
 use super::prelude::*;
 use css_ast::Visitable;
 use css_lexer::QuoteStyle;
-use css_parse::{CursorPrettyWriteSink, CursorSink, ToCursors};
+use css_parse::CursorPrettyWriteSink;
 use csskit_highlight::{AnsiHighlightCursorStream, DefaultAnsiTheme, TokenHighlighter};
 
 /// Format CSS files to make them more readable.
@@ -51,11 +51,9 @@ impl Fmt {
 					let mut highlighter = TokenHighlighter::new();
 					let _ = stylesheet.accept(&mut highlighter);
 					let ansi = AnsiHighlightCursorStream::new(&mut str, &highlighter, DefaultAnsiTheme);
-					let mut stream = CursorPrettyWriteSink::new(source_text, ansi, *expand_tab, quotes);
-					result.to_cursors(&mut stream as &mut dyn CursorSink);
+					result.to_source_cursors(&mut CursorPrettyWriteSink::new(ansi, *expand_tab, quotes));
 				} else {
-					let mut stream = CursorPrettyWriteSink::new(source_text, &mut str, *expand_tab, quotes);
-					result.to_cursors(&mut stream as &mut dyn CursorSink);
+					result.to_source_cursors(&mut CursorPrettyWriteSink::new(&mut str, *expand_tab, quotes));
 				}
 				if *check {
 					if str != source_text {

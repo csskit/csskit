@@ -1,4 +1,6 @@
-use crate::{Cursor, CursorInterleaveSink, CursorSink, Diagnostic, ToCursors, Vec};
+use crate::{
+	Cursor, CursorInterleaveSink, CursorSink, CursorToSourceCursorSink, Diagnostic, SourceCursorSink, ToCursors, Vec,
+};
 
 #[derive(Debug)]
 pub struct ParserReturn<'a, T>
@@ -33,8 +35,13 @@ impl<'a, T: ToCursors> ParserReturn<'a, T> {
 	}
 
 	/// Returns the backing text for output cursors, including text added by edits.
-	pub fn output_text(&self) -> &'a str {
+	fn output_text(&self) -> &'a str {
 		self.output_text.unwrap_or(self.source_text)
+	}
+
+	/// Emits text-backed cursors, including trivia when enabled.
+	pub fn to_source_cursors(&self, sink: &mut (impl SourceCursorSink<'a> + ?Sized)) {
+		self.to_cursors(&mut CursorToSourceCursorSink::new(self.output_text(), sink));
 	}
 
 	/// Edits the tree and updates its backing text. The returned text must retain the input text as a prefix.

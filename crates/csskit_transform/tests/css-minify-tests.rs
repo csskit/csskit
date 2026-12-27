@@ -1,6 +1,6 @@
 use css_ast::{CssAtomSet, StyleSheet};
 use css_lexer::Lexer;
-use css_parse::{Arena, CursorCompactWriteSink, Parser, ToCursors};
+use css_parse::{Arena, CursorCompactWriteSink, Parser};
 use csskit_transform::{CssMinifierFeature, Transformer};
 use glob::glob;
 use similar::{ChangeTag, TextDiff};
@@ -46,7 +46,7 @@ fn minify(source_text: &str) -> String {
 	let mut output = String::new();
 	if result.output.is_some() {
 		Transformer::transform(&alloc, CssMinifierFeature::all_bits(), &CssAtomSet::ATOMS, &mut result);
-		result.to_cursors(&mut CursorCompactWriteSink::new(&result.output_text(), &mut output));
+		result.to_source_cursors(&mut CursorCompactWriteSink::new(&mut output));
 	} else {
 		panic!("Could not parse source");
 	}

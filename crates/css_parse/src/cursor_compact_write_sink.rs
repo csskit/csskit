@@ -1,14 +1,10 @@
 use crate::{
-	AssociatedWhitespaceRules, Cursor, CursorSink, CursorWriteSink, Kind, KindSet, SourceCursor, SourceCursorSink,
-	Token,
+	AssociatedWhitespaceRules, Cursor, CursorToSourceCursorSink, CursorWriteSink, Kind, KindSet, SourceCursor,
+	SourceCursorSink, Token,
 };
 
-/// This is a [CursorSink] that wraps a sink (`impl SourceCursorSink`) and on each [CursorSink::append()] call, will write
-/// the contents of the cursor [Cursor] given into the given sink - using the given `&'a str` as the original source.
-/// Some tokens will not be output, and Whitespace tokens will always write out as a single `' '`. It can be used as a
-/// light-weight minifier for ToCursors structs.
+/// Writes source cursors in compact CSS form.
 pub struct CursorCompactWriteSink<'a, T: SourceCursorSink<'a>> {
-	source_text: &'a str,
 	sink: T,
 	last_token: Option<Token>,
 	after_less_than_bang: bool,
@@ -18,7 +14,8 @@ pub struct CursorCompactWriteSink<'a, T: SourceCursorSink<'a>> {
 	after_unicode_range_prefix: bool,
 	after_open_hex_escape: bool,
 	after_escaped_cr: bool,
-	unicode_range_run_end: Option<u32>,
+	unicode_range_run_end: Option<(u32, usize)>,
+	unicode_range_prefix_end: Option<(u32, usize)>,
 	pending: Option<SourceCursor<'a>>,
 	pending_comment: Option<SourceCursor<'a>>,
 	unclosed: Option<&'static str>,
@@ -53,9 +50,8 @@ const NO_WHITESPACE_AFTER_KINDSET: KindSet = KindSet::new(&[
 ]);
 
 impl<'a, T: SourceCursorSink<'a>> CursorCompactWriteSink<'a, T> {
-	pub fn new(source_text: &'a str, sink: T) -> Self {
+	pub fn new(sink: T) -> Self {
 		Self {
-			source_text,
 			sink,
 			last_token: None,
 			after_less_than_bang: false,
@@ -66,10 +62,16 @@ impl<'a, T: SourceCursorSink<'a>> CursorCompactWriteSink<'a, T> {
 			after_open_hex_escape: false,
 			after_escaped_cr: false,
 			unicode_range_run_end: None,
+			unicode_range_prefix_end: None,
 			pending: None,
 			pending_comment: None,
 			unclosed: None,
 		}
+	}
+
+	/// Compacts cursors whose text is backed by `source_text`.
+	pub fn with_source(source_text: &'a str, sink: T) -> CursorToSourceCursorSink<'a, Self> {
+		CursorToSourceCursorSink::new(source_text, Self::new(sink))
 	}
 
 	/// Would emitting `next` immediately after `last_token` change tokenisation?
@@ -226,6 +228,7 @@ impl<'a, T: SourceCursorSink<'a>> CursorCompactWriteSink<'a, T> {
 	}
 
 	fn write(&mut self, c: SourceCursor<'a>) {
+		let prefix_end = self.unicode_range_prefix_end.take();
 		let kind = c.token().kind();
 		if kind == Kind::Comment {
 			let can_separate =
@@ -235,15 +238,19 @@ impl<'a, T: SourceCursorSink<'a>> CursorCompactWriteSink<'a, T> {
 			}
 			return;
 		}
+		let start = (c.cursor().offset().0, c.source().as_ptr().addr());
+		if prefix_end == Some(start) && c.source().starts_with('+') {
+			self.unicode_range_run_end = prefix_end;
+		}
 		let run_end =
 			if kind == Kind::Whitespace { self.unicode_range_run_end } else { self.unicode_range_run_end.take() };
 		let extends_run = run_end.is_some() && kind == UNICODE_RANGE_RUN_KINDSET;
-		if extends_run && run_end == Some(c.cursor().offset().0) {
+		if extends_run && run_end == Some(start) {
 			self.emit(c);
 			if kind != Kind::Delim {
 				self.unclosed = CursorWriteSink::<String>::unclosed(c.token(), c.source());
 			}
-			self.unicode_range_run_end = Some(c.cursor().end_offset().0);
+			self.unicode_range_run_end = Some((c.cursor().end_offset().0, start.1 + c.source().len()));
 			return;
 		}
 		if self.pending_comment.take().is_some()
@@ -326,11 +333,8 @@ impl<'a, T: SourceCursorSink<'a>> CursorCompactWriteSink<'a, T> {
 			separated = true;
 		}
 
-		if kind == Kind::Ident
-			&& c.source().eq_ignore_ascii_case("u")
-			&& self.source_text[c.cursor().end_offset().0 as usize..].starts_with('+')
-		{
-			self.unicode_range_run_end = Some(c.cursor().end_offset().0);
+		if kind == Kind::Ident && c.source().eq_ignore_ascii_case("u") {
+			self.unicode_range_prefix_end = Some((c.cursor().end_offset().0, start.1 + c.source().len()));
 		}
 		let out = if kind == Kind::String {
 			c.with_quotes(c.fewest_escapes_quotes()).compact()
@@ -387,22 +391,16 @@ impl<'a, T: SourceCursorSink<'a>> Drop for CursorCompactWriteSink<'a, T> {
 	}
 }
 
-impl<'a, T: SourceCursorSink<'a>> CursorSink for CursorCompactWriteSink<'a, T> {
-	fn append(&mut self, c: Cursor) {
-		self.write(SourceCursor::from(c, c.str_slice(self.source_text)))
-	}
-
-	fn append_trivia(&mut self, c: Cursor) {
-		// Declaration and at-rule terminators are AST cursors. Skipped semicolons are stray.
-		if c != Kind::Semicolon {
-			CursorSink::append(self, c);
-		}
-	}
-}
-
 impl<'a, T: SourceCursorSink<'a>> SourceCursorSink<'a> for CursorCompactWriteSink<'a, T> {
 	fn append(&mut self, c: SourceCursor<'a>) {
 		self.write(c)
+	}
+
+	fn append_trivia(&mut self, c: SourceCursor<'a>) {
+		// Declaration and at-rule terminators are AST cursors. Skipped semicolons are stray.
+		if c != Kind::Semicolon {
+			self.write(c);
+		}
 	}
 }
 
@@ -410,7 +408,7 @@ impl<'a, T: SourceCursorSink<'a>> SourceCursorSink<'a> for CursorCompactWriteSin
 mod test {
 	use super::*;
 	use crate::Arena;
-	use crate::{ComponentValues, EmptyAtomSet, Parser, ToCursors};
+	use crate::{ComponentValues, CursorSink, EmptyAtomSet, Parser};
 	use css_lexer::Lexer;
 
 	macro_rules! assert_format {
@@ -422,10 +420,10 @@ mod test {
 			let alloc = Arena::default();
 			let mut sink = String::new();
 			{
-				let mut stream = CursorCompactWriteSink::new(source_text, &mut sink);
+				let mut stream = CursorCompactWriteSink::new(&mut sink);
 				let lexer = Lexer::new(&EmptyAtomSet::ATOMS, source_text);
 				let mut parser = Parser::new(&alloc, source_text, lexer);
-				parser.parse_entirely::<$struct>().with_trivia().to_cursors(&mut stream);
+				parser.parse_entirely::<$struct>().with_trivia().to_source_cursors(&mut stream);
 			}
 			assert_eq!(sink, $after.trim());
 		};
@@ -757,7 +755,7 @@ mod test {
 	fn raw_format(source_text: &str) -> String {
 		let mut sink = String::new();
 		{
-			let mut stream = CursorCompactWriteSink::new(source_text, &mut sink);
+			let mut stream = CursorCompactWriteSink::with_source(source_text, &mut sink);
 			let mut lexer = Lexer::new(&EmptyAtomSet::ATOMS, source_text);
 			loop {
 				let offset = lexer.offset();

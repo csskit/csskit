@@ -1,7 +1,7 @@
 use criterion::{BenchmarkId, Criterion, Throughput, criterion_group, criterion_main};
 use css_ast::{CssAtomSet, StyleSheet};
 use css_lexer::Lexer;
-use css_parse::{Arena, CursorCompactWriteSink, Parser, ToCursors};
+use css_parse::{Arena, CursorCompactWriteSink, Parser};
 use csskit_transform::{CssMinifierFeature, Transformer};
 use glob::glob;
 #[cfg(target_family = "unix")]
@@ -40,7 +40,7 @@ fn popular(c: &mut Criterion) {
 					let mut string = css_parse::String::with_capacity_in(source_text.len(), &alloc);
 					if result.output.is_some() {
 						Transformer::transform(&alloc, CssMinifierFeature::all_bits(), &CssAtomSet::ATOMS, &mut result);
-						result.to_cursors(&mut CursorCompactWriteSink::new(&result.output_text(), &mut string));
+						result.to_source_cursors(&mut CursorCompactWriteSink::new(&mut string));
 					}
 				}
 				alloc

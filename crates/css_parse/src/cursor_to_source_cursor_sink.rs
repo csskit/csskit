@@ -16,6 +16,10 @@ impl<'a, T: SourceCursorSink<'a>> CursorSink for CursorToSourceCursorSink<'a, T>
 	fn append(&mut self, cursor: Cursor) {
 		self.sink.append(SourceCursor::from(cursor, cursor.str_slice(self.source)))
 	}
+
+	fn append_trivia(&mut self, cursor: Cursor) {
+		self.sink.append_trivia(SourceCursor::from(cursor, cursor.str_slice(self.source)))
+	}
 }
 
 impl<'a> SourceCursorSink<'a> for String {
@@ -30,9 +34,13 @@ impl<'a, 'alloc, A: Allocator> SourceCursorSink<'a> for crate::String<'alloc, A>
 	}
 }
 
-impl<'a, T: SourceCursorSink<'a>> SourceCursorSink<'a> for &mut T {
+impl<'a, T: SourceCursorSink<'a> + ?Sized> SourceCursorSink<'a> for &mut T {
 	fn append(&mut self, c: SourceCursor<'a>) {
 		(**self).append(c)
+	}
+
+	fn append_trivia(&mut self, c: SourceCursor<'a>) {
+		(**self).append_trivia(c)
 	}
 }
 

@@ -1,6 +1,6 @@
 use super::prelude::*;
 use css_ast::Visitable;
-use css_parse::{CursorCompactWriteSink, ToCursors};
+use css_parse::CursorCompactWriteSink;
 use csskit_highlight::{AnsiHighlightCursorStream, DefaultAnsiTheme, TokenHighlighter};
 use csskit_transform::{CssMinifierFeature, Transformer};
 
@@ -40,14 +40,13 @@ impl Min {
 			Transformer::transform(&alloc, CssMinifierFeature::all_bits(), &CssAtomSet::ATOMS, &mut result);
 			if let Some(stylesheet) = &result.output {
 				let mut str = css_parse::String::with_capacity_in(source_text.len(), &alloc);
-				let text = result.output_text();
 				if color {
 					let mut highlighter = TokenHighlighter::new();
 					let _ = stylesheet.accept(&mut highlighter);
 					let ansi = AnsiHighlightCursorStream::new(&mut str, &highlighter, DefaultAnsiTheme);
-					result.to_cursors(&mut CursorCompactWriteSink::new(text, ansi));
+					result.to_source_cursors(&mut CursorCompactWriteSink::new(ansi));
 				} else {
-					result.to_cursors(&mut CursorCompactWriteSink::new(text, &mut str));
+					result.to_source_cursors(&mut CursorCompactWriteSink::new(&mut str));
 				};
 				if *check {
 					if str != source_text {

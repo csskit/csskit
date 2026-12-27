@@ -127,7 +127,7 @@ impl<'a, M: NodeMetadata, N: NodeWithMetadata<M>, F: TransformerFeatures<M, N>> 
 	pub fn compacted_len(&self, node: &impl ToCursors) -> usize {
 		let text = self.text();
 		let mut counter = LenCounter(0);
-		node.to_cursors(&mut CursorCompactWriteSink::new(&text, &mut counter));
+		node.to_cursors(&mut CursorCompactWriteSink::with_source(&text, &mut counter));
 		counter.0
 	}
 
@@ -238,7 +238,7 @@ mod tests {
 		assert!(!Transformer::transform(&alloc, CssMinifierFeature::none(), &CssAtomSet::ATOMS, &mut parsed));
 		assert_eq!(parsed.source_text, source);
 		let mut output = String::new();
-		parsed.to_cursors(&mut CursorCompactWriteSink::new(parsed.output_text(), &mut output));
+		parsed.to_source_cursors(&mut CursorCompactWriteSink::new(&mut output));
 		assert_eq!(output, "a{width:0;color:red}");
 	}
 
@@ -251,7 +251,7 @@ mod tests {
 		assert!(!Transformer::transform(&alloc, CssMinifierFeature::ReduceLengths, &CssAtomSet::ATOMS, &mut parsed));
 		assert!(!parsed.errors.is_empty());
 		let mut output = String::new();
-		parsed.to_cursors(&mut CursorCompactWriteSink::new(parsed.output_text(), &mut output));
+		parsed.to_source_cursors(&mut CursorCompactWriteSink::new(&mut output));
 		assert_eq!(output, "");
 	}
 }
