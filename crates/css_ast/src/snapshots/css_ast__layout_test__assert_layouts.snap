@@ -10520,7 +10520,7 @@ StyleSheet: size=80 align=16 {
     rules: 0
     meta: 32
 }
-StyleValue: size=48 align=8
+StyleValue: size=40 align=8
     0: Initial
     1: Inherit
     2: Unset

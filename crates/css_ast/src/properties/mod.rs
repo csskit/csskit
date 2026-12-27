@@ -78,8 +78,8 @@ macro_rules! style_value {
 			/// A whole-value substitution (e.g. `background: var(--a) var(--b) calc(..)`) whose slot assignment can't be
 			/// resolved at parse time.
 			#[cfg_attr(feature = "visitable", visit(skip))]
-		#[cfg_attr(feature = "serde", serde(untagged))]
-		Unresolved(Unresolved<'a>),
+			#[cfg_attr(feature = "serde", serde(untagged))]
+			Unresolved(Box<'a, Unresolved<'a>>),
 			#[cfg_attr(feature = "serde", serde(untagged))]
 			Unknown(Unknown<'a>),
 			$(
@@ -347,7 +347,7 @@ impl<'a> DeclarationValue<'a, CssMetadata> for StyleValue<'a> {
 	where
 		I: Iterator<Item = Cursor> + Clone,
 	{
-		p.parse::<Unresolved>().map(Self::Unresolved)
+		p.parse::<Box<Unresolved>>().map(Self::Unresolved)
 	}
 
 	fn parse_specified_declaration_value<I>(p: &mut Parser<'a, I>, name: Cursor) -> ParserResult<Self>
