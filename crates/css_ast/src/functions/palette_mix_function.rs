@@ -52,19 +52,13 @@ impl<'a> Peek<'a> for PaletteMixFunctionParams<'a> {
 		PaletteMixPalette::PEEK_KINDSET.combine(Ranged::<CalcableValue<Percentage>, 0, 100>::PEEK_KINDSET);
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		PaletteMixPalette::peek(p, c) || Ranged::<CalcableValue<Percentage>, 0, 100>::peek(p, c)
 	}
 }
 
 impl<'a> Parse<'a> for PaletteMixFunctionParams<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let mut palette = p.parse_if_peek::<PaletteMixPalette>()?;
 		let percentage = p.parse_if_peek::<Ranged<CalcableValue<Percentage>, 0, 100>>()?;
 		if palette.is_none() {

@@ -43,10 +43,7 @@ pub struct RandomItemFunction<'a, V> {
 pub struct RandomKeyArgument<'a>(pub RandomItemValue<'a, Value<'a, RandomKey<'a>>>);
 
 impl<'a> Parse<'a> for RandomKeyArgument<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let start = p.peek_n(1);
 		let value = p.parse::<RandomItemValue<Value<RandomKey>>>()?;
 		if let RandomItemValue::Block(block) = &value
@@ -67,10 +64,7 @@ impl<'a> Parse<'a> for RandomKeyArgument<'a> {
 pub struct RandomItem<'a, V>(pub Option<RandomItemValue<'a, V>>);
 
 impl<'a, V> Peek<'a> for RandomItem<'a, V> {
-	fn peek<I>(_: &Parser<'a, I>, _: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(_: &Parser<'a>, _: Cursor) -> bool {
 		true
 	}
 }
@@ -92,19 +86,13 @@ pub enum RandomItemValue<'a, V> {
 }
 
 impl<'a, V> Peek<'a> for RandomItemValue<'a, V> {
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		c != Kind::Comma && c != Kind::Semicolon && ComponentValues::peek(p, c)
 	}
 }
 
 impl<'a, V: Parse<'a> + Peek<'a>> Parse<'a> for RandomItemValue<'a, V> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let start = p.peek_n(1);
 		let is_bang =
 			|value: &ComponentValue| matches!(value, ComponentValue::Delim(delim) if Cursor::from(*delim) == '!');

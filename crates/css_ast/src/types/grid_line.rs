@@ -20,10 +20,7 @@ pub enum GridLine<'a> {
 }
 
 impl<'a> Parse<'a> for GridLine<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let c = p.peek_n(1);
 		if <T![Ident]>::peek(p, c) {
 			return match p.to_atom::<CssAtomSet>(c) {

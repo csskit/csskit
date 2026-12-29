@@ -28,10 +28,7 @@ impl<'a> Peek<'a> for SingleTransition<'a> {
 		.combine(<CalcableValue<'a, Time>>::PEEK_KINDSET);
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		<NoneOr<SingleTransitionProperty>>::peek(p, c)
 			|| EasingFunction::peek(p, c)
 			|| <CalcableValue<'a, Time>>::peek(p, c)
@@ -39,10 +36,7 @@ impl<'a> Peek<'a> for SingleTransition<'a> {
 }
 
 impl<'a> Parse<'a> for SingleTransition<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let (easing, property, duration, delay, behavior) = parse_optionals!(p, easing: EasingFunction, property: NoneOr<SingleTransitionProperty>, duration: CalcableValue<Time>, delay: CalcableValue<Time>, behavior: TransitionBehaviorValue);
 		Ok(Self { easing, property, duration, delay, behavior })
 	}

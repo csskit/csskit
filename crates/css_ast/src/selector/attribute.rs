@@ -25,10 +25,7 @@ pub struct Attribute {
 }
 
 impl<'a> Parse<'a> for Attribute {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let open = p.parse::<T!['[']>()?;
 		let mut namespace_prefix = if p.peek::<T![*|]>() { Some(p.parse::<NamespacePrefix>()?) } else { None };
 		let mut attribute = p.parse::<T![Ident]>()?;

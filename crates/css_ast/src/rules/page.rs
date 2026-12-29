@@ -44,10 +44,7 @@ impl<'a> Peek<'a> for PageSelector<'a> {
 }
 
 impl<'a> Parse<'a> for PageSelector<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let mut pseudos = Vec::new_in(p.alloc());
 		let page_type = p.parse_if_peek::<T![Ident]>()?;
 		loop {

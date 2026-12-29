@@ -65,19 +65,13 @@ impl<'a> Peek<'a> for SingleAnimationTrigger<'a> {
 		SingleAnimationTriggerBehavior::PEEK_KINDSET.combine(<SingleAnimationTriggerTimeline<'a>>::PEEK_KINDSET);
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		SingleAnimationTriggerBehavior::peek(p, c) || <SingleAnimationTriggerTimeline<'a>>::peek(p, c)
 	}
 }
 
 impl<'a> Parse<'a> for SingleAnimationTrigger<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let (behavior, timeline) = parse_optionals!(
 			p,
 			behavior: SingleAnimationTriggerBehavior,

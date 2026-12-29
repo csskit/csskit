@@ -4,10 +4,7 @@ expression: pretty
 ---
 #[automatically_derived]
 impl<'a> ::css_parse::Parse<'a> for TestEnum {
-    fn parse<I>(p: &mut css_parse::Parser<'a, I>) -> css_parse::Result<Self>
-    where
-        I: ::std::iter::Iterator<Item = ::css_parse::Cursor> + ::std::clone::Clone,
-    {
+    fn parse(p: &mut css_parse::Parser<'a>) -> css_parse::Result<Self> {
         use css_parse::{Parse, Peek};
         if p.peek::<NoneValue>() {
             let c = p.peek_n(1);

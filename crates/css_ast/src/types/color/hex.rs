@@ -21,10 +21,7 @@ impl HexColor {
 impl<'a> Peek<'a> for HexColor {
 	const PEEK_KINDSET: KindSet = KindSet::new(&[Kind::Hash]);
 
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		if c != Kind::Hash {
 			return false;
 		}
@@ -48,10 +45,7 @@ impl<'a> Peek<'a> for HexColor {
 }
 
 impl<'a> Parse<'a> for HexColor {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let c = p.next();
 		if Self::peek(p, c) { Ok(Self(c)) } else { Err(Diagnostic::new(c, Diagnostic::unexpected))? }
 	}

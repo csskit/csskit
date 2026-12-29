@@ -1,12 +1,9 @@
 use super::GlyphOrientationVerticalStyleValue;
 use crate::{CSSInt, CssAtomSet, Exact, KeywordValue};
-use css_parse::{Cursor, Diagnostic, Parse, Parser, Peek, Result as ParseResult, T};
+use css_parse::{Diagnostic, Parse, Parser, Peek, Result as ParseResult, T};
 
 impl<'a> Parse<'a> for GlyphOrientationVerticalStyleValue<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParseResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParseResult<Self> {
 		let c = p.peek_n(1);
 		if <T![Ident]>::peek(p, c) && p.equals_atom(c, &CssAtomSet::Auto) {
 			p.parse::<KeywordValue<'a, T![Ident]>>().map(Self::Auto)

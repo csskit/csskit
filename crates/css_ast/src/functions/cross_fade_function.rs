@@ -45,19 +45,13 @@ impl<'a> Peek<'a> for CfImage<'a> {
 		CfImageValue::PEEK_KINDSET.combine(Ranged::<CalcableValue<Percentage>, 0, 100>::PEEK_KINDSET);
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		CfImageValue::peek(p, c) || Ranged::<CalcableValue<Percentage>, 0, 100>::peek(p, c)
 	}
 }
 
 impl<'a> Parse<'a> for CfImage<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		// Either order: <cf-image-value> <percentage>? or <percentage> <cf-image-value>
 		let mut image = p.parse_if_peek::<CfImageValue>()?;
 		let percentage = p.parse_if_peek::<Ranged<CalcableValue<Percentage>, 0, 100>>()?;

@@ -195,10 +195,7 @@ pub enum MozFunctionalPseudoElementKeyword {
 	TreeTwisty(T![Function]),
 }
 impl<'a> Parse<'a> for MozFunctionalPseudoElement<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let colons = p.parse::<T![::]>()?;
 		let keyword = p.parse::<MozFunctionalPseudoElementKeyword>()?;
 		let items = p.parse::<CommaSeparated<'a, T![Ident]>>()?;
@@ -296,10 +293,7 @@ pub enum MozFunctionalPseudoClass {
 }
 
 impl<'a> Parse<'a> for MozFunctionalPseudoClass {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let colon = p.parse::<T![:]>()?;
 		let function = p.parse::<T![Function]>()?;
 		let c: Cursor = function.into();

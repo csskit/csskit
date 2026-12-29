@@ -19,10 +19,7 @@ pub enum NestedRule<'a> {
 }
 
 impl<'a> Parse<'a> for NestedRule<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		Self::parse_rule_variants(p)
 	}
 }
@@ -31,10 +28,7 @@ impl<'a> RuleVariants<'a> for NestedRule<'a> {
 	type DeclarationValue = RuleDeclarationValue<'a>;
 	type Metadata = ();
 
-	fn parse_at_rule<I>(p: &mut Parser<'a, I>, c: Cursor) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_at_rule(p: &mut Parser<'a>, c: Cursor) -> ParserResult<Self> {
 		let atom = p.to_atom::<CsskitAtomSet>(c);
 		match atom {
 			CsskitAtomSet::When => Ok(Self::WhenRule(p.parse::<WhenRule>()?)),
@@ -42,24 +36,15 @@ impl<'a> RuleVariants<'a> for NestedRule<'a> {
 		}
 	}
 
-	fn parse_unknown_at_rule<I>(p: &mut Parser<'a, I>, _c: Cursor) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_unknown_at_rule(p: &mut Parser<'a>, _c: Cursor) -> ParserResult<Self> {
 		Ok(Self::Unknown(p.parse::<ComponentValues>()?))
 	}
 
-	fn parse_qualified_rule<I>(p: &mut Parser<'a, I>, _c: Cursor) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_qualified_rule(p: &mut Parser<'a>, _c: Cursor) -> ParserResult<Self> {
 		Ok(Self::NodeRule(p.parse::<NestedNodeRule>()?))
 	}
 
-	fn parse_unknown_qualified_rule<I>(p: &mut Parser<'a, I>, _c: Cursor) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_unknown_qualified_rule(p: &mut Parser<'a>, _c: Cursor) -> ParserResult<Self> {
 		Ok(Self::Unknown(p.parse::<ComponentValues>()?))
 	}
 
@@ -69,10 +54,7 @@ impl<'a> RuleVariants<'a> for NestedRule<'a> {
 }
 
 impl<'a> Peek<'a> for NestedRule<'a> {
-	fn peek<I>(_p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(_p: &Parser<'a>, c: Cursor) -> bool {
 		c != Kind::Eof && c != Kind::RightCurly
 	}
 }
@@ -89,10 +71,7 @@ pub struct NestedNodeRule<'a> {
 }
 
 impl<'a> Parse<'a> for NestedNodeRule<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let selector = p.parse::<crate::QuerySelectorList>()?;
 		let block = p.parse::<RuleBlock>()?;
 		Ok(Self { selector, block })
@@ -179,10 +158,7 @@ impl<'a> NodeWithMetadata<()> for RuleDeclarationValue<'a> {
 }
 
 impl<'a> DeclarationValue<'a, ()> for RuleDeclarationValue<'a> {
-	fn valid_declaration_name<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn valid_declaration_name(p: &Parser<'a>, c: Cursor) -> bool {
 		if c != Kind::Ident {
 			return false;
 		}
@@ -190,10 +166,7 @@ impl<'a> DeclarationValue<'a, ()> for RuleDeclarationValue<'a> {
 		matches!(atom, CsskitAtomSet::Collect | CsskitAtomSet::Diagnostic | CsskitAtomSet::Level)
 	}
 
-	fn parse_specified_declaration_value<I>(p: &mut Parser<'a, I>, name: Cursor) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_specified_declaration_value(p: &mut Parser<'a>, name: Cursor) -> ParserResult<Self> {
 		let atom = p.to_atom::<CsskitAtomSet>(name);
 		match atom {
 			CsskitAtomSet::Collect => Ok(Self::Collect(p.parse::<T![DashedIdent]>()?)),

@@ -40,10 +40,7 @@ impl<'a> Peek<'a> for BgLayer<'a> {
 		.combine(Color::PEEK_KINDSET);
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		BgImage::peek(p, c)
 			|| BgPositionAndSize::peek(p, c)
 			|| RepeatStyle::peek(p, c)
@@ -55,10 +52,7 @@ impl<'a> Peek<'a> for BgLayer<'a> {
 }
 
 impl<'a> Parse<'a> for BgLayer<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let mut image: Option<BgImage<'a>> = None;
 		let mut position: Option<Box<'a, BgPositionAndSize<'a>>> = None;
 		let mut repeat: Option<RepeatStyle> = None;

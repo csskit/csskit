@@ -11,10 +11,7 @@ macro_rules! impl_optionals {
 			where
 				$($T: Parse<'a> + Peek<'a>,)+
 			{
-				fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-				where
-					I: Iterator<Item = crate::Cursor> + Clone,
-				{
+				fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 					$($T::peek(p, c) ||)+ false
 				}
 			}
@@ -23,10 +20,7 @@ macro_rules! impl_optionals {
 			where
 				$($T: Parse<'a> + Peek<'a>,)+
 			{
-				fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-				where
-					I: Iterator<Item = crate::Cursor> + Clone,
-				{
+				fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 					let ($($A),+) = parse_optionals!(p, $($A:$T),+);
 					Ok(Self($($A),+))
 				}

@@ -38,19 +38,13 @@ impl<'a> Peek<'a> for BgPosition<'a> {
 	const PEEK_KINDSET: KindSet = PositionOne::PEEK_KINDSET;
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		PositionOne::peek(p, c)
 	}
 }
 
 impl<'a> Parse<'a> for BgPosition<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let first = p.parse::<PositionOne>()?;
 		if !p.peek::<PositionOne>() {
 			return Ok(Self::One(first));

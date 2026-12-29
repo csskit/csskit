@@ -35,10 +35,7 @@ pub struct LayerNameList<'a>(pub CommaSeparated<'a, LayerName<'a>, 0>);
 pub struct LayerName<'a>(pub T![Ident], pub Vec<'a, (T![.], T![Ident])>);
 
 impl<'a> Parse<'a> for LayerName<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let mut parts = Vec::new_in(p.alloc());
 		let first = p.parse::<T![Ident]>()?;
 		loop {

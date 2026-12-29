@@ -178,19 +178,13 @@ impl<'a> Peek<'a> for ColorMixPart<'a> {
 	const PEEK_KINDSET: KindSet = Color::PEEK_KINDSET.combine(CalcableValue::<Percentage>::PEEK_KINDSET);
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		Color::peek(p, c) || CalcableValue::<Percentage>::peek(p, c)
 	}
 }
 
 impl<'a> Parse<'a> for ColorMixPart<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		// Either order: <color> <percentage>? or <percentage> <color>
 		let mut color = p.parse_if_peek::<Color>()?;
 		let percentage = p.parse_if_peek::<CalcableValue<Percentage>>()?;

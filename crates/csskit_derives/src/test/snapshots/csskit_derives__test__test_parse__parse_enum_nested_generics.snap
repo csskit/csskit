@@ -7,10 +7,7 @@ impl<'a, T> ::css_parse::Parse<'a> for Container<T>
 where
     T: ::css_parse::Parse<'a> + ::css_parse::Peek<'a>,
 {
-    fn parse<I>(p: &mut css_parse::Parser<'a, I>) -> css_parse::Result<Self>
-    where
-        I: ::std::iter::Iterator<Item = ::css_parse::Cursor> + ::std::clone::Clone,
-    {
+    fn parse(p: &mut css_parse::Parser<'a>) -> css_parse::Result<Self> {
         use css_parse::{Parse, Peek};
         if p.peek::<T>() {
             let v0 = p.parse::<T>()?;

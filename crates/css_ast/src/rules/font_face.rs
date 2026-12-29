@@ -58,10 +58,7 @@ pub enum FontFaceRuleStyleValue<'a> {
 }
 
 impl<'a> DeclarationValue<'a, CssMetadata> for FontFaceRuleStyleValue<'a> {
-	fn valid_declaration_name<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn valid_declaration_name(p: &Parser<'a>, c: Cursor) -> bool {
 		matches!(
 			p.to_atom::<CssAtomSet>(c),
 			CssAtomSet::AscentOverride
@@ -95,10 +92,7 @@ impl<'a> DeclarationValue<'a, CssMetadata> for FontFaceRuleStyleValue<'a> {
 		matches!(self, Self::Unknown(_))
 	}
 
-	fn parse_specified_declaration_value<I>(p: &mut Parser<'a, I>, c: Cursor) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_specified_declaration_value(p: &mut Parser<'a>, c: Cursor) -> ParserResult<Self> {
 		Ok(match p.to_atom::<CssAtomSet>(c) {
 			CssAtomSet::AscentOverride => Self::AscentOverride(p.parse::<FontFaceAscentOverrideDescriptor<'a>>()?),
 			CssAtomSet::DescentOverride => Self::DescentOverride(p.parse::<FontFaceDescentOverrideDescriptor<'a>>()?),
@@ -140,10 +134,7 @@ impl<'a> DeclarationValue<'a, CssMetadata> for FontFaceRuleStyleValue<'a> {
 		})
 	}
 
-	fn parse_unknown_declaration_value<I>(p: &mut Parser<'a, I>, _: Cursor) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_unknown_declaration_value(p: &mut Parser<'a>, _: Cursor) -> ParserResult<Self> {
 		let old_stop = p.set_stop(KindSet::RIGHT_CURLY_SEMICOLON_OR_RIGHT_PAREN);
 		let value = p.parse_infallible::<Unknown>();
 		p.set_stop(old_stop);

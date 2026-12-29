@@ -16,10 +16,7 @@ impl<'a> Peek<'a> for FunctionBlock<'a> {
 
 // https://drafts.csswg.org/css-syntax-3/#consume-function
 impl<'a> Parse<'a> for FunctionBlock<'a> {
-	fn parse<Iter>(p: &mut Parser<'a, Iter>) -> Result<Self>
-	where
-		Iter: Iterator<Item = crate::Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> Result<Self> {
 		let name = p.parse::<T![Function]>()?;
 		let stop = p.set_stop(KindSet::new(&[Kind::RightParen]));
 		let params = p.parse_infallible::<ComponentValues>();

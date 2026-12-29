@@ -118,10 +118,7 @@ where
 	const PEEK_KINDSET: KindSet = KindSet::new(&[Kind::Ident]);
 
 	#[inline]
-	fn peek<Iter>(p: &Parser<'a, Iter>, c: Cursor) -> bool
-	where
-		Iter: Iterator<Item = crate::Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		// A declaration must be an Ident followed by a Colon (with any number of whitespace inbetween). If that is not the
 		// case then it definitely cannot be parsed as a Declaration.
 		//
@@ -171,10 +168,7 @@ where
 	V: DeclarationValue<'a, M>,
 	M: NodeMetadata,
 {
-	fn parse<Iter>(p: &mut Parser<'a, Iter>) -> Result<Self>
-	where
-		Iter: Iterator<Item = crate::Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> Result<Self> {
 		let name = p.parse::<T![Ident]>()?;
 		let colon = p.parse::<T![:]>()?;
 		let c: Cursor = name.into();
@@ -254,10 +248,7 @@ mod tests {
 	}
 
 	impl<'a, M: NodeMetadata> DeclarationValue<'a, M> for Decl {
-		fn parse_specified_declaration_value<Iter>(p: &mut Parser<'a, Iter>, _name: Cursor) -> Result<Self>
-		where
-			Iter: Iterator<Item = crate::Cursor> + Clone,
-		{
+		fn parse_specified_declaration_value(p: &mut Parser<'a>, _name: Cursor) -> Result<Self> {
 			p.parse::<T![Ident]>().map(Self)
 		}
 	}

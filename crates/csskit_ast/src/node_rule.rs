@@ -23,10 +23,7 @@ pub struct NodeRule<'a> {
 }
 
 impl<'a> Parse<'a> for NodeRule<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let selector = p.parse::<QuerySelectorList>()?;
 		let block = p.parse::<RuleBlock>()?;
 		Ok(Self { selector, block })

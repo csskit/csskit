@@ -44,10 +44,7 @@ impl NodeWithMetadata<()> for StatDeclarationValue {
 }
 
 impl<'a> DeclarationValue<'a, ()> for StatDeclarationValue {
-	fn valid_declaration_name<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn valid_declaration_name(p: &Parser<'a>, c: Cursor) -> bool {
 		if c != Kind::Ident {
 			return false;
 		}
@@ -55,10 +52,7 @@ impl<'a> DeclarationValue<'a, ()> for StatDeclarationValue {
 		matches!(atom, CsskitAtomSet::Type)
 	}
 
-	fn parse_specified_declaration_value<I>(p: &mut Parser<'a, I>, name: Cursor) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_specified_declaration_value(p: &mut Parser<'a>, name: Cursor) -> ParserResult<Self> {
 		let atom = p.to_atom::<CsskitAtomSet>(name);
 		match atom {
 			CsskitAtomSet::Type => Ok(Self::Type(p.parse::<StatTypeValue>()?)),

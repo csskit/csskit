@@ -86,10 +86,7 @@ where
 	R: Parse<'a> + NodeWithMetadata<M> + RuleVariants<'a, DeclarationValue = D, Metadata = M>,
 	M: NodeMetadata,
 {
-	fn parse<Iter>(p: &mut Parser<'a, Iter>) -> Result<Self>
-	where
-		Iter: Iterator<Item = crate::Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> Result<Self> {
 		Self::parse_contents(p, false)
 	}
 }
@@ -100,10 +97,7 @@ where
 	R: Parse<'a> + NodeWithMetadata<M> + RuleVariants<'a, DeclarationValue = D, Metadata = M>,
 	M: NodeMetadata,
 {
-	fn parse<Iter>(p: &mut Parser<'a, Iter>) -> Result<Self>
-	where
-		Iter: Iterator<Item = crate::Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> Result<Self> {
 		let open_curly = p.parse::<T!['{']>()?;
 		let BlockContents { declarations, rules, meta } = BlockContents::parse_contents(p, true)?;
 		let close_curly = p.parse_if_peek::<T!['}']>()?.unwrap_or_else(|| <T!['}']>::missing(p));
@@ -117,10 +111,7 @@ where
 	R: Parse<'a> + NodeWithMetadata<M> + RuleVariants<'a, DeclarationValue = D, Metadata = M>,
 	M: NodeMetadata,
 {
-	fn parse_contents<Iter>(p: &mut Parser<'a, Iter>, in_braces: bool) -> Result<Self>
-	where
-		Iter: Iterator<Item = crate::Cursor> + Clone,
-	{
+	fn parse_contents(p: &mut Parser<'a>, in_braces: bool) -> Result<Self> {
 		let nested = p.is(State::Nested);
 		let mut declarations = Vec::new_in(p.alloc());
 		let mut rules = Vec::new_in(p.alloc());
@@ -408,10 +399,7 @@ mod tests {
 	}
 
 	impl<'a, M: NodeMetadata> DeclarationValue<'a, M> for Decl {
-		fn parse_specified_declaration_value<Iter>(p: &mut Parser<'a, Iter>, _: Cursor) -> Result<Self>
-		where
-			Iter: Iterator<Item = crate::Cursor> + Clone,
-		{
+		fn parse_specified_declaration_value(p: &mut Parser<'a>, _: Cursor) -> Result<Self> {
 			p.parse::<T![Ident]>().map(Self)
 		}
 	}
@@ -442,10 +430,7 @@ mod tests {
 	struct Rule(T![Ident]);
 
 	impl<'a> Parse<'a> for Rule {
-		fn parse<I>(p: &mut Parser<'a, I>) -> Result<Self>
-		where
-			I: Iterator<Item = Cursor> + Clone,
-		{
+		fn parse(p: &mut Parser<'a>) -> Result<Self> {
 			Ok(Self(p.parse::<T![Ident]>()?))
 		}
 	}

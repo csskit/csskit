@@ -59,24 +59,15 @@ impl<'a> WhenCondition<'a> {
 impl<'a> FeatureConditionList<'a> for WhenCondition<'a> {
 	type FeatureCondition = WhenFeature;
 
-	fn keyword_is_not<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn keyword_is_not(p: &Parser<'a>, c: Cursor) -> bool {
 		p.to_atom::<CsskitAtomSet>(c) == CsskitAtomSet::Not
 	}
 
-	fn keyword_is_and<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn keyword_is_and(p: &Parser<'a>, c: Cursor) -> bool {
 		p.to_atom::<CsskitAtomSet>(c) == CsskitAtomSet::And
 	}
 
-	fn keyword_is_or<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn keyword_is_or(p: &Parser<'a>, c: Cursor) -> bool {
 		p.to_atom::<CsskitAtomSet>(c) == CsskitAtomSet::Or
 	}
 
@@ -98,10 +89,7 @@ impl<'a> FeatureConditionList<'a> for WhenCondition<'a> {
 }
 
 impl<'a> Parse<'a> for WhenCondition<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		Self::parse_condition(p)
 	}
 }

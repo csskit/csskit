@@ -148,6 +148,17 @@ mod tests {
 	}
 
 	#[test]
+	fn keeps_url_with_unescaped_quote_and_reduces_the_next_url() {
+		assert_transform!(
+			CssMinifierFeature::ReduceUrls,
+			CssAtomSet,
+			StyleSheet,
+			"@import url('a\"b'); @import url(foo.css);",
+			"@import url('a\"b'); @import \"foo.css\";"
+		);
+	}
+
+	#[test]
 	fn reduces_namespace_url_to_string() {
 		assert_transform!(
 			CssMinifierFeature::ReduceUrls,

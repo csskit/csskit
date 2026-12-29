@@ -18,10 +18,7 @@ impl<'a> Peek<'a> for OpentypeTag {
 }
 
 impl<'a> Parse<'a> for OpentypeTag {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let string = p.parse::<T![String]>()?;
 		let inner = p.to_source_cursor(string.into()).parse(p.alloc());
 

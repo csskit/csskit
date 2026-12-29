@@ -87,10 +87,7 @@ pub enum InheritsValue {
 pub struct SyntaxValue(T![String]);
 
 impl<'a, M: NodeMetadata> DeclarationValue<'a, M> for PropertyRuleStyleValue<'a> {
-	fn valid_declaration_name<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn valid_declaration_name(p: &Parser<'a>, c: Cursor) -> bool {
 		matches!(p.to_atom::<CssAtomSet>(c), CssAtomSet::InitialValue | CssAtomSet::Inherits | CssAtomSet::Syntax)
 	}
 
@@ -102,10 +99,7 @@ impl<'a, M: NodeMetadata> DeclarationValue<'a, M> for PropertyRuleStyleValue<'a>
 		matches!(self, Self::Unknown(_))
 	}
 
-	fn parse_declaration_value<I>(p: &mut Parser<'a, I>, c: Cursor) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_declaration_value(p: &mut Parser<'a>, c: Cursor) -> ParserResult<Self> {
 		let stop = p.set_stop(KindSet::RIGHT_CURLY_OR_SEMICOLON);
 		let value = match p.to_atom::<CssAtomSet>(c) {
 			CssAtomSet::InitialValue => p.parse::<ComponentValues<'a>>().map(Self::InitialValue),

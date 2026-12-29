@@ -36,19 +36,13 @@ impl<'a, T: Peek<'a>, A: Allocator> Peek<'a> for Box<'a, T, A> {
 	const PEEK_KINDSET: KindSet = T::PEEK_KINDSET;
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		T::peek(p, c)
 	}
 }
 
 impl<'a, T: Parse<'a>> Parse<'a> for Box<'a, T> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> crate::Result<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> crate::Result<Self> {
 		let value = T::parse(p)?;
 		Ok(Box::new_in(p.alloc(), value))
 	}

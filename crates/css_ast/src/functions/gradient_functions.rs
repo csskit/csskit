@@ -386,10 +386,7 @@ pub enum RadialExtent {
 }
 
 impl<'a> Parse<'a> for RadialSize<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		if let Some(extent) = p.parse_if_peek::<RadialExtent>()? {
 			let second = p.parse_if_peek::<RadialExtent>()?;
 			return Ok(RadialSize::Extent(extent, second));

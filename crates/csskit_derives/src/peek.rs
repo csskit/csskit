@@ -118,10 +118,7 @@ pub fn derive(input: DeriveInput) -> Result<TokenStream> {
 		});
 		quote! {
 			#[inline]
-			fn peek<I>(p: &::css_parse::Parser<'a, I>, c: ::css_parse::Cursor) -> bool
-			where
-				I: ::std::iter::Iterator<Item = ::css_parse::Cursor> + ::std::clone::Clone,
-				{
+			fn peek(p: &::css_parse::Parser<'a>, c: ::css_parse::Cursor) -> bool {
 				use ::css_parse::{Peek};
 				#kindset_cond #(#checks)||*
 			}

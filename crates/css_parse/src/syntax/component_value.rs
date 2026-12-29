@@ -59,20 +59,14 @@ impl<'a> Peek<'a> for ComponentValue<'a> {
 		Kind::LeftSquare,
 	]);
 	#[inline]
-	fn peek<Iter>(p: &Parser<'a, Iter>, c: Cursor) -> bool
-	where
-		Iter: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		c == Self::PEEK_KINDSET || <T![' ']>::peek(p, c)
 	}
 }
 
 // https://drafts.csswg.org/css-syntax-3/#consume-component-value
 impl<'a> Parse<'a> for ComponentValue<'a> {
-	fn parse<Iter>(p: &mut Parser<'a, Iter>) -> Result<Self>
-	where
-		Iter: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> Result<Self> {
 		let c = p.peek_n(1);
 		Ok(if <T![' ']>::peek(p, c) {
 			Self::Whitespace(p.parse::<T![' ']>()?)

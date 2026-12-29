@@ -110,19 +110,13 @@ impl<'a> Peek<'a> for CommaOrSlash {
 	const PEEK_KINDSET: KindSet = KindSet::new(&[Kind::Delim]);
 
 	#[inline]
-	fn peek<I>(_: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(_: &Parser<'a>, c: Cursor) -> bool {
 		c == ',' || c == '/'
 	}
 }
 
 impl<'a> Parse<'a> for CommaOrSlash {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		if !p.peek::<Self>() {
 			Err(Diagnostic::new(p.next(), Diagnostic::unexpected))?
 		}
@@ -154,10 +148,7 @@ pub enum ColorFunction<'a> {
 }
 
 impl<'a> Parse<'a> for ColorFunction<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		// Check for relative colour syntax first: any colour function with `from` as 2nd token.
 		if p.peek::<Box<RelativeColorFunction>>() {
 			return Ok(Self::Relative(p.parse()?));

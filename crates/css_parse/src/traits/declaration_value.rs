@@ -36,10 +36,7 @@ pub trait DeclarationValue<'a, M: NodeMetadata>: Sized + NodeWithMetadata<M> + T
 	/// If implementing a set of declarations where ony limited property-ids are valid (such as the declarations allowed
 	/// by an at-rule) then it might be worthwhile changing this to sometimes return `false`, which consumers of this
 	/// trait can use to error early without having to do too much backtracking.
-	fn valid_declaration_name<Iter>(_p: &Parser<'a, Iter>, _c: Cursor) -> bool
-	where
-		Iter: Iterator<Item = crate::Cursor> + Clone,
-	{
+	fn valid_declaration_name(_p: &Parser<'a>, _c: Cursor) -> bool {
 		true
 	}
 
@@ -126,10 +123,7 @@ pub trait DeclarationValue<'a, M: NodeMetadata>: Sized + NodeWithMetadata<M> + T
 	/// disallows custom declarations then this is the right place to return a parse Error.
 	///
 	/// The default implementation of this method is to return an Unexpected Err.
-	fn parse_custom_declaration_value<Iter>(p: &mut Parser<'a, Iter>, _name: Cursor) -> Result<Self>
-	where
-		Iter: Iterator<Item = crate::Cursor> + Clone,
-	{
+	fn parse_custom_declaration_value(p: &mut Parser<'a>, _name: Cursor) -> Result<Self> {
 		let c = p.peek_n(1);
 		Err(Diagnostic::new(c, Diagnostic::unexpected))?
 	}
@@ -142,10 +136,7 @@ pub trait DeclarationValue<'a, M: NodeMetadata>: Sized + NodeWithMetadata<M> + T
 	/// [`parse_computed_declaration_value`][DeclarationValue::parse_computed_declaration_value].
 	///
 	/// The default implementation returns `false`, i.e. this DeclarationValue has no computed fallback.
-	fn is_computed_declaration_value<Iter>(_p: &Parser<'a, Iter>, _c: Cursor) -> bool
-	where
-		Iter: Iterator<Item = crate::Cursor> + Clone,
-	{
+	fn is_computed_declaration_value(_p: &Parser<'a>, _c: Cursor) -> bool {
 		false
 	}
 
@@ -155,10 +146,7 @@ pub trait DeclarationValue<'a, M: NodeMetadata>: Sized + NodeWithMetadata<M> + T
 	/// return a parse Error.
 	///
 	/// The default implementation of this method is to return an Unexpected Err.
-	fn parse_computed_declaration_value<Iter>(p: &mut Parser<'a, Iter>, _name: Cursor) -> Result<Self>
-	where
-		Iter: Iterator<Item = crate::Cursor> + Clone,
-	{
+	fn parse_computed_declaration_value(p: &mut Parser<'a>, _name: Cursor) -> Result<Self> {
 		let c = p.peek_n(1);
 		Err(Diagnostic::new(c, Diagnostic::unexpected))?
 	}
@@ -171,10 +159,7 @@ pub trait DeclarationValue<'a, M: NodeMetadata>: Sized + NodeWithMetadata<M> + T
 	/// to re-parse this as a ComputedValue.
 	///
 	/// The default implementation of this method is to return an Unexpected Err.
-	fn parse_specified_declaration_value<Iter>(p: &mut Parser<'a, Iter>, _name: Cursor) -> Result<Self>
-	where
-		Iter: Iterator<Item = crate::Cursor> + Clone,
-	{
+	fn parse_specified_declaration_value(p: &mut Parser<'a>, _name: Cursor) -> Result<Self> {
 		let c = p.peek_n(1);
 		Err(Diagnostic::new(c, Diagnostic::unexpected))?
 	}
@@ -184,10 +169,7 @@ pub trait DeclarationValue<'a, M: NodeMetadata>: Sized + NodeWithMetadata<M> + T
 	/// unknown property, or alternatively the right place to return a parse error.
 	///
 	/// The default implementation of this method is to return an Unexpected Err.
-	fn parse_unknown_declaration_value<Iter>(p: &mut Parser<'a, Iter>, _name: Cursor) -> Result<Self>
-	where
-		Iter: Iterator<Item = crate::Cursor> + Clone,
-	{
+	fn parse_unknown_declaration_value(p: &mut Parser<'a>, _name: Cursor) -> Result<Self> {
 		let c = p.peek_n(1);
 		Err(Diagnostic::new(c, Diagnostic::unexpected))?
 	}
@@ -201,10 +183,7 @@ pub trait DeclarationValue<'a, M: NodeMetadata>: Sized + NodeWithMetadata<M> + T
 	// 3. Property-specific parsing (via parse_specified_declaration_value)
 	// 4. Fallback to Computed for var/calc if property parsing failed/stopped early
 	// 5. Unknown as final fallback
-	fn parse_declaration_value<Iter>(p: &mut Parser<'a, Iter>, name: Cursor) -> Result<Self>
-	where
-		Iter: Iterator<Item = crate::Cursor> + Clone,
-	{
+	fn parse_declaration_value(p: &mut Parser<'a>, name: Cursor) -> Result<Self> {
 		if name.token().is_dashed_ident() {
 			return Self::parse_custom_declaration_value(p, name);
 		}

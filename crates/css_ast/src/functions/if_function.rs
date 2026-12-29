@@ -81,10 +81,7 @@ impl<'a> Peek<'a> for IfTest<'a> {
 }
 
 impl<'a> Parse<'a> for IfTest<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		// `( <boolean-expr[ <if-test> ]> )` grouping branch.
 		if p.peek::<LeftParen>() {
 			let open = p.parse::<LeftParen>()?;
@@ -148,22 +145,13 @@ pub enum IfConditionExpr<'a> {
 
 impl<'a> FeatureConditionList<'a> for IfConditionExpr<'a> {
 	type FeatureCondition = IfTest<'a>;
-	fn keyword_is_not<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn keyword_is_not(p: &Parser<'a>, c: Cursor) -> bool {
 		p.equals_atom(c, &CssAtomSet::Not)
 	}
-	fn keyword_is_and<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn keyword_is_and(p: &Parser<'a>, c: Cursor) -> bool {
 		p.equals_atom(c, &CssAtomSet::And)
 	}
-	fn keyword_is_or<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn keyword_is_or(p: &Parser<'a>, c: Cursor) -> bool {
 		p.equals_atom(c, &CssAtomSet::Or)
 	}
 	fn build_is(feature: IfTest<'a>) -> Self {
@@ -185,10 +173,7 @@ impl<'a> Peek<'a> for IfConditionExpr<'a> {
 }
 
 impl<'a> Parse<'a> for IfConditionExpr<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		Self::parse_condition(p)
 	}
 }
@@ -249,19 +234,13 @@ impl<'a, V: Peek<'a>> Peek<'a> for IfFunction<'a, V> {
 	const PEEK_KINDSET: KindSet = KindSet::new(&[Kind::Function]);
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		<Function>::peek(p, c) && p.equals_atom(c, &CssAtomSet::If)
 	}
 }
 
 impl<'a, V: Parse<'a> + Peek<'a>> Parse<'a> for IfFunction<'a, V> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let name = p.parse::<Function>()?;
 		let mut branches = Vec::new_in(p.alloc());
 		loop {

@@ -107,10 +107,7 @@ macro_rules! define_pseudo_class {
 apply_pseudo_class!(define_pseudo_class);
 
 impl<'a> Parse<'a> for PseudoClass {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let c = p.peek_n(2);
 		macro_rules! match_keyword {
 			( $($(#[$meta:meta])* $ident: ident: $pat: pat $(,)*)+ ) => {

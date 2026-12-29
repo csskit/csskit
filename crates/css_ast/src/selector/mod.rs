@@ -85,10 +85,7 @@ impl<'a> CompoundSelectorTrait<'a> for CompoundSelector<'a> {
 }
 
 impl<'a> Parse<'a> for CompoundSelector<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		Ok(Self(Self::parse_compound_selector(p)?))
 	}
 }
@@ -96,10 +93,7 @@ impl<'a> Parse<'a> for CompoundSelector<'a> {
 impl<'a> css_parse::Peek<'a> for CompoundSelector<'a> {
 	const PEEK_KINDSET: css_parse::KindSet = SelectorComponent::PEEK_KINDSET;
 
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		Self::peek_compound_selector(p, c)
 	}
 }
@@ -150,10 +144,7 @@ pub enum SelectorComponent<'a> {
 }
 
 impl<'a> Parse<'a> for SelectorComponent<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		Self::parse_selector_component(p)
 	}
 }

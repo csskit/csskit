@@ -20,17 +20,11 @@ impl<'a> Peek<'a> for Nth {
 }
 
 impl<'a> NthTrait<'a> for Nth {
-	fn peek_odd<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek_odd(p: &Parser<'a>, c: Cursor) -> bool {
 		p.to_atom::<CssAtomSet>(c) == CssAtomSet::Odd
 	}
 
-	fn peek_even<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek_even(p: &Parser<'a>, c: Cursor) -> bool {
 		p.to_atom::<CssAtomSet>(c) == CssAtomSet::Even
 	}
 
@@ -52,10 +46,7 @@ impl<'a> NthTrait<'a> for Nth {
 }
 
 impl<'a> Parse<'a> for Nth {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		Self::parse_nth(p)
 	}
 }

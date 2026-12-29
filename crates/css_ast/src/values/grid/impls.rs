@@ -1,6 +1,6 @@
 use super::{GridTemplateColumnsStyleValue, GridTemplateRowsStyleValue};
 use crate::{AutoTrackList, CssAtomSet, KeywordValue, LineNameList, TrackList, Value};
-use css_parse::{Cursor, Parse, Parser, Result as ParserResult, T};
+use css_parse::{Parse, Parser, Result as ParserResult, T};
 
 // `grid-template-columns`/`grid-template-rows` share `none | <track-list> | <auto-track-list> |
 // subgrid <line-name-list>?`. The generated dispatch picks between `<track-list>` and
@@ -13,10 +13,7 @@ use css_parse::{Cursor, Parse, Parser, Result as ParserResult, T};
 macro_rules! impl_grid_template_axis_parse {
 	($ty:ident) => {
 		impl<'a> Parse<'a> for $ty<'a> {
-			fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-			where
-				I: Iterator<Item = Cursor> + Clone,
-			{
+			fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 				if p.peek::<T![Ident]>() {
 					let c = p.peek_n(1);
 					match p.to_atom::<CssAtomSet>(c) {

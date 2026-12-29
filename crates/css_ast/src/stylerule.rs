@@ -65,10 +65,7 @@ impl<'a> RuleVariants<'a> for NestedGroupRule<'a> {
 	type DeclarationValue = StyleValue<'a>;
 	type Metadata = CssMetadata;
 
-	fn parse_at_rule<I>(p: &mut Parser<'a, I>, name: Cursor) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_at_rule(p: &mut Parser<'a>, name: Cursor) -> ParserResult<Self> {
 		macro_rules! parse_rule {
 			( $(
 				$name: ident($ty: ident$(<$a: lifetime>)?): $str: pat,
@@ -83,24 +80,15 @@ impl<'a> RuleVariants<'a> for NestedGroupRule<'a> {
 		apply_rules!(parse_rule)
 	}
 
-	fn parse_unknown_at_rule<I>(p: &mut Parser<'a, I>, _name: Cursor) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_unknown_at_rule(p: &mut Parser<'a>, _name: Cursor) -> ParserResult<Self> {
 		p.parse::<Box<UnknownAtRule>>().map(Self::UnknownAt)
 	}
 
-	fn parse_qualified_rule<I>(p: &mut Parser<'a, I>, _name: Cursor) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_qualified_rule(p: &mut Parser<'a>, _name: Cursor) -> ParserResult<Self> {
 		p.parse::<Box<StyleRule>>().map(Self::Style)
 	}
 
-	fn parse_unknown_qualified_rule<I>(p: &mut Parser<'a, I>, _name: Cursor) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_unknown_qualified_rule(p: &mut Parser<'a>, _name: Cursor) -> ParserResult<Self> {
 		p.parse::<Box<UnknownQualifiedRule>>().map(Self::Unknown)
 	}
 
@@ -116,10 +104,7 @@ impl<'a> RuleVariants<'a> for NestedGroupRule<'a> {
 }
 
 impl<'a> Parse<'a> for NestedGroupRule<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		Self::parse_rule_variants(p)
 	}
 }

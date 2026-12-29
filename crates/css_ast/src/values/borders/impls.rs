@@ -2,13 +2,10 @@ use super::{
 	BorderImageOutsetStyleValue, BorderImageRepeatStyleValue, BorderImageSliceStyleValue, BorderImageSourceStyleValue,
 	BorderImageStyleValue, BorderImageWidthStyleValue,
 };
-use css_parse::{Cursor, Diagnostic, Optionals3, Parse, Parser, Result as ParseResult, T};
+use css_parse::{Diagnostic, Optionals3, Parse, Parser, Result as ParseResult, T};
 
 impl<'a> Parse<'a> for BorderImageStyleValue<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParseResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParseResult<Self> {
 		let mut source = None;
 		let mut slice = None;
 		let mut width = None;

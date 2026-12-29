@@ -18,10 +18,7 @@ pub struct NoBlockAllowed<D = (), M = ()> {
 }
 
 impl<'a, D, M> Parse<'a> for NoBlockAllowed<D, M> {
-	fn parse<Iter>(p: &mut Parser<'a, Iter>) -> Result<Self>
-	where
-		Iter: Iterator<Item = crate::Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> Result<Self> {
 		if p.at_end() {
 			Ok(Self { semicolon: None, _phantom: std::marker::PhantomData })
 		} else if let Some(semicolon) = p.parse_if_peek::<T![;]>()? {

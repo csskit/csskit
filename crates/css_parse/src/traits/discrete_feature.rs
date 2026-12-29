@@ -44,13 +44,10 @@ pub trait DiscreteFeature<'a>: Sized {
 	type Value: Parse<'a>;
 
 	#[allow(clippy::type_complexity)]
-	fn parse_discrete_feature<I>(
-		p: &mut Parser<'a, I>,
+	fn parse_discrete_feature(
+		p: &mut Parser<'a>,
 		atom: &'static dyn DynAtomSet,
-	) -> Result<(T!['('], T![Ident], Option<(T![:], Self::Value)>, T![')'])>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	) -> Result<(T!['('], T![Ident], Option<(T![:], Self::Value)>, T![')'])> {
 		let open = p.parse::<T!['(']>()?;
 		let ident = p.parse::<T![Ident]>()?;
 		let c: Cursor = ident.into();
@@ -112,19 +109,13 @@ macro_rules! discrete_feature {
 		}
 
 		impl<'a> $crate::Peek<'a> for $feature {
-			fn peek<Iter>(p: &$crate::Parser<'a, Iter>, c: $crate::Cursor) -> bool
-			where
-				Iter: Iterator<Item = $crate::Cursor> + Clone,
-			{
+			fn peek(p: &$crate::Parser<'a>, c: $crate::Cursor) -> bool {
 				c == $crate::Kind::LeftParen && p.peek_n(2) == $crate::Kind::Ident
 			}
 		}
 
 		impl<'a> $crate::Parse<'a> for $feature {
-			fn parse<I>(p: &mut $crate::Parser<'a, I>) -> $crate::Result<Self>
-			where
-				I: Iterator<Item = $crate::Cursor> + Clone,
-			{
+			fn parse(p: &mut $crate::Parser<'a>) -> $crate::Result<Self> {
 				use $crate::DiscreteFeature;
 				let (open, ident, opt, close) = Self::parse_discrete_feature(p, &$feature_name)?;
 				if let Some((colon, value)) = opt {

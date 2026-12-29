@@ -2,7 +2,7 @@ use atom_set::{AtomSet, DynAtomSet};
 use css_lexer::{Cursor, KindSet, Lexer};
 use css_parse::{
 	Arena, CursorCompactWriteSink, NodeMetadata, NodeWithMetadata, Parse, Parser, ParserReturn, SourceCursor,
-	SourceCursorSink, SourceOffset, ToCursors,
+	SourceCursorSink, SourceOffset, ToCursors, Tokens,
 };
 use std::{
 	cell::{Cell, Ref, RefCell},
@@ -58,6 +58,8 @@ pub struct Transformer<'a, M: NodeMetadata, N: NodeWithMetadata<M>, F: Transform
 	changed: Cell<bool>,
 	/// The source text followed by the text of every node parsed by [Transformer::parse]; empty until the first parse.
 	text: RefCell<css_parse::String<'a>>,
+	/// The tokens of the source text and of every node parsed by [Transformer::parse].
+	tokens: RefCell<Tokens<'a>>,
 	source_text: &'a str,
 	_phantom: PhantomData<(M, N, F)>,
 }
@@ -74,16 +76,18 @@ impl<'a, M: NodeMetadata, N: NodeWithMetadata<M>, F: TransformerFeatures<M, N>> 
 		N: css_ast::VisitableMut<'a> + ToCursors,
 	{
 		parsed
-			.edit(|node, source_text| {
+			.edit(|node, source_text, tokens| {
 				let transformer = Self {
 					alloc,
 					atoms,
 					changed: Cell::new(false),
 					text: RefCell::new(css_parse::String::new_in(alloc)),
+					tokens: RefCell::new(std::mem::replace(tokens, Tokens::empty(alloc))),
 					source_text,
 					_phantom: PhantomData,
 				};
 				features.transforms(&transformer, node);
+				*tokens = transformer.tokens.into_inner();
 				let buffer = transformer.text.into_inner();
 				let changed = transformer.changed.get();
 				(changed, (changed && !buffer.is_empty()).then(|| buffer.into_str()))
@@ -111,6 +115,19 @@ impl<'a, M: NodeMetadata, N: NodeWithMetadata<M>, F: TransformerFeatures<M, N>> 
 	pub fn text(&self) -> TransformedText<'_, 'a> {
 		let buffer = self.text.borrow();
 		if buffer.is_empty() { TransformedText::Source(self.source_text) } else { TransformedText::Buffer(buffer) }
+	}
+
+	/// Returns the table holding every token in the transformed tree: those of the source, followed by those of every
+	/// parsed node. Drop it before calling [Transformer::parse].
+	pub fn tokens(&self) -> Ref<'_, Tokens<'a>> {
+		self.tokens.borrow()
+	}
+
+	/// Moves the table out, leaving an empty one, so that it can go back to the parsed tree once every transform has
+	/// run. [Transformer::text] stays available for writing that tree. [Transformer::parse] must not be called
+	/// afterwards, as new tokens would take the ids of the source's.
+	pub fn take_tokens(&self) -> Tokens<'a> {
+		self.tokens.replace(Tokens::empty(self.alloc))
 	}
 
 	/// Pairs `cursor` with its text. Text of a parsed node's token is copied into the arena, as
@@ -149,12 +166,20 @@ impl<'a, M: NodeMetadata, N: NodeWithMetadata<M>, F: TransformerFeatures<M, N>> 
 	/// Parses `text` as a `T` to put into the tree, returning `None` if `text` does not parse entirely.
 	///
 	/// The new node's tokens take offsets past the end of everything parsed so far, and `text` is appended to
-	/// [Transformer::text] so those offsets resolve to it.
+	/// [Transformer::text] so those offsets resolve to it. The tokens are added to [Transformer::tokens].
 	pub fn parse<T: Parse<'a> + ToCursors>(&self, text: &'a str) -> Option<T> {
 		let base = SourceOffset(self.text().len() as u32);
-		let parsed =
-			Parser::new_at(self.alloc, text, base, Lexer::new_at(self.atoms, text, base)).parse_entirely::<T>();
-		let output = parsed.output.filter(|_| parsed.errors.is_empty())?;
+		let tokens = self.take_tokens();
+		let added_len = tokens.added_len();
+		let parsed = Parser::with_tokens(self.alloc, tokens, text, base, Lexer::new_at(self.atoms, text, base))
+			.parse_entirely::<T>();
+		let output = parsed.output.filter(|_| parsed.errors.is_empty());
+		let mut tokens = parsed.tokens;
+		if output.is_none() {
+			tokens.truncate_added(added_len);
+		}
+		*self.tokens.borrow_mut() = tokens;
+		let output = output?;
 		let mut buffer = self.text.borrow_mut();
 		if buffer.is_empty() {
 			buffer.push_str(self.source_text);

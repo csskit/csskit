@@ -97,10 +97,7 @@ pub fn is_math_function(atom: CssAtomSet) -> bool {
 }
 
 impl<'a, T> Peek<'a> for MathFunction<'a, T> {
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		<T![Function]>::peek(p, c) && is_math_function(p.to_atom::<CssAtomSet>(c))
 	}
 }
@@ -606,10 +603,7 @@ pub struct RandomFunction<'a, T> {
 pub struct RandomFunctionKey<'a>(pub Option<(RandomKeyArgument<'a>, Comma)>);
 
 impl<'a> RandomFunctionKey<'a> {
-	fn is_next<I>(p: &mut Parser<'a, I>) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn is_next(p: &mut Parser<'a>) -> bool {
 		let start = p.peek_n(1);
 		if RandomKey::peek(p, start) {
 			return true;
@@ -624,10 +618,7 @@ impl<'a> RandomFunctionKey<'a> {
 	}
 
 	/// Consumes the arguments, so the caller must rewind.
-	fn substitution_is_key<I>(p: &mut Parser<'a, I>) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn substitution_is_key(p: &mut Parser<'a>) -> bool {
 		let mut depth = 0u32;
 		let mut commas = 0;
 		let mut in_first_function = true;
@@ -660,10 +651,7 @@ impl<'a> RandomFunctionKey<'a> {
 }
 
 impl<'a> Parse<'a> for RandomFunctionKey<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		if !Self::is_next(p) {
 			return Ok(Self(None));
 		}
@@ -709,19 +697,13 @@ pub enum CalcSumOperator {
 }
 
 impl<'a> Peek<'a> for CalcSumOperator {
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		c == Kind::Delim && (c == '+' || c == '-') && p.peek_n_including_whitespace(1) == Kind::Whitespace
 	}
 }
 
 impl<'a> Parse<'a> for CalcSumOperator {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let c = p.peek_n(1);
 		// `+`/`-` in a `<calc-sum>` require whitespace on both sides (spec) and that whitespace is
 		// significant: `calc(1px+1px)` is invalid and stripping it would change tokenisation.

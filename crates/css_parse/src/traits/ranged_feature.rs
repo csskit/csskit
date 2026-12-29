@@ -116,15 +116,12 @@ pub trait RangedFeature<'a>: Sized {
 		close: T![')'],
 	) -> Result<Self>;
 
-	fn parse_ranged_feature<I, A: AtomSet + PartialEq>(
-		p: &mut Parser<'a, I>,
+	fn parse_ranged_feature<A: AtomSet + PartialEq>(
+		p: &mut Parser<'a>,
 		name: &A,
 		min: Option<&A>,
 		max: Option<&A>,
-	) -> Result<Self>
-	where
-		I: Iterator<Item = crate::Cursor> + Clone,
-	{
+	) -> Result<Self> {
 		let open = p.parse::<T!['(']>()?;
 		let stop = p.set_stop(KindSet::new(&[Kind::RightParen]));
 		let feature = (|| {
@@ -179,10 +176,7 @@ pub trait RangedFeature<'a>: Sized {
 /// Looks ahead from a ranged feature's opening `(` to its `<feature-name>`, skipping any leading `<value>`, including
 /// nested blocks such as the `calc()` in `(calc(1px + 2px) < width)`. Returns the cursor of the first top-level ident,
 /// or of the closing `)` or EOF when there is none. Lookahead stops at the `u8::MAX`th token, returning that cursor.
-pub fn peek_ranged_feature_name<'a, I>(p: &Parser<'a, I>) -> Cursor
-where
-	I: Iterator<Item = Cursor> + Clone,
-{
+pub fn peek_ranged_feature_name<'a>(p: &Parser<'a>) -> Cursor {
 	let mut n = 2;
 	let mut depth = 0u32;
 	loop {
@@ -304,19 +298,13 @@ macro_rules! ranged_feature {
 		}
 
 		impl<'a> $crate::Peek<'a> for $feature $(<$lt>)? {
-			fn peek<Iter>(p: &$crate::Parser<'a, Iter>, c: $crate::Cursor) -> bool
-			where
-				Iter: Iterator<Item = $crate::Cursor> + Clone,
-			{
+			fn peek(p: &$crate::Parser<'a>, c: $crate::Cursor) -> bool {
 				c == $crate::Kind::LeftParen && p.peek_n(2) == $crate::KindSet::new(&[$crate::Kind::Ident, $crate::Kind::Number, $crate::Kind::Dimension, $crate::Kind::Function])
 			}
 		}
 
 		impl<'a> $crate::Parse<'a> for $feature $(<$lt>)? {
-			fn parse<I>(p: &mut $crate::Parser<'a, I>) -> $crate::Result<Self>
-			where
-				I: Iterator<Item = $crate::Cursor> + Clone,
-			{
+			fn parse(p: &mut $crate::Parser<'a>) -> $crate::Result<Self> {
 				use $crate::RangedFeature;
 				$crate::ranged_feature! {@parse_call p, $feature_name $(, $min_name, $max_name)?}
 			}

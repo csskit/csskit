@@ -13,10 +13,7 @@ pub struct Sheet<'a> {
 }
 
 impl<'a> Parse<'a> for Sheet<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let (rules, _) = Self::parse_stylesheet(p)?;
 		Ok(Self { rules })
 	}
@@ -68,10 +65,7 @@ pub enum Rule<'a> {
 }
 
 impl<'a> Parse<'a> for Rule<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		Self::parse_rule_variants(p)
 	}
 }
@@ -80,10 +74,7 @@ impl<'a> RuleVariants<'a> for Rule<'a> {
 	type DeclarationValue = ComponentValues<'a>;
 	type Metadata = ();
 
-	fn parse_at_rule<I>(p: &mut Parser<'a, I>, c: Cursor) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_at_rule(p: &mut Parser<'a>, c: Cursor) -> ParserResult<Self> {
 		let atom = p.to_atom::<CsskitAtomSet>(c);
 		match atom {
 			CsskitAtomSet::Stat => Ok(Self::Stat(p.parse::<StatRule>()?)),
@@ -92,24 +83,15 @@ impl<'a> RuleVariants<'a> for Rule<'a> {
 		}
 	}
 
-	fn parse_unknown_at_rule<I>(p: &mut Parser<'a, I>, _c: Cursor) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_unknown_at_rule(p: &mut Parser<'a>, _c: Cursor) -> ParserResult<Self> {
 		Ok(Self::Unknown(p.parse::<ComponentValues>()?))
 	}
 
-	fn parse_qualified_rule<I>(p: &mut Parser<'a, I>, _c: Cursor) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_qualified_rule(p: &mut Parser<'a>, _c: Cursor) -> ParserResult<Self> {
 		Ok(Self::NodeRule(p.parse::<NodeRule>()?))
 	}
 
-	fn parse_unknown_qualified_rule<I>(p: &mut Parser<'a, I>, _c: Cursor) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse_unknown_qualified_rule(p: &mut Parser<'a>, _c: Cursor) -> ParserResult<Self> {
 		Ok(Self::Unknown(p.parse::<ComponentValues>()?))
 	}
 
@@ -119,10 +101,7 @@ impl<'a> RuleVariants<'a> for Rule<'a> {
 }
 
 impl<'a> Peek<'a> for Rule<'a> {
-	fn peek<I>(_p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(_p: &Parser<'a>, c: Cursor) -> bool {
 		c != Kind::Eof
 	}
 }

@@ -137,7 +137,7 @@ impl Ast {
 	pub(crate) fn parse(source: String, id: NodeId) -> Option<Self> {
 		let arena = Arena::with_capacity(source.len().saturating_mul(4).clamp(64 * 1024, 8 * 1024 * 1024));
 		let cell = ParseCell::try_new(Input { arena, source }, |input| -> Result<Parsed<'_>, ()> {
-			let ParsedRoot { root, diagnostics } = parse_root(id, &input.arena, input.source.as_str()).ok_or(())?;
+			let ParsedRoot { root, diagnostics, .. } = parse_root(id, &input.arena, input.source.as_str()).ok_or(())?;
 			let diagnostics = diagnostics.iter().map(|err| Diagnostic::new(err, &input.source)).collect();
 			Ok(Parsed { root, diagnostics })
 		})

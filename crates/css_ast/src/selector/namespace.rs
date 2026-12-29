@@ -14,10 +14,7 @@ pub struct Namespace {
 }
 
 impl<'a> Parse<'a> for Namespace {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		if p.peek::<T![*|]>() {
 			let prefix = p.parse::<NamespacePrefix>()?;
 			let tag = p.parse::<NamespaceTag>()?;
@@ -54,10 +51,7 @@ pub enum NamespacePrefix {
 }
 
 impl<'a> Parse<'a> for NamespacePrefix {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		if p.peek::<T![|]>() {
 			let pipe = p.parse::<T![|]>()?;
 			Ok(Self::None(pipe))
@@ -89,10 +83,7 @@ pub enum NamespaceTag {
 }
 
 impl<'a> Parse<'a> for NamespaceTag {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		if p.peek::<Self>() {
 			if p.peek::<T![*]>() { Ok(Self::Wildcard(p.parse::<T![*]>()?)) } else { Ok(Self::Tag(p.parse::<Tag>()?)) }
 		} else {

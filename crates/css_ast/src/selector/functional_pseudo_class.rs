@@ -46,19 +46,13 @@ impl<'a> Peek<'a> for FunctionalPseudoClass<'a> {
 	const PEEK_KINDSET: KindSet = KindSet::new(&[Kind::Colon]);
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: css_lexer::Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: css_lexer::Cursor) -> bool {
 		<T![:]>::peek(p, c) && p.peek_n(2) == Kind::Function
 	}
 }
 
 impl<'a> Parse<'a> for FunctionalPseudoClass<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		macro_rules! match_keyword {
 			( $($ident: ident($ty: ty) $pat: pat $(,)*)+ ) => {
 				match p.to_atom::<CssAtomSet>(p.peek_n(2)) {

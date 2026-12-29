@@ -107,10 +107,7 @@ pub enum StyleFeature<'a> {
 }
 
 impl<'a> Parse<'a> for StyleFeature<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let c = p.peek_n(1);
 		if c == Kind::Ident && c.token().is_dashed_ident() && p.peek_n(2) != Kind::Colon {
 			return Ok(Self::CustomProperty(p.parse::<T![Ident]>()?));
@@ -122,22 +119,13 @@ impl<'a> Parse<'a> for StyleFeature<'a> {
 
 impl<'a> FeatureConditionList<'a> for StyleQuery<'a> {
 	type FeatureCondition = StyleFeature<'a>;
-	fn keyword_is_not<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn keyword_is_not(p: &Parser<'a>, c: Cursor) -> bool {
 		p.equals_atom(c, &CssAtomSet::Not)
 	}
-	fn keyword_is_and<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn keyword_is_and(p: &Parser<'a>, c: Cursor) -> bool {
 		p.equals_atom(c, &CssAtomSet::And)
 	}
-	fn keyword_is_or<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn keyword_is_or(p: &Parser<'a>, c: Cursor) -> bool {
 		p.equals_atom(c, &CssAtomSet::Or)
 	}
 	fn build_is(feature: Self::FeatureCondition) -> Self {
@@ -155,10 +143,7 @@ impl<'a> FeatureConditionList<'a> for StyleQuery<'a> {
 }
 
 impl<'a> Parse<'a> for StyleQuery<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		Self::parse_condition(p)
 	}
 }
@@ -177,32 +162,20 @@ pub enum ScrollStateQuery<'a> {
 
 impl<'a> Peek<'a> for ScrollStateQuery<'a> {
 	const PEEK_KINDSET: KindSet = ScrollStateFeature::PEEK_KINDSET.add(Kind::Ident);
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		<ScrollStateFeature>::peek(p, c) || (c == Kind::Ident && p.equals_atom(c, &CssAtomSet::Not))
 	}
 }
 
 impl<'a> FeatureConditionList<'a> for ScrollStateQuery<'a> {
 	type FeatureCondition = ScrollStateFeature;
-	fn keyword_is_not<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn keyword_is_not(p: &Parser<'a>, c: Cursor) -> bool {
 		p.equals_atom(c, &CssAtomSet::Not)
 	}
-	fn keyword_is_and<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn keyword_is_and(p: &Parser<'a>, c: Cursor) -> bool {
 		p.equals_atom(c, &CssAtomSet::And)
 	}
-	fn keyword_is_or<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn keyword_is_or(p: &Parser<'a>, c: Cursor) -> bool {
 		p.equals_atom(c, &CssAtomSet::Or)
 	}
 	fn build_is(feature: ScrollStateFeature) -> Self {
@@ -220,10 +193,7 @@ impl<'a> FeatureConditionList<'a> for ScrollStateQuery<'a> {
 }
 
 impl<'a> Parse<'a> for ScrollStateQuery<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		Self::parse_condition(p)
 	}
 }
@@ -279,10 +249,7 @@ impl<'a> Peek<'a> for ScrollStateFeature {
 	const PEEK_KINDSET: KindSet = KindSet::new(&[Kind::Ident, Kind::LeftParen]);
 
 	#[inline]
-	fn peek<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
 		// Bare form: `stuck: top`
 		if c == Kind::Ident
 			&& matches!(p.to_atom::<CssAtomSet>(c), CssAtomSet::Stuck | CssAtomSet::Snapped | CssAtomSet::Scrollable)
@@ -303,10 +270,7 @@ impl<'a> Peek<'a> for ScrollStateFeature {
 }
 
 impl<'a> Parse<'a> for ScrollStateFeature {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let open = p.parse_if_peek::<T!['(']>()?;
 		let ident = p.parse::<T![Ident]>()?;
 		let c: Cursor = ident.into();

@@ -90,10 +90,7 @@ pub enum WebkitFunctionalPseudoElement<'a> {
 }
 
 impl<'a> Parse<'a> for WebkitFunctionalPseudoElement<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let colons = p.parse::<T![::]>()?;
 		let function = p.parse::<T![Function]>()?;
 		let c: Cursor = function.into();
@@ -133,10 +130,7 @@ pub enum WebkitFunctionalPseudoClass<'a> {
 }
 
 impl<'a> Parse<'a> for WebkitFunctionalPseudoClass<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let colon = p.parse::<T![:]>()?;
 		let function = p.parse::<T![Function]>()?;
 		let c: Cursor = function.into();

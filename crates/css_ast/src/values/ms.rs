@@ -5,7 +5,7 @@
 
 use super::prelude::*;
 use crate::{CalcableValue, FilterValueList, Length, PositionOne, PositionTwo};
-use css_parse::{Cursor, Parse, Parser, Result as ParseResult, T};
+use css_parse::{Parse, Parser, Result as ParseResult, T};
 
 /// `-ms-overflow-style` — IE/Edge scrollbar display behaviour.
 #[syntax(" auto | none | scrollbar | -ms-autohiding-scrollbar ")]
@@ -392,10 +392,7 @@ pub struct MsTransformStyleValue<'a>;
 pub enum MsTransformOriginStyleValue<'a> {}
 
 impl<'a> Parse<'a> for MsTransformOriginStyleValue<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParseResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParseResult<Self> {
 		let first = p.parse::<PositionOne>()?;
 		if !p.peek::<PositionOne>() {
 			return Ok(Self::PositionOne(crate::Value::Literal(first)));

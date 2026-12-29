@@ -12,19 +12,13 @@ pub enum Either<Left, Right> {
 impl<'a, Left: Peek<'a>, Right: Peek<'a>> Peek<'a> for Either<Left, Right> {
 	const PEEK_KINDSET: KindSet = Left::PEEK_KINDSET.combine(Right::PEEK_KINDSET);
 
-	fn peek<I>(p: &crate::Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn peek(p: &crate::Parser<'a>, c: Cursor) -> bool {
 		Left::peek(p, c) || Right::peek(p, c)
 	}
 }
 
 impl<'a, Left: Parse<'a> + Peek<'a>, Right: Parse<'a>> Parse<'a> for Either<Left, Right> {
-	fn parse<I>(p: &mut crate::Parser<'a, I>) -> crate::Result<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut crate::Parser<'a>) -> crate::Result<Self> {
 		let c = p.peek_n(1);
 		if Left::peek(p, c)
 			&& let Ok(res) = Left::parse(p)

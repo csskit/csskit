@@ -87,10 +87,7 @@ impl<'a> Peek<'a> for MediaQuery<'a> {
 }
 
 impl<'a> Parse<'a> for MediaQuery<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let mut precondition = None;
 		let mut media_type = None;
 		let mut and = None;
@@ -141,22 +138,13 @@ pub enum MediaCondition<'a> {
 
 impl<'a> FeatureConditionList<'a> for MediaCondition<'a> {
 	type FeatureCondition = MediaFeature<'a>;
-	fn keyword_is_not<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn keyword_is_not(p: &Parser<'a>, c: Cursor) -> bool {
 		p.equals_atom(c, &CssAtomSet::Not)
 	}
-	fn keyword_is_and<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn keyword_is_and(p: &Parser<'a>, c: Cursor) -> bool {
 		p.equals_atom(c, &CssAtomSet::And)
 	}
-	fn keyword_is_or<I>(p: &Parser<'a, I>, c: Cursor) -> bool
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn keyword_is_or(p: &Parser<'a>, c: Cursor) -> bool {
 		p.equals_atom(c, &CssAtomSet::Or)
 	}
 	fn build_is(feature: MediaFeature<'a>) -> Self {
@@ -174,10 +162,7 @@ impl<'a> FeatureConditionList<'a> for MediaCondition<'a> {
 }
 
 impl<'a> Parse<'a> for MediaCondition<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		Self::parse_condition(p)
 	}
 }
@@ -207,10 +192,7 @@ impl<'a> Peek<'a> for MediaFeature<'a> {
 }
 
 impl<'a> Parse<'a> for MediaFeature<'a> {
-	fn parse<I>(p: &mut Parser<'a, I>) -> ParserResult<Self>
-	where
-		I: Iterator<Item = Cursor> + Clone,
-	{
+	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let checkpoint = p.checkpoint();
 		let mut c = p.peek_n(2);
 		macro_rules! match_media {
