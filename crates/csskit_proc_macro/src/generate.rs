@@ -534,7 +534,6 @@ fn keyword_enum(name: &Ident, keywords: Vec<&Def>) -> TokenStream {
 			::csskit_derives::Parse,
 			::csskit_derives::Peek,
 			::csskit_derives::ToCursors,
-			::csskit_derives::ToSpan,
 			::csskit_derives::SemanticEq,
 			::csskit_derives::NodeWithMetadata,
 			Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -836,7 +835,6 @@ impl DefExt for Def {
 				#[derive(
 					::csskit_derives::Parse,
 					::csskit_derives::Peek,
-					::csskit_derives::ToSpan,
 					::csskit_derives::ToCursors,
 					::csskit_derives::SemanticEq,
 					::csskit_derives::NodeWithMetadata,
@@ -881,7 +879,6 @@ impl DefExt for Def {
 					#[derive(
 						::csskit_derives::Parse,
 						::csskit_derives::Peek,
-						::csskit_derives::ToSpan,
 						::csskit_derives::ToCursors,
 						::csskit_derives::SemanticEq,
 						::csskit_derives::NodeWithMetadata,

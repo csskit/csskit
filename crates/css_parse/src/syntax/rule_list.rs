@@ -13,7 +13,7 @@ use crate::{BadDeclaration, RuleVariants, token_macros};
 ///
 /// It simply parses the open `{` and iterates collecing `<R>`s until the closing `}`.
 ///
-/// Every item in the list must implement the [Parse], [ToCursors] and [ToSpan] traits.
+/// Every item in the list must implement the [Parse] and [ToCursors] traits.
 ///
 /// [1]: https://drafts.csswg.org/css-syntax-3/#typedef-at-rule-list
 /// [2]: https://drafts.csswg.org/css-syntax-3/#typedef-qualified-rule-list
@@ -99,16 +99,6 @@ where
 		ToCursors::to_cursors(&self.open_curly, s);
 		ToCursors::to_cursors(&self.rules, s);
 		ToCursors::to_cursors(&self.close_curly, s);
-	}
-}
-
-impl<'a, R, M> ToSpan for RuleList<'a, R, M>
-where
-	R: ToSpan + NodeWithMetadata<M>,
-	M: NodeMetadata,
-{
-	fn to_span(&self) -> css_lexer::Span {
-		self.open_curly.to_span() + self.close_curly.to_span()
 	}
 }
 

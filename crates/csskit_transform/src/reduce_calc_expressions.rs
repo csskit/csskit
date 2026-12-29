@@ -87,7 +87,7 @@ impl<'a, 'ctx, N> ReduceCalcExpressions<'a, 'ctx, N>
 where
 	N: NodeWithMetadata<CssMetadata>,
 {
-	fn reduce_math<T: Visitable + ToSpan>(&self, math: &MathFunction<'a, T>) -> Option<&'a str> {
+	fn reduce_math<T: Visitable + ToCursors>(&self, math: &MathFunction<'a, T>) -> Option<&'a str> {
 		if self.math_depth > 0 {
 			return None;
 		}
@@ -176,7 +176,7 @@ where
 
 	fn visit_value_slot<S: ValueSlot<'a>>(&mut self, slot: &mut S)
 	where
-		S::Literal: Visitable + ToSpan,
+		S::Literal: Visitable + ToCursors,
 	{
 		if let Some(css) = slot.math_function().and_then(|math| self.reduce_math(math))
 			&& let Some(reduced) = self.transformer.parse::<S>(css)

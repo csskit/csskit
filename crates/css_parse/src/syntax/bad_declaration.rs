@@ -111,12 +111,6 @@ impl<'a> Parse<'a> for BadDeclaration<'a> {
 	}
 }
 
-impl<'a> ToSpan for BadDeclaration<'a> {
-	fn to_span(&self) -> Span {
-		self.0.to_span()
-	}
-}
-
 impl<'a> ToCursors for BadDeclaration<'a> {
 	fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized)) {
 		for value in &self.0 {

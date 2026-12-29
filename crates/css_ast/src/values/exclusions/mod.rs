@@ -18,7 +18,7 @@ use impls::*;
 /// https://drafts.csswg.org/css-exclusions-1/#wrap-flow
 #[syntax(" auto | both | start | end | minimum | maximum | clear ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -45,7 +45,7 @@ pub enum WrapFlowStyleValue<'a> {}
 /// https://drafts.csswg.org/css-exclusions-1/#wrap-through
 #[syntax(" wrap | none ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "wrap",

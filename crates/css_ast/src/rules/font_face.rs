@@ -6,7 +6,7 @@ use crate::{CssMetadata, FontDisplayValue, Unknown};
 
 /// <https://drafts.csswg.org/css-fonts/#font-face-rule>
 #[node]
-#[derive(Parse, Peek, ToSpan, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit)]
 #[cfg_attr(feature = "css_feature_data", derive(::csskit_derives::ToCSSFeature), css_feature("css.at-rules.font-face"))]
@@ -21,7 +21,7 @@ pub struct FontFaceRule<'a> {
 }
 
 #[node]
-#[derive(Parse, Peek, ToSpan, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit(children))]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -29,7 +29,7 @@ pub struct FontFaceRuleBlock<'a>(pub DeclarationList<'a, FontFaceRuleStyleValue<
 
 /// The descriptors allowed inside a [`FontFaceRule`] block.
 #[node]
-#[derive(ToSpan, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit)]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -148,7 +148,7 @@ impl<'a> DeclarationValue<'a, CssMetadata> for FontFaceRuleStyleValue<'a> {
 ///
 /// <https://drafts.csswg.org/css-fonts-4/#descdef-font-face-src>
 #[syntax(" <font-src-list> ")]
-#[derive(Parse, Peek, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit)]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -160,7 +160,7 @@ pub struct FontFaceSrcDescriptor<'a>;
 ///
 /// <https://drafts.csswg.org/css-fonts-4/#descdef-font-face-unicode-range>
 #[syntax(" <unicode-range># ")]
-#[derive(Parse, Peek, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit)]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -172,7 +172,7 @@ pub struct FontFaceUnicodeRangeDescriptor<'a>;
 ///
 /// <https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-family>
 #[syntax(" <font-family-name> ")]
-#[derive(Parse, Peek, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit)]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -184,7 +184,7 @@ pub struct FontFaceFontFamilyDescriptor<'a>;
 ///
 /// <https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-style>
 #[syntax(" auto | normal | italic | left | right | oblique [ <angle [-90deg,90deg]>{1,2} ]? ")]
-#[derive(Parse, Peek, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit)]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -196,7 +196,7 @@ pub enum FontFaceFontStyleDescriptor<'a> {}
 ///
 /// <https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-weight>
 #[syntax(" auto | <font-weight-absolute>{1,2} ")]
-#[derive(Parse, Peek, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit)]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -208,7 +208,7 @@ pub struct FontFaceFontWeightDescriptor<'a>;
 ///
 /// <https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-width>
 #[syntax(" auto | <'font-width'>{1,2} ")]
-#[derive(Parse, Peek, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit)]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -220,7 +220,7 @@ pub struct FontFaceFontWidthDescriptor<'a>;
 ///
 /// <https://drafts.csswg.org/css-fonts-5/#descdef-font-face-font-size>
 #[syntax(" auto | <number>{1,2} ")]
-#[derive(Parse, Peek, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit)]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -232,7 +232,7 @@ pub struct FontFaceFontSizeDescriptor<'a>;
 ///
 /// <https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-feature-settings>
 #[syntax(" normal | <feature-tag-value># ")]
-#[derive(Parse, Peek, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit)]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -244,7 +244,7 @@ pub struct FontFaceFontFeatureSettingsDescriptor<'a>;
 ///
 /// <https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-variation-settings>
 #[syntax(" normal | [ <opentype-tag> <number> ]# ")]
-#[derive(Parse, Peek, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit)]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -256,7 +256,7 @@ pub struct FontFaceFontVariationSettingsDescriptor<'a>;
 ///
 /// <https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-language-override>
 #[syntax(" normal | <string> ")]
-#[derive(Parse, Peek, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit)]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -268,7 +268,7 @@ pub struct FontFaceFontLanguageOverrideDescriptor<'a>;
 ///
 /// <https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-named-instance>
 #[syntax(" auto | <string> ")]
-#[derive(Parse, Peek, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit)]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -280,7 +280,7 @@ pub struct FontFaceFontNamedInstanceDescriptor<'a>;
 ///
 /// <https://drafts.csswg.org/css-fonts-5/#descdef-font-face-size-adjust>
 #[syntax(" <percentage [0,∞]> ")]
-#[derive(Parse, Peek, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit)]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -292,7 +292,7 @@ pub struct FontFaceSizeAdjustDescriptor<'a>;
 ///
 /// <https://drafts.csswg.org/css-fonts-5/#descdef-font-face-ascent-override>
 #[syntax(" [ normal | <percentage [0,∞]> ]{1,2} ")]
-#[derive(Parse, Peek, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit)]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -304,7 +304,7 @@ pub struct FontFaceAscentOverrideDescriptor<'a>;
 ///
 /// <https://drafts.csswg.org/css-fonts-5/#descdef-font-face-descent-override>
 #[syntax(" [ normal | <percentage [0,∞]> ]{1,2} ")]
-#[derive(Parse, Peek, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit)]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -316,7 +316,7 @@ pub struct FontFaceDescentOverrideDescriptor<'a>;
 ///
 /// <https://drafts.csswg.org/css-fonts-5/#descdef-font-face-line-gap-override>
 #[syntax(" [ normal | <percentage [0,∞]> ]{1,2} ")]
-#[derive(Parse, Peek, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit)]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -328,7 +328,7 @@ pub struct FontFaceLineGapOverrideDescriptor<'a>;
 ///
 /// <https://drafts.csswg.org/css-fonts-5/#descdef-font-face-superscript-position-override>
 #[syntax(" [ normal | from-font | <percentage> ]{1,2} ")]
-#[derive(Parse, Peek, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit)]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -340,7 +340,7 @@ pub struct FontFaceSuperscriptPositionOverrideDescriptor<'a>;
 ///
 /// <https://drafts.csswg.org/css-fonts-5/#descdef-font-face-subscript-position-override>
 #[syntax(" [ normal | from-font | <percentage> ]{1,2} ")]
-#[derive(Parse, Peek, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit)]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -352,7 +352,7 @@ pub struct FontFaceSubscriptPositionOverrideDescriptor<'a>;
 ///
 /// <https://drafts.csswg.org/css-fonts-5/#descdef-font-face-superscript-size-override>
 #[syntax(" [ normal | from-font | <percentage [0,∞]> ]{1,2} ")]
-#[derive(Parse, Peek, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit)]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -364,7 +364,7 @@ pub struct FontFaceSuperscriptSizeOverrideDescriptor<'a>;
 ///
 /// <https://drafts.csswg.org/css-fonts-5/#descdef-font-face-subscript-size-override>
 #[syntax(" [ normal | from-font | <percentage [0,∞]> ]{1,2} ")]
-#[derive(Parse, Peek, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit)]
 #[derive(csskit_derives::NodeWithMetadata)]

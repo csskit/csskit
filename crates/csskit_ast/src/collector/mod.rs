@@ -9,8 +9,8 @@ use crate::{
 	when_rule::{ComparisonOperator, WhenCondition, WhenFeature},
 };
 use css_ast::{AtomSet, PropertyKind, StyleSheet};
-use css_lexer::{Atom, Cursor, RegisteredAtomSet, SourceCursor, SourceOffset, Span, ToSpan};
-use css_parse::{Arena, Vec, vec_in};
+use css_lexer::{Atom, Cursor, RegisteredAtomSet, SourceCursor, SourceOffset, Span};
+use css_parse::{Arena, ToCursors, Vec, vec_in};
 #[cfg(feature = "miette")]
 use miette::{LabeledSpan, MietteDiagnostic, Severity as MietteSeverity};
 use smallvec::SmallVec;

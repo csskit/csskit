@@ -7,7 +7,7 @@ use csskit_proc_macro::{node, syntax};
 
 /// <https://drafts.csswg.org/css-counter-styles-3/#the-counter-style-rule>
 #[node]
-#[derive(Parse, Peek, ToSpan, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit, queryable(skip))]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -34,23 +34,21 @@ impl<'a> QueryableNode for CounterStyleRule<'a> {
 }
 
 #[node]
-#[derive(
-	Parse, Peek, IntoCursor, ToSpan, SemanticEq, ToCursors, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
-)]
+#[derive(Parse, Peek, IntoCursor, SemanticEq, ToCursors, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable))]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[derive(csskit_derives::NodeWithMetadata)]
 pub struct CounterStyleName(T![Ident]);
 
 #[node]
-#[derive(Parse, Peek, ToSpan, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable))]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[derive(csskit_derives::NodeWithMetadata)]
 pub struct CounterStyleRuleBlock<'a>(pub DeclarationList<'a, CounterStyleRuleStyleValue<'a>, CssMetadata>);
 
 #[node]
-#[derive(ToSpan, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit)]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -101,7 +99,7 @@ impl<'a> DeclarationValue<'a, CssMetadata> for CounterStyleRuleStyleValue<'a> {
 
 #[syntax("	[ <integer [0,∞]> && <symbol> ]# ")]
 #[derive(
-	Peek, Parse, ToCursors, ToSpan, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Peek, Parse, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(initial = "n/a", inherits = False, property_group = CounterStyle)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
@@ -111,7 +109,7 @@ pub struct AdditiveSymbolsStyleValue<'a>;
 
 #[node]
 #[derive(
-	Peek, Parse, ToCursors, ToSpan, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Peek, Parse, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(initial = "n/a", inherits = False, property_group = CounterStyle)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
@@ -121,7 +119,7 @@ pub struct FallbackStyleValue(pub CounterStyleName);
 
 #[syntax(" <symbol> <symbol>? ")]
 #[derive(
-	Peek, Parse, ToCursors, ToSpan, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Peek, Parse, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(initial = "n/a", inherits = False, property_group = CounterStyle)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
@@ -131,7 +129,7 @@ pub struct NegativeStyleValue<'a>;
 
 #[syntax(" <integer [0,∞]> && <symbol> ")]
 #[derive(
-	Peek, Parse, ToCursors, ToSpan, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Peek, Parse, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(initial = "n/a", inherits = False, property_group = CounterStyle)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
@@ -141,7 +139,7 @@ pub struct PadStyleValue<'a>;
 
 #[syntax(" <symbol> ")]
 #[derive(
-	Peek, Parse, ToCursors, ToSpan, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Peek, Parse, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(initial = "n/a", inherits = False, property_group = CounterStyle)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
@@ -151,7 +149,7 @@ pub struct PrefixStyleValue<'a>;
 
 #[syntax(" [ [ <integer> | infinite ]{2} ]# | auto ")]
 #[derive(
-	Peek, Parse, ToCursors, ToSpan, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Peek, Parse, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(initial = "n/a", inherits = False, property_group = CounterStyle)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
@@ -161,7 +159,7 @@ pub struct RangeStyleValue<'a>;
 
 #[syntax(" auto | bullets | numbers | words | spell-out | <counter-style-name> ")]
 #[derive(
-	Peek, Parse, ToCursors, ToSpan, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Peek, Parse, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(initial = "n/a", inherits = False, property_group = CounterStyle)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
@@ -171,7 +169,7 @@ pub enum SpeakAsStyleValue<'a> {}
 
 #[syntax(" <symbol> ")]
 #[derive(
-	Peek, Parse, ToCursors, ToSpan, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Peek, Parse, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(initial = "n/a", inherits = False, property_group = CounterStyle)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
@@ -181,7 +179,7 @@ pub struct SuffixStyleValue<'a>;
 
 #[syntax(" <symbol>+ ")]
 #[derive(
-	Peek, Parse, ToCursors, ToSpan, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Peek, Parse, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(initial = "n/a", inherits = False, property_group = CounterStyle)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
@@ -193,7 +191,7 @@ pub struct SymbolsStyleValue<'a>;
 	" cyclic | numeric | alphabetic | symbolic | additive | [fixed <integer>?] | [ extends <counter-style-name> ] "
 )]
 #[derive(
-	Peek, Parse, ToCursors, ToSpan, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Peek, Parse, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(initial = "n/a", inherits = False, property_group = CounterStyle)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]

@@ -20,7 +20,7 @@ use impls::*;
 /// https://drafts.csswg.org/css-gaps-1/#column-gap
 #[syntax(" normal | <length-percentage [0,∞]> | <line-width> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -51,7 +51,7 @@ pub enum ColumnGapStyleValue<'a> {}
 /// https://drafts.csswg.org/css-gaps-1/#column-rule
 #[syntax(" <gap-rule-list> | <gap-auto-rule-list> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -84,7 +84,7 @@ pub struct ColumnRuleStyleValue<'a>;
 /// https://drafts.csswg.org/css-gaps-1/#column-rule-break
 #[syntax(" none | normal | intersection ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -114,7 +114,7 @@ pub enum ColumnRuleBreakStyleValue<'a> {}
 /// https://drafts.csswg.org/css-gaps-1/#column-rule-color
 #[syntax(" <line-color-list> | <auto-line-color-list> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "currentcolor",
@@ -144,7 +144,7 @@ pub enum ColumnRuleColorStyleValue<'a> {}
 /// https://drafts.csswg.org/css-gaps-1/#column-rule-inset
 #[syntax(" <'column-rule-inset-cap'> [ / <'column-rule-inset-junction'> ]? ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -175,7 +175,7 @@ pub struct ColumnRuleInsetStyleValue<'a>;
 /// https://drafts.csswg.org/css-gaps-1/#column-rule-inset-cap
 #[syntax(" <inset-value> <inset-value>? ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -206,7 +206,7 @@ pub struct ColumnRuleInsetCapStyleValue<'a>;
 /// https://drafts.csswg.org/css-gaps-1/#column-rule-inset-cap-end
 #[syntax(" <inset-value> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -236,7 +236,7 @@ pub struct ColumnRuleInsetCapEndStyleValue<'a>;
 /// https://drafts.csswg.org/css-gaps-1/#column-rule-inset-cap-start
 #[syntax(" <inset-value> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -270,7 +270,7 @@ pub struct ColumnRuleInsetCapStartStyleValue<'a>;
 /// https://drafts.csswg.org/css-gaps-1/#column-rule-inset-end
 #[syntax(" <inset-value> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -301,7 +301,7 @@ pub struct ColumnRuleInsetEndStyleValue<'a>;
 /// https://drafts.csswg.org/css-gaps-1/#column-rule-inset-junction
 #[syntax(" <inset-value> <inset-value>? ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -336,7 +336,7 @@ pub struct ColumnRuleInsetJunctionStyleValue<'a>;
 /// https://drafts.csswg.org/css-gaps-1/#column-rule-inset-junction-end
 #[syntax(" <inset-value> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -370,7 +370,7 @@ pub struct ColumnRuleInsetJunctionEndStyleValue<'a>;
 /// https://drafts.csswg.org/css-gaps-1/#column-rule-inset-junction-start
 #[syntax(" <inset-value> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -404,7 +404,7 @@ pub struct ColumnRuleInsetJunctionStartStyleValue<'a>;
 /// https://drafts.csswg.org/css-gaps-1/#column-rule-inset-start
 #[syntax(" <inset-value> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -435,7 +435,7 @@ pub struct ColumnRuleInsetStartStyleValue<'a>;
 /// https://drafts.csswg.org/css-gaps-1/#column-rule-style
 #[syntax(" <line-style-list> | <auto-line-style-list> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -465,7 +465,7 @@ pub enum ColumnRuleStyleStyleValue<'a> {}
 /// https://drafts.csswg.org/css-gaps-1/#column-rule-visibility-items
 #[syntax(" all | around | between | normal ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -499,7 +499,7 @@ pub enum ColumnRuleVisibilityItemsStyleValue<'a> {}
 /// https://drafts.csswg.org/css-gaps-1/#column-rule-width
 #[syntax(" <line-width-list> | <auto-line-width-list> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "medium",
@@ -529,7 +529,7 @@ pub enum ColumnRuleWidthStyleValue<'a> {}
 /// https://drafts.csswg.org/css-gaps-1/#gap
 #[syntax(" <'row-gap'> <'column-gap'>? ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -561,7 +561,7 @@ pub struct GapStyleValue<'a>;
 /// https://drafts.csswg.org/css-gaps-1/#row-gap
 #[syntax(" normal | <length-percentage [0,∞]> | <line-width> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -592,7 +592,7 @@ pub enum RowGapStyleValue<'a> {}
 /// https://drafts.csswg.org/css-gaps-1/#row-rule
 #[syntax(" <gap-rule-list> | <gap-auto-rule-list> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -623,7 +623,7 @@ pub struct RowRuleStyleValue<'a>;
 /// https://drafts.csswg.org/css-gaps-1/#row-rule-break
 #[syntax(" none | normal | intersection ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -653,7 +653,7 @@ pub enum RowRuleBreakStyleValue<'a> {}
 /// https://drafts.csswg.org/css-gaps-1/#row-rule-color
 #[syntax(" <line-color-list> | <auto-line-color-list> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "currentcolor",
@@ -683,7 +683,7 @@ pub enum RowRuleColorStyleValue<'a> {}
 /// https://drafts.csswg.org/css-gaps-1/#row-rule-inset
 #[syntax(" <'column-rule-inset-cap'> [ / <'column-rule-inset-junction'> ]? ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -714,7 +714,7 @@ pub struct RowRuleInsetStyleValue<'a>;
 /// https://drafts.csswg.org/css-gaps-1/#row-rule-inset-cap
 #[syntax(" <inset-value> <inset-value>? ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -745,7 +745,7 @@ pub struct RowRuleInsetCapStyleValue<'a>;
 /// https://drafts.csswg.org/css-gaps-1/#row-rule-inset-cap-end
 #[syntax(" <inset-value> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -775,7 +775,7 @@ pub struct RowRuleInsetCapEndStyleValue<'a>;
 /// https://drafts.csswg.org/css-gaps-1/#row-rule-inset-cap-start
 #[syntax(" <inset-value> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -805,7 +805,7 @@ pub struct RowRuleInsetCapStartStyleValue<'a>;
 /// https://drafts.csswg.org/css-gaps-1/#row-rule-inset-end
 #[syntax(" <inset-value> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -836,7 +836,7 @@ pub struct RowRuleInsetEndStyleValue<'a>;
 /// https://drafts.csswg.org/css-gaps-1/#row-rule-inset-junction
 #[syntax(" <inset-value> <inset-value>? ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -867,7 +867,7 @@ pub struct RowRuleInsetJunctionStyleValue<'a>;
 /// https://drafts.csswg.org/css-gaps-1/#row-rule-inset-junction-end
 #[syntax(" <inset-value> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -901,7 +901,7 @@ pub struct RowRuleInsetJunctionEndStyleValue<'a>;
 /// https://drafts.csswg.org/css-gaps-1/#row-rule-inset-junction-start
 #[syntax(" <inset-value> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -935,7 +935,7 @@ pub struct RowRuleInsetJunctionStartStyleValue<'a>;
 /// https://drafts.csswg.org/css-gaps-1/#row-rule-inset-start
 #[syntax(" <inset-value> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -966,7 +966,7 @@ pub struct RowRuleInsetStartStyleValue<'a>;
 /// https://drafts.csswg.org/css-gaps-1/#row-rule-style
 #[syntax(" <line-style-list> | <auto-line-style-list> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -996,7 +996,7 @@ pub enum RowRuleStyleStyleValue<'a> {}
 /// https://drafts.csswg.org/css-gaps-1/#row-rule-visibility-items
 #[syntax(" all | around | between | normal ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -1026,7 +1026,7 @@ pub enum RowRuleVisibilityItemsStyleValue<'a> {}
 /// https://drafts.csswg.org/css-gaps-1/#row-rule-width
 #[syntax(" <line-width-list> | <auto-line-width-list> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "medium",
@@ -1056,7 +1056,7 @@ pub enum RowRuleWidthStyleValue<'a> {}
 /// https://drafts.csswg.org/css-gaps-1/#rule
 #[syntax(" <'column-rule'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -1086,7 +1086,7 @@ pub struct RuleStyleValue<'a>;
 /// https://drafts.csswg.org/css-gaps-1/#rule-break
 #[syntax(" <'column-rule-break'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -1119,7 +1119,7 @@ pub struct RuleBreakStyleValue<'a>;
 /// https://drafts.csswg.org/css-gaps-1/#rule-color
 #[syntax(" <'column-rule-color'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -1151,7 +1151,7 @@ pub struct RuleColorStyleValue<'a>;
 /// https://drafts.csswg.org/css-gaps-1/#rule-inset
 #[syntax(" <'column-rule-inset'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -1182,7 +1182,7 @@ pub struct RuleInsetStyleValue<'a>;
 /// https://drafts.csswg.org/css-gaps-1/#rule-inset-cap
 #[syntax(" <'column-rule-inset-cap'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -1213,7 +1213,7 @@ pub struct RuleInsetCapStyleValue<'a>;
 /// https://drafts.csswg.org/css-gaps-1/#rule-inset-end
 #[syntax(" <'column-rule-inset-end'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -1244,7 +1244,7 @@ pub struct RuleInsetEndStyleValue<'a>;
 /// https://drafts.csswg.org/css-gaps-1/#rule-inset-junction
 #[syntax(" <'column-rule-inset-junction'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -1275,7 +1275,7 @@ pub struct RuleInsetJunctionStyleValue<'a>;
 /// https://drafts.csswg.org/css-gaps-1/#rule-inset-start
 #[syntax(" <'column-rule-inset-start'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -1306,7 +1306,7 @@ pub struct RuleInsetStartStyleValue<'a>;
 /// https://drafts.csswg.org/css-gaps-1/#rule-overlap
 #[syntax(" row-over-column | column-over-row ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "row-over-column",
@@ -1335,7 +1335,7 @@ pub enum RuleOverlapStyleValue<'a> {}
 /// https://drafts.csswg.org/css-gaps-1/#rule-style
 #[syntax(" <'column-rule-style'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -1367,7 +1367,7 @@ pub struct RuleStyleStyleValue<'a>;
 /// https://drafts.csswg.org/css-gaps-1/#rule-visibility-items
 #[syntax(" <'column-rule-visibility-items'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -1400,7 +1400,7 @@ pub struct RuleVisibilityItemsStyleValue<'a>;
 /// https://drafts.csswg.org/css-gaps-1/#rule-width
 #[syntax(" <'column-rule-width'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",

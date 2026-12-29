@@ -1,9 +1,9 @@
 use super::prelude::*;
-use crate::{BadDeclaration, Box, ComponentValue, State, ToCursors, ToSpan};
+use crate::{BadDeclaration, Box, ComponentValue, State, ToCursors};
 
 /// A trait that can be used for AST nodes representing a Declaration's Value. It offers some
 /// convenience functions for handling such values.
-pub trait RuleVariants<'a>: Sized + ToCursors + ToSpan {
+pub trait RuleVariants<'a>: Sized + ToCursors {
 	/// The declaration value type used when converting declaration groups to rules.
 	type DeclarationValue: crate::DeclarationValue<'a, Self::Metadata>;
 

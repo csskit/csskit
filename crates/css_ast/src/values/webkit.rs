@@ -18,7 +18,7 @@ use css_parse::{Parse, Parser, Result as ParseResult};
 /// ```
 #[syntax(" none | <filter-value-list> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -44,7 +44,7 @@ pub struct WebkitFilterStyleValue<'a>;
 /// ```
 #[syntax(" none | [ <'flex-grow'> <'flex-shrink'>? || <'flex-basis'> ] ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0 1 auto",
@@ -70,7 +70,7 @@ pub struct WebkitFlexStyleValue<'a>;
 /// ```
 #[syntax(" <integer> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -95,9 +95,7 @@ pub struct WebkitOrderStyleValue<'a>;
 /// <position-one> | <position-two> <length>?
 /// ```
 #[syntax(" <position-one> | <position-two> <length>? ")]
-#[derive(
-	Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
-)]
+#[derive(Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[declaration_metadata(
     initial = "none",
     applies_to = Unknown,
@@ -135,7 +133,7 @@ impl<'a> Parse<'a> for WebkitTransformOriginStyleValue<'a> {
 /// ```
 #[syntax(" <single-transition># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -160,7 +158,7 @@ pub struct WebkitTransitionStyleValue<'a>;
 /// ```
 #[syntax(" none | auto | base | base-select | <compat-auto> | <compat-special> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -186,7 +184,7 @@ pub enum WebkitAppearanceStyleValue<'a> {}
 /// ```
 #[syntax(" none | <transform-list> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -212,7 +210,7 @@ pub struct WebkitTransformStyleValue<'a>;
 /// ```
 #[syntax(" auto | none | antialiased | subpixel-antialiased ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -238,7 +236,7 @@ pub enum WebkitFontSmoothingStyleValue<'a> {}
 /// ```
 #[syntax(" auto | none | <percentage [0,∞]> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -266,7 +264,7 @@ pub struct WebkitTextSizeAdjustStyleValue<'a>;
 /// ```
 #[syntax(" <time># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0s",
@@ -292,7 +290,7 @@ pub struct WebkitAnimationDelayStyleValue<'a>;
 /// ```
 #[syntax(" [ auto | <time [0s,∞]> ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -318,7 +316,7 @@ pub struct WebkitAnimationDurationStyleValue<'a>;
 /// ```
 #[syntax(" <single-animation-fill-mode># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -344,7 +342,7 @@ pub struct WebkitAnimationFillModeStyleValue<'a>;
 /// ```
 #[syntax(" <single-animation-iteration-count># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "1",
@@ -370,7 +368,7 @@ pub struct WebkitAnimationIterationCountStyleValue<'a>;
 /// ```
 #[syntax(" [ none | <keyframes-name> ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -396,7 +394,7 @@ pub struct WebkitAnimationNameStyleValue<'a>;
 /// ```
 #[syntax(" <easing-function># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "ease",
@@ -422,7 +420,7 @@ pub struct WebkitAnimationTimingFunctionStyleValue<'a>;
 /// ```
 #[syntax(" visible | hidden ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "visible",
@@ -447,7 +445,7 @@ pub enum WebkitBackfaceVisibilityStyleValue<'a> {}
 /// ```
 #[syntax(" <color> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "transparent",
@@ -472,7 +470,7 @@ pub struct WebkitTapHighlightColorStyleValue<'a>;
 /// ```
 #[syntax(" <time [0s,∞]># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0s",
@@ -497,7 +495,7 @@ pub struct WebkitTransitionDurationStyleValue<'a>;
 /// ```
 #[syntax(" <easing-function># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "ease",
@@ -516,7 +514,7 @@ pub struct WebkitTransitionTimingFunctionStyleValue<'a>;
 /// `-webkit-flex-direction` - alias for `flex-direction`.
 #[syntax(" row | row-reverse | column | column-reverse ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "row",
@@ -534,7 +532,7 @@ pub enum WebkitFlexDirectionStyleValue<'a> {}
 /// `-webkit-flex-wrap` - alias for `flex-wrap`.
 #[syntax(" nowrap | wrap | wrap-reverse ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "nowrap",
@@ -552,7 +550,7 @@ pub enum WebkitFlexWrapStyleValue<'a> {}
 /// `-webkit-flex-basis` - alias for `flex-basis`.
 #[syntax(" content | <'width'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -570,7 +568,7 @@ pub enum WebkitFlexBasisStyleValue<'a> {}
 /// `-webkit-flex-flow` - alias for `flex-flow`.
 #[syntax(" <'flex-direction'> || <'flex-wrap'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -587,7 +585,7 @@ pub struct WebkitFlexFlowStyleValue<'a>;
 /// `-webkit-flex-grow` - alias for `flex-grow`.
 #[syntax(" <number [0,∞]> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -605,7 +603,7 @@ pub struct WebkitFlexGrowStyleValue<'a>;
 /// `-webkit-justify-content` - alias for `justify-content`.
 #[syntax(" normal | <content-distribution> | <overflow-position>? [ <content-position> | left | right ] ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -623,7 +621,7 @@ pub enum WebkitJustifyContentStyleValue<'a> {}
 /// `-webkit-align-items` - alias for `align-items`.
 #[syntax(" normal | stretch | <baseline-position> | <overflow-position>? <self-position> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -641,7 +639,7 @@ pub enum WebkitAlignItemsStyleValue<'a> {}
 /// `-webkit-align-self` - alias for `align-self`.
 #[syntax(" auto | <overflow-position>? [ normal | <self-position> ] | stretch | <baseline-position> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -659,7 +657,7 @@ pub enum WebkitAlignSelfStyleValue<'a> {}
 /// `-webkit-align-content` - alias for `align-content`.
 #[syntax(" normal | <baseline-position> | <content-distribution> | <overflow-position>? <content-position> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -679,7 +677,7 @@ pub enum WebkitAlignContentStyleValue<'a> {}
 /// `-webkit-box-orient` - legacy flexbox axis direction.
 #[syntax(" horizontal | vertical | inline-axis | block-axis ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "inline-axis",
@@ -697,7 +695,7 @@ pub enum WebkitBoxOrientStyleValue<'a> {}
 /// `-webkit-box-direction` - legacy flexbox item order direction.
 #[syntax(" normal | reverse ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -715,7 +713,7 @@ pub enum WebkitBoxDirectionStyleValue<'a> {}
 /// `-webkit-box-pack` - legacy flexbox main-axis alignment.
 #[syntax(" start | end | center | justify ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "start",
@@ -733,7 +731,7 @@ pub enum WebkitBoxPackStyleValue<'a> {}
 /// `-webkit-box-align` - legacy flexbox cross-axis alignment.
 #[syntax(" stretch | start | end | center | baseline ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "stretch",
@@ -751,7 +749,7 @@ pub enum WebkitBoxAlignStyleValue<'a> {}
 /// `-webkit-box-flex` - legacy flexbox grow factor.
 #[syntax(" <number> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -769,7 +767,7 @@ pub struct WebkitBoxFlexStyleValue<'a>;
 /// `-webkit-box-ordinal-group` - legacy flexbox ordering.
 #[syntax(" <integer [1,∞]> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "1",
@@ -787,7 +785,7 @@ pub struct WebkitBoxOrdinalGroupStyleValue<'a>;
 /// `-webkit-box-shadow` - alias for `box-shadow`.
 #[syntax(" <spread-shadow># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -805,7 +803,7 @@ pub struct WebkitBoxShadowStyleValue<'a>;
 /// `-webkit-box-sizing` - alias for `box-sizing`.
 #[syntax(" content-box | border-box ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "content-box",
@@ -823,7 +821,7 @@ pub enum WebkitBoxSizingStyleValue<'a> {}
 /// `-webkit-box-decoration-break` - alias for `box-decoration-break`.
 #[syntax(" clone | slice ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "slice",
@@ -843,7 +841,7 @@ pub enum WebkitBoxDecorationBreakStyleValue<'a> {}
 /// `-webkit-user-select` - alias for `user-select`.
 #[syntax(" auto | text | none | all ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -861,7 +859,7 @@ pub enum WebkitUserSelectStyleValue<'a> {}
 /// `-webkit-overflow-scrolling` - non-standard momentum scrolling on iOS.
 #[syntax(" auto | touch ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -879,7 +877,7 @@ pub enum WebkitOverflowScrollingStyleValue<'a> {}
 /// `-webkit-print-color-adjust` - alias for `print-color-adjust`.
 #[syntax(" economy | exact ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "economy",
@@ -900,7 +898,7 @@ pub enum WebkitPrintColorAdjustStyleValue<'a> {}
 	" <'text-decoration-line'> || <'text-decoration-thickness'> || <'text-decoration-style'> || <'text-decoration-color'> "
 )]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -918,7 +916,7 @@ pub struct WebkitTextDecorationStyleValue<'a>;
 /// `-webkit-text-decoration-color` - alias for `text-decoration-color`.
 #[syntax(" <color> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "currentcolor",
@@ -937,7 +935,7 @@ pub struct WebkitTextDecorationColorStyleValue<'a>;
 /// `-webkit-text-decoration-skip-ink` - alias for `text-decoration-skip-ink`.
 #[syntax(" auto | none | all ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -956,7 +954,7 @@ pub enum WebkitTextDecorationSkipInkStyleValue<'a> {}
 /// `-webkit-column-gap` - alias for `column-gap`.
 #[syntax(" normal | <length-percentage [0,∞]> | <line-width> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -974,7 +972,7 @@ pub enum WebkitColumnGapStyleValue<'a> {}
 /// `-webkit-column-count` - alias for `column-count`.
 #[syntax(" auto | <integer [1,∞]> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -993,7 +991,7 @@ pub struct WebkitColumnCountStyleValue<'a>;
 /// `-webkit-margin-end` - alias for `margin-inline-end`.
 #[syntax(" <'margin-top'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -1011,7 +1009,7 @@ pub struct WebkitMarginEndStyleValue<'a>;
 /// `-webkit-mask-position` - alias for `mask-position`.
 #[syntax(" <position># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0% 0%",
@@ -1030,7 +1028,7 @@ pub struct WebkitMaskPositionStyleValue<'a>;
 /// `-webkit-mask-size` - alias for `mask-size`.
 #[syntax(" <bg-size># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -1049,7 +1047,7 @@ pub struct WebkitMaskSizeStyleValue<'a>;
 /// `-webkit-transition-property` - alias for `transition-property`.
 #[syntax(" none | <single-transition-property># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "all",
@@ -1066,7 +1064,7 @@ pub struct WebkitTransitionPropertyStyleValue<'a>;
 /// `-webkit-transition-delay` - alias for `transition-delay`.
 #[syntax(" <time># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0s",
@@ -1083,7 +1081,7 @@ pub struct WebkitTransitionDelayStyleValue<'a>;
 /// `-webkit-user-drag` - non-standard drag behaviour.
 #[syntax(" auto | none | element ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -1101,7 +1099,7 @@ pub enum WebkitUserDragStyleValue<'a> {}
 /// `-webkit-touch-callout` - non-standard iOS touch callout behaviour.
 #[syntax(" default | none ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "default",
@@ -1120,7 +1118,7 @@ pub enum WebkitTouchCalloutStyleValue<'a> {}
 /// `-webkit-text-fill-color` - non-standard text fill colour.
 #[syntax(" <color> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "currentcolor",
@@ -1139,7 +1137,7 @@ pub struct WebkitTextFillColorStyleValue<'a>;
 /// `-webkit-text-stroke` shorthand for `-webkit-text-stroke-width` and `-webkit-text-stroke-color`.
 #[syntax(" <'-webkit-text-stroke-width'> || <'-webkit-text-stroke-color'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -1160,7 +1158,7 @@ pub struct WebkitTextStrokeStyleValue<'a>;
 /// `-webkit-text-stroke-color` - non-standard text stroke colour.
 #[syntax(" <color> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "currentcolor",
@@ -1180,7 +1178,7 @@ pub struct WebkitTextStrokeColorStyleValue<'a>;
 /// `-webkit-text-stroke-width` - non-standard text stroke width.
 #[syntax(" <line-width> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -1200,7 +1198,7 @@ pub struct WebkitTextStrokeWidthStyleValue<'a>;
 /// `-webkit-background-clip` - alias for `background-clip`.
 #[syntax(" <bg-clip># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "border-box",
@@ -1218,7 +1216,7 @@ pub struct WebkitBackgroundClipStyleValue<'a>;
 /// `-webkit-background-size` - alias for `background-size`.
 #[syntax(" <bg-size># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -1236,7 +1234,7 @@ pub struct WebkitBackgroundSizeStyleValue<'a>;
 // `-webkit-animation` - alias for `animation`.
 #[syntax(" <single-animation># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -1255,7 +1253,7 @@ pub struct WebkitAnimationStyleValue<'a>;
 /// `-webkit-perspective` - alias for `perspective`.
 #[syntax(" none | <length [0,∞]> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -1273,7 +1271,7 @@ pub struct WebkitPerspectiveStyleValue<'a>;
 /// `-webkit-clip-path` - alias for `clip-path`.
 #[syntax(" none | <clip-source> | [ <basic-shape> || <geometry-box> ] ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -1291,7 +1289,7 @@ pub enum WebkitClipPathStyleValue<'a> {}
 /// `-webkit-animation-direction` - alias for `animation-direction`.
 #[syntax(" <'animation-direction'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -1309,7 +1307,7 @@ pub struct WebkitAnimationDirectionStyleValue<'a>;
 /// `-webkit-animation-play-state` - alias for `animation-play-state`.
 #[syntax(" <'animation-play-state'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "running",
@@ -1327,7 +1325,7 @@ pub struct WebkitAnimationPlayStateStyleValue<'a>;
 /// `-webkit-backdrop-filter` - alias for `backdrop-filter`.
 #[syntax(" <'backdrop-filter'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -1345,7 +1343,7 @@ pub struct WebkitBackdropFilterStyleValue<'a>;
 /// `-webkit-background-origin` - alias for `background-origin`.
 #[syntax(" <'background-origin'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "padding-box",
@@ -1363,7 +1361,7 @@ pub struct WebkitBackgroundOriginStyleValue<'a>;
 /// `-webkit-border-bottom-left-radius` - alias for `border-bottom-left-radius`.
 #[syntax(" <'border-bottom-left-radius'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -1386,7 +1384,7 @@ pub struct WebkitBorderBottomLeftRadiusStyleValue<'a>;
 /// `-webkit-border-bottom-right-radius` - alias for `border-bottom-right-radius`.
 #[syntax(" <'border-bottom-right-radius'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -1409,7 +1407,7 @@ pub struct WebkitBorderBottomRightRadiusStyleValue<'a>;
 /// `-webkit-border-image` - alias for `border-image`.
 #[syntax(" <'border-image'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "See individual properties",
@@ -1429,7 +1427,7 @@ pub struct WebkitBorderImageStyleValue<'a>;
 /// `-webkit-border-radius` - alias for `border-radius`.
 #[syntax(" <'border-radius'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -1451,7 +1449,7 @@ pub struct WebkitBorderRadiusStyleValue<'a>;
 /// `-webkit-border-top-left-radius` - alias for `border-top-left-radius`.
 #[syntax(" <'border-top-left-radius'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -1474,7 +1472,7 @@ pub struct WebkitBorderTopLeftRadiusStyleValue<'a>;
 /// `-webkit-border-top-right-radius` - alias for `border-top-right-radius`.
 #[syntax(" <'border-top-right-radius'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -1497,7 +1495,7 @@ pub struct WebkitBorderTopRightRadiusStyleValue<'a>;
 /// `-webkit-column-rule` - alias for `column-rule`.
 #[syntax(" <'column-rule'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -1518,7 +1516,7 @@ pub struct WebkitColumnRuleStyleValue<'a>;
 /// `-webkit-column-width` - alias for `column-width`.
 #[syntax(" <'column-width'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -1537,7 +1535,7 @@ pub struct WebkitColumnWidthStyleValue<'a>;
 /// `-webkit-columns` - alias for `columns`.
 #[syntax(" <'columns'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -1558,7 +1556,7 @@ pub struct WebkitColumnsStyleValue<'a>;
 /// `-webkit-flex-shrink` - alias for `flex-shrink`.
 #[syntax(" <'flex-shrink'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "1",
@@ -1576,7 +1574,7 @@ pub struct WebkitFlexShrinkStyleValue<'a>;
 /// `-webkit-font-feature-settings` - alias for `font-feature-settings`.
 #[syntax(" <'font-feature-settings'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -1595,7 +1593,7 @@ pub struct WebkitFontFeatureSettingsStyleValue<'a>;
 /// `-webkit-font-variant-ligatures` - alias for `font-variant-ligatures`.
 #[syntax(" <'font-variant-ligatures'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -1614,7 +1612,7 @@ pub struct WebkitFontVariantLigaturesStyleValue<'a>;
 /// `-webkit-hyphens` - alias for `hyphens`.
 #[syntax(" <'hyphens'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "manual",
@@ -1633,7 +1631,7 @@ pub struct WebkitHyphensStyleValue<'a>;
 /// `-webkit-margin-start` - alias for `margin-inline-start`.
 #[syntax(" <'margin-inline-start'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -1655,7 +1653,7 @@ pub struct WebkitMarginStartStyleValue<'a>;
 /// `-webkit-mask-image` - alias for `mask-image`.
 #[syntax(" <'mask-image'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -1674,7 +1672,7 @@ pub struct WebkitMaskImageStyleValue<'a>;
 /// `-webkit-mask-repeat` - alias for `mask-repeat`.
 #[syntax(" <'mask-repeat'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "repeat",
@@ -1693,7 +1691,7 @@ pub struct WebkitMaskRepeatStyleValue<'a>;
 /// `-webkit-padding-after` - alias for `padding-block-end`.
 #[syntax(" <'padding-block-end'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -1715,7 +1713,7 @@ pub struct WebkitPaddingAfterStyleValue<'a>;
 /// `-webkit-padding-start` - alias for `padding-inline-start`.
 #[syntax(" <'padding-inline-start'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -1737,7 +1735,7 @@ pub struct WebkitPaddingStartStyleValue<'a>;
 /// `-webkit-perspective-origin` - alias for `perspective-origin`.
 #[syntax(" <'perspective-origin'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "50% 50%",
@@ -1756,7 +1754,7 @@ pub struct WebkitPerspectiveOriginStyleValue<'a>;
 /// `-webkit-text-decoration-style` - alias for `text-decoration-style`.
 #[syntax(" <'text-decoration-style'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "solid",
@@ -1774,7 +1772,7 @@ pub struct WebkitTextDecorationStyleStyleValue<'a>;
 /// `-webkit-transform-style` - alias for `transform-style`.
 #[syntax(" <'transform-style'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "flat",
@@ -1792,7 +1790,7 @@ pub struct WebkitTransformStyleStyleValue<'a>;
 /// Represents the value of `-webkit-mask`.
 #[syntax(" [ <mask-reference> || [ <position> [ / <bg-size> ]? ] || <repeat-style> || <webkit-mask-box>{1,2} ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -1812,7 +1810,7 @@ pub struct WebkitMaskStyleValue<'a>;
 	" [ clear | copy | source-over | source-in | source-out | source-atop | destination-over | destination-in | destination-out | destination-atop | xor ]# "
 )]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "source-over",
@@ -1829,7 +1827,7 @@ pub struct WebkitMaskCompositeStyleValue<'a>;
 /// Represents the value of `-webkit-column-span`.
 #[syntax(" none | all | <integer [1,1]> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -1846,7 +1844,7 @@ pub enum WebkitColumnSpanStyleValue<'a> {}
 /// Represents the value of `-webkit-column-break-inside`.
 #[syntax(" auto | avoid ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -1865,7 +1863,7 @@ pub enum WebkitColumnBreakInsideStyleValue<'a> {}
 	" none | [ objects || ink || [ spaces | [ leading-spaces || trailing-spaces ] ] || edges || box-decoration ] "
 )]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "objects",
@@ -1883,7 +1881,7 @@ pub enum WebkitTextDecorationSkipStyleValue<'a> {}
 /// Represents the value of `-webkit-box-reflect`.
 #[syntax(" none | [ above | below | right | left ] <length-percentage>? <'border-image'>? ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -1900,7 +1898,7 @@ pub enum WebkitBoxReflectStyleValue<'a> {}
 /// Represents the value of `-webkit-line-break`.
 #[syntax(" auto | loose | normal | strict | anywhere | after-white-space ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -1918,7 +1916,7 @@ pub enum WebkitLineBreakStyleValue<'a> {}
 /// Represents the value of `-webkit-user-modify`.
 #[syntax(" read-only | read-write | read-write-plaintext-only ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "read-only",
@@ -1936,7 +1934,7 @@ pub enum WebkitUserModifyStyleValue<'a> {}
 /// Represents the value of `-webkit-app-region`.
 #[syntax(" drag | no-drag ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "no-drag",
@@ -1953,7 +1951,7 @@ pub enum WebkitAppRegionStyleValue<'a> {}
 /// Represents the value of `-webkit-border-horizontal-spacing`.
 #[syntax(" <length [0,∞]> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -1971,7 +1969,7 @@ pub struct WebkitBorderHorizontalSpacingStyleValue<'a>;
 /// Represents the value of `-webkit-border-vertical-spacing`.
 #[syntax(" <length [0,∞]> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -1989,7 +1987,7 @@ pub struct WebkitBorderVerticalSpacingStyleValue<'a>;
 /// Represents the value of `-webkit-margin-top-collapse`.
 #[syntax(" collapse | separate | discard ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "collapse",
@@ -2006,7 +2004,7 @@ pub enum WebkitMarginTopCollapseStyleValue<'a> {}
 /// `-webkit-border-image-outset` - alias for `border-image-outset`.
 #[syntax(" <'border-image-outset'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -2026,7 +2024,7 @@ pub struct WebkitBorderImageOutsetStyleValue<'a>;
 /// `-webkit-border-image-repeat` - alias for `border-image-repeat`.
 #[syntax(" <'border-image-repeat'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "stretch",
@@ -2046,7 +2044,7 @@ pub struct WebkitBorderImageRepeatStyleValue<'a>;
 /// `-webkit-border-image-slice` - alias for `border-image-slice`.
 #[syntax(" <'border-image-slice'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "100%",
@@ -2067,7 +2065,7 @@ pub struct WebkitBorderImageSliceStyleValue<'a>;
 /// `-webkit-border-image-source` - alias for `border-image-source`.
 #[syntax(" <'border-image-source'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -2087,7 +2085,7 @@ pub struct WebkitBorderImageSourceStyleValue<'a>;
 /// `-webkit-border-image-width` - alias for `border-image-width`.
 #[syntax(" <'border-image-width'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "1",
@@ -2108,7 +2106,7 @@ pub struct WebkitBorderImageWidthStyleValue<'a>;
 /// `-webkit-column-rule-color` - alias for `column-rule-color`.
 #[syntax(" <'column-rule-color'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "currentcolor",
@@ -2127,7 +2125,7 @@ pub struct WebkitColumnRuleColorStyleValue<'a>;
 /// `-webkit-column-rule-style` - alias for `column-rule-style`.
 #[syntax(" <'column-rule-style'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -2146,7 +2144,7 @@ pub struct WebkitColumnRuleStyleStyleValue<'a>;
 /// `-webkit-column-rule-width` - alias for `column-rule-width`.
 #[syntax(" <'column-rule-width'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "medium",
@@ -2165,7 +2163,7 @@ pub struct WebkitColumnRuleWidthStyleValue<'a>;
 /// Represents the value of `-webkit-mask-attachment`.
 #[syntax(" <'background-attachment'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "scroll",
@@ -2184,7 +2182,7 @@ pub struct WebkitMaskAttachmentStyleValue<'a>;
 /// Represents the value of `-webkit-mask-clip`, including legacy box keywords.
 #[syntax(" [ border | padding | content | border-box | padding-box | content-box | text ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "border",
@@ -2203,7 +2201,7 @@ pub struct WebkitMaskClipStyleValue<'a>;
 /// Represents the value of `-webkit-mask-origin`, including legacy box keywords.
 #[syntax(" [ border | padding | content | border-box | padding-box | content-box ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "padding",

@@ -7,7 +7,7 @@ use crate::{KeyframesName, KeyframesRuleBlock};
 ///
 /// Vendor-prefixed variant: `@-webkit-keyframes`
 #[node]
-#[derive(Parse, Peek, ToSpan, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit, queryable(skip))]
 #[derive(csskit_derives::NodeWithMetadata)]

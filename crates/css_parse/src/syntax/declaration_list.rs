@@ -119,16 +119,6 @@ where
 	}
 }
 
-impl<'a, V, M> ToSpan for DeclarationList<'a, V, M>
-where
-	V: DeclarationValue<'a, M> + ToSpan,
-	M: NodeMetadata,
-{
-	fn to_span(&self) -> Span {
-		self.open_curly.to_span() + self.close_curly.to_span()
-	}
-}
-
 impl<'a, V, M> SemanticEq for DeclarationList<'a, V, M>
 where
 	V: DeclarationValue<'a, M>,

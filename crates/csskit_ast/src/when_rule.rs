@@ -18,7 +18,7 @@ use csskit_derives::*;
 ///   }
 /// }
 /// ```
-#[derive(Peek, Parse, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, Parse, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct WhenRule<'a> {
 	#[atom(CsskitAtomSet::When)]
 	pub at_keyword: T![AtKeyword],
@@ -27,7 +27,7 @@ pub struct WhenRule<'a> {
 }
 
 /// The condition of an @when rule.
-#[derive(ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum WhenCondition<'a> {
 	Is(WhenFeature),
 	Not(T![Ident], WhenFeature),
@@ -99,7 +99,7 @@ impl<'a> Peek<'a> for WhenCondition<'a> {
 }
 
 /// A single condition feature in an @when rule.
-#[derive(Parse, Peek, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[peek(Kind::LeftParen)]
 pub struct WhenFeature {
 	#[semantic_eq(skip)]
@@ -121,7 +121,7 @@ impl WhenFeature {
 }
 
 /// Comparison operator for @when conditions.
-#[derive(Parse, Peek, ToCursors, ToSpan, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum ComparisonOperator {
 	/// `>`
 	GreaterThan(#[semantic_eq(skip)] T![>]),

@@ -1,4 +1,4 @@
-use crate::{Arena, Cursor, CursorSink, Kind, SourceCursor, SourceCursorSink, SourceOffset, Span, ToSpan, Vec};
+use crate::{Arena, Cursor, CursorSink, Kind, SourceCursor, SourceCursorSink, SourceOffset, Span, Vec};
 
 #[derive(Debug)]
 pub struct OverlaySegment<'a> {
@@ -158,7 +158,7 @@ impl<'a, 'o, T: SourceCursorSink<'a>> CursorOverlaySink<'a, 'o, T> {
 				self.seen_eof = true;
 			}
 		}
-		let span = c.to_span();
+		let span = c.cursor().span();
 		let cursor_start = span.start();
 		let cursor_end = span.end();
 
@@ -205,7 +205,7 @@ mod test {
 	use crate::Vec;
 	use crate::{
 		ComponentValue, ComponentValues, CursorPrettyWriteSink, CursorWriteSink, EmptyAtomSet, Parser, QuoteStyle, T,
-		ToCursors, ToSpan,
+		ToCursors,
 	};
 	use css_lexer::Lexer;
 

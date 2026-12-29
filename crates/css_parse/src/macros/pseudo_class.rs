@@ -25,7 +25,7 @@
 ///
 /// pseudo_class!(
 ///   /// Some docs on this type...
-///   #[derive(Debug, ToCursors, ToSpan)]
+///   #[derive(Debug, ToCursors)]
 ///   pub enum MyPseudoClass {
 ///     Foo: MyAtomSet::Foo,
 ///     Bar: MyAtomSet::Bar,

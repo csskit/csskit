@@ -145,31 +145,6 @@ impl<'a> ToCursors for ComponentValue<'a> {
 	}
 }
 
-impl<'a> ToSpan for ComponentValue<'a> {
-	fn to_span(&self) -> Span {
-		match self {
-			Self::SimpleBlock(t) => t.to_span(),
-			Self::Function(t) => t.to_span(),
-			Self::Ident(t) => t.to_span(),
-			Self::AtKeyword(t) => t.to_span(),
-			Self::Hash(t) => t.to_span(),
-			Self::String(t) => t.to_span(),
-			Self::Url(t) => t.to_span(),
-			Self::Delim(t) => t.to_span(),
-			Self::Number(t) => t.to_span(),
-			Self::Dimension(t) => t.to_span(),
-			Self::Whitespace(t) => t.to_span(),
-			Self::Colon(t) => t.to_span(),
-			Self::Semicolon(t) => t.to_span(),
-			Self::Comma(t) => t.to_span(),
-			Self::StrayCloser(t) => t.to_span(),
-			Self::BadString(t) => t.to_span(),
-			Self::BadUrl(t) => t.to_span(),
-			Self::CdcOrCdo(t) => t.to_span(),
-		}
-	}
-}
-
 impl<'a> SemanticEq for ComponentValue<'a> {
 	fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
 		match (self, other) {

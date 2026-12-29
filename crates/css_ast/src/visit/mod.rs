@@ -33,7 +33,7 @@ macro_rules! apply_visit_mut_hooks {
 				/// Called after leaving a value slot offered to [`VisitMut::visit_value_slot`], even when that skipped its
 				/// children.
 				exit_value_slot
-				[S: $crate::ValueSlot<'a>] (S) [S::Literal: $crate::Visitable + $crate::__css_parse::ToSpan];
+				[S: $crate::ValueSlot<'a>] (S) [S::Literal: $crate::Visitable + $crate::__css_parse::ToCursors];
 			}
 		}
 	};
@@ -80,7 +80,7 @@ macro_rules! forward_visit_mut {
 			)+
 			$(
 				fn $name$(<$($gen),*>)?(&mut self, node: &mut $obj) -> $crate::VisitFlow
-				where $($tp: $crate::Visitable + $crate::VisitableMut<'a> + $crate::__css_parse::ToSpan,)*
+				where $($tp: $crate::Visitable + $crate::VisitableMut<'a> + $crate::__css_parse::ToCursors,)*
 				{
 					$crate::forward_visit_mut!(@match self $variants $name(node))
 				}
@@ -112,7 +112,7 @@ use css_parse::{
 	AttributeOperator, Block, Box, CommaSeparated, Comparison, ComponentValue, ComponentValues, Cursor, Declaration,
 	DeclarationGroup, DeclarationList, DeclarationOrBad, DeclarationValue, Either, NoBlockAllowed, NodeMetadata,
 	NodeWithMetadata, Optionals2, Optionals3, Optionals4, Optionals5, Parse, Peek, QualifiedRule, RuleList, Span,
-	ToCursors, ToSpan, UnknownRuleBlock, syntax::BadDeclaration, token_macros,
+	ToCursors, UnknownRuleBlock, syntax::BadDeclaration, token_macros,
 };
 use std::ops::ControlFlow;
 use visit_flow::try_visit;
@@ -184,7 +184,7 @@ macro_rules! visit_mut_trait {
 			)+
 			$(
 				fn $name$(<$($gen),*>)?(&mut self, _rule: &mut $obj) -> VisitFlow
-				where $($tp: Visitable + VisitableMut<'a> + ToSpan,)*
+				where $($tp: Visitable + VisitableMut<'a> + ToCursors,)*
 				{
 					VisitFlow::DESCEND
 				}
@@ -272,7 +272,7 @@ macro_rules! visit_trait {
 			}
 
 			$(
-				fn $name$(<$($gen),+>)?(&mut self, _rule: &$obj) -> VisitFlow where $($tp: Visitable + ToSpan,)* {
+				fn $name$(<$($gen),+>)?(&mut self, _rule: &$obj) -> VisitFlow where $($tp: Visitable + ToCursors,)* {
 					VisitFlow::DESCEND
 				}
 			)+
@@ -301,7 +301,7 @@ pub trait Visitable {
 /// Implemented by `#[derive(Visitable)]` for queryable nodes, and manually for nodes
 /// with `get_property` overrides (named at-rules, declarations).
 /// Not part of the `Visit` public API - visitors receive a [`VisitNode`] instead.
-pub(crate) trait QueryableNode: ToSpan + NodeWithMetadata<CssMetadata> {
+pub(crate) trait QueryableNode: ToCursors + NodeWithMetadata<CssMetadata> {
 	/// Unique identifier for this node type.
 	const NODE_ID: NodeId;
 
@@ -333,7 +333,7 @@ pub(crate) trait QueryableNode: ToSpan + NodeWithMetadata<CssMetadata> {
 impl<T: QueryableNode> QueryNodeData for T {
 	#[inline]
 	fn span(&self) -> Span {
-		ToSpan::to_span(self)
+		ToCursors::to_span(self)
 	}
 
 	#[inline]
@@ -753,7 +753,7 @@ where
 
 impl<'a, T, M> VisitableMut<'a> for RuleList<'a, T, M>
 where
-	T: VisitableMut<'a> + Parse<'a> + ToCursors + ToSpan + NodeWithMetadata<M>,
+	T: VisitableMut<'a> + Parse<'a> + ToCursors + NodeWithMetadata<M>,
 	M: NodeMetadata,
 {
 	fn accept_mut<V: VisitMut<'a>>(&mut self, v: &mut V) -> VisitFlow {
@@ -763,7 +763,7 @@ where
 
 impl<'a, T, M> Visitable for RuleList<'a, T, M>
 where
-	T: Visitable + Parse<'a> + ToCursors + ToSpan + NodeWithMetadata<M>,
+	T: Visitable + Parse<'a> + ToCursors + NodeWithMetadata<M>,
 	M: NodeMetadata,
 {
 	fn accept<'n, V: Visit<'n>>(&'n self, v: &mut V) -> VisitFlow {
@@ -773,10 +773,10 @@ where
 
 impl<'a, P, D, R> VisitableMut<'a> for QualifiedRule<'a, P, D, R, CssMetadata>
 where
-	P: VisitableMut<'a> + Peek<'a> + Parse<'a> + ToCursors + ToSpan,
+	P: VisitableMut<'a> + Peek<'a> + Parse<'a> + ToCursors,
 	D: VisitableMut<'a> + DeclarationValue<'a, CssMetadata> + QueryableNode,
-	R: VisitableMut<'a> + Parse<'a> + ToCursors + ToSpan,
-	Block<'a, D, R, CssMetadata>: Parse<'a> + ToCursors + ToSpan,
+	R: VisitableMut<'a> + Parse<'a> + ToCursors,
+	Block<'a, D, R, CssMetadata>: Parse<'a> + ToCursors,
 {
 	fn accept_mut<V: VisitMut<'a>>(&mut self, v: &mut V) -> VisitFlow {
 		try_visit!(self.prelude.accept_mut(v));
@@ -786,10 +786,10 @@ where
 
 impl<'a, P, D, R> Visitable for QualifiedRule<'a, P, D, R, CssMetadata>
 where
-	P: Visitable + Peek<'a> + Parse<'a> + ToCursors + ToSpan,
+	P: Visitable + Peek<'a> + Parse<'a> + ToCursors,
 	D: Visitable + DeclarationValue<'a, CssMetadata> + QueryableNode,
-	R: Visitable + Parse<'a> + ToCursors + ToSpan,
-	Block<'a, D, R, CssMetadata>: Parse<'a> + ToCursors + ToSpan,
+	R: Visitable + Parse<'a> + ToCursors,
+	Block<'a, D, R, CssMetadata>: Parse<'a> + ToCursors,
 {
 	fn accept<'n, V: Visit<'n>>(&'n self, v: &mut V) -> VisitFlow {
 		try_visit!(self.prelude.accept(v));
@@ -800,7 +800,7 @@ where
 impl<'a, D, R> VisitableMut<'a> for Block<'a, D, R, CssMetadata>
 where
 	D: VisitableMut<'a> + DeclarationValue<'a, CssMetadata> + QueryableNode,
-	R: VisitableMut<'a> + Parse<'a> + ToCursors + ToSpan,
+	R: VisitableMut<'a> + Parse<'a> + ToCursors,
 {
 	fn accept_mut<V: VisitMut<'a>>(&mut self, v: &mut V) -> VisitFlow {
 		try_visit!(self.declarations.accept_mut(v));
@@ -812,7 +812,7 @@ where
 impl<'a, D, R> Visitable for Block<'a, D, R, CssMetadata>
 where
 	D: Visitable + DeclarationValue<'a, CssMetadata> + QueryableNode,
-	R: Visitable + Parse<'a> + ToCursors + ToSpan,
+	R: Visitable + Parse<'a> + ToCursors,
 {
 	fn accept<'n, V: Visit<'n>>(&'n self, v: &mut V) -> VisitFlow {
 		for declaration in &self.declarations {

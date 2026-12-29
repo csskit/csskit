@@ -260,14 +260,14 @@ pub fn derive(input: DeriveInput) -> Result<TokenStream> {
 	let mut mut_where_clause = wc.extend_where_clause(
 		&mut_generics,
 		parse_quote! {
-			crate::VisitableMut<#arena> + crate::Visitable + ::css_parse::ToSpan + css_parse::NodeWithMetadata<crate::CssMetadata>
+			crate::VisitableMut<#arena> + crate::Visitable + ::css_parse::ToCursors + css_parse::NodeWithMetadata<crate::CssMetadata>
 		},
 	);
 	if style == VisitStyle::ValueSlot {
 		let predicates = &mut mut_where_clause.get_or_insert_with(|| parse_quote!(where)).predicates;
 		predicates.push(parse_quote! { Self: crate::ValueSlot<#arena> });
 		predicates.push(parse_quote! {
-			<Self as crate::ValueSlot<#arena>>::Literal: crate::Visitable + ::css_parse::ToSpan
+			<Self as crate::ValueSlot<#arena>>::Literal: crate::Visitable + ::css_parse::ToCursors
 		});
 	}
 	for attr in input.attrs.iter().filter(|attr| attr.path().is_ident("visit_mut_bound")) {
@@ -277,9 +277,9 @@ pub fn derive(input: DeriveInput) -> Result<TokenStream> {
 	}
 	let (mut_impl_generics, _, _) = mut_generics.split_for_impl();
 	// Any type parameter that must be `Visitable` for this impl's fields must also satisfy
-	// `ToSpan` and `NodeWithMetadata<CssMetadata>`. This is required directly when this node is
+	// `ToCursors` and `NodeWithMetadata<CssMetadata>`. This is required directly when this node is
 	// itself queryable (`accept()`'s body calls `QueryableNode::visit_node(self)`, and
-	// `QueryableNode: ToSpan + NodeWithMetadata<CssMetadata>`, see visit/mod.rs) - but it's also
+	// `QueryableNode: ToCursors + NodeWithMetadata<CssMetadata>`, see visit/mod.rs) - but it's also
 	// required transitively whenever a *field*'s type is queryable over the same `T` (that
 	// field's own `Visitable` impl already carries this same requirement on `T`, so callers like
 	// this one, invoking `field.accept(v)`, must prove it too). Since field queryability isn't
@@ -287,12 +287,12 @@ pub fn derive(input: DeriveInput) -> Result<TokenStream> {
 	// needs `Visitable` at all.
 	let where_clause = wc.extend_where_clause(
 		&input.generics,
-		parse_quote! { crate::Visitable + ::css_parse::ToSpan + css_parse::NodeWithMetadata<crate::CssMetadata> },
+		parse_quote! { crate::Visitable + ::css_parse::ToCursors + css_parse::NodeWithMetadata<crate::CssMetadata> },
 	);
 
 	let queryable_where_clause = wc.extend_where_clause(
 		&input.generics,
-		parse_quote! { ::css_parse::ToSpan + css_parse::NodeWithMetadata<crate::CssMetadata> },
+		parse_quote! { ::css_parse::ToCursors + css_parse::NodeWithMetadata<crate::CssMetadata> },
 	);
 	let queryable_impl = (style.visit_self() && !has_queryable_skip(&input.attrs)).then(|| {
 		quote! {

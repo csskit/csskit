@@ -30,19 +30,6 @@ where
 	}
 }
 
-impl<'a, D, M> ToSpan for DeclarationOrBad<'a, D, M>
-where
-	D: DeclarationValue<'a, M> + ToSpan,
-	M: NodeMetadata,
-{
-	fn to_span(&self) -> Span {
-		match self {
-			Self::Declaration(d) => d.to_span(),
-			Self::Bad(b) => b.to_span(),
-		}
-	}
-}
-
 impl<'a, D, M> SemanticEq for DeclarationOrBad<'a, D, M>
 where
 	D: DeclarationValue<'a, M>,

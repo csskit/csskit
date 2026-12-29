@@ -1,5 +1,7 @@
 use super::prelude::*;
-use crate::{BadDeclaration, Declaration, DeclarationGroup, DeclarationOrBad, RuleVariants, token_macros};
+use crate::{
+	BadDeclaration, Declaration, DeclarationGroup, DeclarationOrBad, RuleVariants, SourceOffset, token_macros,
+};
 
 pub(crate) const STRAY_KINDS: KindSet =
 	KindSet::new(&[Kind::CdcOrCdo, Kind::RightParen, Kind::RightSquare, Kind::BadString, Kind::BadUrl]);
@@ -284,6 +286,55 @@ where
 	}
 }
 
+/// Passes on the cursors of a rule, after those of each declaration which starts before it.
+struct RuleOrder<'d, 's, 'a, D: DeclarationValue<'a, M>, M: NodeMetadata, S: ?Sized> {
+	declarations: &'d [Declaration<'a, D, M>],
+	sink: &'s mut S,
+	at_rule_start: bool,
+}
+
+impl<'a, D, M, S> RuleOrder<'_, '_, 'a, D, M, S>
+where
+	D: DeclarationValue<'a, M> + ToCursors,
+	M: NodeMetadata,
+	S: CursorSink + ?Sized,
+{
+	fn write_declarations_before(&mut self, offset: SourceOffset) {
+		if !std::mem::take(&mut self.at_rule_start) {
+			return;
+		}
+		while let Some((declaration, rest)) = self.declarations.split_first() {
+			if Cursor::from(declaration.name).offset() >= offset {
+				break;
+			}
+			declaration.to_cursors(self.sink);
+			self.declarations = rest;
+		}
+	}
+}
+
+impl<'a, D, M, S> CursorSink for RuleOrder<'_, '_, 'a, D, M, S>
+where
+	D: DeclarationValue<'a, M> + ToCursors,
+	M: NodeMetadata,
+	S: CursorSink + ?Sized,
+{
+	fn append(&mut self, cursor: Cursor) {
+		self.write_declarations_before(cursor.offset());
+		self.sink.append(cursor);
+	}
+
+	fn append_trivia(&mut self, cursor: Cursor) {
+		self.write_declarations_before(cursor.offset());
+		self.sink.append_trivia(cursor);
+	}
+
+	fn empty_at(&mut self, offset: SourceOffset) {
+		self.write_declarations_before(offset);
+		self.sink.empty_at(offset);
+	}
+}
+
 /// Writes `declarations` and `rules` in source order. Each is already in source order, but either may start first.
 fn contents_to_cursors<'a, D, R, M>(
 	declarations: &[Declaration<'a, D, M>],
@@ -291,47 +342,33 @@ fn contents_to_cursors<'a, D, R, M>(
 	sink: &mut (impl CursorSink + ?Sized),
 ) where
 	D: DeclarationValue<'a, M> + ToCursors,
-	R: ToCursors + ToSpan,
+	R: ToCursors,
 	M: NodeMetadata,
 {
-	let mut declarations = declarations.iter().peekable();
+	let mut order = RuleOrder { declarations, sink, at_rule_start: false };
 	for rule in rules {
-		if declarations.peek().is_some() {
-			let rule_start = rule.to_span().start();
-			while let Some(declaration) =
-				declarations.next_if(|declaration| declaration.name.to_span().start() < rule_start)
-			{
-				ToCursors::to_cursors(declaration, sink);
-			}
+		if order.declarations.is_empty() {
+			rule.to_cursors(order.sink);
+		} else {
+			order.at_rule_start = true;
+			rule.to_cursors(&mut order as &mut dyn CursorSink);
 		}
-		ToCursors::to_cursors(rule, sink);
 	}
-	for declaration in declarations {
-		ToCursors::to_cursors(declaration, sink);
+	for declaration in order.declarations {
+		declaration.to_cursors(order.sink);
 	}
 }
 
 impl<'a, D, R, M> ToCursors for Block<'a, D, R, M>
 where
 	D: DeclarationValue<'a, M> + ToCursors,
-	R: ToCursors + ToSpan,
+	R: ToCursors,
 	M: NodeMetadata,
 {
 	fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized)) {
 		ToCursors::to_cursors(&self.open_curly, s);
 		contents_to_cursors(&self.declarations, &self.rules, s);
 		ToCursors::to_cursors(&self.close_curly, s);
-	}
-}
-
-impl<'a, D, R, M> ToSpan for Block<'a, D, R, M>
-where
-	D: DeclarationValue<'a, M> + ToSpan,
-	R: ToSpan,
-	M: NodeMetadata,
-{
-	fn to_span(&self) -> Span {
-		self.open_curly.to_span() + self.close_curly.to_span()
 	}
 }
 
@@ -352,22 +389,11 @@ where
 impl<'a, D, R, M> ToCursors for BlockContents<'a, D, R, M>
 where
 	D: DeclarationValue<'a, M> + ToCursors,
-	R: ToCursors + ToSpan,
+	R: ToCursors,
 	M: NodeMetadata,
 {
 	fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized)) {
 		contents_to_cursors(&self.declarations, &self.rules, s);
-	}
-}
-
-impl<'a, D, R, M> ToSpan for BlockContents<'a, D, R, M>
-where
-	D: DeclarationValue<'a, M> + ToSpan,
-	R: ToSpan,
-	M: NodeMetadata,
-{
-	fn to_span(&self) -> Span {
-		self.declarations.to_span() + self.rules.to_span()
 	}
 }
 
@@ -410,12 +436,6 @@ mod tests {
 		}
 	}
 
-	impl ToSpan for Decl {
-		fn to_span(&self) -> Span {
-			self.0.to_span()
-		}
-	}
-
 	impl SemanticEq for Decl {
 		fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
 			self.0.semantic_eq(&other.0, source_text)
@@ -438,12 +458,6 @@ mod tests {
 	impl ToCursors for Rule {
 		fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized)) {
 			ToCursors::to_cursors(&self.0, s);
-		}
-	}
-
-	impl ToSpan for Rule {
-		fn to_span(&self) -> Span {
-			self.0.to_span()
 		}
 	}
 

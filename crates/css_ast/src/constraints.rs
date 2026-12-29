@@ -7,7 +7,7 @@ use csskit_proc_macro::node;
 ///
 /// This wrapper validates that literal values are >= 0 at parse time.
 #[node]
-#[derive(Peek, IntoCursor, ToCursors, ToSpan, SemanticEq, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, IntoCursor, ToCursors, SemanticEq, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde(transparent))]
 #[cfg_attr(feature = "visitable", derive(Visitable), visit(children))]
 #[derive(NodeWithMetadata)]
@@ -43,7 +43,7 @@ impl<T> NonNegative<T> {
 ///
 /// This wrapper validates that literal values are > 0 at parse time.
 #[node]
-#[derive(IntoCursor, Peek, ToCursors, ToSpan, SemanticEq, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(IntoCursor, Peek, ToCursors, SemanticEq, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde(transparent))]
 #[cfg_attr(feature = "visitable", derive(Visitable), visit(children))]
 #[derive(NodeWithMetadata)]
@@ -80,7 +80,7 @@ impl<T> Positive<T> {
 ///
 /// This wrapper validates that literal values are != 0 at parse time.
 #[node]
-#[derive(IntoCursor, Peek, ToCursors, ToSpan, SemanticEq, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(IntoCursor, Peek, ToCursors, SemanticEq, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde(transparent))]
 #[cfg_attr(feature = "visitable", derive(Visitable), visit(children))]
 #[derive(NodeWithMetadata)]
@@ -117,7 +117,7 @@ impl<T> NonZero<T> {
 ///
 /// This wrapper validates that literal values fall within [MIN, MAX] at parse time.
 #[node]
-#[derive(ToSpan, IntoCursor, ToCursors, SemanticEq, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(IntoCursor, ToCursors, SemanticEq, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde(transparent))]
 #[cfg_attr(feature = "visitable", derive(Visitable), visit(children))]
 #[derive(NodeWithMetadata)]
@@ -177,7 +177,7 @@ impl<T, const MIN: i32, const MAX: i32> Ranged<T, MIN, MAX> {
 ///
 /// This wrapper validates that literal values are exactly equal to the specified VALUE at parse time.
 #[node]
-#[derive(IntoCursor, ToCursors, ToSpan, SemanticEq, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(IntoCursor, ToCursors, SemanticEq, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde(transparent))]
 #[cfg_attr(feature = "visitable", derive(Visitable), visit(children))]
 #[derive(NodeWithMetadata)]
@@ -239,7 +239,7 @@ impl<T, const VALUE: i32> Exact<T, VALUE> {
 ///
 /// Works with [`css_parse::Vec`] and any other slice-backed type.
 #[node]
-#[derive(Peek, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde(transparent))]
 #[cfg_attr(feature = "visitable", derive(Visitable), visit(children))]
 #[derive(NodeWithMetadata)]

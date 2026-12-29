@@ -1,4 +1,4 @@
-use crate::{Cursor, CursorSink, Parse, Parser, Peek, Result as ParserResult, SemanticEq, Span, ToCursors, ToSpan};
+use crate::{Cursor, CursorSink, Parse, Parser, Peek, Result as ParserResult, SemanticEq, ToCursors};
 
 macro_rules! impl_optionals {
 	($($name:ident, ($($T:ident[ $A:ident, $B:ident ]),+))+) => {
@@ -34,16 +34,6 @@ macro_rules! impl_optionals {
 					let $name($($A),+) = self;
 					$($A.to_cursors(s);)+
 			 }
-			}
-
-			impl<$($T),+> ToSpan for  $name<$($T),+>
-			where
-				$($T: ToSpan,)+
-			{
-				fn to_span(&self) -> Span {
-					let $name($($A),+) = self;
-					Span::DUMMY $(+$A.to_span())+
-				}
 			}
 
 			impl<$($T),+> SemanticEq for  $name<$($T),+>

@@ -8,7 +8,6 @@ expression: pretty
     ::csskit_derives::Parse,
     ::csskit_derives::Peek,
     ::csskit_derives::ToCursors,
-    ::csskit_derives::ToSpan,
     ::csskit_derives::SemanticEq,
     ::csskit_derives::NodeWithMetadata,
     Debug,

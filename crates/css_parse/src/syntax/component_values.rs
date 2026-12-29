@@ -149,12 +149,6 @@ impl<'a> ToCursors for ComponentValues<'a> {
 	}
 }
 
-impl<'a> ToSpan for ComponentValues<'a> {
-	fn to_span(&self) -> Span {
-		self.values.to_span()
-	}
-}
-
 // Implement for ComponentValues - compare sequences, ignoring whitespace
 impl<'a> SemanticEq for ComponentValues<'a> {
 	fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {

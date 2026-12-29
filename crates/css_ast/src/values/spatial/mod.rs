@@ -18,7 +18,7 @@ use impls::*;
 /// https://drafts.csswg.org/css-spatial-1/#environment
 #[syntax(" auto | none | [ <dashed-ident> || <'environment-intensity'> || <'environment-rotate'> ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -47,7 +47,7 @@ pub struct EnvironmentStyleValue<'a>;
 /// https://drafts.csswg.org/css-spatial-1/#environment-intensity
 #[syntax(" <number [0,∞]># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "1",
@@ -75,7 +75,7 @@ pub struct EnvironmentIntensityStyleValue<'a>;
 /// https://drafts.csswg.org/css-spatial-1/#environment-map
 #[syntax(" auto | none | <dashed-ident># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -103,7 +103,7 @@ pub struct EnvironmentMapStyleValue<'a>;
 /// https://drafts.csswg.org/css-spatial-1/#environment-rotate
 #[syntax(" [ <angle> && [ x | y | z | <number>{3} ]? ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0deg",
@@ -131,7 +131,7 @@ pub struct EnvironmentRotateStyleValue<'a>;
 /// https://drafts.csswg.org/css-spatial-1/#front-limit
 #[syntax(" <length [0,∞]> | max ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "TBD",
@@ -159,7 +159,7 @@ pub enum FrontLimitStyleValue<'a> {}
 /// https://drafts.csswg.org/css-spatial-1/#inset-back
 #[syntax(" <'top'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -188,7 +188,7 @@ pub struct InsetBackStyleValue<'a>;
 /// https://drafts.csswg.org/css-spatial-1/#inset-bottom
 #[syntax(" <'top'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -219,7 +219,7 @@ pub struct InsetBottomStyleValue<'a>;
 /// https://drafts.csswg.org/css-spatial-1/#inset-front
 #[syntax(" <'top'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -248,7 +248,7 @@ pub struct InsetFrontStyleValue<'a>;
 /// https://drafts.csswg.org/css-spatial-1/#inset-left
 #[syntax(" <'top'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -279,7 +279,7 @@ pub struct InsetLeftStyleValue<'a>;
 /// https://drafts.csswg.org/css-spatial-1/#inset-right
 #[syntax(" <'top'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -310,7 +310,7 @@ pub struct InsetRightStyleValue<'a>;
 /// https://drafts.csswg.org/css-spatial-1/#inset-top
 #[syntax(" <'top'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -345,7 +345,6 @@ pub struct InsetTopStyleValue<'a>;
 // #[derive(
 //     Parse,
 //     Peek,
-//     ToSpan,
 //     ToCursors,
 //     DeclarationMetadata,
 //     SemanticEq,
@@ -386,7 +385,7 @@ pub struct InsetTopStyleValue<'a>;
 /// https://drafts.csswg.org/css-spatial-1/#portal-stage
 #[syntax(" [ auto | <length> ]{1,4} [ / [ auto | <length> ]{1,2} ]? ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -413,7 +412,7 @@ pub struct PortalStageStyleValue<'a>;
 /// https://drafts.csswg.org/css-spatial-1/#portal-transform
 #[syntax(" none | auto | auto? <transform-list> | <transform-list> auto <transform-list>? ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -440,7 +439,7 @@ pub enum PortalTransformStyleValue<'a> {}
 /// https://drafts.csswg.org/css-spatial-1/#position-context
 #[syntax(" container | anchor ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "container",
@@ -468,7 +467,7 @@ pub enum PositionContextStyleValue<'a> {}
 /// https://drafts.csswg.org/css-spatial-1/#spatial
 #[syntax(" none | page | portal ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -495,7 +494,7 @@ pub enum SpatialStyleValue<'a> {}
 /// https://drafts.csswg.org/css-spatial-1/#z-align-items
 #[syntax(" <overflow-position>? [ normal | front | center | back ] ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -522,7 +521,7 @@ pub struct ZAlignItemsStyleValue<'a>;
 /// https://drafts.csswg.org/css-spatial-1/#z-align-self
 #[syntax(" auto | <overflow-position>? [ normal | front | center | back ] ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",

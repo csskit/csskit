@@ -20,7 +20,7 @@ use impls::*;
 /// https://drafts.csswg.org/css-scrollbars-2/#scrollbar-color
 #[syntax(" auto | <color>{2} ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -50,7 +50,7 @@ pub struct ScrollbarColorStyleValue<'a>;
 /// https://drafts.csswg.org/css-scrollbars-2/#scrollbar-width
 #[syntax(" auto | thin | none ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",

@@ -20,7 +20,7 @@ use impls::*;
 /// https://drafts.csswg.org/filter-effects-2/#backdrop-filter
 #[syntax(" none | <filter-value-list> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -49,7 +49,7 @@ pub struct BackdropFilterStyleValue<'a>;
 /// https://drafts.csswg.org/filter-effects-2/#color-interpolation-filters
 #[syntax(" auto | sRGB | linearRGB ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "linearRGB",
@@ -83,7 +83,7 @@ pub enum ColorInterpolationFiltersStyleValue<'a> {}
 /// https://drafts.csswg.org/filter-effects-2/#filter
 #[syntax(" none | <filter-value-list> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -112,7 +112,7 @@ pub struct FilterStyleValue<'a>;
 /// https://drafts.csswg.org/filter-effects-2/#flood-color
 #[syntax(" <color> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "black",
@@ -141,7 +141,7 @@ pub struct FloodColorStyleValue<'a>;
 /// https://drafts.csswg.org/filter-effects-2/#flood-opacity
 #[syntax(" <'opacity'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "1",
@@ -170,7 +170,7 @@ pub struct FloodOpacityStyleValue<'a>;
 /// https://drafts.csswg.org/filter-effects-2/#lighting-color
 #[syntax(" <color> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "white",

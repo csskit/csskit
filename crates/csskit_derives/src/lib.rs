@@ -13,7 +13,6 @@ mod parse;
 mod peek;
 mod semantic_eq;
 mod to_cursors;
-mod to_span;
 mod visitable;
 mod visitor;
 mod where_collector;
@@ -58,11 +57,6 @@ pub fn derive_peek(stream: TokenStream) -> TokenStream {
 #[proc_macro_derive(IntoCursor)]
 pub fn derive_into_cursor(stream: TokenStream) -> TokenStream {
 	run(stream, into_cursor::derive)
-}
-
-#[proc_macro_derive(ToSpan)]
-pub fn derive_into_span(stream: TokenStream) -> TokenStream {
-	run(stream, to_span::derive)
 }
 
 #[proc_macro_derive(Visitable, attributes(visit, queryable, visit_mut_bound))]

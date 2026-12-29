@@ -10,7 +10,7 @@ use css_parse::{Parse, Parser, Result as ParseResult, T};
 /// `-ms-overflow-style` — IE/Edge scrollbar display behaviour.
 #[syntax(" auto | none | scrollbar | -ms-autohiding-scrollbar ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -29,7 +29,7 @@ pub enum MsOverflowStyleStyleValue<'a> {}
 /// `-ms-interpolation-mode` - IE image scaling algorithm.
 #[syntax(" nearest-neighbor | bicubic ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "undefined",
@@ -47,7 +47,7 @@ pub enum MsInterpolationModeStyleValue<'a> {}
 /// `-ms-box-sizing` — alias for `box-sizing`.
 #[syntax(" content-box | border-box ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "content-box",
@@ -67,7 +67,7 @@ pub enum MsBoxSizingStyleValue<'a> {}
 	" auto | none | [ [ pan-x | pan-left | pan-right ] || [ pan-y | pan-up | pan-down ] || pinch-zoom ] | manipulation "
 )]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -85,7 +85,7 @@ pub enum MsTouchActionStyleValue<'a> {}
 /// `-ms-user-select` — alias for `user-select`.
 #[syntax(" auto | text | none | all ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -103,7 +103,7 @@ pub enum MsUserSelectStyleValue<'a> {}
 /// `-ms-text-size-adjust` — alias for `text-size-adjust`.
 #[syntax(" auto | none | <percentage [0,∞]> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -123,7 +123,7 @@ pub struct MsTextSizeAdjustStyleValue<'a>;
 /// `-ms-flex` — IE10 alias for `flex`.
 #[syntax(" none | [ <'flex-grow'> <'flex-shrink'>? || <'flex-basis'> ] ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0 1 auto",
@@ -141,7 +141,7 @@ pub struct MsFlexStyleValue<'a>;
 /// `-ms-flex-order` — IE10 alias for `order`.
 #[syntax(" <integer> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -159,7 +159,7 @@ pub struct MsFlexOrderStyleValue<'a>;
 /// `-ms-flex-direction` — IE10 alias for `flex-direction`.
 #[syntax(" row | row-reverse | column | column-reverse ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "row",
@@ -177,7 +177,7 @@ pub enum MsFlexDirectionStyleValue<'a> {}
 /// `-ms-flex-wrap` — IE10 alias for `flex-wrap`.
 #[syntax(" nowrap | wrap | wrap-reverse ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "nowrap",
@@ -195,7 +195,7 @@ pub enum MsFlexWrapStyleValue<'a> {}
 /// `-ms-flex-flow` — IE10 alias for `flex-flow`.
 #[syntax(" <'flex-direction'> || <'flex-wrap'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -212,7 +212,7 @@ pub struct MsFlexFlowStyleValue<'a>;
 /// `-ms-flex-positive` — IE10 alias for `flex-grow`.
 #[syntax(" <number [0,∞]> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -230,7 +230,7 @@ pub struct MsFlexPositiveStyleValue<'a>;
 /// `-ms-flex-negative` — IE10 alias for `flex-shrink`.
 #[syntax(" <number [0,∞]> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "1",
@@ -248,7 +248,7 @@ pub struct MsFlexNegativeStyleValue<'a>;
 /// `-ms-flex-preferred-size` — IE10 alias for `flex-basis`.
 #[syntax(" content | <'width'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -269,7 +269,7 @@ pub enum MsFlexPreferredSizeStyleValue<'a> {}
 /// `center`=`center`, `justify`=`space-between`, `distribute`=`space-around`.
 #[syntax(" start | end | center | justify | distribute ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "start",
@@ -290,7 +290,7 @@ pub enum MsFlexPackStyleValue<'a> {}
 /// `center`=`center`, `stretch`=`stretch`, `baseline`=`baseline`.
 #[syntax(" start | end | center | stretch | baseline ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "stretch",
@@ -311,7 +311,7 @@ pub enum MsFlexAlignStyleValue<'a> {}
 /// `stretch`, `baseline`.
 #[syntax(" auto | start | end | center | stretch | baseline ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -332,7 +332,7 @@ pub enum MsFlexItemAlignStyleValue<'a> {}
 /// `distribute`, `stretch`.
 #[syntax(" start | end | center | justify | distribute | stretch ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "stretch",
@@ -350,7 +350,7 @@ pub enum MsFlexLinePackStyleValue<'a> {}
 /// `-ms-transform` — IE9 alias for `transform`.
 #[syntax(" none | <transform-list> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -375,9 +375,7 @@ pub struct MsTransformStyleValue<'a>;
 /// <position-one> | <position-two> <length>?
 /// ```
 #[syntax(" <position-one> | <position-two> <length>? ")]
-#[derive(
-	Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
-)]
+#[derive(Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[declaration_metadata(
     initial = "none",
     applies_to = Unknown,
@@ -416,7 +414,7 @@ impl<'a> Parse<'a> for MsTransformOriginStyleValue<'a> {
 /// ```
 #[node]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -438,7 +436,7 @@ pub enum MsFilterStyleValue<'a> {
 /// `-ms-word-break` — IE alias for `word-break`.
 #[syntax(" normal | break-all | keep-all | manual | auto-phrase | break-word ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -457,7 +455,7 @@ pub enum MsWordBreakStyleValue<'a> {}
 /// `-ms-transition` — IE10 alias for `transition`.
 #[syntax(" <single-transition># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -475,7 +473,7 @@ pub struct MsTransitionStyleValue<'a>;
 /// `-ms-animation` is an alias for `animation`.
 #[syntax(" <'animation'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -493,7 +491,7 @@ pub struct MsAnimationStyleValue<'a>;
 /// `-ms-backface-visibility` is an alias for `backface-visibility`.
 #[syntax(" <'backface-visibility'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "visible",
@@ -511,7 +509,7 @@ pub struct MsBackfaceVisibilityStyleValue<'a>;
 /// `-ms-border-bottom-left-radius` is an alias for `border-bottom-left-radius`.
 #[syntax(" <'border-bottom-left-radius'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -534,7 +532,7 @@ pub struct MsBorderBottomLeftRadiusStyleValue<'a>;
 /// `-ms-border-bottom-right-radius` is an alias for `border-bottom-right-radius`.
 #[syntax(" <'border-bottom-right-radius'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -557,7 +555,7 @@ pub struct MsBorderBottomRightRadiusStyleValue<'a>;
 /// `-ms-border-radius` is an alias for `border-radius`.
 #[syntax(" <'border-radius'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -579,7 +577,7 @@ pub struct MsBorderRadiusStyleValue<'a>;
 /// `-ms-font-feature-settings` is an alias for `font-feature-settings`.
 #[syntax(" <'font-feature-settings'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -598,7 +596,7 @@ pub struct MsFontFeatureSettingsStyleValue<'a>;
 /// `-ms-hyphens` is an alias for `hyphens`.
 #[syntax(" <'hyphens'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "manual",
@@ -617,7 +615,7 @@ pub struct MsHyphensStyleValue<'a>;
 /// `-ms-perspective` is an alias for `perspective`.
 #[syntax(" <'perspective'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -635,7 +633,7 @@ pub struct MsPerspectiveStyleValue<'a>;
 /// `-ms-perspective-origin` is an alias for `perspective-origin`.
 #[syntax(" <'perspective-origin'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "50% 50%",
@@ -654,7 +652,7 @@ pub struct MsPerspectiveOriginStyleValue<'a>;
 /// `-ms-transform-style` is an alias for `transform-style`.
 #[syntax(" <'transform-style'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "flat",
@@ -672,7 +670,7 @@ pub struct MsTransformStyleStyleValue<'a>;
 /// `-ms-transition-property` is an alias for `transition-property`.
 #[syntax(" <'transition-property'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "all",
@@ -690,7 +688,7 @@ pub struct MsTransitionPropertyStyleValue<'a>;
 /// `-ms-word-wrap` is an alias for `overflow-wrap`.
 #[syntax(" <'overflow-wrap'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -709,7 +707,7 @@ pub struct MsWordWrapStyleValue<'a>;
 /// Represents the value of `-ms-grid-column`.
 #[syntax(" <integer [1,∞]> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "1",
@@ -726,7 +724,7 @@ pub struct MsGridColumnStyleValue<'a>;
 /// Represents the value of `-ms-grid-row`.
 #[syntax(" <integer [1,∞]> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "1",
@@ -743,7 +741,7 @@ pub struct MsGridRowStyleValue<'a>;
 /// Represents the value of `-ms-grid-column-span`.
 #[syntax(" <integer [1,∞]> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "1",
@@ -760,7 +758,7 @@ pub struct MsGridColumnSpanStyleValue<'a>;
 /// Represents the value of `-ms-grid-row-align`.
 #[syntax(" start | end | center | stretch ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "stretch",
@@ -777,7 +775,7 @@ pub enum MsGridRowAlignStyleValue<'a> {}
 /// Represents the value of `-ms-grid-columns`.
 #[syntax(" none | <ms-track-size>+ ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -794,7 +792,7 @@ pub struct MsGridColumnsStyleValue<'a>;
 /// Represents the value of `-ms-grid-rows`.
 #[syntax(" none | <ms-track-size>+ ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -811,7 +809,7 @@ pub struct MsGridRowsStyleValue<'a>;
 /// Represents the value of `-ms-scroll-chaining`.
 #[syntax(" chained | none ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "chained",
@@ -828,7 +826,7 @@ pub enum MsScrollChainingStyleValue<'a> {}
 /// `-ms-animation-delay` is a legacy alias for `animation-delay`.
 #[syntax(" <time># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0s",
@@ -846,7 +844,7 @@ pub struct MsAnimationDelayStyleValue<'a>;
 /// `-ms-animation-direction` is an alias for `animation-direction`.
 #[syntax(" <'animation-direction'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -864,7 +862,7 @@ pub struct MsAnimationDirectionStyleValue<'a>;
 /// `-ms-animation-duration` is an alias for `animation-duration`.
 #[syntax(" <'animation-duration'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -882,7 +880,7 @@ pub struct MsAnimationDurationStyleValue<'a>;
 /// `-ms-animation-fill-mode` is an alias for `animation-fill-mode`.
 #[syntax(" <'animation-fill-mode'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -900,7 +898,7 @@ pub struct MsAnimationFillModeStyleValue<'a>;
 /// `-ms-animation-iteration-count` is an alias for `animation-iteration-count`.
 #[syntax(" <'animation-iteration-count'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "1",
@@ -918,7 +916,7 @@ pub struct MsAnimationIterationCountStyleValue<'a>;
 /// `-ms-animation-name` is an alias for `animation-name`.
 #[syntax(" <'animation-name'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -936,7 +934,7 @@ pub struct MsAnimationNameStyleValue<'a>;
 /// `-ms-animation-play-state` is an alias for `animation-play-state`.
 #[syntax(" <'animation-play-state'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "running",
@@ -954,7 +952,7 @@ pub struct MsAnimationPlayStateStyleValue<'a>;
 /// `-ms-animation-timing-function` is an alias for `animation-timing-function`.
 #[syntax(" <'animation-timing-function'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "ease",
@@ -972,7 +970,7 @@ pub struct MsAnimationTimingFunctionStyleValue<'a>;
 /// `-ms-border-top-left-radius` is an alias for `border-top-left-radius`.
 #[syntax(" <'border-top-left-radius'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -995,7 +993,7 @@ pub struct MsBorderTopLeftRadiusStyleValue<'a>;
 /// `-ms-border-top-right-radius` is an alias for `border-top-right-radius`.
 #[syntax(" <'border-top-right-radius'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -1018,7 +1016,7 @@ pub struct MsBorderTopRightRadiusStyleValue<'a>;
 /// `-ms-transition-delay` is an alias for `transition-delay`.
 #[syntax(" <'transition-delay'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0s",
@@ -1036,7 +1034,7 @@ pub struct MsTransitionDelayStyleValue<'a>;
 /// `-ms-transition-duration` is an alias for `transition-duration`.
 #[syntax(" <'transition-duration'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0s",
@@ -1054,7 +1052,7 @@ pub struct MsTransitionDurationStyleValue<'a>;
 /// `-ms-transition-timing-function` is an alias for `transition-timing-function`.
 #[syntax(" <'transition-timing-function'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "ease",

@@ -5,7 +5,6 @@ use crate::{
 	traits::{AppliesTo, BoxPortion, BoxSide, PropertyGroup},
 };
 use bitmask_enum::bitmask;
-use css_lexer::{Span, ToSpan};
 use css_parse::{Cursor, NodeMetadata, SemanticEq, ToCursors};
 
 /// How unitless zero (0 without a unit) resolves in a given context.
@@ -569,25 +568,14 @@ impl NodeMetadata for CssMetadata {
 	}
 }
 
-// Metadata is not serialized to tokens but providing these simplifies ToCursors/ToSpan impls
+// Metadata is not serialized to tokens but providing these simplifies ToCursors impls
 impl ToCursors for CssMetadata {
 	fn to_cursors(&self, _: &mut (impl css_parse::CursorSink + ?Sized)) {}
 }
-impl ToSpan for CssMetadata {
-	fn to_span(&self) -> Span {
-		Span::DUMMY
-	}
-}
-
 // CssTypes is not serialized to tokens; these no-op impls let it sit as a
-// non-node field on Unresolved under derive(ToCursors)/derive(ToSpan).
+// non-node field on Unresolved under derive(ToCursors).
 impl ToCursors for CssTypes {
 	fn to_cursors(&self, _: &mut (impl css_parse::CursorSink + ?Sized)) {}
-}
-impl ToSpan for CssTypes {
-	fn to_span(&self) -> Span {
-		Span::DUMMY
-	}
 }
 impl SemanticEq for CssTypes {
 	fn semantic_eq(&self, other: &Self, _source_text: &str) -> bool {
@@ -596,11 +584,6 @@ impl SemanticEq for CssTypes {
 }
 impl ToCursors for SubstitutionKinds {
 	fn to_cursors(&self, _: &mut (impl css_parse::CursorSink + ?Sized)) {}
-}
-impl ToSpan for SubstitutionKinds {
-	fn to_span(&self) -> Span {
-		Span::DUMMY
-	}
 }
 impl SemanticEq for SubstitutionKinds {
 	fn semantic_eq(&self, other: &Self, _source_text: &str) -> bool {

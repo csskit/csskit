@@ -1,6 +1,5 @@
 use crate::{
-	AssociatedWhitespaceRules, CommentStyle, CowStr, Cursor, Kind, KindSet, QuoteStyle, SourceOffset, Span, ToSpan,
-	Token,
+	AssociatedWhitespaceRules, CommentStyle, CowStr, Cursor, Kind, KindSet, QuoteStyle, SourceOffset, Token,
 	small_str_buf::SmallStrBuf,
 	syntax::{
 		ParseEscape,
@@ -75,12 +74,6 @@ pub struct SourceCursor<'a> {
 	should_compact: bool,
 	#[cfg(feature = "egg")]
 	should_expand: bool,
-}
-
-impl<'a> ToSpan for SourceCursor<'a> {
-	fn to_span(&self) -> Span {
-		self.inner.cursor().to_span()
-	}
 }
 
 impl<'a> Display for SourceCursor<'a> {

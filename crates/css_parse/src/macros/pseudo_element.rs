@@ -25,7 +25,7 @@
 ///
 /// pseudo_element!(
 ///   /// Some docs on this type...
-///   #[derive(Debug, ToCursors, ToSpan)]
+///   #[derive(Debug, ToCursors)]
 ///   pub enum MyPseudoElement {
 ///     Foo: MyAtomSet::Foo,
 ///     Bar: MyAtomSet::Bar,
@@ -76,7 +76,7 @@ macro_rules! pseudo_element {
 					$atoms::$first => Ok(Self::$first_variant(colons, ident)),
 					$($variant_pat => Ok(Self::$variant(colons, ident)),)*
 					_ => {
-						use $crate::ToSpan;
+						use $crate::ToCursors;
 						Err($crate::Diagnostic::new(ident.into(), Diagnostic::unexpected_ident))?
 					}
 				}

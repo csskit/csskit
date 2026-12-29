@@ -34,12 +34,6 @@ impl<'a> ToCursors for FunctionBlock<'a> {
 	}
 }
 
-impl<'a> ToSpan for FunctionBlock<'a> {
-	fn to_span(&self) -> Span {
-		self.name.to_span() + self.close.to_span()
-	}
-}
-
 impl<'a> SemanticEq for FunctionBlock<'a> {
 	fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
 		self.name.semantic_eq(&other.name, source_text)

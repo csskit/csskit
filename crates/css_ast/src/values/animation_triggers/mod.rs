@@ -20,7 +20,7 @@ use impls::*;
 /// https://drafts.csswg.org/animation-triggers-1/#animation-trigger
 #[syntax(" [ none | [ <dashed-ident> <animation-action>+ ]+ ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -46,7 +46,7 @@ pub struct AnimationTriggerStyleValue<'a>;
 /// https://drafts.csswg.org/animation-triggers-1/#event-trigger
 #[syntax(" none | [ <'event-trigger-name'> <'event-trigger-source'> ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -72,7 +72,7 @@ pub struct EventTriggerStyleValue<'a>;
 /// https://drafts.csswg.org/animation-triggers-1/#event-trigger-name
 #[syntax(" none | <dashed-ident># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -98,7 +98,7 @@ pub struct EventTriggerNameStyleValue<'a>;
 /// https://drafts.csswg.org/animation-triggers-1/#event-trigger-source
 #[syntax(" [ none | <event-function>+ [ / <event-function>+ ]? ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -126,7 +126,7 @@ pub struct EventTriggerSourceStyleValue<'a>;
 /// https://drafts.csswg.org/animation-triggers-1/#timeline-trigger
 #[syntax(" none | [ <'timeline-trigger-name'> <'timeline-trigger-source'> [ <'timeline-trigger-range'> ]? ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -157,7 +157,7 @@ pub struct TimelineTriggerStyleValue<'a>;
 /// https://drafts.csswg.org/animation-triggers-1/#timeline-trigger-activation-range
 #[syntax(" [ <'timeline-trigger-activation-range-start'> <'timeline-trigger-activation-range-end'>? ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -192,7 +192,7 @@ pub struct TimelineTriggerActivationRangeStyleValue<'a>;
 /// https://drafts.csswg.org/animation-triggers-1/#timeline-trigger-activation-range-end
 #[syntax(" [ normal | <length-percentage> | <timeline-range-name> <length-percentage>? ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -225,7 +225,7 @@ pub struct TimelineTriggerActivationRangeEndStyleValue<'a>;
 /// https://drafts.csswg.org/animation-triggers-1/#timeline-trigger-activation-range-start
 #[syntax(" [ normal | <length-percentage> | <timeline-range-name> <length-percentage>? ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -258,7 +258,7 @@ pub struct TimelineTriggerActivationRangeStartStyleValue<'a>;
 /// https://drafts.csswg.org/animation-triggers-1/#timeline-trigger-active-range
 #[syntax(" [ <'timeline-trigger-active-range-start'> <'timeline-trigger-active-range-end'>? ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -293,7 +293,7 @@ pub struct TimelineTriggerActiveRangeStyleValue<'a>;
 /// https://drafts.csswg.org/animation-triggers-1/#timeline-trigger-active-range-end
 #[syntax(" [ auto | normal | <length-percentage> | <timeline-range-name> <length-percentage>? ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -326,7 +326,7 @@ pub struct TimelineTriggerActiveRangeEndStyleValue<'a>;
 /// https://drafts.csswg.org/animation-triggers-1/#timeline-trigger-active-range-start
 #[syntax(" [ auto | normal | <length-percentage> | <timeline-range-name> <length-percentage>? ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -359,7 +359,7 @@ pub struct TimelineTriggerActiveRangeStartStyleValue<'a>;
 /// https://drafts.csswg.org/animation-triggers-1/#timeline-trigger-name
 #[syntax(" none | <dashed-ident># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -385,7 +385,7 @@ pub struct TimelineTriggerNameStyleValue<'a>;
 /// https://drafts.csswg.org/animation-triggers-1/#timeline-trigger-range
 #[syntax(" [ <'timeline-trigger-activation-range'> [ / <'timeline-trigger-active-range'> ]? ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -416,7 +416,7 @@ pub struct TimelineTriggerRangeStyleValue<'a>;
 /// https://drafts.csswg.org/animation-triggers-1/#timeline-trigger-source
 #[syntax(" <single-animation-timeline># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -444,7 +444,7 @@ pub struct TimelineTriggerSourceStyleValue<'a>;
 /// https://drafts.csswg.org/animation-triggers-1/#trigger-scope
 #[syntax(" none | all | <dashed-ident># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",

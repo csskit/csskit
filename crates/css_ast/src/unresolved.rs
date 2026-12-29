@@ -1,5 +1,5 @@
 use crate::{CssMetadata, CssTypes, DeclarationKind, SubstitutionKinds};
-use css_lexer::{SourceOffset, Span, ToSpan};
+use css_lexer::SourceOffset;
 use css_parse::{
 	ComponentValue, ComponentValues, Cursor, CursorSink, NodeWithMetadata, ParseInfallible, Parser, ToCursors,
 };
@@ -56,13 +56,10 @@ impl<'a> ParseInfallible<'a> for Unresolved<'a> {
 
 impl ToCursors for Unresolved<'_> {
 	fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized)) {
+		if self.tokens.values.is_empty() {
+			s.empty_at(self.start);
+		}
 		self.tokens.to_cursors(s);
-	}
-}
-
-impl ToSpan for Unresolved<'_> {
-	fn to_span(&self) -> Span {
-		if self.tokens.values.is_empty() { Span::new(self.start, self.start) } else { self.tokens.to_span() }
 	}
 }
 

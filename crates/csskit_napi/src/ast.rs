@@ -156,7 +156,7 @@ impl Ast {
 	/// The byte range the root covers, or `(0, 0)` where the source does not parse.
 	pub(crate) fn span(&self) -> (u32, u32) {
 		self.root().map_or((0, 0), |root| {
-			let span = root.to_span();
+			let span = root.span();
 			(span.start().0, span.end().0)
 		})
 	}

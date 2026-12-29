@@ -20,7 +20,7 @@ use impls::*;
 /// https://drafts.csswg.org/css-shapes-2/#shape-image-threshold
 #[syntax(" <opacity-value> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -47,7 +47,7 @@ pub struct ShapeImageThresholdStyleValue<'a>;
 /// https://drafts.csswg.org/css-shapes-2/#shape-inside
 #[syntax(" auto | outside-shape | [ <basic-shape> || shape-box ] | <image> | display ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -76,7 +76,7 @@ pub enum ShapeInsideStyleValue<'a> {}
 /// https://drafts.csswg.org/css-shapes-2/#shape-margin
 #[syntax(" <length-percentage [0,∞]> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -106,7 +106,7 @@ pub struct ShapeMarginStyleValue<'a>;
 /// https://drafts.csswg.org/css-shapes-2/#shape-outside
 #[syntax(" none | [ <basic-shape> || <shape-box> ] | <image> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -133,7 +133,7 @@ pub enum ShapeOutsideStyleValue<'a> {}
 /// https://drafts.csswg.org/css-shapes-2/#shape-padding
 #[syntax(" <length-percentage [0,∞]> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",

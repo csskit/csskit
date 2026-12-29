@@ -20,7 +20,7 @@ use impls::*;
 /// https://drafts.csswg.org/css-conditional-5/#container
 #[syntax(" <'container-name'> [ / <'container-type'> ]? ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -53,7 +53,7 @@ pub struct ContainerStyleValue<'a>;
 /// https://drafts.csswg.org/css-conditional-5/#container-name
 #[syntax(" none | <custom-ident>+ ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -82,7 +82,7 @@ pub struct ContainerNameStyleValue<'a>;
 /// https://drafts.csswg.org/css-conditional-5/#container-type
 #[syntax(" normal | [ [ size | inline-size ] || scroll-state ] ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",

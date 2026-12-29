@@ -1,4 +1,4 @@
-use crate::{Cursor, CursorSink, Kind, KindSet, Parse, Parser, Peek, Result, Span, ToNormalisedValue, ToNumberValue};
+use crate::{Cursor, CursorSink, Kind, KindSet, Parse, Parser, Peek, Result, ToNormalisedValue, ToNumberValue};
 
 macro_rules! cursor_wrapped {
 	($ident:ident) => {
@@ -17,12 +17,6 @@ macro_rules! cursor_wrapped {
 		impl From<$ident> for $crate::Token {
 			fn from(value: $ident) -> Self {
 				value.0.into()
-			}
-		}
-
-		impl $crate::ToSpan for $ident {
-			fn to_span(&self) -> Span {
-				self.0.to_span()
 			}
 		}
 
@@ -88,11 +82,6 @@ macro_rules! define_kind_common {
 			}
 		}
 
-		impl $crate::ToSpan for $ident {
-			fn to_span(&self) -> $crate::Span {
-				self.0.to_span()
-			}
-		}
 	};
 }
 
@@ -171,12 +160,6 @@ macro_rules! define_kind_idents {
 		impl From<$ident> for $crate::Token {
 			fn from(value: $ident) -> Self {
 				value.0.into()
-			}
-		}
-
-		impl $crate::ToSpan for $ident {
-			fn to_span(&self) -> $crate::Span {
-				self.0.to_span()
 			}
 		}
 
@@ -259,12 +242,6 @@ macro_rules! custom_delim {
 			}
 		}
 
-		impl $crate::ToSpan for $ident {
-			fn to_span(&self) -> $crate::Span {
-				self.0.to_span()
-			}
-		}
-
 		impl PartialEq<char> for $ident {
 			fn eq(&self, other: &char) -> bool {
 				self.0 == *other
@@ -333,12 +310,6 @@ macro_rules! custom_double_delim {
 			fn to_cursors(&self, s: &mut (impl $crate::CursorSink + ?Sized)) {
 				s.append(self.0.into());
 				s.append(self.1.into());
-			}
-		}
-
-		impl $crate::ToSpan for $ident {
-			fn to_span(&self) -> $crate::Span {
-				self.0.to_span() + self.1.to_span()
 			}
 		}
 
@@ -729,9 +700,7 @@ pub mod delim {
 /// convenient as it can be tricky to parse two consecutive tokens given the default behaviour of the parser is to skip
 /// whitespace and comments.
 pub mod double {
-	use crate::{
-		Cursor, CursorSink, Kind, KindSet, Parse, Parser, Peek, Result, SemanticEq, Span, T, ToCursors, ToSpan,
-	};
+	use crate::{Cursor, CursorSink, Kind, KindSet, Parse, Parser, Peek, Result, SemanticEq, T, ToCursors};
 
 	custom_double_delim! {
 		/// Represents a two consecutive tokens with [Kind::Delim] that cannot be separated by any
@@ -826,12 +795,6 @@ pub mod double {
 		fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized)) {
 			s.append(self.0.into());
 			s.append(self.1.into());
-		}
-	}
-
-	impl ToSpan for ColonColon {
-		fn to_span(&self) -> Span {
-			self.0.to_span() + self.1.to_span()
 		}
 	}
 

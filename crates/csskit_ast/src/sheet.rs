@@ -1,6 +1,5 @@
 use crate::prelude::*;
-use css_lexer::{SourceOffset, Span};
-use css_parse::{ComponentValues, CursorSink, RuleVariants, SemanticEq, StyleSheet, ToCursors, ToSpan};
+use css_parse::{ComponentValues, CursorSink, RuleVariants, SemanticEq, StyleSheet, ToCursors};
 
 use crate::node_rule::NodeRule;
 use crate::stat_rule::StatRule;
@@ -31,17 +30,6 @@ impl ToCursors for Sheet<'_> {
 	}
 }
 
-impl ToSpan for Sheet<'_> {
-	fn to_span(&self) -> Span {
-		if self.rules.is_empty() {
-			return Span::new(SourceOffset(0), SourceOffset(0));
-		}
-		let start = self.rules.first().map(|r| r.to_span().start()).unwrap_or(SourceOffset(0));
-		let end = self.rules.last().map(|r| r.to_span().end()).unwrap_or(SourceOffset(0));
-		Span::new(start, end)
-	}
-}
-
 impl SemanticEq for Sheet<'_> {
 	fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
 		if self.rules.len() != other.rules.len() {
@@ -52,7 +40,7 @@ impl SemanticEq for Sheet<'_> {
 }
 
 /// A rule within a stats stylesheet.
-#[derive(ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Rule<'a> {
 	/// A `@stat` rule defining a statistic.
 	Stat(StatRule<'a>),

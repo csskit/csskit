@@ -2,7 +2,6 @@ use crate::{
 	AttrFunction, CssMetadata, EnvFunction, FirstValidFunction, IdentFunction, IfFunction, MathFunction,
 	RandomItemFunction, ReducedCalc, SubstitutionKinds, TreeCountingFunction, Unresolved, VarFunction,
 };
-use css_lexer::ToSpan;
 use css_parse::{
 	Box, Cursor, DeclarationValue, Kind, NodeWithMetadata, Parse, Parser, Peek, Result, SemanticEq, ToCursors,
 	ToNormalisedValue, ToNumberValue, Token,
@@ -52,7 +51,7 @@ pub(crate) use impl_value_slot_parse;
 
 /// A value slot whose grammar permits typed math functions, such as [`CalcableValue`], offered to
 /// [`VisitMut::visit_value_slot`][crate::VisitMut::visit_value_slot] so a visitor may replace the whole slot.
-pub trait ValueSlot<'a>: Parse<'a> + ToCursors + ToSpan + 'a {
+pub trait ValueSlot<'a>: Parse<'a> + ToCursors + 'a {
 	/// The literal type of the slot.
 	type Literal;
 
@@ -62,7 +61,7 @@ pub trait ValueSlot<'a>: Parse<'a> + ToCursors + ToSpan + 'a {
 
 macro_rules! impl_value_slot {
 	($ty:ident, $sub:ident) => {
-		impl<'a, T: Parse<'a> + Peek<'a> + ToCursors + ToSpan> ValueSlot<'a> for $ty<'a, T> {
+		impl<'a, T: Parse<'a> + Peek<'a> + ToCursors> ValueSlot<'a> for $ty<'a, T> {
 			type Literal = T;
 
 			fn math_function(&self) -> Option<&MathFunction<'a, T>> {
@@ -87,7 +86,7 @@ impl_value_slot!(QueryValue, QuerySubstitutionFunction);
 ///
 /// <https://drafts.csswg.org/css-values-5/#arbitrary-substitution-function>
 #[node]
-#[derive(Peek, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(Visitable), visit(children))]
 pub enum Value<'a, T> {
@@ -106,7 +105,7 @@ impl_value_slot_parse!(Value, SubstitutionFunction, T);
 /// Fallbacks recurse into the slot's own type (`Value<T>`), preserving maximal type information.
 /// Parse/Peek are derived: each variant is atom-dispatched by the leading function name.
 #[node]
-#[derive(Peek, Parse, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, Parse, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(Visitable), visit(children))]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -128,7 +127,7 @@ pub enum SubstitutionFunction<'a, T> {
 ///
 /// Structurally identical to [`Value`] except [`CalcableSubstitutionFunction`] adds a `Math` variant.
 #[node]
-#[derive(Peek, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(Visitable), visit(value_slot), visit_mut_bound(T: Parse<'a> + Peek<'a> + ToCursors))]
 pub enum CalcableValue<'a, T> {
@@ -163,7 +162,7 @@ impl<'a, T: Copy + Into<Token>> CalcableValue<'a, T> {
 /// parametrized by the same `T` as the surrounding [`CalcableValue`], since most of these
 /// functions are "type-transparent" (their arguments and result share `T`'s type).
 #[node]
-#[derive(Peek, Parse, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, Parse, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(Visitable), visit(children), visit_mut_bound(T: Parse<'a> + Peek<'a> + ToCursors))]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -184,7 +183,7 @@ pub enum CalcableSubstitutionFunction<'a, T> {
 ///
 /// <https://drafts.csswg.org/css-values-5/#tree-counting>
 #[node]
-#[derive(Peek, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(Visitable), visit(value_slot), visit_mut_bound(T: Parse<'a> + Peek<'a> + ToCursors))]
 pub enum NumericValue<'a, T> {
@@ -217,7 +216,7 @@ impl<'a, T: Copy + Into<Token>> NumericValue<'a, T> {
 /// Identical to [`CalcableSubstitutionFunction`] except for the `TreeCounting` variant, which is
 /// not a substitution function but is resolved just as late.
 #[node]
-#[derive(Peek, Parse, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, Parse, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(Visitable), visit(children), visit_mut_bound(T: Parse<'a> + Peek<'a> + ToCursors))]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -242,7 +241,7 @@ pub enum NumericSubstitutionFunction<'a, T> {
 ///
 /// <https://drafts.csswg.org/css-values-5/#ident-fn>
 #[node]
-#[derive(Peek, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(Visitable), visit(children))]
 pub enum KeywordValue<'a, T> {
@@ -261,7 +260,7 @@ impl_value_slot_parse!(KeywordValue, KeywordSubstitutionFunction, T);
 /// Identical to [`SubstitutionFunction`] except for the `Ident` variant, which is not a
 /// substitution function but is resolved just as late.
 #[node]
-#[derive(Peek, Parse, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, Parse, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(Visitable), visit(children))]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -281,7 +280,7 @@ pub enum KeywordSubstitutionFunction<'a, T> {
 ///
 /// <https://drafts.csswg.org/mediaqueries-4/#mq-range-context>
 #[node]
-#[derive(Peek, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(Visitable), visit(value_slot), visit_mut_bound(T: Parse<'a> + Peek<'a> + ToCursors))]
 pub enum QueryValue<'a, T> {
@@ -297,7 +296,7 @@ impl_value_slot_parse!(QueryValue, QuerySubstitutionFunction, T);
 
 /// A math function or `env()` appearing in a [`QueryValue`] slot.
 #[node]
-#[derive(Peek, Parse, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, Parse, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(Visitable), visit(children), visit_mut_bound(T: Parse<'a> + Peek<'a> + ToCursors))]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -368,7 +367,7 @@ macro_rules! impl_value_slot_traits {
 			T: Parse<'a>
 				+ Peek<'a>
 				+ ToCursors
-				+ ToSpan
+				+ ToCursors
 				+ SemanticEq
 				+ NodeWithMetadata<CssMetadata>
 				+ DeclarationValue<'a, CssMetadata>,

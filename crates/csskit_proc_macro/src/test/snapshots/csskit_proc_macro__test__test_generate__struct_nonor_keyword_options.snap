@@ -6,7 +6,6 @@ expression: pretty
 #[derive(
     ::csskit_derives::Parse,
     ::csskit_derives::Peek,
-    ::csskit_derives::ToSpan,
     ::csskit_derives::ToCursors,
     ::csskit_derives::SemanticEq,
     ::csskit_derives::NodeWithMetadata,

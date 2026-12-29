@@ -20,7 +20,7 @@ use impls::*;
 /// https://drafts.csswg.org/css-masking-1/#clip
 #[syntax(" <rect()> | auto ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -49,7 +49,7 @@ pub struct ClipStyleValue<'a>;
 /// https://drafts.csswg.org/css-masking-1/#clip-path
 #[syntax(" <clip-source> | [ <basic-shape> || <geometry-box> ] | none ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -78,7 +78,7 @@ pub enum ClipPathStyleValue<'a> {}
 /// https://drafts.csswg.org/css-masking-1/#clip-rule
 #[syntax(" nonzero | evenodd ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "nonzero",
@@ -108,7 +108,7 @@ pub enum ClipRuleStyleValue<'a> {}
 /// https://drafts.csswg.org/css-masking-1/#mask
 #[syntax(" <mask-layer># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -153,7 +153,7 @@ pub struct MaskStyleValue<'a>;
 	" <'mask-border-source'> || <'mask-border-slice'> [ / <'mask-border-width'>? [ / <'mask-border-outset'> ]? ]? || <'mask-border-repeat'> || <'mask-border-mode'> "
 )]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "See individual properties",
@@ -192,7 +192,7 @@ pub struct MaskBorderStyleValue<'a>;
 /// https://drafts.csswg.org/css-masking-1/#mask-border-mode
 #[syntax(" luminance | alpha ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "alpha",
@@ -223,7 +223,7 @@ pub enum MaskBorderModeStyleValue<'a> {}
 /// https://drafts.csswg.org/css-masking-1/#mask-border-outset
 #[syntax(" <'border-image-outset'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -254,7 +254,7 @@ pub struct MaskBorderOutsetStyleValue<'a>;
 /// https://drafts.csswg.org/css-masking-1/#mask-border-repeat
 #[syntax(" <'border-image-repeat'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "stretch",
@@ -285,7 +285,7 @@ pub struct MaskBorderRepeatStyleValue<'a>;
 /// https://drafts.csswg.org/css-masking-1/#mask-border-slice
 #[syntax(" <'border-image-slice'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -317,7 +317,7 @@ pub struct MaskBorderSliceStyleValue<'a>;
 /// https://drafts.csswg.org/css-masking-1/#mask-border-source
 #[syntax(" <'border-image-source'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -348,7 +348,7 @@ pub struct MaskBorderSourceStyleValue<'a>;
 /// https://drafts.csswg.org/css-masking-1/#mask-border-width
 #[syntax(" <'border-image-width'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -380,7 +380,7 @@ pub struct MaskBorderWidthStyleValue<'a>;
 /// https://drafts.csswg.org/css-masking-1/#mask-clip
 #[syntax(" [ <coord-box> | no-clip ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "border-box",
@@ -410,7 +410,7 @@ pub struct MaskClipStyleValue<'a>;
 /// https://drafts.csswg.org/css-masking-1/#mask-composite
 #[syntax(" <compositing-operator># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "add",
@@ -440,7 +440,7 @@ pub struct MaskCompositeStyleValue<'a>;
 /// https://drafts.csswg.org/css-masking-1/#mask-image
 #[syntax(" <mask-reference># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -470,7 +470,7 @@ pub struct MaskImageStyleValue<'a>;
 /// https://drafts.csswg.org/css-masking-1/#mask-mode
 #[syntax(" <masking-mode># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "match-source",
@@ -500,7 +500,7 @@ pub struct MaskModeStyleValue<'a>;
 /// https://drafts.csswg.org/css-masking-1/#mask-origin
 #[syntax(" <coord-box># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "border-box",
@@ -530,7 +530,7 @@ pub struct MaskOriginStyleValue<'a>;
 /// https://drafts.csswg.org/css-masking-1/#mask-position
 #[syntax(" <position># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0% 0%",
@@ -561,7 +561,7 @@ pub struct MaskPositionStyleValue<'a>;
 /// https://drafts.csswg.org/css-masking-1/#mask-repeat
 #[syntax(" <repeat-style># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "repeat",
@@ -591,7 +591,7 @@ pub struct MaskRepeatStyleValue<'a>;
 /// https://drafts.csswg.org/css-masking-1/#mask-size
 #[syntax(" <bg-size># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -621,7 +621,7 @@ pub struct MaskSizeStyleValue<'a>;
 /// https://drafts.csswg.org/css-masking-1/#mask-type
 #[syntax(" luminance | alpha ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "luminance",

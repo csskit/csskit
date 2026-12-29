@@ -17,7 +17,7 @@ use crate::{
 ///
 /// Extends `<position>` with 3-value forms only valid in `background-position`.
 #[node]
-#[derive(ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit(self))]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -116,7 +116,19 @@ impl<'a> PositionHorizontal<'a> {
 mod tests {
 	use super::*;
 	use crate::CssAtomSet;
-	use css_parse::{assert_parse, assert_parse_error, assert_peek_false};
+	use css_parse::{assert_parse, assert_parse_error, assert_parse_span, assert_peek_false};
+
+	#[test]
+	fn span_covers_values_written_vertical_first() {
+		assert_parse_span!(
+			CssAtomSet::ATOMS,
+			BgPosition,
+			r#"
+				top calc(1px + 2px) right
+				^^^^^^^^^^^^^^^^^^^^^^^^^
+		"#
+		);
+	}
 
 	#[test]
 	fn test_writes() {

@@ -10,7 +10,7 @@ use super::prelude::*;
 #[syntax(
 	" <length-percentage [0,∞]> | stretch | contain | min-content | max-content | fit-content(<length-percentage [0,∞]>) | fit-content | <calc-size()> | -webkit-max-content | -moz-max-content | -webkit-min-content | -moz-min-content "
 )]
-#[derive(Parse, Peek, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit)]
 #[derive(csskit_derives::NodeWithMetadata)]
