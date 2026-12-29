@@ -24,7 +24,10 @@ impl<'a> crate::VisitableMut<'a> for Display {
 }
 #[automatically_derived]
 impl crate::Visitable for Display {
-    fn accept<__V: crate::Visit>(&self, v: &mut __V) -> visit_flow::VisitFlow {
+    fn accept<'__n, __V: crate::Visit<'__n>>(
+        &'__n self,
+        v: &mut __V,
+    ) -> visit_flow::VisitFlow {
         use crate::Visitable;
         match self {
             Self::Block(v0) => {

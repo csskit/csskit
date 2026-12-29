@@ -61,7 +61,7 @@ struct IndexVisitor {
 	root_key: Option<NodeKey>,
 }
 
-impl NodeVisitor for IndexVisitor {
+impl NodeVisitor<'_> for IndexVisitor {
 	fn consider_node(&self, _node: VisitNode) -> VisitFlow {
 		VisitFlow::DESCEND
 	}
@@ -171,7 +171,7 @@ impl Ast {
 	}
 
 	/// Runs `visitor` over each queryable node, in document order.
-	pub(crate) fn walk(&self, visitor: &mut dyn NodeVisitor) {
+	pub(crate) fn walk<'n>(&'n self, visitor: &mut dyn NodeVisitor<'n>) {
 		if let Some(root) = self.root() {
 			let _ = root.accept_dyn(visitor);
 		}
@@ -280,7 +280,7 @@ mod tests {
 
 	fn kinds(ast: &Ast) -> Vec<&'static str> {
 		struct Collect(Vec<&'static str>);
-		impl NodeVisitor for Collect {
+		impl NodeVisitor<'_> for Collect {
 			fn consider_node(&self, _node: VisitNode) -> VisitFlow {
 				VisitFlow::DESCEND
 			}

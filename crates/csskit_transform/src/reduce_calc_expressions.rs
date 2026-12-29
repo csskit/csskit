@@ -30,7 +30,7 @@ struct CalcLeaf(Option<ReducedCalc>);
 macro_rules! visit_calc_leaves {
 	($($method:ident($ty:ty)),+ $(,)?) => {
 		#[visitor]
-		impl Visit for CalcLeaf {
+		impl Visit<'_> for CalcLeaf {
 			$(
 				fn $method(&mut self, value: &$ty) -> VisitFlow {
 					self.0 = ReducedCalc::from_token((*value).into());

@@ -199,50 +199,52 @@ apply_visit_mut_hooks!([visit_mut_trait]);
 /// [`Visit`] has methods that are type-specific. A visitor that needs the node kind and the span can implement just
 /// this trait, and can then walk a node whose type is erased, such as an [`ErasedNode`].
 ///
+/// The nodes of the tree are borrowed for `'n`, so a visitor may keep each [`VisitNode`] it is given for as long as that.
+///
 /// The methods have no defaults, thus an implementation cannot drop one by mistake.
-pub trait NodeVisitor {
+pub trait NodeVisitor<'n> {
 	/// Called before entering a node.
 	///
 	/// Return [`VisitFlow::SKIP_CHILDREN`] to prune the node and its entire subtree (it is never entered). Return
 	/// [`VisitFlow::STOP`] to halt the whole traversal.
-	fn consider_node(&self, node: VisitNode) -> VisitFlow;
+	fn consider_node(&self, node: VisitNode<'n>) -> VisitFlow;
 
 	/// Called on entry to every queryable node.
 	///
 	/// Receives a [`VisitNode`]; per-node metadata and properties are available via its methods. Return
 	/// [`VisitFlow::SKIP_CHILDREN`] to skip the typed `visit_*` call and children.
-	fn enter_node(&mut self, node: VisitNode) -> VisitFlow;
+	fn enter_node(&mut self, node: VisitNode<'n>) -> VisitFlow;
 
 	/// Called on exit from every queryable node.
-	fn exit_node(&mut self, node: VisitNode) -> VisitFlow;
+	fn exit_node(&mut self, node: VisitNode<'n>) -> VisitFlow;
 }
 
-impl NodeVisitor for &mut (dyn NodeVisitor + '_) {
-	fn consider_node(&self, node: VisitNode) -> VisitFlow {
+impl<'n> NodeVisitor<'n> for &mut (dyn NodeVisitor<'n> + '_) {
+	fn consider_node(&self, node: VisitNode<'n>) -> VisitFlow {
 		(**self).consider_node(node)
 	}
 
-	fn enter_node(&mut self, node: VisitNode) -> VisitFlow {
+	fn enter_node(&mut self, node: VisitNode<'n>) -> VisitFlow {
 		(**self).enter_node(node)
 	}
 
-	fn exit_node(&mut self, node: VisitNode) -> VisitFlow {
+	fn exit_node(&mut self, node: VisitNode<'n>) -> VisitFlow {
 		(**self).exit_node(node)
 	}
 }
 
-impl Visit for &mut (dyn NodeVisitor + '_) {}
+impl<'n> Visit<'n> for &mut (dyn NodeVisitor<'n> + '_) {}
 
 macro_rules! visit_trait {
 	( $(
 		$name: ident$(<$($gen:tt),+>)?($obj: ty) [$($tp: ident),*],
 	)+ ) => {
-		pub trait Visit: NodeVisitor + Sized {
+		pub trait Visit<'n>: NodeVisitor<'n> + Sized {
 
-			fn enter_declaration<'a, T: DeclarationValue<'a, CssMetadata>>(&mut self, _rule: &Declaration<'a, T, CssMetadata>, _node: VisitNode) -> VisitFlow {
+			fn enter_declaration<'a, T: DeclarationValue<'a, CssMetadata>>(&mut self, _rule: &Declaration<'a, T, CssMetadata>, _node: VisitNode<'n>) -> VisitFlow {
 				VisitFlow::DESCEND
 			}
-			fn exit_declaration<'a, T: DeclarationValue<'a, CssMetadata>>(&mut self, _rule: &Declaration<'a, T, CssMetadata>, _node: VisitNode) -> VisitFlow {
+			fn exit_declaration<'a, T: DeclarationValue<'a, CssMetadata>>(&mut self, _rule: &Declaration<'a, T, CssMetadata>, _node: VisitNode<'n>) -> VisitFlow {
 				VisitFlow::DESCEND
 			}
 			fn visit_string(&mut self, _str: &token_macros::String) -> VisitFlow {
@@ -291,7 +293,7 @@ pub trait VisitableMut<'a> {
 }
 
 pub trait Visitable {
-	fn accept<V: Visit>(&self, v: &mut V) -> VisitFlow;
+	fn accept<'n, V: Visit<'n>>(&'n self, v: &mut V) -> VisitFlow;
 }
 
 /// Marker trait for AST nodes that can be queried with selectors.
@@ -372,7 +374,7 @@ macro_rules! impl_optionals {
 		{
 			#[allow(non_snake_case)]
 			#[allow(unused)]
-			fn accept<VI: Visit>(&self, v: &mut VI) -> VisitFlow {
+			fn accept<'n, VI: Visit<'n>>(&'n self, v: &mut VI) -> VisitFlow {
 				let $N($($T),+) = self;
 				$(try_visit!($T.accept(v));)+;
 				VisitFlow::DESCEND
@@ -400,7 +402,7 @@ impl_optionals!(Optionals4, T, U, V, W);
 impl_optionals!(Optionals5, T, U, V, W, X);
 
 impl Visitable for token_macros::Ident {
-	fn accept<V: Visit>(&self, _: &mut V) -> VisitFlow {
+	fn accept<'n, V: Visit<'n>>(&'n self, _: &mut V) -> VisitFlow {
 		VisitFlow::DESCEND
 	}
 }
@@ -412,7 +414,7 @@ impl<'a> VisitableMut<'a> for token_macros::Ident {
 }
 
 impl Visitable for token_macros::Function {
-	fn accept<V: Visit>(&self, _: &mut V) -> VisitFlow {
+	fn accept<'n, V: Visit<'n>>(&'n self, _: &mut V) -> VisitFlow {
 		VisitFlow::DESCEND
 	}
 }
@@ -424,7 +426,7 @@ impl<'a> VisitableMut<'a> for token_macros::Function {
 }
 
 impl Visitable for token_macros::Comma {
-	fn accept<V: Visit>(&self, _: &mut V) -> VisitFlow {
+	fn accept<'n, V: Visit<'n>>(&'n self, _: &mut V) -> VisitFlow {
 		VisitFlow::DESCEND
 	}
 }
@@ -436,7 +438,7 @@ impl<'a> VisitableMut<'a> for token_macros::Comma {
 }
 
 impl Visitable for token_macros::LeftParen {
-	fn accept<V: Visit>(&self, _: &mut V) -> VisitFlow {
+	fn accept<'n, V: Visit<'n>>(&'n self, _: &mut V) -> VisitFlow {
 		VisitFlow::DESCEND
 	}
 }
@@ -448,7 +450,7 @@ impl<'a> VisitableMut<'a> for token_macros::LeftParen {
 }
 
 impl Visitable for token_macros::RightParen {
-	fn accept<V: Visit>(&self, _: &mut V) -> VisitFlow {
+	fn accept<'n, V: Visit<'n>>(&'n self, _: &mut V) -> VisitFlow {
 		VisitFlow::DESCEND
 	}
 }
@@ -460,7 +462,7 @@ impl<'a> VisitableMut<'a> for token_macros::RightParen {
 }
 
 impl Visitable for token_macros::Colon {
-	fn accept<V: Visit>(&self, _: &mut V) -> VisitFlow {
+	fn accept<'n, V: Visit<'n>>(&'n self, _: &mut V) -> VisitFlow {
 		VisitFlow::DESCEND
 	}
 }
@@ -472,7 +474,7 @@ impl<'a> VisitableMut<'a> for token_macros::Colon {
 }
 
 impl Visitable for token_macros::Semicolon {
-	fn accept<V: Visit>(&self, _: &mut V) -> VisitFlow {
+	fn accept<'n, V: Visit<'n>>(&'n self, _: &mut V) -> VisitFlow {
 		VisitFlow::DESCEND
 	}
 }
@@ -484,7 +486,7 @@ impl<'a> VisitableMut<'a> for token_macros::Semicolon {
 }
 
 impl Visitable for Comparison {
-	fn accept<V: Visit>(&self, v: &mut V) -> VisitFlow {
+	fn accept<'n, V: Visit<'n>>(&'n self, v: &mut V) -> VisitFlow {
 		try_visit!(v.visit_comparison(self));
 		try_visit!(v.exit_comparison(self));
 		VisitFlow::DESCEND
@@ -500,7 +502,7 @@ impl<'a> VisitableMut<'a> for Comparison {
 }
 
 impl Visitable for token_macros::delim::Dash {
-	fn accept<V: Visit>(&self, _: &mut V) -> VisitFlow {
+	fn accept<'n, V: Visit<'n>>(&'n self, _: &mut V) -> VisitFlow {
 		VisitFlow::DESCEND
 	}
 }
@@ -512,7 +514,7 @@ impl<'a> VisitableMut<'a> for token_macros::delim::Dash {
 }
 
 impl Visitable for token_macros::delim::Slash {
-	fn accept<V: Visit>(&self, _: &mut V) -> VisitFlow {
+	fn accept<'n, V: Visit<'n>>(&'n self, _: &mut V) -> VisitFlow {
 		VisitFlow::DESCEND
 	}
 }
@@ -524,7 +526,7 @@ impl<'a> VisitableMut<'a> for token_macros::delim::Slash {
 }
 
 impl Visitable for token_macros::Number {
-	fn accept<V: Visit>(&self, _: &mut V) -> VisitFlow {
+	fn accept<'n, V: Visit<'n>>(&'n self, _: &mut V) -> VisitFlow {
 		VisitFlow::DESCEND
 	}
 }
@@ -536,7 +538,7 @@ impl<'a> VisitableMut<'a> for token_macros::Number {
 }
 
 impl Visitable for token_macros::Any {
-	fn accept<V: Visit>(&self, _: &mut V) -> VisitFlow {
+	fn accept<'n, V: Visit<'n>>(&'n self, _: &mut V) -> VisitFlow {
 		VisitFlow::DESCEND
 	}
 }
@@ -548,7 +550,7 @@ impl<'a> VisitableMut<'a> for token_macros::Any {
 }
 
 impl Visitable for token_macros::String {
-	fn accept<V: Visit>(&self, v: &mut V) -> VisitFlow {
+	fn accept<'n, V: Visit<'n>>(&'n self, v: &mut V) -> VisitFlow {
 		try_visit!(v.visit_string(self));
 		try_visit!(v.exit_string(self));
 		VisitFlow::DESCEND
@@ -567,7 +569,7 @@ impl<T> Visitable for Option<T>
 where
 	T: Visitable,
 {
-	fn accept<V: Visit>(&self, v: &mut V) -> VisitFlow {
+	fn accept<'n, V: Visit<'n>>(&'n self, v: &mut V) -> VisitFlow {
 		if let Some(node) = self {
 			try_visit!(node.accept(v));
 		}
@@ -586,7 +588,7 @@ impl<'a, T: VisitableMut<'a>> VisitableMut<'a> for Box<'a, T> {
 }
 
 impl<'a, T: Visitable> Visitable for Box<'a, T> {
-	fn accept<V: Visit>(&self, v: &mut V) -> VisitFlow {
+	fn accept<'n, V: Visit<'n>>(&'n self, v: &mut V) -> VisitFlow {
 		(**self).accept(v)
 	}
 }
@@ -624,7 +626,7 @@ impl<'a, T, const MIN: usize> Visitable for CommaSeparated<'a, T, MIN>
 where
 	T: Visitable,
 {
-	fn accept<V: Visit>(&self, v: &mut V) -> VisitFlow {
+	fn accept<'n, V: Visit<'n>>(&'n self, v: &mut V) -> VisitFlow {
 		for (node, _) in self {
 			try_visit!(node.accept(v));
 		}
@@ -657,7 +659,7 @@ where
 	Left: Visitable,
 	Right: Visitable,
 {
-	fn accept<V: Visit>(&self, v: &mut V) -> VisitFlow {
+	fn accept<'n, V: Visit<'n>>(&'n self, v: &mut V) -> VisitFlow {
 		match self {
 			Self::Left(t) => t.accept(v),
 			Self::Right(t) => t.accept(v),
@@ -711,7 +713,7 @@ impl<'a, T> Visitable for Declaration<'a, T, CssMetadata>
 where
 	T: Visitable + DeclarationValue<'a, CssMetadata> + QueryableNode,
 {
-	fn accept<V: Visit>(&self, v: &mut V) -> VisitFlow {
+	fn accept<'n, V: Visit<'n>>(&'n self, v: &mut V) -> VisitFlow {
 		let node = self.visit_node();
 		if let visit_flow::VisitAction::SkipChildren = try_visit!(v.consider_node(node)) {
 			return VisitFlow::DESCEND;
@@ -741,7 +743,7 @@ impl<'a, T> Visitable for DeclarationList<'a, T, CssMetadata>
 where
 	T: Visitable + DeclarationValue<'a, CssMetadata> + QueryableNode,
 {
-	fn accept<V: Visit>(&self, v: &mut V) -> VisitFlow {
+	fn accept<'n, V: Visit<'n>>(&'n self, v: &mut V) -> VisitFlow {
 		for declaration in &self.declarations {
 			try_visit!(declaration.accept(v));
 		}
@@ -764,7 +766,7 @@ where
 	T: Visitable + Parse<'a> + ToCursors + ToSpan + NodeWithMetadata<M>,
 	M: NodeMetadata,
 {
-	fn accept<V: Visit>(&self, v: &mut V) -> VisitFlow {
+	fn accept<'n, V: Visit<'n>>(&'n self, v: &mut V) -> VisitFlow {
 		self.rules.accept(v)
 	}
 }
@@ -789,7 +791,7 @@ where
 	R: Visitable + Parse<'a> + ToCursors + ToSpan,
 	Block<'a, D, R, CssMetadata>: Parse<'a> + ToCursors + ToSpan,
 {
-	fn accept<V: Visit>(&self, v: &mut V) -> VisitFlow {
+	fn accept<'n, V: Visit<'n>>(&'n self, v: &mut V) -> VisitFlow {
 		try_visit!(self.prelude.accept(v));
 		self.block.accept(v)
 	}
@@ -812,7 +814,7 @@ where
 	D: Visitable + DeclarationValue<'a, CssMetadata> + QueryableNode,
 	R: Visitable + Parse<'a> + ToCursors + ToSpan,
 {
-	fn accept<V: Visit>(&self, v: &mut V) -> VisitFlow {
+	fn accept<'n, V: Visit<'n>>(&'n self, v: &mut V) -> VisitFlow {
 		for declaration in &self.declarations {
 			try_visit!(declaration.accept(v));
 		}
@@ -838,7 +840,7 @@ impl<'a, T> Visitable for Vec<'a, T>
 where
 	T: Visitable,
 {
-	fn accept<V: Visit>(&self, v: &mut V) -> VisitFlow {
+	fn accept<'n, V: Visit<'n>>(&'n self, v: &mut V) -> VisitFlow {
 		for node in self {
 			try_visit!(node.accept(v));
 		}
@@ -869,7 +871,7 @@ impl<'a> QueryableNode for BadDeclaration<'a> {
 }
 
 impl<'a> Visitable for BadDeclaration<'a> {
-	fn accept<V: Visit>(&self, v: &mut V) -> VisitFlow {
+	fn accept<'n, V: Visit<'n>>(&'n self, v: &mut V) -> VisitFlow {
 		let node = QueryableNode::visit_node(self);
 		if let VisitAction::SkipChildren = try_visit!(v.consider_node(node)) {
 			return VisitFlow::DESCEND;
@@ -908,7 +910,7 @@ impl<'a> QueryableNode for ComponentValues<'a> {
 }
 
 impl<'a> Visitable for ComponentValues<'a> {
-	fn accept<V: Visit>(&self, v: &mut V) -> VisitFlow {
+	fn accept<'n, V: Visit<'n>>(&'n self, v: &mut V) -> VisitFlow {
 		let node = QueryableNode::visit_node(self);
 		if let VisitAction::SkipChildren = try_visit!(v.consider_node(node)) {
 			return VisitFlow::DESCEND;
@@ -959,7 +961,7 @@ impl<'a> QueryableNode for ComponentValue<'a> {
 }
 
 impl<'a> Visitable for ComponentValue<'a> {
-	fn accept<V: Visit>(&self, v: &mut V) -> VisitFlow {
+	fn accept<'n, V: Visit<'n>>(&'n self, v: &mut V) -> VisitFlow {
 		let node = QueryableNode::visit_node(self);
 		if let VisitAction::SkipChildren = try_visit!(v.consider_node(node)) {
 			return VisitFlow::DESCEND;
@@ -1006,7 +1008,7 @@ impl QueryableNode for AttributeOperator {
 }
 
 impl Visitable for AttributeOperator {
-	fn accept<V: Visit>(&self, v: &mut V) -> VisitFlow {
+	fn accept<'n, V: Visit<'n>>(&'n self, v: &mut V) -> VisitFlow {
 		let node = QueryableNode::visit_node(self);
 		if let VisitAction::SkipChildren = try_visit!(v.consider_node(node)) {
 			return VisitFlow::DESCEND;
@@ -1027,7 +1029,7 @@ impl<'a> VisitableMut<'a> for Unresolved<'a> {
 }
 
 impl<'a> Visitable for Unresolved<'a> {
-	fn accept<V: Visit>(&self, _: &mut V) -> VisitFlow {
+	fn accept<'n, V: Visit<'n>>(&'n self, _: &mut V) -> VisitFlow {
 		VisitFlow::DESCEND
 	}
 }
@@ -1039,7 +1041,7 @@ impl<'a, D, M> VisitableMut<'a> for NoBlockAllowed<D, M> {
 }
 
 impl<D, M> Visitable for NoBlockAllowed<D, M> {
-	fn accept<V: Visit>(&self, _: &mut V) -> VisitFlow {
+	fn accept<'n, V: Visit<'n>>(&'n self, _: &mut V) -> VisitFlow {
 		VisitFlow::DESCEND
 	}
 }
@@ -1051,7 +1053,7 @@ impl<'a, D, M> VisitableMut<'a> for UnknownRuleBlock<'a, D, M> {
 }
 
 impl<'a, D, M> Visitable for UnknownRuleBlock<'a, D, M> {
-	fn accept<V: Visit>(&self, v: &mut V) -> VisitFlow {
+	fn accept<'n, V: Visit<'n>>(&'n self, v: &mut V) -> VisitFlow {
 		self.values.accept(v)
 	}
 }
@@ -1069,7 +1071,7 @@ impl<'a, D> Visitable for DeclarationGroup<'a, D, CssMetadata>
 where
 	D: Visitable + DeclarationValue<'a, CssMetadata> + QueryableNode,
 {
-	fn accept<V: Visit>(&self, v: &mut V) -> VisitFlow {
+	fn accept<'n, V: Visit<'n>>(&'n self, v: &mut V) -> VisitFlow {
 		for declaration in &self.declarations {
 			try_visit!(declaration.accept(v));
 		}
@@ -1100,7 +1102,7 @@ impl<'a, D> Visitable for DeclarationOrBad<'a, D, CssMetadata>
 where
 	D: Visitable + DeclarationValue<'a, CssMetadata> + QueryableNode,
 {
-	fn accept<V: Visit>(&self, v: &mut V) -> VisitFlow {
+	fn accept<'n, V: Visit<'n>>(&'n self, v: &mut V) -> VisitFlow {
 		match self {
 			Self::Declaration(d) => d.accept(v),
 			Self::Bad(b) => b.accept(v),
@@ -1145,7 +1147,7 @@ macro_rules! impl_tuple {
         {
             #[allow(non_snake_case)]
             #[allow(unused)]
-					fn accept<VI: Visit>(&self, v: &mut VI) -> VisitFlow {
+					fn accept<'n, VI: Visit<'n>>(&'n self, v: &mut VI) -> VisitFlow {
                 let ($($T),*) = self;
                 $(try_visit!($T.accept(v));)*
                 VisitFlow::DESCEND
@@ -1251,7 +1253,7 @@ mod tests {
 	}
 
 	#[visitor]
-	impl Visit for FeatureOrder {
+	impl Visit<'_> for FeatureOrder {
 		fn enter_node(&mut self, _: VisitNode) {
 			self.events.push("enter_node");
 		}
@@ -1319,5 +1321,31 @@ mod tests {
 		let mut visitor = FeatureOrder { stop_at_feature: true, ..Default::default() };
 		assert!(feature.accept_mut(&mut visitor).is_break());
 		assert_eq!(visitor.events, ["visit_feature"]);
+	}
+
+	#[test]
+	fn visitor_can_keep_visit_nodes_across_walk() {
+		struct Collector<'n>(std::vec::Vec<VisitNode<'n>>);
+
+		#[visitor]
+		impl<'n> Visit<'n> for Collector<'n> {
+			fn enter_node(&mut self, node: VisitNode<'n>) {
+				self.0.push(node);
+			}
+		}
+
+		let alloc = Arena::default();
+		let source_text = "a{color:red}";
+		let lexer = Lexer::new(&CssAtomSet::ATOMS, source_text);
+		let mut parser = Parser::new(&alloc, source_text, lexer);
+		let sheet = parser.parse_entirely::<StyleSheet>().output.expect("the source parses");
+
+		let mut collector = Collector(std::vec::Vec::new());
+		let _ = sheet.accept(&mut collector);
+
+		assert_eq!(collector.0[0].node_id, Some(NodeId::StyleSheet));
+		assert_eq!(collector.0[0].span().end().0, 12);
+		assert!(collector.0.iter().any(|n| n.node_id == Some(NodeId::StyleRule) && n.span().end().0 == 12));
+		assert!(collector.0.iter().all(|n| n.key().is_some()));
 	}
 }

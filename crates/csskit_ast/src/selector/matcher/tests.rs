@@ -56,6 +56,12 @@ fn match_multiple_selectors() {
 }
 
 #[test]
+fn overlapping_selectors_match_each_node_once() {
+	assert_query!("a { color: red; }", "style-rule, *:rule", 1, [NodeId::StyleRule]);
+	assert_query!("a {} b {}", "style-rule, *:rule, style-rule:first-child", 2, [NodeId::StyleRule, NodeId::StyleRule]);
+}
+
+#[test]
 fn descendant_combinator() {
 	assert_query!("a { color: red; }", "style-rule selector-list", 1, [NodeId::SelectorList]);
 	assert_query!(

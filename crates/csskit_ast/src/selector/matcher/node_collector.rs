@@ -21,6 +21,9 @@ pub(crate) struct SiblingData {
 
 /// A node in the collected tree.
 pub(crate) struct TreeNode<'a> {
+	/// Gives the span and key of the node, which only a match needs.
+	pub node: VisitNode<'a>,
+	/// What matching reads from the node.
 	pub data: NodeData,
 	/// Index of parent node in the nodes array, None for root.
 	pub parent_idx: Option<usize>,
@@ -97,7 +100,7 @@ impl<'x, 'a, 'b, 'arena> NodeCollector<'x, 'a, 'b, 'arena> {
 }
 
 #[visitor]
-impl<'x, 'a, 'b, 'arena> Visit for NodeCollector<'x, 'a, 'b, 'arena> {
+impl<'x, 'a, 'b, 'arena> Visit<'arena> for NodeCollector<'x, 'a, 'b, 'arena> {
 	fn consider_node(&self, node: VisitNode) -> VisitFlow {
 		// Only prune queryable nodes (which carry aggregated subtree metadata).
 		// Transparent nodes use VisitNode::new_transparent with empty metadata,
@@ -108,7 +111,7 @@ impl<'x, 'a, 'b, 'arena> Visit for NodeCollector<'x, 'a, 'b, 'arena> {
 		VisitFlow::DESCEND
 	}
 
-	fn enter_node(&mut self, query: VisitNode) {
+	fn enter_node(&mut self, query: VisitNode<'arena>) {
 		let node_id = query.node_id.expect("NodeCollector only visits queryable nodes");
 
 		let (parent_idx, parent_children_nested) =
@@ -119,6 +122,7 @@ impl<'x, 'a, 'b, 'arena> Visit for NodeCollector<'x, 'a, 'b, 'arena> {
 		let is_nested = parent_children_nested;
 
 		self.nodes.push(TreeNode {
+			node: query,
 			data: node_data,
 			parent_idx,
 			sibling: SiblingData::default(),

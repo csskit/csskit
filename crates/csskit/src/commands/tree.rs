@@ -109,7 +109,7 @@ impl<'a> CollectionVisitor<'a> {
 	}
 }
 
-impl<'a> NodeVisitor for CollectionVisitor<'a> {
+impl<'a> NodeVisitor<'_> for CollectionVisitor<'a> {
 	fn consider_node(&self, _query: VisitNode) -> VisitFlow {
 		VisitFlow::DESCEND
 	}
