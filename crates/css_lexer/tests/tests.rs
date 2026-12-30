@@ -1598,3 +1598,43 @@ fn test_bad_flag_manipulation() {
 	assert!(bad_token.is_bad());
 	assert_eq!(bad_token, Kind::BadIdent);
 }
+
+macro_rules! assert_hash_id_like {
+	($source: literal, $id_like: literal) => {
+		let token = Lexer::new(&EmptyAtomSet::ATOMS, $source).advance();
+		assert_eq!(token, Kind::Hash, "kind of {:?}", $source);
+		assert_eq!(token.hash_is_id_like(), $id_like, "id-likeness of {:?}", $source);
+		assert_eq!(token.len() as usize, $source.len(), "length of {:?}", $source);
+	};
+}
+
+#[test]
+fn a_hash_is_id_like_when_an_ident_could_start_after_it() {
+	assert_hash_id_like!("#a", true);
+	assert_hash_id_like!("#-a", true);
+	assert_hash_id_like!("#--", true);
+	assert_hash_id_like!("#_", true);
+	assert_hash_id_like!("#\\31", true);
+	assert_hash_id_like!("#-\\31", true);
+	assert_hash_id_like!("#é", true);
+	assert_hash_id_like!("#\0", true);
+	assert_hash_id_like!("#-\0", true);
+	assert_hash_id_like!("#\\", true);
+	assert_hash_id_like!("#-\\", true);
+}
+
+#[test]
+fn a_hash_is_not_id_like_when_no_ident_could_start_after_it() {
+	assert_hash_id_like!("#1", false);
+	assert_hash_id_like!("#1a2b3c", false);
+	assert_hash_id_like!("#-1", false);
+	assert_hash_id_like!("#-", false);
+}
+
+#[test]
+fn a_hash_ends_before_an_escaped_newline() {
+	let token = Lexer::new(&EmptyAtomSet::ATOMS, "#-\\\n").advance();
+	assert_eq!(token, Kind::Hash);
+	assert_eq!(token.len(), 2);
+	assert!(!token.hash_is_id_like());
+}

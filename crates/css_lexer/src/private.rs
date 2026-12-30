@@ -557,7 +557,10 @@ impl<'a> ByteCursor<'a> {
 	fn consume_hash_token(&mut self, atoms: &dyn DynAtomSet) -> Token {
 		self.pos += 1; // skip '#'
 		let hash_str = self.remaining_str();
-		let first_is_ascii = is_ident(self.peek_char()) || self.peek_char() == '\\';
+		let (c1, len1) = self.peek_preprocessed_at(0);
+		let (c2, len2) = self.peek_preprocessed_at(len1);
+		let (c3, _) = self.peek_preprocessed_at(len1 + len2);
+		let id_like = is_ident_start_sequence(c1, c2, c3);
 		let hash_start = self.pos;
 		let (len, contains_non_lower_ascii, _, contains_escape, _, _) = self.consume_ident_sequence(atoms);
 		if len >= (1 << 24) - 1 {
@@ -611,7 +614,7 @@ impl<'a> ByteCursor<'a> {
 		if !is_hex {
 			hex_value = 0;
 		}
-		Token::new_hash(contains_non_lower_ascii, first_is_ascii, contains_escape, len + 1, hex_value)
+		Token::new_hash(contains_non_lower_ascii, id_like, contains_escape, len + 1, hex_value)
 	}
 
 	#[inline]

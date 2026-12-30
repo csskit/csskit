@@ -65,6 +65,8 @@ mod tests {
 		assert_parse!(CssAtomSet::ATOMS, HexColor, "#abababab");
 		assert_parse!(CssAtomSet::ATOMS, HexColor, "#0000");
 		assert_parse!(CssAtomSet::ATOMS, HexColor, "#00000000");
+		assert_parse!(CssAtomSet::ATOMS, HexColor, "#123");
+		assert_parse!(CssAtomSet::ATOMS, HexColor, "#1a2b3c");
 	}
 
 	#[test]
