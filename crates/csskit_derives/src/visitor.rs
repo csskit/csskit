@@ -1,7 +1,7 @@
 use proc_macro2::TokenStream;
 use quote::{format_ident, quote};
 use syn::{
-	Expr, ImplItem, ItemImpl, Result, ReturnType, parse_quote,
+	Expr, Ident, ImplItem, ItemImpl, Result, ReturnType, parse_quote,
 	spanned::Spanned,
 	visit_mut::{self, VisitMut},
 };
@@ -28,7 +28,7 @@ impl VisitMut for ReturnRewriter {
 	}
 }
 
-fn trait_name(item: &ItemImpl) -> Result<&syn::Ident> {
+fn trait_name(item: &ItemImpl) -> Result<&Ident> {
 	let Some((path, _)) = &item.trait_ else {
 		return Err(syn::Error::new(item.impl_token.span(), "#[visitor] requires an impl Visit block"));
 	};
@@ -79,7 +79,14 @@ pub fn expand(item: ItemImpl) -> Result<TokenStream> {
 	}
 
 	let mut node_visitor = item.clone();
-	node_visitor.trait_ = Some((parse_quote!(NodeVisitor), Default::default()));
+	let mut visit_node =
+		item.trait_.as_ref().map(|(path, _)| path.clone()).expect("trait_name checked that item has a trait path");
+	if let Some(segment) = node_visitor.trait_.as_mut().and_then(|(path, _)| path.segments.last_mut()) {
+		segment.ident = Ident::new("NodeVisitor", segment.ident.span());
+	}
+	if let Some(segment) = visit_node.segments.last_mut() {
+		segment.ident = Ident::new("VisitNode", segment.ident.span());
+	}
 	let is_core = |impl_item: &ImplItem| matches!(impl_item, ImplItem::Fn(method) if NODE_VISITOR_METHODS.iter().any(|(name, _)| method.sig.ident == name));
 	(node_visitor.items, item.items) = std::mem::take(&mut item.items).into_iter().partition(is_core);
 	for (name, receiver) in NODE_VISITOR_METHODS {
@@ -89,7 +96,7 @@ pub fn expand(item: ItemImpl) -> Result<TokenStream> {
 		let name = format_ident!("{name}");
 		let receiver: TokenStream = receiver.parse().expect("a receiver parses");
 		node_visitor.items.push(parse_quote!(
-			fn #name(#receiver, _node: VisitNode) -> ::visit_flow::VisitFlow {
+			fn #name(#receiver, _node: #visit_node) -> ::visit_flow::VisitFlow {
 				<::visit_flow::VisitFlow as ::visit_flow::VisitFlowExt>::DESCEND
 			}
 		));

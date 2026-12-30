@@ -36,7 +36,7 @@ impl<'a, 'out> SpecificityVisitor<'a, 'out> {
 }
 
 #[visitor]
-impl<'src, 'out> Visit for SpecificityVisitor<'src, 'out> {
+impl<'src, 'out> Visit<'_> for SpecificityVisitor<'src, 'out> {
 	fn visit_style_rule<'a>(&mut self, rule: &StyleRule<'a>) {
 		extract_selector_list(&rule.rule.prelude, self.source, self.out);
 	}

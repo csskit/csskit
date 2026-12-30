@@ -5,7 +5,7 @@ use crate::{
 	dimmed, fg,
 };
 use chromashift::*;
-use css_ast::{Color as ASTColor, NodeVisitor, ToChromashift, VisitNode, Visitable};
+use css_ast::{Color as ASTColor, ToChromashift, Visitable};
 use css_lexer::LineIndex;
 use css_parse::{Diagnostic, Span, ToSpan};
 use itertools::Itertools;
@@ -49,7 +49,7 @@ impl ColorExtractor {
 }
 
 #[css_ast::visitor]
-impl css_ast::Visit for ColorExtractor {
+impl css_ast::Visit<'_> for ColorExtractor {
 	fn visit_color<'b>(&mut self, color: &ASTColor<'b>) {
 		if let Some(raw_color) = color.to_chromashift() {
 			let hex = raw_color.into();

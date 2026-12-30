@@ -1,7 +1,6 @@
 use super::PropertyValues;
 use css_ast::visit::{NodeId, NodeKey};
 use css_lexer::Span;
-use indexmap::IndexSet;
 
 /// A unique match identified by span and node type.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -18,4 +17,4 @@ pub struct MatchOutput {
 	pub size: u16,
 }
 
-pub type Matches = IndexSet<MatchOutput>;
+pub type Matches = Vec<MatchOutput>;

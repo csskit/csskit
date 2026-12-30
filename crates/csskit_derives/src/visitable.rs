@@ -316,7 +316,7 @@ pub fn derive(input: DeriveInput) -> Result<TokenStream> {
 
 		#[automatically_derived]
 		impl #impl_generics crate::Visitable for #ident #type_generics #where_clause {
-			fn accept<__V: crate::Visit>(&self, v: &mut __V) -> visit_flow::VisitFlow {
+			fn accept<'__n, __V: crate::Visit<'__n>>(&'__n self, v: &mut __V) -> visit_flow::VisitFlow {
 				use crate::Visitable;
 				#accept_body
 				<visit_flow::VisitFlow as visit_flow::VisitFlowExt>::DESCEND

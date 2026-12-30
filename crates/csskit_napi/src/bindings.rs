@@ -79,7 +79,7 @@ impl JsSink<'_> {
 	}
 }
 
-impl NodeVisitor for JsSink<'_> {
+impl NodeVisitor<'_> for JsSink<'_> {
 	fn consider_node(&self, node: VisitNode) -> VisitFlow {
 		let Some(gate) = self.gate else { return VisitFlow::DESCEND };
 		let Some(node_key) = node.key() else { return VisitFlow::DESCEND };

@@ -110,16 +110,14 @@ impl<'a, 'b> SelectorMatcher<'a, 'b> {
 		let scratch = Arena::with_capacity(1024);
 		let nodes = self.collect_nodes(root, &buckets, &scratch);
 		for (idx, node) in nodes.iter().enumerate() {
-			for selector in buckets.selectors_for_node(&node.data) {
-				if self.matches_selector(selector, idx, &nodes) {
-					self.matches.insert(MatchOutput {
-						span: node.data.span,
-						node_id: node.data.node_id,
-						node_key: Some(node.data.node_key),
-						properties: node.data.properties,
-						size: node.data.metadata.size,
-					});
-				}
+			if buckets.selectors_for_node(&node.data).any(|selector| self.matches_selector(selector, idx, &nodes)) {
+				self.matches.push(MatchOutput {
+					span: node.node.span(),
+					node_id: node.data.node_id,
+					node_key: node.node.key(),
+					properties: node.data.properties,
+					size: node.data.metadata.size,
+				});
 			}
 		}
 
@@ -128,7 +126,7 @@ impl<'a, 'b> SelectorMatcher<'a, 'b> {
 
 	fn collect_nodes<'scratch, T: ErasedNode + ?Sized>(
 		&self,
-		root: &T,
+		root: &'scratch T,
 		buckets: &SelectorBuckets<'a, 'b>,
 		scratch: &'scratch Arena,
 	) -> Vec<TreeNode<'scratch>> {

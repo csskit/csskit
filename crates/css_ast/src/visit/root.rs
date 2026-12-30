@@ -9,11 +9,11 @@ include!(concat!(env!("OUT_DIR"), "/css_root_dispatch.rs"));
 
 /// A node whose type is erased.
 pub trait ErasedNode: ToSpan + NodeWithMetadata<CssMetadata> {
-	fn accept_dyn(&self, visitor: &mut dyn NodeVisitor) -> VisitFlow;
+	fn accept_dyn<'n>(&'n self, visitor: &mut dyn NodeVisitor<'n>) -> VisitFlow;
 }
 
 impl<T: ToSpan + Visitable + NodeWithMetadata<CssMetadata>> ErasedNode for T {
-	fn accept_dyn(&self, mut visitor: &mut dyn NodeVisitor) -> VisitFlow {
+	fn accept_dyn<'n>(&'n self, mut visitor: &mut dyn NodeVisitor<'n>) -> VisitFlow {
 		Visitable::accept(self, &mut visitor)
 	}
 }
@@ -74,7 +74,7 @@ mod tests {
 	fn parse_root_gives_an_erased_root_that_walks() {
 		struct Kinds(std::vec::Vec<NodeId>);
 
-		impl NodeVisitor for Kinds {
+		impl NodeVisitor<'_> for Kinds {
 			fn consider_node(&self, _: VisitNode) -> VisitFlow {
 				VisitFlow::DESCEND
 			}
@@ -113,7 +113,7 @@ mod tests {
 		struct Pruner(std::vec::Vec<NodeId>);
 
 		#[visitor]
-		impl super::Visit for Pruner {
+		impl super::Visit<'_> for Pruner {
 			fn consider_node(&self, node: VisitNode) -> VisitFlow {
 				if node.node_id == Some(NodeId::StyleRule) { VisitFlow::SKIP_CHILDREN } else { VisitFlow::DESCEND }
 			}
@@ -137,5 +137,37 @@ mod tests {
 
 		assert_eq!(typed_kinds.0, erased_kinds.0);
 		assert_eq!(typed_kinds.0, [NodeId::StyleSheet]);
+	}
+
+	#[test]
+	fn erased_root_walk_can_keep_visit_nodes() {
+		struct Collector<'n>(std::vec::Vec<VisitNode<'n>>);
+
+		impl<'n> NodeVisitor<'n> for Collector<'n> {
+			fn consider_node(&self, _: VisitNode<'n>) -> VisitFlow {
+				VisitFlow::DESCEND
+			}
+
+			fn enter_node(&mut self, node: VisitNode<'n>) -> VisitFlow {
+				self.0.push(node);
+				VisitFlow::DESCEND
+			}
+
+			fn exit_node(&mut self, _: VisitNode<'n>) -> VisitFlow {
+				VisitFlow::DESCEND
+			}
+		}
+
+		let arena = Arena::default();
+		let parsed = parse_root(NodeId::StyleSheet, &arena, "a{color:red}").expect("style-sheet is a root");
+		let root = parsed.root.expect("the source parses");
+
+		let mut collector = Collector(std::vec::Vec::new());
+		let _ = root.accept_dyn(&mut collector);
+
+		assert_eq!(collector.0[0].node_id, Some(NodeId::StyleSheet));
+		assert_eq!(collector.0[0].span().end().0, 12);
+		assert!(collector.0.iter().any(|n| n.node_id == Some(NodeId::StyleRule) && n.span().end().0 == 12));
+		assert!(collector.0.iter().all(|n| n.key().is_some()));
 	}
 }

@@ -791,7 +791,6 @@ dependencies = [
  "csskit_derives",
  "derive_atom_set",
  "glob",
- "indexmap",
  "miette",
  "pprof",
  "smallvec 2.0.0",

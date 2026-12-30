@@ -24,7 +24,6 @@ visit_flow = { workspace = true }
 css_ast = { workspace = true, features = ["visitable"] }
 csskit_derives = { workspace = true }
 derive_atom_set = { workspace = true }
-indexmap = { workspace = true }
 smallvec = { workspace = true }
 miette = { workspace = true, optional = true }
 

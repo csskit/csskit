@@ -105,7 +105,7 @@ impl From<&CssMetadata> for SemanticModifier {
 }
 
 #[visitor]
-impl Visit for TokenHighlighter {
+impl Visit<'_> for TokenHighlighter {
 	fn enter_node(&mut self, query: VisitNode) {
 		let node_id = query.node_id.unwrap();
 		let modifier = SemanticModifier::from(&query.self_metadata());
