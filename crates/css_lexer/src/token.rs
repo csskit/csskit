@@ -85,7 +85,7 @@ use std::char::REPLACEMENT_CHARACTER;
 /// |                     | `1000` | Contains escape characters  | [Token::contains_escape_chars()]         |
 /// | [Kind::Hash]        | `0001` | Error/Recovery token        | [Token::is_bad()][^bad]                  |
 /// |                     | `0010` | Contains non-lower-ASCII    | [Token::is_lower_case()]                 |
-/// |                     | `0100` | First character is ASCII    | [Token::hash_is_id_like()]               |
+/// |                     | `0100` | Would start an identifier   | [Token::hash_is_id_like()]               |
 /// |                     | `1000` | Contains escape characters  | [Token::contains_escape_chars()]         |
 /// | [Kind::Url]         | `0001` | Error/Recovery token        | [Token::is_bad()][^bad]                  |
 /// |                     | `0010` | Has a closing paren )       | [Token::url_has_closing_paren()]         |
@@ -561,14 +561,14 @@ impl Token {
 	#[inline]
 	pub(crate) fn new_hash(
 		contains_non_lower_ascii: bool,
-		first_is_ascii: bool,
+		id_like: bool,
 		contains_escape: bool,
 		len: u32,
 		hex_value: u32,
 	) -> Self {
 		let flags: u32 = Kind::Hash as u32
 			| ((contains_non_lower_ascii as u32) << 5)
-			| ((first_is_ascii as u32) << 6)
+			| ((id_like as u32) << 6)
 			| ((contains_escape as u32) << 7);
 		debug_assert!(len < (1 << 24));
 		Self((flags << 24) & KIND_MASK | (len & LENGTH_MASK), hex_value)
@@ -1035,7 +1035,8 @@ impl Token {
 		self.third_flag()
 	}
 
-	/// If the [Token] is [Kind::Hash], checks if the Hash is "ID-like" (i.e its first character is ASCII).
+	/// If the [Token] is [Kind::Hash], checks if the Hash is "ID-like" (i.e. what follows the `#` would start an
+	/// identifier, so `#a` is and `#1` is not).
 	///
 	/// Asserts: The token is [Kind::Hash].
 	#[inline]

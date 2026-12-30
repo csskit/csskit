@@ -240,7 +240,7 @@ impl<'a> SelectorComponentTrait<'a> for SelectorComponent<'a> {
 mod tests {
 	use super::*;
 	use crate::{CssAtomSet, specificity::ToSpecificity};
-	use css_parse::assert_parse;
+	use css_parse::{assert_parse, assert_parse_error};
 
 	#[test]
 	fn test_writes() {
@@ -295,6 +295,15 @@ mod tests {
 		assert_parse!(CssAtomSet::ATOMS, SelectorList, ":is(.a,#b)");
 		assert_parse!(CssAtomSet::ATOMS, SelectorList, "#\\66");
 		assert_parse!(CssAtomSet::ATOMS, SelectorList, "#\\66 oo.a");
+		// ID selectors
+		assert_parse!(CssAtomSet::ATOMS, SelectorList, "#\\31");
+		assert_parse!(CssAtomSet::ATOMS, SelectorList, "#-a");
+	}
+
+	#[test]
+	fn test_errors() {
+		assert_parse_error!(CssAtomSet::ATOMS, SelectorList, "#1");
+		assert_parse_error!(CssAtomSet::ATOMS, SelectorList, "#-1");
 	}
 
 	#[test]
