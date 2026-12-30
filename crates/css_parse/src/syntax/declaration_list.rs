@@ -114,7 +114,9 @@ where
 {
 	fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized)) {
 		ToCursors::to_cursors(&self.open_curly, s);
-		ToCursors::to_cursors(&self.declarations, s);
+		if !s.skip_bounded() {
+			ToCursors::to_cursors(&self.declarations, s);
+		}
 		ToCursors::to_cursors(&self.close_curly, s);
 	}
 }

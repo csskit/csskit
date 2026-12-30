@@ -14,6 +14,15 @@ pub trait CursorSink {
 
 	/// Notes the place of a node which has no cursors. Only a sink which wants positions needs it.
 	fn empty_at(&mut self, _offset: SourceOffset) {}
+
+	/// Returns `true` when the sink only needs the outer bounds of a delimited block, not its contents.
+	///
+	/// Nodes may only skip interior cursors when they unconditionally emit both bounding outer cursors (including on
+	/// recovery) and every interior cursor lies within those bounds.
+	#[inline]
+	fn skip_bounded(&self) -> bool {
+		false
+	}
 }
 
 pub trait SourceCursorSink<'a> {
