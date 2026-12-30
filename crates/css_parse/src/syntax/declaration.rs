@@ -144,10 +144,13 @@ where
 		// <{-token>, and then while parsing the declaration's value you encounter a <{-token>, you can immediately stop
 		// parsing as a declaration and reparse as a rule instead.
 		// (That is, font:bar {... is guaranteed to be an invalid property.)"
+		const END: KindSet = KindSet::RIGHT_CURLY_OR_SEMICOLON;
 		let fourth = p.peek_n(4);
+		let fourth_is_end = fourth == END && third != Kind::LeftCurly;
 		let fifth_is_in_function = fourth == Kind::Function || third == Kind::Function && fourth != Kind::RightParen;
-		if fourth == Kind::LeftCurly && third != Kind::Function
-			|| p.peek_n(5) == Kind::LeftCurly && !fifth_is_in_function
+		if third != END
+			&& (fourth == Kind::LeftCurly && third != Kind::Function
+				|| !fourth_is_end && p.peek_n(5) == Kind::LeftCurly && !fifth_is_in_function)
 		{
 			return false;
 		}
@@ -306,5 +309,26 @@ mod tests {
 			let parser = Parser::new(&alloc, source, lexer);
 			assert_eq!(parser.peek::<Declaration<Decl, ()>>(), expected, "{source}");
 		}
+	}
+
+	macro_rules! assert_peeks_declaration {
+		($source: literal, $expected: literal) => {
+			let alloc = Arena::new();
+			let lexer = css_lexer::Lexer::new(&EmptyAtomSet::ATOMS, $source);
+			let parser = Parser::new(&alloc, $source, lexer);
+			assert_eq!(parser.peek::<Declaration<Decl, ()>>(), $expected, "{:?}", $source);
+		};
+	}
+
+	#[test]
+	fn peeks_past_a_curly_after_the_end_of_a_declaration() {
+		assert_peeks_declaration!("color:black}{", true);
+		assert_peeks_declaration!("color:black;{", true);
+		assert_peeks_declaration!("color:}{", true);
+		assert_peeks_declaration!("color:;a{", true);
+		assert_peeks_declaration!("color:black{", false);
+		assert_peeks_declaration!("color:black a{", false);
+		assert_peeks_declaration!("color:{}{", false);
+		assert_peeks_declaration!("color:{;{", false);
 	}
 }
