@@ -19,7 +19,7 @@ include!(concat!(env!("OUT_DIR"), "/css_apply_properties.rs"));
 #[derive(Parse, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable))]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
-#[parse(state = State::Nested, stop = KindSet::RIGHT_CURLY_OR_SEMICOLON)]
+#[parse(state = State::Nested, stop = KindSet::RIGHT_CURLY_SEMICOLON_OR_BANG)]
 pub struct Custom<'a>(pub ComponentValues<'a>);
 
 #[node]
@@ -563,6 +563,83 @@ mod tests {
 			Property,
 			"\\-webkit-text-decoration:overline double red",
 			Property { value: StyleValue::_WebkitTextDecoration(_), .. }
+		);
+	}
+
+	#[test]
+	fn custom_property_value_ends_at_a_top_level_bang() {
+		assert_parse!(
+			CssAtomSet::ATOMS,
+			Property,
+			"--size: 2px !important",
+			Property { value: StyleValue::Custom(_), important: Some(_), .. }
+		);
+		assert_parse!(
+			CssAtomSet::ATOMS,
+			Property,
+			"--size:2px + 1px!important;",
+			Property { value: StyleValue::Custom(_), important: Some(_), semicolon: Some(_), .. }
+		);
+		assert_parse!(
+			CssAtomSet::ATOMS,
+			Property,
+			"--size:!important",
+			Property { value: StyleValue::Custom(_), important: Some(_), .. }
+		);
+		assert_parse!(
+			CssAtomSet::ATOMS,
+			Property,
+			"--size:{a !important} !important",
+			Property { value: StyleValue::Custom(_), important: Some(_), .. }
+		);
+		assert_parse!(CssAtomSet::ATOMS, Property, "--size:2px /* legacy */ !important !important", |node| {
+			assert!(matches!(node.value, StyleValue::Custom(_)));
+			assert!(node.has_duplicate_important());
+			assert!(node.self_metadata().is_inert());
+		});
+	}
+
+	#[test]
+	fn custom_property_value_keeps_a_nested_bang() {
+		assert_parse!(
+			CssAtomSet::ATOMS,
+			Property,
+			"--size:{a !important}",
+			Property { value: StyleValue::Custom(_), important: None, .. }
+		);
+		assert_parse!(
+			CssAtomSet::ATOMS,
+			Property,
+			"--size:[a !important] (b !c)",
+			Property { value: StyleValue::Custom(_), important: None, .. }
+		);
+		assert_parse!(
+			CssAtomSet::ATOMS,
+			Property,
+			"--size:f(a !important)",
+			Property { value: StyleValue::Custom(_), important: None, .. }
+		);
+	}
+
+	#[test]
+	fn custom_property_with_another_flag_is_unknown() {
+		assert_parse!(
+			CssAtomSet::ATOMS,
+			Property,
+			"--size:2px !other",
+			Property { value: StyleValue::Unknown(_), important: None, .. }
+		);
+		assert_parse!(
+			CssAtomSet::ATOMS,
+			Property,
+			"--size:2px !",
+			Property { value: StyleValue::Unknown(_), important: None, .. }
+		);
+		assert_parse!(
+			CssAtomSet::ATOMS,
+			Property,
+			"--size:2px !important 3px",
+			Property { value: StyleValue::Unknown(_), important: None, .. }
 		);
 	}
 

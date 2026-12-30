@@ -151,7 +151,8 @@ impl<'a> SourceCursor<'a> {
 			| Kind::RightSquare
 			| Kind::RightParen
 			| Kind::LeftCurly
-			| Kind::RightCurly => f.write_char(token.char().unwrap()),
+			| Kind::RightCurly
+			| Kind::Bang => f.write_char(token.char().unwrap()),
 			kind if let Some(char) = kind.char() => f.write_char(char),
 			_ if self.should_compact => self.fmt_compacted(f),
 			#[cfg(feature = "egg")]

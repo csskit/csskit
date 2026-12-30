@@ -160,7 +160,9 @@ fn convert_token(source: &str, cursor: Cursor) -> CSSTokenizerTestToken {
 				value: SourceCursor::from(cursor, raw).parse(Global).to_owned(),
 			}))
 		}
-		Kind::Delim => Some(Structured::String(StringStructured { value: cursor.token().char().unwrap().to_string() })),
+		Kind::Delim | Kind::Bang => {
+			Some(Structured::String(StringStructured { value: cursor.token().char().unwrap().to_string() }))
+		}
 		_ => None,
 	};
 	// token.start/end count utf8 bytes because rust strings are utf8. The tokenizer tests,
@@ -178,7 +180,7 @@ fn convert_token(source: &str, cursor: Cursor) -> CSSTokenizerTestToken {
 			Kind::BadString => CSSTokenizerTestKind::BadString,
 			Kind::Url => CSSTokenizerTestKind::Url,
 			Kind::BadUrl => CSSTokenizerTestKind::BadUrl,
-			Kind::Delim => CSSTokenizerTestKind::Delim,
+			Kind::Delim | Kind::Bang => CSSTokenizerTestKind::Delim,
 			Kind::Number => CSSTokenizerTestKind::Number,
 			Kind::Dimension => {
 				if SourceCursor::from(cursor, raw).parse(Global) == "%" {

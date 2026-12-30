@@ -38,6 +38,10 @@ impl KindSet {
 	/// stop-tokens, for example checking the end of a declaration.
 	pub const RIGHT_CURLY_OR_SEMICOLON: KindSet = KindSet::new(&[Kind::RightCurly, Kind::Semicolon]);
 
+	/// A [KindSet] that matches [Kind::RightCurly], [Kind::Semicolon] or [Kind::Bang]. This is useful for matching
+	/// stop-tokens for a declaration's value, which ends before any `!important`.
+	pub const RIGHT_CURLY_SEMICOLON_OR_BANG: KindSet = KindSet::new(&[Kind::RightCurly, Kind::Semicolon, Kind::Bang]);
+
 	/// A [KindSet] that matches [Kind::RightCurly], [Kind::Semicolon] or [Kind::RightParen]. This is useful for
 	/// matching stop-tokens for a declaration.
 	pub const RIGHT_CURLY_SEMICOLON_OR_RIGHT_PAREN: KindSet =
@@ -87,7 +91,7 @@ impl KindSet {
 		Kind::BadDimension,
 	]);
 
-	/// A [KindSet] that matches any single character token, such as [Kind::Delim] or [Kind::Colon] - [Kind::RightCurly].
+	/// A [KindSet] that matches any single character token, such as [Kind::Delim] or [Kind::Colon] - [Kind::Bang].
 	pub const DELIM_LIKE: KindSet = KindSet::new(&[
 		Kind::Delim,
 		Kind::Colon,
@@ -99,6 +103,7 @@ impl KindSet {
 		Kind::RightParen,
 		Kind::LeftCurly,
 		Kind::RightCurly,
+		Kind::Bang,
 	]);
 
 	/// A [KindSet] that matches either [Kind::LeftCurly], [Kind::LeftParen], [Kind::LeftSquare].

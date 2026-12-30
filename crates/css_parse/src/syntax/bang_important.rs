@@ -1,7 +1,7 @@
 use super::prelude::*;
 
-/// Represents a two tokens, the first being [Kind::Delim] where the char is `!`, and the second being an `Ident` with
-/// the value `important`. [CSS defines this as]:
+/// Represents a two tokens, the first being [Kind::Bang], and the second being an `Ident` with the value `important`.
+/// [CSS defines this as]:
 ///
 /// ```md
 /// <ws*>
@@ -27,11 +27,11 @@ pub struct BangImportant {
 }
 
 impl<'a> Peek<'a> for BangImportant {
-	const PEEK_KINDSET: KindSet = KindSet::new(&[Kind::Delim]);
+	const PEEK_KINDSET: KindSet = KindSet::new(&[Kind::Bang]);
 
 	#[inline]
 	fn peek(p: &Parser<'a>, c: Cursor) -> bool {
-		if c == Kind::Delim && c == '!' {
+		if c == Kind::Bang {
 			let c = p.peek_n(2);
 			c == Kind::Ident && p.to_source_cursor(c).eq_ignore_ascii_case("important")
 		} else {

@@ -238,7 +238,7 @@ FAIL duplicates/0012
 +a{color:red;font-size:1rem}
 
 FAIL duplicates/0013
--a{--color:blue;--color:red !important}
+-a{--color:blue;--color:red!important}
 +a{--color:red !important}
 
 FAIL duplicates/0014
