@@ -392,12 +392,38 @@ impl NodeWithMetadata<QuerySelectorMetadata> for QueryCombinator {
 }
 
 /// Attribute selector (`[name]` or `[name=value]`).
-#[derive(Peek, Parse, ToCursors, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct QueryAttribute {
 	pub open: T!['['],
 	pub attr_name: T![Ident],
 	pub matcher: Option<QueryAttributeMatcher>,
 	pub close: Option<T![']']>,
+	property_kind: Option<PropertyKind>,
+}
+
+impl ToCursors for QueryAttribute {
+	fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized)) {
+		ToCursors::to_cursors(&self.open, s);
+		ToCursors::to_cursors(&self.attr_name, s);
+		ToCursors::to_cursors(&self.matcher, s);
+		ToCursors::to_cursors(&self.close, s);
+	}
+
+	#[inline]
+	fn has_cursors(&self) -> bool {
+		true
+	}
+}
+
+impl<'a> Parse<'a> for QueryAttribute {
+	fn parse(p: &mut Parser<'a>) -> Result<Self> {
+		let open = p.parse::<T!['[']>()?;
+		let attr_name = p.parse::<T![Ident]>()?;
+		let matcher = p.parse_if_peek::<QueryAttributeMatcher>()?;
+		let close = p.parse_if_peek::<T![']']>()?;
+		let property_kind = p.to_atom::<CsskitAtomSet>(attr_name.into()).to_property_kind();
+		Ok(Self { open, attr_name, matcher, close, property_kind })
+	}
 }
 
 #[derive(Peek, Parse, ToCursors, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -415,8 +441,7 @@ pub enum QueryAttributeValue {
 impl QueryAttribute {
 	/// Returns the attribute name atom.
 	pub fn property_kind(&self) -> Option<PropertyKind> {
-		let c: Cursor = self.attr_name.into();
-		CsskitAtomSet::from_bits(c.token().atom_bits()).to_property_kind()
+		self.property_kind
 	}
 
 	/// Returns the attribute operator, or None for presence-only selectors like `[name]`.
@@ -442,9 +467,7 @@ impl QueryAttribute {
 
 impl NodeWithMetadata<QuerySelectorMetadata> for QueryAttribute {
 	fn self_metadata(&self) -> QuerySelectorMetadata {
-		let cursor: Cursor = self.attr_name.into();
-		let atom = CsskitAtomSet::from_bits(cursor.token().atom_bits());
-		let attribute_filter = atom.to_property_kind().unwrap_or(PropertyKind::none());
+		let attribute_filter = self.property_kind.unwrap_or(PropertyKind::none());
 		QuerySelectorMetadata {
 			structure: SelectorStructure::HasAttribute,
 			attribute_filter,
@@ -752,38 +775,86 @@ pub struct QueryNthPseudo {
 }
 
 /// `:property-type(<group>)` pseudo-class.
-#[derive(Peek, Parse, ToCursors, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct QueryPropertyTypePseudo {
 	pub colon: T![:],
 	pub function: T![Function],
 	pub group: T![Ident],
 	pub close: Option<T![')']>,
+	property_group: Option<PropertyGroup>,
+}
+
+impl ToCursors for QueryPropertyTypePseudo {
+	fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized)) {
+		ToCursors::to_cursors(&self.colon, s);
+		ToCursors::to_cursors(&self.function, s);
+		ToCursors::to_cursors(&self.group, s);
+		ToCursors::to_cursors(&self.close, s);
+	}
+
+	#[inline]
+	fn has_cursors(&self) -> bool {
+		true
+	}
+}
+
+impl<'a> Parse<'a> for QueryPropertyTypePseudo {
+	fn parse(p: &mut Parser<'a>) -> Result<Self> {
+		let colon = p.parse::<T![:]>()?;
+		let function = p.parse::<T![Function]>()?;
+		let group = p.parse::<T![Ident]>()?;
+		let close = p.parse_if_peek::<T![')']>()?;
+		let property_group = p.to_atom::<CsskitAtomSet>(group.into()).to_property_group();
+		Ok(Self { colon, function, group, close, property_group })
+	}
 }
 
 impl QueryPropertyTypePseudo {
 	/// Returns the PropertyGroup for this pseudo-class, or None if unknown.
 	pub fn property_group(&self) -> Option<PropertyGroup> {
-		let c: Cursor = self.group.into();
-		let atom = CsskitAtomSet::from_bits(c.token().atom_bits());
-		atom.to_property_group()
+		self.property_group
 	}
 }
 
 /// `:prefixed(<vendor>)` pseudo-class.
-#[derive(Peek, Parse, ToCursors, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct QueryPrefixedPseudo {
 	pub colon: T![:],
 	pub function: T![Function],
 	pub vendor: T![Ident],
 	pub close: Option<T![')']>,
+	vendor_prefix: Option<VendorPrefixes>,
+}
+
+impl ToCursors for QueryPrefixedPseudo {
+	fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized)) {
+		ToCursors::to_cursors(&self.colon, s);
+		ToCursors::to_cursors(&self.function, s);
+		ToCursors::to_cursors(&self.vendor, s);
+		ToCursors::to_cursors(&self.close, s);
+	}
+
+	#[inline]
+	fn has_cursors(&self) -> bool {
+		true
+	}
+}
+
+impl<'a> Parse<'a> for QueryPrefixedPseudo {
+	fn parse(p: &mut Parser<'a>) -> Result<Self> {
+		let colon = p.parse::<T![:]>()?;
+		let function = p.parse::<T![Function]>()?;
+		let vendor = p.parse::<T![Ident]>()?;
+		let close = p.parse_if_peek::<T![')']>()?;
+		let vendor_prefix = p.to_atom::<CsskitAtomSet>(vendor.into()).to_vendor_prefix();
+		Ok(Self { colon, function, vendor, close, vendor_prefix })
+	}
 }
 
 impl QueryPrefixedPseudo {
 	/// Returns the VendorPrefixes for this pseudo-class, or None if unknown.
 	pub fn vendor_prefix(&self) -> Option<VendorPrefixes> {
-		let c: Cursor = self.vendor.into();
-		let atom = CsskitAtomSet::from_bits(c.token().atom_bits());
-		atom.to_vendor_prefix()
+		self.vendor_prefix
 	}
 }
 

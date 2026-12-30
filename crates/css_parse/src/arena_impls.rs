@@ -7,6 +7,11 @@ impl<'a, T: ToCursors, A: Allocator> ToCursors for Box<'a, T, A> {
 	fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized)) {
 		(**self).to_cursors(s);
 	}
+
+	#[inline]
+	fn has_cursors(&self) -> bool {
+		(**self).has_cursors()
+	}
 }
 
 impl<'a, T: SemanticEq, A: Allocator> SemanticEq for Box<'a, T, A> {

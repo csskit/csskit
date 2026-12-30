@@ -144,6 +144,11 @@ impl<'a> ToCursors for ComponentValue<'a> {
 			Self::CdcOrCdo(t) => ToCursors::to_cursors(t, s),
 		}
 	}
+
+	#[inline]
+	fn has_cursors(&self) -> bool {
+		true
+	}
 }
 
 impl<'a> SemanticEq for ComponentValue<'a> {

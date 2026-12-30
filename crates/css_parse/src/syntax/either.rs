@@ -37,6 +37,14 @@ impl<Left: ToCursors, Right: ToCursors> ToCursors for Either<Left, Right> {
 			Self::Right(t) => t.to_cursors(s),
 		}
 	}
+
+	#[inline]
+	fn has_cursors(&self) -> bool {
+		match self {
+			Self::Left(t) => t.has_cursors(),
+			Self::Right(t) => t.has_cursors(),
+		}
+	}
 }
 
 impl<Left, Right, M: NodeMetadata> NodeWithMetadata<M> for Either<Left, Right>

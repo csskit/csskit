@@ -6,6 +6,11 @@ macro_rules! cursor_wrapped {
 			fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized)) {
 				s.append((*self).into());
 			}
+
+			#[inline]
+			fn has_cursors(&self) -> bool {
+				true
+			}
 		}
 
 		impl From<$ident> for $crate::Cursor {
@@ -55,6 +60,11 @@ macro_rules! define_kind_common {
 		impl $crate::ToCursors for $ident {
 			fn to_cursors(&self, s: &mut (impl $crate::CursorSink + ?Sized)) {
 				s.append((*self).into());
+			}
+
+			#[inline]
+			fn has_cursors(&self) -> bool {
+				true
 			}
 		}
 
@@ -131,6 +141,11 @@ macro_rules! define_kind_idents {
 		impl $crate::ToCursors for $ident {
 			fn to_cursors(&self, s: &mut (impl $crate::CursorSink + ?Sized)) {
 				s.append((*self).into());
+			}
+
+			#[inline]
+			fn has_cursors(&self) -> bool {
+				true
 			}
 		}
 
@@ -214,6 +229,11 @@ macro_rules! custom_delim {
 		impl $crate::ToCursors for $ident {
 			fn to_cursors(&self, s: &mut (impl $crate::CursorSink + ?Sized)) {
 				s.append((*self).into());
+			}
+
+			#[inline]
+			fn has_cursors(&self) -> bool {
+				true
 			}
 		}
 
@@ -311,6 +331,11 @@ macro_rules! custom_double_delim {
 			fn to_cursors(&self, s: &mut (impl $crate::CursorSink + ?Sized)) {
 				s.append(self.0.into());
 				s.append(self.1.into());
+			}
+
+			#[inline]
+			fn has_cursors(&self) -> bool {
+				true
 			}
 		}
 
@@ -797,6 +822,11 @@ pub mod double {
 		fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized)) {
 			s.append(self.0.into());
 			s.append(self.1.into());
+		}
+
+		#[inline]
+		fn has_cursors(&self) -> bool {
+			true
 		}
 	}
 

@@ -13,4 +13,14 @@ impl ::css_parse::ToCursors for Position {
             }
         }
     }
+    #[inline]
+    fn has_cursors(&self) -> bool {
+        match self {
+            Self(v0, v1, v2) => {
+                ::css_parse::ToCursors::has_cursors(v0)
+                    || ::css_parse::ToCursors::has_cursors(v1)
+                    || ::css_parse::ToCursors::has_cursors(v2)
+            }
+        }
+    }
 }

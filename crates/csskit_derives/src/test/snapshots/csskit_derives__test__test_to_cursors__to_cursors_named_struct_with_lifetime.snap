@@ -12,4 +12,13 @@ impl<'a> ::css_parse::ToCursors for Value<'a> {
             }
         }
     }
+    #[inline]
+    fn has_cursors(&self) -> bool {
+        match self {
+            Self { content, unit, .. } => {
+                ::css_parse::ToCursors::has_cursors(content)
+                    || ::css_parse::ToCursors::has_cursors(unit)
+            }
+        }
+    }
 }

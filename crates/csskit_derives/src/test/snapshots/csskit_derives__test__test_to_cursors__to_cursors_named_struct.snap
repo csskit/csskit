@@ -13,4 +13,14 @@ impl ::css_parse::ToCursors for Color {
             }
         }
     }
+    #[inline]
+    fn has_cursors(&self) -> bool {
+        match self {
+            Self { red, green, blue, .. } => {
+                ::css_parse::ToCursors::has_cursors(red)
+                    || ::css_parse::ToCursors::has_cursors(green)
+                    || ::css_parse::ToCursors::has_cursors(blue)
+            }
+        }
+    }
 }

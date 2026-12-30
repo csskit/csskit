@@ -34,6 +34,12 @@ macro_rules! impl_optionals {
 					let $name($($A),+) = self;
 					$($A.to_cursors(s);)+
 			 }
+
+				#[inline]
+				fn has_cursors(&self) -> bool {
+					let $name($($A),+) = self;
+					$($A.has_cursors())||+
+				}
 			}
 
 			impl<$($T),+> SemanticEq for  $name<$($T),+>

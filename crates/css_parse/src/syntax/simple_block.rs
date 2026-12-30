@@ -62,6 +62,11 @@ impl<'a> ToCursors for SimpleBlock<'a> {
 		}
 		ToCursors::to_cursors(&self.close, s);
 	}
+
+	#[inline]
+	fn has_cursors(&self) -> bool {
+		true
+	}
 }
 
 impl<'a> SemanticEq for SimpleBlock<'a> {

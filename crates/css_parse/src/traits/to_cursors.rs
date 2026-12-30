@@ -24,6 +24,13 @@ pub trait ToCursors {
 		self.to_cursors(&mut sink as &mut dyn CursorSink);
 		sink.0
 	}
+
+	/// Returns `true` if this node emits at least one cursor.
+	fn has_cursors(&self) -> bool {
+		let mut sink = HasCursorsSink(false);
+		self.to_cursors(&mut sink as &mut dyn CursorSink);
+		sink.0
+	}
 }
 
 struct SpanSink(Span);
@@ -44,9 +51,28 @@ impl CursorSink for SpanSink {
 	}
 }
 
+struct HasCursorsSink(bool);
+
+impl CursorSink for HasCursorsSink {
+	#[inline]
+	fn append(&mut self, _: Cursor) {
+		self.0 = true;
+	}
+
+	#[inline]
+	fn skip_bounded(&self) -> bool {
+		true
+	}
+}
+
 impl ToCursors for Cursor {
 	fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized)) {
 		s.append(*self);
+	}
+
+	#[inline]
+	fn has_cursors(&self) -> bool {
+		true
 	}
 }
 
@@ -59,6 +85,11 @@ where
 			ToCursors::to_cursors(t, s);
 		}
 	}
+
+	#[inline]
+	fn has_cursors(&self) -> bool {
+		self.as_ref().is_some_and(ToCursors::has_cursors)
+	}
 }
 
 impl<'a, T, A: Allocator> ToCursors for Vec<'a, T, A>
@@ -70,35 +101,42 @@ where
 			ToCursors::to_cursors(item, s);
 		}
 	}
+
+	#[inline]
+	fn has_cursors(&self) -> bool {
+		self.iter().any(ToCursors::has_cursors)
+	}
 }
 
 macro_rules! impl_tuple {
-    ($($T:ident),*) => {
-        impl<$($T),*> ToCursors for ($($T),*)
-        where
-            $($T: ToCursors,)*
-        {
-            #[allow(non_snake_case)]
-            #[allow(unused)]
-            fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized)) {
-                let ($($T),*) = self;
-                $($T.to_cursors(s);)*
-            }
-        }
-    };
+	($($T:ident: $i:tt),+) => {
+		impl<$($T),+> ToCursors for ($($T),+)
+		where
+			$($T: ToCursors,)+
+		{
+			fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized)) {
+				$(self.$i.to_cursors(s);)+
+			}
+
+			#[inline]
+			fn has_cursors(&self) -> bool {
+				$(self.$i.has_cursors())||+
+			}
+		}
+	};
 }
 
-impl_tuple!(A, B);
-impl_tuple!(A, B, C);
-impl_tuple!(A, B, C, D);
-impl_tuple!(A, B, C, D, E);
-impl_tuple!(A, B, C, D, E, F);
-impl_tuple!(A, B, C, D, E, F, G);
-impl_tuple!(A, B, C, D, E, F, G, H);
-impl_tuple!(A, B, C, D, E, F, G, H, I);
-impl_tuple!(A, B, C, D, E, F, G, H, I, J);
-impl_tuple!(A, B, C, D, E, F, G, H, I, J, K);
-impl_tuple!(A, B, C, D, E, F, G, H, I, J, K, L);
+impl_tuple!(A: 0, B: 1);
+impl_tuple!(A: 0, B: 1, C: 2);
+impl_tuple!(A: 0, B: 1, C: 2, D: 3);
+impl_tuple!(A: 0, B: 1, C: 2, D: 3, E: 4);
+impl_tuple!(A: 0, B: 1, C: 2, D: 3, E: 4, F: 5);
+impl_tuple!(A: 0, B: 1, C: 2, D: 3, E: 4, F: 5, G: 6);
+impl_tuple!(A: 0, B: 1, C: 2, D: 3, E: 4, F: 5, G: 6, H: 7);
+impl_tuple!(A: 0, B: 1, C: 2, D: 3, E: 4, F: 5, G: 6, H: 7, I: 8);
+impl_tuple!(A: 0, B: 1, C: 2, D: 3, E: 4, F: 5, G: 6, H: 7, I: 8, J: 9);
+impl_tuple!(A: 0, B: 1, C: 2, D: 3, E: 4, F: 5, G: 6, H: 7, I: 8, J: 9, K: 10);
+impl_tuple!(A: 0, B: 1, C: 2, D: 3, E: 4, F: 5, G: 6, H: 7, I: 8, J: 9, K: 10, L: 11);
 
 #[cfg(test)]
 mod tests {
