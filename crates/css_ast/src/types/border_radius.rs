@@ -1,5 +1,5 @@
 use super::prelude::*;
-use crate::{CalcableValue, LengthPercentage};
+use crate::{CalcableValue, LengthPercentage, NonNegative};
 
 /// <https://drafts.csswg.org/css-borders-4/#typedef-border-radius>
 ///
@@ -14,19 +14,20 @@ use crate::{CalcableValue, LengthPercentage};
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit)]
 #[derive(csskit_derives::NodeWithMetadata)]
 pub struct BorderRadius<'a>(
-	pub CalcableValue<'a, LengthPercentage>,
+	pub NonNegative<CalcableValue<'a, LengthPercentage>>,
 	pub Option<T![/]>,
-	pub Option<CalcableValue<'a, LengthPercentage>>,
+	pub Option<NonNegative<CalcableValue<'a, LengthPercentage>>>,
 );
 
 #[cfg(test)]
 mod tests {
 	use super::*;
-	use crate::CssAtomSet;
-	use css_parse::assert_parse;
+	use crate::{CssAtomSet, values::BorderTopLeftRadiusStyleValue};
+	use css_parse::{assert_parse, assert_parse_error, assert_parse_recovers};
 
 	#[test]
 	fn test_writes() {
+		assert_parse!(CssAtomSet::ATOMS, BorderRadius, "0");
 		assert_parse!(CssAtomSet::ATOMS, BorderRadius, "1px");
 		assert_parse!(CssAtomSet::ATOMS, BorderRadius, "1px 2px");
 		assert_parse!(CssAtomSet::ATOMS, BorderRadius, "1px / 2px");
@@ -37,6 +38,30 @@ mod tests {
 		assert_parse!(CssAtomSet::ATOMS, BorderRadius, "var(--r)");
 		assert_parse!(CssAtomSet::ATOMS, BorderRadius, "calc(1px + 2px)");
 		assert_parse!(CssAtomSet::ATOMS, BorderRadius, "1px / var(--y)");
+	}
+
+	#[test]
+	fn test_rejects_negative() {
+		assert_parse_error!(CssAtomSet::ATOMS, BorderRadius, "-1px");
+		assert_parse_error!(CssAtomSet::ATOMS, BorderRadius, "-1%");
+	}
+
+	#[test]
+	fn test_rejects_negative_vertical() {
+		assert_parse_error!(CssAtomSet::ATOMS, BorderRadius, "1px -1px");
+		assert_parse_error!(CssAtomSet::ATOMS, BorderRadius, "1px / -1px");
+	}
+
+	#[test]
+	fn test_negative_corner_is_an_error() {
+		assert_parse!(CssAtomSet::ATOMS, BorderTopLeftRadiusStyleValue, "1px");
+		assert_parse_recovers!(CssAtomSet::ATOMS, BorderTopLeftRadiusStyleValue, "-1px", "-1px");
+		assert_parse_recovers!(CssAtomSet::ATOMS, BorderTopLeftRadiusStyleValue, "1px -1px", "1px -1px");
+	}
+
+	#[test]
+	fn test_accepts_negative_calc() {
+		assert_parse!(CssAtomSet::ATOMS, BorderRadius, "calc(-1px)");
 	}
 
 	#[test]
