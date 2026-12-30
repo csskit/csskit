@@ -119,6 +119,11 @@ where
 		}
 		ToCursors::to_cursors(&self.close_curly, s);
 	}
+
+	#[inline]
+	fn has_cursors(&self) -> bool {
+		true
+	}
 }
 
 impl<'a, V, M> SemanticEq for DeclarationList<'a, V, M>

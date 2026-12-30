@@ -16,4 +16,15 @@ impl ::css_parse::ToCursors for BorderStyle {
             }
         }
     }
+    #[inline]
+    fn has_cursors(&self) -> bool {
+        match self {
+            Self::Solid => false,
+            Self::Dashed { width, .. } => ::css_parse::ToCursors::has_cursors(width),
+            Self::Dotted { radius, spacing, .. } => {
+                ::css_parse::ToCursors::has_cursors(radius)
+                    || ::css_parse::ToCursors::has_cursors(spacing)
+            }
+        }
+    }
 }

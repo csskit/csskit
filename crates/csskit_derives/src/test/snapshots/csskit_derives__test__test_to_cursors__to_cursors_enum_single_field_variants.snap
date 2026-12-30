@@ -17,4 +17,12 @@ impl ::css_parse::ToCursors for Display {
             }
         }
     }
+    #[inline]
+    fn has_cursors(&self) -> bool {
+        match self {
+            Self::Block(v0) => ::css_parse::ToCursors::has_cursors(v0),
+            Self::Inline(v0) => ::css_parse::ToCursors::has_cursors(v0),
+            Self::None(v0) => ::css_parse::ToCursors::has_cursors(v0),
+        }
+    }
 }

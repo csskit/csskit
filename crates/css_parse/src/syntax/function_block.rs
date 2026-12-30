@@ -34,6 +34,11 @@ impl<'a> ToCursors for FunctionBlock<'a> {
 		}
 		ToCursors::to_cursors(&self.close, s);
 	}
+
+	#[inline]
+	fn has_cursors(&self) -> bool {
+		true
+	}
 }
 
 impl<'a> SemanticEq for FunctionBlock<'a> {

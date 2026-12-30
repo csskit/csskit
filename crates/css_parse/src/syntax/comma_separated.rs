@@ -104,6 +104,11 @@ impl<'a, T: ToCursors, const MIN: usize> ToCursors for CommaSeparated<'a, T, MIN
 	fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized)) {
 		ToCursors::to_cursors(&self.items, s);
 	}
+
+	#[inline]
+	fn has_cursors(&self) -> bool {
+		self.items.has_cursors()
+	}
 }
 
 impl<'a, T: SemanticEq, const MIN: usize> SemanticEq for CommaSeparated<'a, T, MIN> {

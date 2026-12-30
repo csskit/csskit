@@ -147,6 +147,11 @@ impl<'a> ToCursors for ComponentValues<'a> {
 	fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized)) {
 		ToCursors::to_cursors(&self.values, s)
 	}
+
+	#[inline]
+	fn has_cursors(&self) -> bool {
+		self.values.has_cursors()
+	}
 }
 
 // Implement for ComponentValues - compare sequences, ignoring whitespace

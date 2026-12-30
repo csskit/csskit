@@ -11,4 +11,10 @@ impl ::css_parse::ToCursors for Length {
             }
         }
     }
+    #[inline]
+    fn has_cursors(&self) -> bool {
+        match self {
+            Self(v0) => ::css_parse::ToCursors::has_cursors(v0),
+        }
+    }
 }

@@ -19,4 +19,18 @@ impl ::css_parse::ToCursors for Value {
             }
         }
     }
+    #[inline]
+    fn has_cursors(&self) -> bool {
+        match self {
+            Self::Length(v0, v1) => {
+                ::css_parse::ToCursors::has_cursors(v0)
+                    || ::css_parse::ToCursors::has_cursors(v1)
+            }
+            Self::Percentage(v0) => ::css_parse::ToCursors::has_cursors(v0),
+            Self::Function(v0, v1) => {
+                ::css_parse::ToCursors::has_cursors(v0)
+                    || ::css_parse::ToCursors::has_cursors(v1)
+            }
+        }
+    }
 }

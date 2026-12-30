@@ -377,6 +377,11 @@ where
 		}
 		ToCursors::to_cursors(&self.close_curly, s);
 	}
+
+	#[inline]
+	fn has_cursors(&self) -> bool {
+		true
+	}
 }
 
 impl<'a, D, R, M> SemanticEq for Block<'a, D, R, M>

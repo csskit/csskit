@@ -15,4 +15,14 @@ impl<'a> ::css_parse::ToCursors for CssValue<'a> {
             }
         }
     }
+    #[inline]
+    fn has_cursors(&self) -> bool {
+        match self {
+            Self::Keyword(v0) => ::css_parse::ToCursors::has_cursors(v0),
+            Self::Function { name, args, .. } => {
+                ::css_parse::ToCursors::has_cursors(name)
+                    || ::css_parse::ToCursors::has_cursors(args)
+            }
+        }
+    }
 }

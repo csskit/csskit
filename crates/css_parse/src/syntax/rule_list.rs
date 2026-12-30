@@ -102,6 +102,11 @@ where
 		}
 		ToCursors::to_cursors(&self.close_curly, s);
 	}
+
+	#[inline]
+	fn has_cursors(&self) -> bool {
+		true
+	}
 }
 
 impl<'a, R, M> NodeWithMetadata<M> for RuleList<'a, R, M>
