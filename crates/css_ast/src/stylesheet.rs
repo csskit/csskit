@@ -619,6 +619,18 @@ a {
 	}
 
 	#[test]
+	fn a_curly_after_a_declaration_ends_keeps_the_declaration() {
+		assert_parse!(CssAtomSet::ATOMS, StyleSheet, "a{top:1px}{}", |sheet| {
+			let Some(Rule::Style(style)) = sheet.rules.first() else { panic!("{:?}", sheet.rules) };
+			assert_eq!(style.rule.block.declarations.len(), 1);
+		});
+		assert_parse!(CssAtomSet::ATOMS, StyleSheet, "a{top:1px;{}}", |sheet| {
+			let Some(Rule::Style(style)) = sheet.rules.first() else { panic!("{:?}", sheet.rules) };
+			assert_eq!(style.rule.block.declarations.len(), 1);
+		});
+	}
+
+	#[test]
 	fn missing_close_curly_recovers() {
 		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "a{color:red", "a{color:red}");
 		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "a{color:red;", "a{color:red;}");
