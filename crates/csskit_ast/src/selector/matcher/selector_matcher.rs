@@ -75,32 +75,46 @@ pub struct SelectorMatcher<'a, 'b> {
 	query_str: &'b str,
 	selectors: Vec<&'a QueryCompoundSelector<'b>>,
 	source: &'a str,
-	matches: Matches,
 	needs_type_tracking: bool,
 }
 
 impl<'a, 'b> SelectorMatcher<'a, 'b> {
 	pub fn new(selectors: &'a QuerySelectorList<'b>, query_str: &'b str, source: &'a str) -> Self {
-		Self {
-			query_str,
-			selectors: selectors.selectors().collect(),
-			source,
-			matches: Matches::default(),
-			needs_type_tracking: false,
-		}
+		Self { query_str, selectors: selectors.selectors().collect(), source, needs_type_tracking: false }
 	}
 
 	pub fn run<T: ErasedNode + ?Sized>(mut self, root: &T) -> impl Iterator<Item = MatchOutput> {
+		let mut matches = Matches::default();
+		self.visit_matches(root, |node| {
+			matches.push(MatchOutput {
+				span: node.node.span(),
+				node_id: node.data.node_id,
+				node_key: node.node.key(),
+				properties: node.data.properties,
+				size: node.data.metadata.size,
+			});
+		});
+		matches.into_iter()
+	}
+
+	/// Counts matching nodes without materialising [`MatchOutput`] or computing spans.
+	pub fn count<T: ErasedNode + ?Sized>(mut self, root: &T) -> usize {
+		let mut count = 0;
+		self.visit_matches(root, |_| count += 1);
+		count
+	}
+
+	fn visit_matches<T: ErasedNode + ?Sized>(&mut self, root: &T, mut on_match: impl FnMut(&TreeNode<'_>)) {
 		let css_meta = root.metadata();
 		self.selectors.retain(|s| {
 			let m = s.metadata();
 			!m.is_invalid && (m.can_match(&css_meta) || m.requirements.contains(SelectorRequirements::Prefixed))
 		});
+
 		if self.selectors.is_empty() {
-			return self.matches.into_iter();
+			return;
 		}
 
-		// Check if any selector needs type-based sibling tracking
 		self.needs_type_tracking = self.selectors.iter().any(|s| {
 			let m = s.metadata();
 			m.deferred && m.needs_type_tracking
@@ -111,17 +125,9 @@ impl<'a, 'b> SelectorMatcher<'a, 'b> {
 		let nodes = self.collect_nodes(root, &buckets, &scratch);
 		for (idx, node) in nodes.iter().enumerate() {
 			if buckets.selectors_for_node(&node.data).any(|selector| self.matches_selector(selector, idx, &nodes)) {
-				self.matches.push(MatchOutput {
-					span: node.node.span(),
-					node_id: node.data.node_id,
-					node_key: node.node.key(),
-					properties: node.data.properties,
-					size: node.data.metadata.size,
-				});
+				on_match(node);
 			}
 		}
-
-		self.matches.into_iter()
 	}
 
 	fn collect_nodes<'scratch, T: ErasedNode + ?Sized>(

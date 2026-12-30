@@ -333,6 +333,11 @@ where
 		self.write_declarations_before(offset);
 		self.sink.empty_at(offset);
 	}
+
+	#[inline]
+	fn skip_bounded(&self) -> bool {
+		self.sink.skip_bounded()
+	}
 }
 
 /// Writes `declarations` and `rules` in source order. Each is already in source order, but either may start first.
@@ -367,7 +372,9 @@ where
 {
 	fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized)) {
 		ToCursors::to_cursors(&self.open_curly, s);
-		contents_to_cursors(&self.declarations, &self.rules, s);
+		if !s.skip_bounded() {
+			contents_to_cursors(&self.declarations, &self.rules, s);
+		}
 		ToCursors::to_cursors(&self.close_curly, s);
 	}
 }

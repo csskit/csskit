@@ -18,10 +18,10 @@ pub trait ToCursors {
 	/// The [Span] of source text which this node covers, from its earliest cursor to its latest.
 	///
 	/// Absent nodes (such as [None], or an empty list) have a span of [Span::DUMMY], which leaves any span it is added to
-	/// unchanged. This reads every cursor of the node, so avoid calling it on each level of a deep tree.
+	/// unchanged. Delimited blocks bound their span from their outer delimiters rather than walking their contents.
 	fn to_span(&self) -> Span {
 		let mut sink = SpanSink(Span::DUMMY);
-		self.to_cursors(&mut sink);
+		self.to_cursors(&mut sink as &mut dyn CursorSink);
 		sink.0
 	}
 }
@@ -36,6 +36,11 @@ impl CursorSink for SpanSink {
 
 	fn empty_at(&mut self, offset: SourceOffset) {
 		self.0 = self.0 + Span::new(offset, offset);
+	}
+
+	#[inline]
+	fn skip_bounded(&self) -> bool {
+		true
 	}
 }
 
@@ -94,3 +99,141 @@ impl_tuple!(A, B, C, D, E, F, G, H, I);
 impl_tuple!(A, B, C, D, E, F, G, H, I, J);
 impl_tuple!(A, B, C, D, E, F, G, H, I, J, K);
 impl_tuple!(A, B, C, D, E, F, G, H, I, J, K, L);
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+	use crate::{
+		Arena, Block, BlockContents, DeclarationList, DeclarationValue, EmptyAtomSet, FunctionBlock, NodeMetadata,
+		NodeWithMetadata, Parse, Parser, Result, RuleList, RuleVariants, SemanticEq, SimpleBlock, T,
+	};
+	use css_lexer::Lexer;
+
+	struct FullSpanSink {
+		span: Span,
+		cursors: usize,
+	}
+
+	impl CursorSink for FullSpanSink {
+		fn append(&mut self, cursor: Cursor) {
+			self.span = self.span + cursor.span();
+			self.cursors += 1;
+		}
+
+		fn empty_at(&mut self, offset: SourceOffset) {
+			self.span = self.span + Span::new(offset, offset);
+		}
+	}
+
+	struct BoundedCountingSink {
+		span: Span,
+		cursors: usize,
+	}
+
+	impl CursorSink for BoundedCountingSink {
+		fn append(&mut self, cursor: Cursor) {
+			self.span = self.span + cursor.span();
+			self.cursors += 1;
+		}
+
+		fn empty_at(&mut self, offset: SourceOffset) {
+			self.span = self.span + Span::new(offset, offset);
+		}
+
+		fn skip_bounded(&self) -> bool {
+			true
+		}
+	}
+
+	#[derive(Debug)]
+	struct TestDecl(T![Ident]);
+
+	impl<'a, M: NodeMetadata> DeclarationValue<'a, M> for TestDecl {
+		fn parse_specified_declaration_value(p: &mut Parser<'a>, _: Cursor) -> Result<Self> {
+			p.parse::<T![Ident]>().map(Self)
+		}
+	}
+
+	impl ToCursors for TestDecl {
+		fn to_cursors(&self, sink: &mut (impl CursorSink + ?Sized)) {
+			ToCursors::to_cursors(&self.0, sink);
+		}
+	}
+
+	impl SemanticEq for TestDecl {
+		fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
+			self.0.semantic_eq(&other.0, source_text)
+		}
+	}
+
+	impl<M: NodeMetadata> NodeWithMetadata<M> for TestDecl {
+		fn metadata(&self) -> M {
+			M::default()
+		}
+	}
+
+	#[derive(Debug)]
+	struct TestRule<'a>(T![Ident], Block<'a, TestDecl, TestRule<'a>, ()>);
+
+	impl<'a> Parse<'a> for TestRule<'a> {
+		fn parse(p: &mut Parser<'a>) -> Result<Self> {
+			Ok(Self(p.parse::<T![Ident]>()?, p.parse()?))
+		}
+	}
+
+	impl<'a> ToCursors for TestRule<'a> {
+		fn to_cursors(&self, sink: &mut (impl CursorSink + ?Sized)) {
+			ToCursors::to_cursors(&self.0, sink);
+			ToCursors::to_cursors(&self.1, sink);
+		}
+	}
+
+	impl<'a> NodeWithMetadata<()> for TestRule<'a> {
+		fn metadata(&self) {}
+	}
+
+	impl<'a> RuleVariants<'a> for TestRule<'a> {
+		type DeclarationValue = TestDecl;
+		type Metadata = ();
+	}
+
+	fn assert_bounded_span_matches_full<'a, N: Parse<'a> + ToCursors>(
+		alloc: &'a Arena,
+		source: &'a str,
+		expected_bounded_cursors: usize,
+	) {
+		let lexer = Lexer::new(&EmptyAtomSet::ATOMS, source);
+		let mut parser = Parser::new(alloc, source, lexer);
+		let node = parser.parse::<N>().unwrap();
+		let mut full = FullSpanSink { span: Span::DUMMY, cursors: 0 };
+		node.to_cursors(&mut full);
+		let mut bounded = BoundedCountingSink { span: Span::DUMMY, cursors: 0 };
+		node.to_cursors(&mut bounded);
+		assert_eq!(node.to_span(), full.span, "{source:?}");
+		assert_eq!(bounded.span, full.span, "{source:?}");
+		assert_eq!(bounded.cursors, expected_bounded_cursors, "{source:?}");
+	}
+
+	#[test]
+	fn skip_bounded_matches_full_span_for_all_delimited_blocks() {
+		let alloc = Arena::new();
+		for source in ["{}", "{color:black;width:auto}", "{color:black", "{color:black /* c */   "] {
+			assert_bounded_span_matches_full::<Block<'_, TestDecl, TestRule<'_>, ()>>(&alloc, source, 2);
+			assert_bounded_span_matches_full::<DeclarationList<'_, TestDecl, ()>>(&alloc, source, 2);
+		}
+		for source in ["{}", "{a{color:black}}", "{a{color:black}   ", "{a{color:black /* c */"] {
+			assert_bounded_span_matches_full::<RuleList<'_, TestRule<'_>, ()>>(&alloc, source, 2);
+		}
+		for source in ["[]", "[one two]", "[one two   ", "(one(two) /* c */"] {
+			assert_bounded_span_matches_full::<SimpleBlock<'_>>(&alloc, source, 2);
+		}
+		for source in ["foo()", "foo(bar baz)", "foo(bar   ", "foo(bar /* c */"] {
+			assert_bounded_span_matches_full::<FunctionBlock<'_>>(&alloc, source, 2);
+		}
+		assert_bounded_span_matches_full::<BlockContents<'_, TestDecl, TestRule<'_>, ()>>(
+			&alloc,
+			"color:black; a { width: auto; height: auto; } margin: zero",
+			10,
+		);
+	}
+}

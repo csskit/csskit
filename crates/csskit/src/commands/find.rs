@@ -157,7 +157,7 @@ impl Find {
 			let lexer = Lexer::new(&CssAtomSet::ATOMS, src);
 			let mut parser = Parser::new(&alloc, src, lexer);
 			let Some(stylesheet) = parser.parse_entirely::<StyleSheet>().output else { continue };
-			let count = SelectorMatcher::new(selectors, &self.selector, src).run(&stylesheet).count();
+			let count = SelectorMatcher::new(selectors, &self.selector, src).count(&stylesheet);
 			if count == 0 {
 				continue;
 			}

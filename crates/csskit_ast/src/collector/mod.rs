@@ -417,16 +417,16 @@ impl<'a> Collector<'a> {
 		let Some(selector) = rule.selector else {
 			let parent_span = rule.parent_span;
 
-			let match_output = MatchOutput {
-				span: parent_span,
-				node_id: css_ast::NodeId::StyleRule,
-				node_key: None,
-				properties: Default::default(),
-				size: 0,
-			};
-
-			rule.push_match(match_output, &self.stats, self.allocator);
-
+			if rule.diagnostic.is_some() {
+				let match_output = MatchOutput {
+					span: parent_span,
+					node_id: css_ast::NodeId::StyleRule,
+					node_key: None,
+					properties: Default::default(),
+					size: 0,
+				};
+				rule.push_match(match_output, &self.stats, self.allocator);
+			}
 			for collector_name in &rule.collectors {
 				if let Some(&mut (stat_type, ref mut count)) = self.stats.get_mut(collector_name) {
 					match stat_type {
@@ -449,14 +449,38 @@ impl<'a> Collector<'a> {
 			return true;
 		};
 
+		if rule.collectors.is_empty() && rule.diagnostic.is_none() {
+			return false;
+		}
+
 		let matcher = SelectorMatcher::new(selector, self.source, css_source);
+		let needs_spans = rule.diagnostic.is_some()
+			|| rule
+				.collectors
+				.iter()
+				.any(|name| matches!(self.stats.get(name), Some((StatType::Bytes | StatType::Lines, _))));
+
+		if !needs_spans {
+			let count = matcher.count(stylesheet);
+			if count > 0 {
+				for collector_name in &rule.collectors {
+					if let Some((StatType::Counter, stat_count)) = self.stats.get_mut(collector_name) {
+						*stat_count += count;
+					}
+				}
+				return true;
+			}
+			return false;
+		}
 		let mut had_matches = false;
 
 		for match_output in matcher.run(stylesheet) {
 			had_matches = true;
 			let span = match_output.span;
 
-			rule.push_match(match_output, &self.stats, self.allocator);
+			if rule.diagnostic.is_some() {
+				rule.push_match(match_output, &self.stats, self.allocator);
+			}
 			for collector_name in &rule.collectors {
 				if let Some(&mut (stat_type, ref mut count)) = self.stats.get_mut(collector_name) {
 					match stat_type {
@@ -482,11 +506,10 @@ impl<'a> Collector<'a> {
 
 	/// Collect diagnostics & stats on a CSS stylesheet.
 	pub fn collect(&mut self, stylesheet: &StyleSheet<'_>, css_source: &str) {
-		let stylesheet_span = stylesheet.to_span();
-		let zero_span = Span::new(SourceOffset(0), SourceOffset(0));
+		let mut stylesheet_span = None;
 		for rule in &mut self.collection_rules {
-			if rule.parent_span == zero_span {
-				rule.parent_span = stylesheet_span;
+			if rule.selector.is_none() && rule.parent_span == Span::ZERO {
+				rule.parent_span = *stylesheet_span.get_or_insert_with(|| stylesheet.to_span());
 			}
 		}
 

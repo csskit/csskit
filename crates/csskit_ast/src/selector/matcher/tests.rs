@@ -62,6 +62,29 @@ fn overlapping_selectors_match_each_node_once() {
 }
 
 #[test]
+fn count_matches_run_len() {
+	let arena = Arena::default();
+	let selector_arena = Arena::default();
+	let source = "a { color: red; } b { width: 1px; }";
+	let parsed = parse_root(NodeId::StyleSheet, &arena, source).expect("style-sheet is a root");
+	let root = parsed.root.expect("the source parses");
+
+	for (selector_source, expected) in
+		[("style-rule", 2), ("style-rule, *:rule", 2), ("media-rule", 0), ("style-rule:first-child", 1)]
+	{
+		let lexer = Lexer::new(&CsskitAtomSet::ATOMS, selector_source);
+		let selectors = Parser::new(&selector_arena, selector_source, lexer)
+			.parse_entirely::<QuerySelectorList>()
+			.output
+			.expect("the selector parses");
+		let count = SelectorMatcher::new(&selectors, selector_source, source).count(root);
+		let run_len = SelectorMatcher::new(&selectors, selector_source, source).run(root).count();
+		assert_eq!(count, expected, "{selector_source}");
+		assert_eq!(count, run_len, "{selector_source}");
+	}
+}
+
+#[test]
 fn descendant_combinator() {
 	assert_query!("a { color: red; }", "style-rule selector-list", 1, [NodeId::SelectorList]);
 	assert_query!(
