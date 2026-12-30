@@ -18,7 +18,7 @@ use impls::*;
 /// https://drafts.csswg.org/css-regions-1/#flow-from
 #[syntax(" <custom-ident> | none ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -44,7 +44,7 @@ pub struct FlowFromStyleValue<'a>;
 /// https://drafts.csswg.org/css-regions-1/#flow-into
 #[syntax(" none | <custom-ident> [element | content]? ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -70,7 +70,7 @@ pub enum FlowIntoStyleValue<'a> {}
 /// https://drafts.csswg.org/css-regions-1/#region-fragment
 #[syntax(" auto | break ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",

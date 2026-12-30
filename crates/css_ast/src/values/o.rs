@@ -8,7 +8,7 @@ use super::prelude::*;
 /// `-o-object-fit` — alias for `object-fit`.
 #[syntax(" fill | none | [ contain | cover ] || scale-down ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "fill",
@@ -26,7 +26,7 @@ pub enum OObjectFitStyleValue<'a> {}
 /// `-o-box-sizing` — alias for `box-sizing`.
 #[syntax(" content-box | border-box ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "content-box",
@@ -44,7 +44,7 @@ pub enum OBoxSizingStyleValue<'a> {}
 /// `-o-filter` - alias for `filter`.
 #[syntax(" none | <filter-value-list> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -62,7 +62,7 @@ pub struct OFilterStyleValue<'a>;
 /// `-o-animation` is an alias for `animation`.
 #[syntax(" <'animation'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     longhands = _OAnimationName|_OAnimationDuration|_OAnimationTimingFunction|_OAnimationDelay|_OAnimationIterationCount|_OAnimationDirection|_OAnimationFillMode|_OAnimationPlayState,
@@ -80,7 +80,7 @@ pub struct OAnimationStyleValue<'a>;
 /// `-o-animation-delay` is an alias for `animation-delay`.
 #[syntax(" <'animation-delay'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     shorthands = _OAnimation,
@@ -101,7 +101,7 @@ pub struct OAnimationDelayStyleValue<'a>;
 /// `-o-animation-direction` is an alias for `animation-direction`.
 #[syntax(" <'animation-direction'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     shorthands = _OAnimation,
@@ -119,7 +119,7 @@ pub struct OAnimationDirectionStyleValue<'a>;
 /// `-o-animation-duration` is an alias for `animation-duration`.
 #[syntax(" <'animation-duration'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     shorthands = _OAnimation,
@@ -137,7 +137,7 @@ pub struct OAnimationDurationStyleValue<'a>;
 /// `-o-animation-fill-mode` is an alias for `animation-fill-mode`.
 #[syntax(" <'animation-fill-mode'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     shorthands = _OAnimation,
@@ -155,7 +155,7 @@ pub struct OAnimationFillModeStyleValue<'a>;
 /// `-o-animation-iteration-count` is an alias for `animation-iteration-count`.
 #[syntax(" <'animation-iteration-count'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     shorthands = _OAnimation,
@@ -173,7 +173,7 @@ pub struct OAnimationIterationCountStyleValue<'a>;
 /// `-o-animation-name` is an alias for `animation-name`.
 #[syntax(" <'animation-name'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     shorthands = _OAnimation,
@@ -191,7 +191,7 @@ pub struct OAnimationNameStyleValue<'a>;
 /// `-o-animation-timing-function` is an alias for `animation-timing-function`.
 #[syntax(" <'animation-timing-function'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     shorthands = _OAnimation,
@@ -209,7 +209,7 @@ pub struct OAnimationTimingFunctionStyleValue<'a>;
 /// `-o-backface-visibility` is an alias for `backface-visibility`.
 #[syntax(" <'backface-visibility'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "visible",
@@ -227,7 +227,7 @@ pub struct OBackfaceVisibilityStyleValue<'a>;
 /// `-o-background-size` is an alias for `background-size`.
 #[syntax(" <'background-size'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -246,7 +246,7 @@ pub struct OBackgroundSizeStyleValue<'a>;
 /// `-o-border-bottom-left-radius` is an alias for `border-bottom-left-radius`.
 #[syntax(" <'border-bottom-left-radius'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     shorthands = _OBorderRadius,
@@ -269,7 +269,7 @@ pub struct OBorderBottomLeftRadiusStyleValue<'a>;
 /// `-o-border-bottom-right-radius` is an alias for `border-bottom-right-radius`.
 #[syntax(" <'border-bottom-right-radius'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     shorthands = _OBorderRadius,
@@ -292,7 +292,7 @@ pub struct OBorderBottomRightRadiusStyleValue<'a>;
 /// `-o-border-image` is an alias for `border-image`.
 #[syntax(" <'border-image'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     longhands = _OBorderImageSource|_OBorderImageSlice|_OBorderImageWidth|_OBorderImageOutset|_OBorderImageRepeat,
@@ -312,7 +312,7 @@ pub struct OBorderImageStyleValue<'a>;
 /// `-o-border-radius` is an alias for `border-radius`.
 #[syntax(" <'border-radius'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     longhands = _OBorderTopLeftRadius|_OBorderTopRightRadius|_OBorderBottomRightRadius|_OBorderBottomLeftRadius,
@@ -334,7 +334,7 @@ pub struct OBorderRadiusStyleValue<'a>;
 /// `-o-box-shadow` is an alias for `box-shadow`.
 #[syntax(" <'box-shadow'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -352,7 +352,7 @@ pub struct OBoxShadowStyleValue<'a>;
 /// `-o-font-feature-settings` is an alias for `font-feature-settings`.
 #[syntax(" <'font-feature-settings'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -371,7 +371,7 @@ pub struct OFontFeatureSettingsStyleValue<'a>;
 /// `-o-object-position` is an alias for `object-position`.
 #[syntax(" <'object-position'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "50% 50%",
@@ -390,7 +390,7 @@ pub struct OObjectPositionStyleValue<'a>;
 /// `-o-perspective` is an alias for `perspective`.
 #[syntax(" <'perspective'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -408,7 +408,7 @@ pub struct OPerspectiveStyleValue<'a>;
 /// `-o-perspective-origin` is an alias for `perspective-origin`.
 #[syntax(" <'perspective-origin'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "50% 50%",
@@ -427,7 +427,7 @@ pub struct OPerspectiveOriginStyleValue<'a>;
 /// `-o-tab-size` is an alias for `tab-size`.
 #[syntax(" <'tab-size'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "8",
@@ -447,7 +447,7 @@ pub struct OTabSizeStyleValue<'a>;
 /// `-o-transform` is an alias for `transform`.
 #[syntax(" <'transform'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -466,7 +466,7 @@ pub struct OTransformStyleValue<'a>;
 /// `-o-transform-origin` is an alias for `transform-origin`.
 #[syntax(" <'transform-origin'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "50% 50%",
@@ -485,7 +485,7 @@ pub struct OTransformOriginStyleValue<'a>;
 /// `-o-transform-style` is an alias for `transform-style`.
 #[syntax(" <'transform-style'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "flat",
@@ -503,7 +503,7 @@ pub struct OTransformStyleStyleValue<'a>;
 /// `-o-transition` is an alias for `transition`.
 #[syntax(" <'transition'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     longhands = _OTransitionProperty|_OTransitionDuration|_OTransitionTimingFunction|_OTransitionDelay,
@@ -521,7 +521,7 @@ pub struct OTransitionStyleValue<'a>;
 /// `-o-transition-duration` is an alias for `transition-duration`.
 #[syntax(" <'transition-duration'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     shorthands = _OTransition,
@@ -539,7 +539,7 @@ pub struct OTransitionDurationStyleValue<'a>;
 /// `-o-transition-property` is an alias for `transition-property`.
 #[syntax(" <'transition-property'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     shorthands = _OTransition,
@@ -557,7 +557,7 @@ pub struct OTransitionPropertyStyleValue<'a>;
 /// `-o-animation-play-state` is an alias for `animation-play-state`.
 #[syntax(" <'animation-play-state'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "running",
@@ -575,7 +575,7 @@ pub struct OAnimationPlayStateStyleValue<'a>;
 /// `-o-border-image-outset` is an alias for `border-image-outset`.
 #[syntax(" <'border-image-outset'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -595,7 +595,7 @@ pub struct OBorderImageOutsetStyleValue<'a>;
 /// `-o-border-image-repeat` is an alias for `border-image-repeat`.
 #[syntax(" <'border-image-repeat'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "stretch",
@@ -615,7 +615,7 @@ pub struct OBorderImageRepeatStyleValue<'a>;
 /// `-o-border-image-slice` is an alias for `border-image-slice`.
 #[syntax(" <'border-image-slice'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "100%",
@@ -636,7 +636,7 @@ pub struct OBorderImageSliceStyleValue<'a>;
 /// `-o-border-image-source` is an alias for `border-image-source`.
 #[syntax(" <'border-image-source'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -656,7 +656,7 @@ pub struct OBorderImageSourceStyleValue<'a>;
 /// `-o-border-image-width` is an alias for `border-image-width`.
 #[syntax(" <'border-image-width'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "1",
@@ -677,7 +677,7 @@ pub struct OBorderImageWidthStyleValue<'a>;
 /// `-o-border-top-left-radius` is an alias for `border-top-left-radius`.
 #[syntax(" <'border-top-left-radius'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -700,7 +700,7 @@ pub struct OBorderTopLeftRadiusStyleValue<'a>;
 /// `-o-border-top-right-radius` is an alias for `border-top-right-radius`.
 #[syntax(" <'border-top-right-radius'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -723,7 +723,7 @@ pub struct OBorderTopRightRadiusStyleValue<'a>;
 /// `-o-transition-delay` is an alias for `transition-delay`.
 #[syntax(" <'transition-delay'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0s",
@@ -741,7 +741,7 @@ pub struct OTransitionDelayStyleValue<'a>;
 /// `-o-transition-timing-function` is an alias for `transition-timing-function`.
 #[syntax(" <'transition-timing-function'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "ease",

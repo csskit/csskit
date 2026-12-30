@@ -20,7 +20,6 @@ use impls::*;
 #[derive(
     Parse,
     Peek,
-    ToSpan,
     ToCursors,
     DeclarationMetadata,
     SemanticEq,
@@ -30,8 +29,7 @@ use impls::*;
     Eq,
     PartialOrd,
     Ord,
-    Hash,
-)]
+    Hash)]
 #[declaration_metadata(
     initial = "auto",
     applies_to = Unknown,
@@ -63,7 +61,6 @@ pub enum SpatialNavigationActionStyleValue<'a> {}
 #[derive(
     Parse,
     Peek,
-    ToSpan,
     ToCursors,
     DeclarationMetadata,
     SemanticEq,
@@ -73,8 +70,7 @@ pub enum SpatialNavigationActionStyleValue<'a> {}
     Eq,
     PartialOrd,
     Ord,
-    Hash,
-)]
+    Hash)]
 #[declaration_metadata(
     initial = "auto",
     applies_to = Elements,
@@ -106,7 +102,6 @@ pub enum SpatialNavigationContainStyleValue<'a> {}
 #[derive(
     Parse,
     Peek,
-    ToSpan,
     ToCursors,
     DeclarationMetadata,
     SemanticEq,
@@ -116,8 +111,7 @@ pub enum SpatialNavigationContainStyleValue<'a> {}
     Eq,
     PartialOrd,
     Ord,
-    Hash,
-)]
+    Hash)]
 #[declaration_metadata(
     initial = "normal",
     applies_to = Unknown,

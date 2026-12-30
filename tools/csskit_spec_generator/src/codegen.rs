@@ -772,7 +772,6 @@ fn generate_property_type(
 			quote! { Parse }
 		},
 		quote! { Peek },
-		quote! { ToSpan },
 		quote! { ToCursors },
 		quote! { DeclarationMetadata },
 		quote! { SemanticEq },

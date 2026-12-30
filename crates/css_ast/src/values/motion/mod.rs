@@ -22,7 +22,7 @@ use impls::*;
 	" [ <'offset-position'>? [ <'offset-path'> [ <'offset-distance'> || <'offset-rotate'> ]? ]? ]! [ / <'offset-anchor'> ]? "
 )]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -54,7 +54,7 @@ pub enum OffsetStyleValue<'a> {}
 /// https://drafts.csswg.org/motion-1/#offset-anchor
 #[syntax(" auto | <position> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -85,7 +85,7 @@ pub struct OffsetAnchorStyleValue<'a>;
 /// https://drafts.csswg.org/motion-1/#offset-distance
 #[syntax(" <length-percentage> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -116,7 +116,7 @@ pub struct OffsetDistanceStyleValue<'a>;
 /// https://drafts.csswg.org/motion-1/#offset-path
 #[syntax(" none | <offset-path> || <coord-box> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -146,7 +146,7 @@ pub struct OffsetPathStyleValue<'a>;
 /// https://drafts.csswg.org/motion-1/#offset-position
 #[syntax(" normal | auto | <position> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -177,7 +177,7 @@ pub enum OffsetPositionStyleValue<'a> {}
 /// https://drafts.csswg.org/motion-1/#offset-rotate
 #[syntax(" [ auto | reverse ] || <angle> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",

@@ -20,7 +20,7 @@ use impls::*;
 /// https://drafts.csswg.org/css-grid-3/#fit-tolerance
 #[syntax(" normal | <length-percentage [0,∞]> | infinite ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -54,7 +54,7 @@ pub enum FitToleranceStyleValue<'a> {}
 	" <'grid-template'> | <'grid-template-rows'> / [ auto-flow && dense? ] <'grid-auto-columns'>? | [ auto-flow && dense? ] <'grid-auto-rows'>? / <'grid-template-columns'> "
 )]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -86,7 +86,7 @@ pub enum GridStyleValue<'a> {}
 /// https://drafts.csswg.org/css-grid-3/#grid-area
 #[syntax(" <grid-line> [ / <grid-line> ]{0,3} ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -116,7 +116,7 @@ pub struct GridAreaStyleValue<'a>;
 /// https://drafts.csswg.org/css-grid-3/#grid-auto-columns
 #[syntax(" <track-size>+ ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -147,7 +147,7 @@ pub struct GridAutoColumnsStyleValue<'a>;
 /// https://drafts.csswg.org/css-grid-3/#grid-auto-flow
 #[syntax(" [ row | column ] || dense ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "row",
@@ -177,7 +177,7 @@ pub enum GridAutoFlowStyleValue<'a> {}
 /// https://drafts.csswg.org/css-grid-3/#grid-auto-rows
 #[syntax(" <track-size>+ ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -208,7 +208,7 @@ pub struct GridAutoRowsStyleValue<'a>;
 /// https://drafts.csswg.org/css-grid-3/#grid-column
 #[syntax(" <grid-line> [ / <grid-line> ]? ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -238,7 +238,7 @@ pub struct GridColumnStyleValue<'a>;
 /// https://drafts.csswg.org/css-grid-3/#grid-column-end
 #[syntax(" <grid-line> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -268,7 +268,7 @@ pub struct GridColumnEndStyleValue<'a>;
 /// https://drafts.csswg.org/css-grid-3/#grid-column-start
 #[syntax(" <grid-line> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -298,7 +298,7 @@ pub struct GridColumnStartStyleValue<'a>;
 /// https://drafts.csswg.org/css-grid-3/#grid-row
 #[syntax(" <grid-line> [ / <grid-line> ]? ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -328,7 +328,7 @@ pub struct GridRowStyleValue<'a>;
 /// https://drafts.csswg.org/css-grid-3/#grid-row-end
 #[syntax(" <grid-line> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -358,7 +358,7 @@ pub struct GridRowEndStyleValue<'a>;
 /// https://drafts.csswg.org/css-grid-3/#grid-row-start
 #[syntax(" <grid-line> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -392,7 +392,7 @@ pub struct GridRowStartStyleValue<'a>;
 	" none | [ <'grid-template-rows'> / <'grid-template-columns'> ] | [ <line-names>? <string> <track-size>? <line-names>? ]+ [ / <explicit-track-list> ]? "
 )]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -424,7 +424,7 @@ pub enum GridTemplateStyleValue<'a> {}
 /// https://drafts.csswg.org/css-grid-3/#grid-template-areas
 #[syntax(" none | <string>+ ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -453,9 +453,7 @@ pub struct GridTemplateAreasStyleValue<'a>;
 ///
 /// https://drafts.csswg.org/css-grid-3/#grid-template-columns
 #[syntax(" none | <track-list> | <auto-track-list> | subgrid <line-name-list>? ")]
-#[derive(
-	Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
-)]
+#[derive(Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[declaration_metadata(
     initial = "none",
     applies_to = Grid,
@@ -484,9 +482,7 @@ pub enum GridTemplateColumnsStyleValue<'a> {}
 ///
 /// https://drafts.csswg.org/css-grid-3/#grid-template-rows
 #[syntax(" none | <track-list> | <auto-track-list> | subgrid <line-name-list>? ")]
-#[derive(
-	Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
-)]
+#[derive(Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[declaration_metadata(
     initial = "none",
     applies_to = Grid,

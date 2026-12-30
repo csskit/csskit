@@ -20,7 +20,7 @@ use impls::*;
 /// https://drafts.csswg.org/css-overscroll-2/#overscroll-behavior
 #[syntax(" [ contain | none | auto | chain ]{1,2} ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto auto",
@@ -51,7 +51,7 @@ pub struct OverscrollBehaviorStyleValue<'a>;
 /// https://drafts.csswg.org/css-overscroll-2/#overscroll-behavior-block
 #[syntax(" contain | none | auto | chain ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -82,7 +82,7 @@ pub enum OverscrollBehaviorBlockStyleValue<'a> {}
 /// https://drafts.csswg.org/css-overscroll-2/#overscroll-behavior-inline
 #[syntax(" contain | none | auto | chain ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -117,7 +117,7 @@ pub enum OverscrollBehaviorInlineStyleValue<'a> {}
 /// https://drafts.csswg.org/css-overscroll-2/#overscroll-behavior-x
 #[syntax(" contain | none | auto | chain ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -148,7 +148,7 @@ pub enum OverscrollBehaviorXStyleValue<'a> {}
 /// https://drafts.csswg.org/css-overscroll-2/#overscroll-behavior-y
 #[syntax(" contain | none | auto | chain ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -177,7 +177,7 @@ pub enum OverscrollBehaviorYStyleValue<'a> {}
 /// https://drafts.csswg.org/css-overscroll-2/#overscroll-container-type
 #[syntax(" auto | push | overlay | none ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",

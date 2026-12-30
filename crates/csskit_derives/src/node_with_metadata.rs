@@ -154,15 +154,15 @@ pub fn derive(input: DeriveInput) -> Result<TokenStream> {
 		node_kinds
 	};
 
-	// A prelude which covers no source text is absent: `None` spans `Span::DUMMY` and an empty
-	// list spans `Span::ZERO`, both of zero length.
+	// A prelude which covers no source text is absent: `None` and an empty list both span
+	// `Span::DUMMY`, which has no length.
 	let node_kinds = if preludes.is_empty() {
 		node_kinds
 	} else {
 		quote! {
 			{
 				let kinds = #node_kinds;
-				if #(css_parse::ToSpan::to_span(&self.#preludes).len() == 0)&&* {
+				if #(css_parse::ToCursors::to_span(&self.#preludes).len() == 0)&&* {
 					kinds | crate::NodeKinds::EmptyPrelude
 				} else {
 					kinds

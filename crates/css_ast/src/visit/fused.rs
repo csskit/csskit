@@ -212,12 +212,12 @@ macro_rules! fused_visit_mut {
 			$( fused_visit_mut!(@pair $kind $hvisit $hexit [$($hgen)*] ($hobj) [$($hwhere)*]); )+
 			$(
 				fn $visit$(<$($visit_gen),*>)?(&mut self, node: &mut $visit_obj) -> VisitFlow
-				where $($visit_tp: Visitable + VisitableMut<'a> + ToSpan,)*
+				where $($visit_tp: Visitable + VisitableMut<'a> + ToCursors,)*
 				{
 					self.open(|visitor| visitor.$visit(node))
 				}
 				fn $exit$(<$($exit_gen),*>)?(&mut self, node: &mut $exit_obj) -> VisitFlow
-				where $($exit_tp: Visitable + VisitableMut<'a> + ToSpan,)*
+				where $($exit_tp: Visitable + VisitableMut<'a> + ToCursors,)*
 				{
 					self.close_and_deliver(|visitor| visitor.$exit(node))
 				}
@@ -307,7 +307,7 @@ mod tests {
 
 		fn visit_value_slot<S: ValueSlot<'a>>(&mut self, _: &mut S) -> VisitFlow
 		where
-			S::Literal: Visitable + ToSpan,
+			S::Literal: Visitable + ToCursors,
 		{
 			self.events.push(("visit_value_slot", None));
 			if self.skip_value_slots { VisitFlow::SKIP_CHILDREN } else { VisitFlow::DESCEND }
@@ -315,7 +315,7 @@ mod tests {
 
 		fn exit_value_slot<S: ValueSlot<'a>>(&mut self, _: &mut S) -> VisitFlow
 		where
-			S::Literal: Visitable + ToSpan,
+			S::Literal: Visitable + ToCursors,
 		{
 			self.events.push(("exit_value_slot", None));
 			VisitFlow::DESCEND

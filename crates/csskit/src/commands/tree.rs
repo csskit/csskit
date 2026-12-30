@@ -2,7 +2,7 @@ use super::prelude::*;
 use css_ast::VisitNode;
 use css_ast::visit::{ErasedNode, NodeVisitor};
 use css_ast::{PROPERTY_KIND_VARIANTS, PropertyKind};
-use css_parse::{Cursor, ToSpan};
+use css_parse::Cursor;
 use csskit_ast::{QueryFunctionalPseudoClass, QueryPseudoClass};
 use visit_flow::{VisitFlow, VisitFlowExt};
 
@@ -72,7 +72,7 @@ impl<'a> CollectionVisitor<'a> {
 	}
 
 	fn cursor_to_str(&self, cursor: Cursor) -> &str {
-		let span = cursor.to_span();
+		let span = cursor.span();
 		&self.source[span.start().0 as usize..span.end().0 as usize]
 	}
 

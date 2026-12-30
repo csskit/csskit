@@ -20,7 +20,7 @@ use impls::*;
 /// https://drafts.csswg.org/css-size-adjust-1/#text-size-adjust
 #[syntax(" auto | none | <percentage [0,∞]> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",

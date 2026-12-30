@@ -56,19 +56,6 @@ impl ToCursors for AttributeOperator {
 	}
 }
 
-impl ToSpan for AttributeOperator {
-	fn to_span(&self) -> Span {
-		match self {
-			Self::Exact(t) => t.to_span(),
-			Self::SpaceList(t) => t.to_span(),
-			Self::LangPrefix(t) => t.to_span(),
-			Self::Prefix(t) => t.to_span(),
-			Self::Suffix(t) => t.to_span(),
-			Self::Contains(t) => t.to_span(),
-		}
-	}
-}
-
 impl SemanticEq for AttributeOperator {
 	fn semantic_eq(&self, other: &Self, _source_text: &str) -> bool {
 		std::mem::discriminant(self) == std::mem::discriminant(other)

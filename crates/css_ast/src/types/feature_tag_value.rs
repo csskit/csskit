@@ -7,7 +7,7 @@ use crate::{CSSInt, NonNegative, NumericValue, OpentypeTag};
 /// <feature-tag-value> = <opentype-tag> [ <integer [0,∞]> | on | off ]?
 /// ```
 #[node]
-#[derive(Parse, Peek, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit(skip))]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -15,7 +15,7 @@ pub struct FeatureTagValue<'a>(pub OpentypeTag, pub Option<FeatureTagToggle<'a>>
 
 /// The optional value for a feature tag: `<integer [0,∞]> | on | off`
 #[node]
-#[derive(Parse, Peek, ToSpan, SemanticEq, ToCursors, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, SemanticEq, ToCursors, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit(skip))]
 #[derive(csskit_derives::NodeWithMetadata)]

@@ -20,7 +20,7 @@ use impls::*;
 /// https://drafts.csswg.org/css-backgrounds-4/#background
 #[syntax(" <bg-layer># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -62,7 +62,7 @@ pub struct BackgroundStyleValue<'a>;
 /// https://drafts.csswg.org/css-backgrounds-4/#background-attachment
 #[syntax(" <attachment># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "scroll",
@@ -92,7 +92,7 @@ pub struct BackgroundAttachmentStyleValue<'a>;
 /// https://drafts.csswg.org/css-backgrounds-4/#background-clip
 #[syntax(" <bg-clip># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "border-box",
@@ -122,7 +122,7 @@ pub struct BackgroundClipStyleValue<'a>;
 /// https://drafts.csswg.org/css-backgrounds-4/#background-color
 #[syntax(" <color> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "transparent",
@@ -152,7 +152,7 @@ pub struct BackgroundColorStyleValue<'a>;
 /// https://drafts.csswg.org/css-backgrounds-4/#background-image
 #[syntax(" <bg-image># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -182,7 +182,7 @@ pub struct BackgroundImageStyleValue<'a>;
 /// https://drafts.csswg.org/css-backgrounds-4/#background-origin
 #[syntax(" <visual-box># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "padding-box",
@@ -212,7 +212,7 @@ pub struct BackgroundOriginStyleValue<'a>;
 /// https://drafts.csswg.org/css-backgrounds-4/#background-position
 #[syntax(" <bg-position># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0% 0%",
@@ -241,7 +241,7 @@ pub struct BackgroundPositionStyleValue<'a>;
 /// https://drafts.csswg.org/css-backgrounds-4/#background-position-block
 #[syntax(" [ center | [ [ start | end ]? <length-percentage>? ]! ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0%",
@@ -271,7 +271,7 @@ pub struct BackgroundPositionBlockStyleValue<'a>;
 /// https://drafts.csswg.org/css-backgrounds-4/#background-position-inline
 #[syntax(" [ center | [ [ start | end ]? <length-percentage>? ]! ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0%",
@@ -307,7 +307,7 @@ pub struct BackgroundPositionInlineStyleValue<'a>;
 /// https://drafts.csswg.org/css-backgrounds-4/#background-position-x
 #[syntax(" [ center | [ [ left | right | x-start | x-end ]? <length-percentage>? ]! ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0%",
@@ -338,7 +338,7 @@ pub struct BackgroundPositionXStyleValue<'a>;
 /// https://drafts.csswg.org/css-backgrounds-4/#background-position-y
 #[syntax(" [ center | [ [ top | bottom | y-start | y-end ]? <length-percentage>? ]! ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0%",
@@ -369,7 +369,7 @@ pub struct BackgroundPositionYStyleValue<'a>;
 /// https://drafts.csswg.org/css-backgrounds-4/#background-repeat
 #[syntax(" <repeat-style># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "repeat",
@@ -397,7 +397,7 @@ pub struct BackgroundRepeatStyleValue<'a>;
 /// https://drafts.csswg.org/css-backgrounds-4/#background-repeat-block
 #[syntax(" <repetition># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "repeat",
@@ -426,7 +426,7 @@ pub struct BackgroundRepeatBlockStyleValue<'a>;
 /// https://drafts.csswg.org/css-backgrounds-4/#background-repeat-inline
 #[syntax(" <repetition># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "repeat",
@@ -455,7 +455,7 @@ pub struct BackgroundRepeatInlineStyleValue<'a>;
 /// https://drafts.csswg.org/css-backgrounds-4/#background-repeat-x
 #[syntax(" <repetition># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "repeat",
@@ -483,7 +483,7 @@ pub struct BackgroundRepeatXStyleValue<'a>;
 /// https://drafts.csswg.org/css-backgrounds-4/#background-repeat-y
 #[syntax(" <repetition># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "repeat",
@@ -513,7 +513,7 @@ pub struct BackgroundRepeatYStyleValue<'a>;
 /// https://drafts.csswg.org/css-backgrounds-4/#background-size
 #[syntax(" <bg-size># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",

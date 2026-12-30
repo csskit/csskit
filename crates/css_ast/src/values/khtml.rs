@@ -3,7 +3,7 @@ use super::prelude::*;
 /// `-khtml-border-bottom-left-radius` is an alias for `border-bottom-left-radius`.
 #[syntax(" <'border-bottom-left-radius'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     shorthands = _KhtmlBorderRadius,
@@ -26,7 +26,7 @@ pub struct KhtmlBorderBottomLeftRadiusStyleValue<'a>;
 /// `-khtml-border-bottom-right-radius` is an alias for `border-bottom-right-radius`.
 #[syntax(" <'border-bottom-right-radius'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     shorthands = _KhtmlBorderRadius,
@@ -49,7 +49,7 @@ pub struct KhtmlBorderBottomRightRadiusStyleValue<'a>;
 /// `-khtml-border-radius` is an alias for `border-radius`.
 #[syntax(" <'border-radius'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     longhands = _KhtmlBorderTopLeftRadius|_KhtmlBorderTopRightRadius|_KhtmlBorderBottomRightRadius|_KhtmlBorderBottomLeftRadius,
@@ -71,7 +71,7 @@ pub struct KhtmlBorderRadiusStyleValue<'a>;
 /// `-khtml-user-select` is an alias for `user-select`.
 #[syntax(" <'user-select'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -89,7 +89,7 @@ pub struct KhtmlUserSelectStyleValue<'a>;
 /// `-khtml-border-top-left-radius` is an alias for `border-top-left-radius`.
 #[syntax(" <'border-top-left-radius'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -112,7 +112,7 @@ pub struct KhtmlBorderTopLeftRadiusStyleValue<'a>;
 /// `-khtml-border-top-right-radius` is an alias for `border-top-right-radius`.
 #[syntax(" <'border-top-right-radius'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",

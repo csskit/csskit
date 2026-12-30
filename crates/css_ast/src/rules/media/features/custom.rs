@@ -4,7 +4,7 @@ use csskit_derives::*;
 /// A reference to a custom media query, e.g. `(--modern)`.
 ///
 /// <https://drafts.csswg.org/mediaqueries-5/#custom-mq>
-#[derive(Parse, Peek, ToCursors, ToSpan, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[derive(csskit_derives::NodeWithMetadata)]
 pub struct CustomMediaFeature(pub T!['('], pub T![DashedIdent], #[semantic_eq(skip)] pub T![')']);

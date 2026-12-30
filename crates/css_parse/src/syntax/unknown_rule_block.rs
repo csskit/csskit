@@ -29,12 +29,6 @@ impl<'a, D, M> ToCursors for UnknownRuleBlock<'a, D, M> {
 	}
 }
 
-impl<'a, D, M> ToSpan for UnknownRuleBlock<'a, D, M> {
-	fn to_span(&self) -> Span {
-		self.values.to_span()
-	}
-}
-
 impl<'a, D, M> SemanticEq for UnknownRuleBlock<'a, D, M> {
 	fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
 		self.values.semantic_eq(&other.values, source_text)

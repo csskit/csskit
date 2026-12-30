@@ -20,7 +20,7 @@ use impls::*;
 /// https://drafts.csswg.org/compositing-2/#background-blend-mode
 #[syntax(" <'mix-blend-mode'># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -49,7 +49,7 @@ pub struct BackgroundBlendModeStyleValue<'a>;
 /// https://drafts.csswg.org/compositing-2/#isolation
 #[syntax(" <isolation-mode> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -78,7 +78,7 @@ pub struct IsolationStyleValue<'a>;
 /// https://drafts.csswg.org/compositing-2/#mix-blend-mode
 #[syntax(" <blend-mode> | plus-lighter ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",

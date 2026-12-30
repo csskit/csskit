@@ -58,12 +58,6 @@ impl ToCursors for BangImportant {
 	}
 }
 
-impl ToSpan for BangImportant {
-	fn to_span(&self) -> Span {
-		self.bang.to_span() + self.important.to_span()
-	}
-}
-
 impl SemanticEq for BangImportant {
 	fn semantic_eq(&self, _: &Self, _source_text: &str) -> bool {
 		// The presence of !important is semantic in of itself, so this is just always true

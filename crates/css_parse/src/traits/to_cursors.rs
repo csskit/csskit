@@ -1,5 +1,5 @@
 use super::prelude::*;
-use crate::CursorSink;
+use crate::{CursorSink, SourceOffset, Span};
 
 /// This trait allows AST nodes to decompose themselves back into a set of (ordered) [Cursors][crate::Cursor].
 ///
@@ -14,6 +14,29 @@ use crate::CursorSink;
 ///
 pub trait ToCursors {
 	fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized));
+
+	/// The [Span] of source text which this node covers, from its earliest cursor to its latest.
+	///
+	/// Absent nodes (such as [None], or an empty list) have a span of [Span::DUMMY], which leaves any span it is added to
+	/// unchanged. This reads every cursor of the node, so avoid calling it on each level of a deep tree.
+	fn to_span(&self) -> Span {
+		let mut sink = SpanSink(Span::DUMMY);
+		self.to_cursors(&mut sink);
+		sink.0
+	}
+}
+
+struct SpanSink(Span);
+
+impl CursorSink for SpanSink {
+	#[inline]
+	fn append(&mut self, cursor: Cursor) {
+		self.0 = self.0 + cursor.span();
+	}
+
+	fn empty_at(&mut self, offset: SourceOffset) {
+		self.0 = self.0 + Span::new(offset, offset);
+	}
 }
 
 impl ToCursors for Cursor {

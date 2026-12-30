@@ -1,5 +1,5 @@
 use super::prelude::*;
-use crate::{SourceCursor, Token};
+use crate::{SourceCursor, SourceOffset, Token};
 
 /// This trait provides the generic `impl` that [ToCursors][crate::ToCursors] can use. This provides just enough API
 /// surface for nodes to put the cursors they represent into some buffer which can later be read, the details of which
@@ -11,6 +11,9 @@ pub trait CursorSink {
 	fn append_trivia(&mut self, c: Cursor) {
 		self.append(c);
 	}
+
+	/// Notes the place of a node which has no cursors. Only a sink which wants positions needs it.
+	fn empty_at(&mut self, _offset: SourceOffset) {}
 }
 
 pub trait SourceCursorSink<'a> {

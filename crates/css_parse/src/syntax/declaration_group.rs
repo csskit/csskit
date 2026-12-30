@@ -32,16 +32,6 @@ where
 	}
 }
 
-impl<'a, D, M> ToSpan for DeclarationGroup<'a, D, M>
-where
-	D: DeclarationValue<'a, M> + ToSpan,
-	M: NodeMetadata,
-{
-	fn to_span(&self) -> Span {
-		self.declarations.to_span()
-	}
-}
-
 impl<'a, D, M> SemanticEq for DeclarationGroup<'a, D, M>
 where
 	D: DeclarationValue<'a, M>,

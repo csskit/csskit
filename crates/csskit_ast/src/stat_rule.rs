@@ -18,7 +18,7 @@ use css_parse::{DeclarationList, DeclarationValue};
 /// @stat --unique-selectors { type: unique; }
 /// @stat --complexity-values { type: list; }
 /// ```
-#[derive(Parse, Peek, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct StatRule<'a> {
 	#[atom(CsskitAtomSet::Stat)]
 	pub at_keyword: T![AtKeyword],
@@ -33,7 +33,7 @@ pub struct StatRule<'a> {
 pub type StatRuleBlock<'a> = DeclarationList<'a, StatDeclarationValue, ()>;
 
 /// A declaration value within a `@stat` rule block.
-#[derive(ToCursors, ToSpan, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(ToCursors, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum StatDeclarationValue {
 	/// The `type:` declaration specifying the stat type.
 	Type(StatTypeValue),
@@ -66,7 +66,7 @@ impl<'a> Peek<'a> for StatDeclarationValue {
 }
 
 /// The value for a `type:` declaration in a `@stat` rule.
-#[derive(Parse, Peek, ToCursors, ToSpan, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum StatTypeValue {
 	/// `type: counter` - counts matching nodes
 	#[atom(CsskitAtomSet::Counter)]

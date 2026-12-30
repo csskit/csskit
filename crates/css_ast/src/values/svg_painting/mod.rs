@@ -18,7 +18,7 @@ use impls::*;
 /// https://w3c.github.io/svgwg/svg2-draft/painting.html#color-interpolation
 #[syntax(" auto | sRGB | linearRGB ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "sRGB",
@@ -46,7 +46,7 @@ pub enum ColorInterpolationStyleValue<'a> {}
 /// https://w3c.github.io/svgwg/svg2-draft/painting.html#marker
 #[syntax(" none | <url> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -76,7 +76,7 @@ pub struct MarkerStyleValue<'a>;
 /// https://w3c.github.io/svgwg/svg2-draft/painting.html#marker-end
 #[syntax(" none | <url> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -105,7 +105,7 @@ pub struct MarkerEndStyleValue<'a>;
 /// https://w3c.github.io/svgwg/svg2-draft/painting.html#marker-mid
 #[syntax(" none | <url> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -134,7 +134,7 @@ pub struct MarkerMidStyleValue<'a>;
 /// https://w3c.github.io/svgwg/svg2-draft/painting.html#marker-start
 #[syntax(" none | <url> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -163,7 +163,7 @@ pub struct MarkerStartStyleValue<'a>;
 /// https://w3c.github.io/svgwg/svg2-draft/painting.html#paint-order
 #[syntax(" normal | [ fill || stroke || markers ] ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -191,7 +191,7 @@ pub struct PaintOrderStyleValue<'a>;
 /// https://w3c.github.io/svgwg/svg2-draft/painting.html#shape-rendering
 #[syntax(" auto | optimizeSpeed | crispEdges | geometricPrecision ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -219,7 +219,7 @@ pub enum ShapeRenderingStyleValue<'a> {}
 /// https://w3c.github.io/svgwg/svg2-draft/painting.html#text-rendering
 #[syntax(" auto | optimizeSpeed | optimizeLegibility | geometricPrecision ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",

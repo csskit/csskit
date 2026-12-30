@@ -9,7 +9,6 @@ Derive macros for CSS parsing, visiting, and AST operations.
 - **`Parse`**: Automatically implement parsing logic for AST nodes
 - **`Peek`**: Generate lookahead/peeking functionality
 - **`ToCursors`**: Convert AST nodes to token cursors
-- **`ToSpan`**: Generate span/source location tracking
 - **`Visitable`**: Implement visitor pattern for AST traversal
 
 ## Part of csskit

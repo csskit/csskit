@@ -20,7 +20,7 @@ use impls::*;
 /// https://drafts.csswg.org/css-anchor-position-2/#anchor-name
 #[syntax(" none | <anchor-name># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -49,7 +49,7 @@ pub struct AnchorNameStyleValue<'a>;
 /// https://drafts.csswg.org/css-anchor-position-2/#anchor-scope
 #[syntax(" none | all | <anchor-name># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -78,7 +78,7 @@ pub enum AnchorScopeStyleValue<'a> {}
 /// https://drafts.csswg.org/css-anchor-position-2/#position-anchor
 #[syntax(" normal | none | auto | <anchor-name> | match-parent ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -108,7 +108,7 @@ pub enum PositionAnchorStyleValue<'a> {}
 /// https://drafts.csswg.org/css-anchor-position-2/#position-area
 #[syntax(" none | <position-area> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -138,7 +138,7 @@ pub struct PositionAreaStyleValue<'a>;
 /// https://drafts.csswg.org/css-anchor-position-2/#position-try
 #[syntax(" <'position-try-order'>? <'position-try-fallbacks'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -172,7 +172,7 @@ pub struct PositionTryStyleValue<'a>;
 /// https://drafts.csswg.org/css-anchor-position-2/#position-try-fallbacks
 #[syntax(" none | [ [<dashed-ident> || <try-tactic>] | <position-area> ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -203,7 +203,7 @@ pub struct PositionTryFallbacksStyleValue<'a>;
 /// https://drafts.csswg.org/css-anchor-position-2/#position-try-order
 #[syntax(" normal | <try-size> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -234,7 +234,7 @@ pub struct PositionTryOrderStyleValue<'a>;
 /// https://drafts.csswg.org/css-anchor-position-2/#position-visibility
 #[syntax(" always | [ anchor-valid || anchor-visible || no-overflow ] ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "anchor-visible",

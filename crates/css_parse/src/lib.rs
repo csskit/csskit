@@ -271,7 +271,7 @@
 pub use atom_set::AtomSet;
 pub use css_lexer::{
 	AssociatedWhitespaceRules, Cursor, EmptyAtomSet, Kind, KindSet, PairWise, QuoteStyle, SourceCursor, SourceOffset,
-	Span, ToSpan, Token, Whitespace,
+	Span, Token, Whitespace,
 };
 
 mod arena_impls;

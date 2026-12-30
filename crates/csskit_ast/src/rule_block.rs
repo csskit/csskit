@@ -8,7 +8,7 @@ use css_parse::{Block, ComponentValues, DeclarationValue, Diagnostic, RuleVarian
 pub type RuleBlock<'a> = Block<'a, RuleDeclarationValue<'a>, NestedRule<'a>, ()>;
 
 /// A nested rule within a block.
-#[derive(ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum NestedRule<'a> {
 	/// A nested node rule.
 	NodeRule(NestedNodeRule<'a>),
@@ -64,7 +64,7 @@ impl NodeWithMetadata<()> for NestedRule<'_> {
 }
 
 /// A nested node rule (selector + block).
-#[derive(ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct NestedNodeRule<'a> {
 	pub selector: crate::QuerySelectorList<'a>,
 	pub block: RuleBlock<'a>,
@@ -84,7 +84,7 @@ impl<'a> Parse<'a> for NestedNodeRule<'a> {
 /// - String literals: `"text"`
 /// - Dashed identifiers (stat references): `--stat-name`
 /// - Diagnostic functions: `attr(name)`
-#[derive(Parse, Peek, ToCursors, ToSpan, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum DiagnosticComponent {
 	/// A string literal.
 	String(T![String]),
@@ -99,7 +99,7 @@ pub enum DiagnosticComponent {
 /// Supported functions:
 /// - `attr(name)` - Get an attribute value from the matched node
 /// - `size()` - Get the size of the matched node
-#[derive(ToCursors, ToSpan, Peek, Parse, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(ToCursors, Peek, Parse, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum DiagnosticFunction {
 	/// The `attr(name)` function.
 	Attr(DiagnosticAttrFunction),
@@ -108,7 +108,7 @@ pub enum DiagnosticFunction {
 }
 
 /// The `attr(name)` diagnostic function.
-#[derive(Parse, Peek, ToCursors, ToSpan, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct DiagnosticAttrFunction {
 	#[atom(CsskitAtomSet::Attr)]
 	pub open: T![Function],
@@ -118,7 +118,7 @@ pub struct DiagnosticAttrFunction {
 }
 
 /// The `size()` diagnostic function.
-#[derive(Parse, Peek, ToCursors, ToSpan, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct DiagnosticSizeFunction {
 	#[atom(CsskitAtomSet::Size)]
 	pub open: T![Function],
@@ -132,7 +132,7 @@ pub struct DiagnosticSizeFunction {
 /// - `collect: --stat-name;` - collect stats (value is a `--stat-name`)
 /// - `diagnostic: [ <string> | <ident> | <dashed-ident> | <diagnostic-function> ]+;` - diagnostic message template
 /// - `level: warning | error | help;` - diagnostic severity level
-#[derive(ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum RuleDeclarationValue<'a> {
 	/// A stat name reference (e.g., `--stat-name`).
 	Collect(T![DashedIdent]),
@@ -143,7 +143,7 @@ pub enum RuleDeclarationValue<'a> {
 }
 
 /// Diagnostic severity level: `warning`, `error`, or `advice`.
-#[derive(Parse, Peek, ToCursors, ToSpan, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum DiagnosticLevel {
 	#[atom(CsskitAtomSet::Warning)]
 	Warning(T![Ident]),

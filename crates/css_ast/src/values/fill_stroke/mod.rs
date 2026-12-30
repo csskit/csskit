@@ -20,7 +20,7 @@ use impls::*;
 /// https://drafts.csswg.org/fill-stroke-3/#fill
 #[syntax(" <fill-layer># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "See individual properties",
@@ -48,7 +48,7 @@ pub struct FillStyleValue<'a>;
 /// https://drafts.csswg.org/fill-stroke-3/#fill-break
 #[syntax(" bounding-box | slice | clone ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "bounding-box",
@@ -76,7 +76,7 @@ pub enum FillBreakStyleValue<'a> {}
 /// https://drafts.csswg.org/fill-stroke-3/#fill-color
 #[syntax(" <color> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "currentcolor",
@@ -104,7 +104,7 @@ pub struct FillColorStyleValue<'a>;
 /// https://drafts.csswg.org/fill-stroke-3/#fill-image
 #[syntax(" <paint># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -134,7 +134,7 @@ pub struct FillImageStyleValue<'a>;
 /// https://drafts.csswg.org/fill-stroke-3/#fill-opacity
 #[syntax(" <'opacity'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "1",
@@ -162,7 +162,7 @@ pub struct FillOpacityStyleValue<'a>;
 /// https://drafts.csswg.org/fill-stroke-3/#fill-origin
 #[syntax(" match-parent | fill-box | stroke-box | content-box | padding-box | border-box ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "match-parent",
@@ -189,7 +189,7 @@ pub enum FillOriginStyleValue<'a> {}
 /// https://drafts.csswg.org/fill-stroke-3/#fill-position
 #[syntax(" <position># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0% 0%",
@@ -217,7 +217,7 @@ pub struct FillPositionStyleValue<'a>;
 /// https://drafts.csswg.org/fill-stroke-3/#fill-repeat
 #[syntax(" <repeat-style># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "repeat",
@@ -247,7 +247,7 @@ pub struct FillRepeatStyleValue<'a>;
 /// https://drafts.csswg.org/fill-stroke-3/#fill-rule
 #[syntax(" nonzero | evenodd ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "nonzero",
@@ -275,7 +275,7 @@ pub enum FillRuleStyleValue<'a> {}
 /// https://drafts.csswg.org/fill-stroke-3/#fill-size
 #[syntax(" <bg-size># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -305,7 +305,7 @@ pub struct FillSizeStyleValue<'a>;
 /// https://drafts.csswg.org/fill-stroke-3/#stroke
 #[syntax(" <stroke-layer># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "See individual properties",
@@ -333,7 +333,7 @@ pub struct StrokeStyleValue<'a>;
 /// https://drafts.csswg.org/fill-stroke-3/#stroke-align
 #[syntax(" center | inset | outset ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "center",
@@ -361,7 +361,7 @@ pub enum StrokeAlignStyleValue<'a> {}
 /// https://drafts.csswg.org/fill-stroke-3/#stroke-break
 #[syntax(" bounding-box | slice | clone ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "bounding-box",
@@ -391,7 +391,7 @@ pub enum StrokeBreakStyleValue<'a> {}
 /// https://drafts.csswg.org/fill-stroke-3/#stroke-color
 #[syntax(" <color># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "transparent",
@@ -419,7 +419,7 @@ pub struct StrokeColorStyleValue<'a>;
 /// https://drafts.csswg.org/fill-stroke-3/#stroke-dash-corner
 #[syntax(" none | <length> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -447,7 +447,7 @@ pub struct StrokeDashCornerStyleValue<'a>;
 /// https://drafts.csswg.org/fill-stroke-3/#stroke-dash-justify
 #[syntax(" none | [ stretch | compress ] || [ dashes || gaps ] ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -477,7 +477,7 @@ pub enum StrokeDashJustifyStyleValue<'a> {}
 /// https://drafts.csswg.org/fill-stroke-3/#stroke-dasharray
 #[syntax(" none | <length-percentage>+# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -508,7 +508,7 @@ pub struct StrokeDasharrayStyleValue<'a>;
 /// https://drafts.csswg.org/fill-stroke-3/#stroke-dashoffset
 #[syntax(" <length-percentage> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -537,7 +537,7 @@ pub struct StrokeDashoffsetStyleValue<'a>;
 /// https://drafts.csswg.org/fill-stroke-3/#stroke-image
 #[syntax(" <paint># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -567,7 +567,7 @@ pub struct StrokeImageStyleValue<'a>;
 /// https://drafts.csswg.org/fill-stroke-3/#stroke-linecap
 #[syntax(" butt | round | square ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "butt",
@@ -597,7 +597,7 @@ pub enum StrokeLinecapStyleValue<'a> {}
 /// https://drafts.csswg.org/fill-stroke-3/#stroke-linejoin
 #[syntax(" [ crop | arcs | miter ] || [ bevel | round | fallback ] ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "miter",
@@ -627,7 +627,7 @@ pub struct StrokeLinejoinStyleValue<'a>;
 /// https://drafts.csswg.org/fill-stroke-3/#stroke-miterlimit
 #[syntax(" <number> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "4",
@@ -657,7 +657,7 @@ pub struct StrokeMiterlimitStyleValue<'a>;
 /// https://drafts.csswg.org/fill-stroke-3/#stroke-opacity
 #[syntax(" <'opacity'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "1",
@@ -685,7 +685,7 @@ pub struct StrokeOpacityStyleValue<'a>;
 /// https://drafts.csswg.org/fill-stroke-3/#stroke-origin
 #[syntax(" match-parent | fill-box | stroke-box | content-box | padding-box | border-box ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "match-parent",
@@ -712,7 +712,7 @@ pub enum StrokeOriginStyleValue<'a> {}
 /// https://drafts.csswg.org/fill-stroke-3/#stroke-position
 #[syntax(" <position># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0% 0%",
@@ -740,7 +740,7 @@ pub struct StrokePositionStyleValue<'a>;
 /// https://drafts.csswg.org/fill-stroke-3/#stroke-repeat
 #[syntax(" <repeat-style># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "repeat",
@@ -768,7 +768,7 @@ pub struct StrokeRepeatStyleValue<'a>;
 /// https://drafts.csswg.org/fill-stroke-3/#stroke-size
 #[syntax(" <bg-size># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -798,7 +798,7 @@ pub struct StrokeSizeStyleValue<'a>;
 /// https://drafts.csswg.org/fill-stroke-3/#stroke-width
 #[syntax(" [ <length-percentage> | <line-width> ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "1px",

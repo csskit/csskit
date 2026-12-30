@@ -256,7 +256,7 @@ macro_rules! assert_parse_span {
 		let result = parser.parse::<$ty>();
 		match result {
 			Ok(result) => {
-				use $crate::ToSpan;
+				use $crate::ToCursors;
 				let span = result.to_span();
 				let indent = &source_text[0..span.start().into()];
 				if indent.trim().len() > 0 {

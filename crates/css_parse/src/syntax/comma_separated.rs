@@ -106,15 +106,6 @@ impl<'a, T: ToCursors, const MIN: usize> ToCursors for CommaSeparated<'a, T, MIN
 	}
 }
 
-impl<'a, T: ToSpan, const MIN: usize> ToSpan for CommaSeparated<'a, T, MIN> {
-	fn to_span(&self) -> Span {
-		let Some(first) = self.items.first().map(ToSpan::to_span) else {
-			return Span::DUMMY;
-		};
-		first + self.items.last().map(|t| t.to_span()).unwrap_or(first)
-	}
-}
-
 impl<'a, T: SemanticEq, const MIN: usize> SemanticEq for CommaSeparated<'a, T, MIN> {
 	fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
 		self.items.semantic_eq(&other.items, source_text)
@@ -173,7 +164,7 @@ where
 #[cfg(test)]
 mod tests {
 	use super::*;
-	use crate::{EmptyAtomSet, T, test_helpers::*};
+	use crate::{EmptyAtomSet, Span, T, test_helpers::*};
 
 	#[test]
 	fn test_writes() {

@@ -18,7 +18,7 @@ use impls::*;
 /// https://drafts.csswg.org/pointer-animations-1/#animation-range-center
 #[syntax(" [ normal | [ <length-percentage> | <timeline-range-center-subject> <length-percentage>? ] ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -45,7 +45,7 @@ pub struct AnimationRangeCenterStyleValue<'a>;
 /// https://drafts.csswg.org/pointer-animations-1/#pointer-timeline
 #[syntax(" [ <'pointer-timeline-name'> <'pointer-timeline-axis'>? ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -74,7 +74,7 @@ pub struct PointerTimelineStyleValue<'a>;
 /// https://drafts.csswg.org/pointer-animations-1/#pointer-timeline-axis
 #[syntax(" [ block | inline | x | y ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "block",
@@ -100,7 +100,7 @@ pub struct PointerTimelineAxisStyleValue<'a>;
 /// https://drafts.csswg.org/pointer-animations-1/#pointer-timeline-name
 #[syntax(" [ none | <dashed-ident> ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",

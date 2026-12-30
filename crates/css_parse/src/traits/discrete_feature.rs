@@ -73,7 +73,7 @@ pub trait DiscreteFeature<'a>: Sized {
 ///
 /// ```
 /// use css_parse::*;
-/// use csskit_derives::{ToCursors, ToSpan};
+/// use csskit_derives::ToCursors;
 /// use derive_atom_set::AtomSet;
 ///
 /// // Your language atoms:
@@ -90,7 +90,7 @@ pub trait DiscreteFeature<'a>: Sized {
 /// // Define the Discrete Feature.
 /// discrete_feature! {
 ///     /// A discrete media feature: `(test-feature: big)`, `(test-feature: small)`
-///     #[derive(ToCursors, ToSpan, Debug)]
+///     #[derive(ToCursors, Debug)]
 ///     pub enum TestFeature{MyLangAtoms::TestFeature, T![Ident]}
 /// }
 ///

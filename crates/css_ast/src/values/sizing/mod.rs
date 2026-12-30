@@ -20,7 +20,7 @@ use impls::*;
 /// https://drafts.csswg.org/css-sizing-4/#aspect-ratio
 #[syntax(" auto || <ratio> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -49,7 +49,7 @@ pub struct AspectRatioStyleValue<'a>;
 /// https://drafts.csswg.org/css-sizing-4/#block-size
 #[syntax(" auto | <box-size> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -81,7 +81,7 @@ pub struct BlockSizeStyleValue<'a>;
 /// https://drafts.csswg.org/css-sizing-4/#box-sizing
 #[syntax(" content-box | border-box ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "content-box",
@@ -110,7 +110,7 @@ pub enum BoxSizingStyleValue<'a> {}
 /// https://drafts.csswg.org/css-sizing-4/#contain-intrinsic-block-size
 #[syntax(" auto? [ none | <length [0,∞]> ] ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -145,7 +145,7 @@ pub struct ContainIntrinsicBlockSizeStyleValue<'a>;
 /// https://drafts.csswg.org/css-sizing-4/#contain-intrinsic-height
 #[syntax(" auto? [ none | <length [0,∞]> ] ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -176,7 +176,7 @@ pub struct ContainIntrinsicHeightStyleValue<'a>;
 /// https://drafts.csswg.org/css-sizing-4/#contain-intrinsic-inline-size
 #[syntax(" auto? [ none | <length [0,∞]> ] ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -211,7 +211,7 @@ pub struct ContainIntrinsicInlineSizeStyleValue<'a>;
 /// https://drafts.csswg.org/css-sizing-4/#contain-intrinsic-size
 #[syntax(" [ auto? [ none | <length [0,∞]> ] ]{1,2} ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -244,7 +244,7 @@ pub struct ContainIntrinsicSizeStyleValue<'a>;
 /// https://drafts.csswg.org/css-sizing-4/#contain-intrinsic-width
 #[syntax(" auto? [ none | <length [0,∞]> ] ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -275,7 +275,7 @@ pub struct ContainIntrinsicWidthStyleValue<'a>;
 /// https://drafts.csswg.org/css-sizing-4/#frame-sizing
 #[syntax(" auto | content-width | content-height | content-block-size | content-inline-size ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -304,7 +304,7 @@ pub enum FrameSizingStyleValue<'a> {}
 /// https://drafts.csswg.org/css-sizing-4/#height
 #[syntax(" auto | <box-size> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -336,7 +336,7 @@ pub struct HeightStyleValue<'a>;
 /// https://drafts.csswg.org/css-sizing-4/#inline-size
 #[syntax(" auto | <box-size> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -368,7 +368,7 @@ pub struct InlineSizeStyleValue<'a>;
 /// https://drafts.csswg.org/css-sizing-4/#interpolate-size
 #[syntax(" numeric-only | allow-keywords ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "numeric-only",
@@ -397,7 +397,7 @@ pub enum InterpolateSizeStyleValue<'a> {}
 /// https://drafts.csswg.org/css-sizing-4/#max-block-size
 #[syntax(" none | <box-size> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -430,7 +430,7 @@ pub struct MaxBlockSizeStyleValue<'a>;
 /// https://drafts.csswg.org/css-sizing-4/#max-height
 #[syntax(" none | <box-size> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -462,7 +462,7 @@ pub struct MaxHeightStyleValue<'a>;
 /// https://drafts.csswg.org/css-sizing-4/#max-inline-size
 #[syntax(" none | <box-size> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -493,7 +493,7 @@ pub struct MaxInlineSizeStyleValue<'a>;
 /// https://drafts.csswg.org/css-sizing-4/#max-size
 #[syntax(" <'max-width'> <'max-height'>? ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -524,7 +524,7 @@ pub struct MaxSizeStyleValue<'a>;
 /// https://drafts.csswg.org/css-sizing-4/#max-width
 #[syntax(" none | <box-size> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -556,7 +556,7 @@ pub struct MaxWidthStyleValue<'a>;
 /// https://drafts.csswg.org/css-sizing-4/#min-block-size
 #[syntax(" auto | <box-size> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -589,7 +589,7 @@ pub struct MinBlockSizeStyleValue<'a>;
 /// https://drafts.csswg.org/css-sizing-4/#min-height
 #[syntax(" auto | <box-size> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -621,7 +621,7 @@ pub struct MinHeightStyleValue<'a>;
 /// https://drafts.csswg.org/css-sizing-4/#min-inline-size
 #[syntax(" auto | <box-size> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -652,7 +652,7 @@ pub struct MinInlineSizeStyleValue<'a>;
 /// https://drafts.csswg.org/css-sizing-4/#min-intrinsic-sizing
 #[syntax(" legacy | zero-if-scroll || zero-if-extrinsic ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "legacy",
@@ -679,7 +679,7 @@ pub enum MinIntrinsicSizingStyleValue<'a> {}
 /// https://drafts.csswg.org/css-sizing-4/#min-size
 #[syntax(" <'min-width'> <'min-height'>? ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -710,7 +710,7 @@ pub struct MinSizeStyleValue<'a>;
 /// https://drafts.csswg.org/css-sizing-4/#min-width
 #[syntax(" auto | <box-size> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -740,7 +740,7 @@ pub struct MinWidthStyleValue<'a>;
 /// https://drafts.csswg.org/css-sizing-4/#size
 #[syntax(" <'width'> <'height'>? ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -771,7 +771,7 @@ pub struct SizeStyleValue<'a>;
 /// https://drafts.csswg.org/css-sizing-4/#width
 #[syntax(" auto | <box-size> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",

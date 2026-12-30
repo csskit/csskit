@@ -1,7 +1,6 @@
 use super::metadata::{QuerySelectorMetadata, SelectorRequirements, SelectorStructure};
 use crate::{CsskitAtomSet, diagnostics::QueryDiagnostic};
 use css_ast::{CssMetadata, Nth, PropertyGroup, PropertyKind, VendorPrefixes, visit::NodeId};
-use css_lexer::{Span, ToSpan};
 use css_parse::{Arena, Vec};
 use css_parse::{
 	AtomSet, AttributeOperator, CompoundSelector as CompoundSelectorTrait, Cursor, CursorSink, Diagnostic, KindSet,
@@ -32,7 +31,7 @@ impl SelectorSegment {
 	}
 }
 
-#[derive(Peek, Parse, ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, Parse, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct QuerySelectorList<'a>(pub CommaSeparated<'a, QueryCompoundSelector<'a>>);
 
 impl<'a> QuerySelectorList<'a> {
@@ -109,19 +108,6 @@ impl ToCursors for QueryCompoundSelector<'_> {
 				comb.to_cursors(s);
 			}
 		}
-	}
-}
-
-impl ToSpan for QueryCompoundSelector<'_> {
-	fn to_span(&self) -> Span {
-		let start = self
-			.leading_combinator
-			.as_ref()
-			.map(ToSpan::to_span)
-			.or_else(|| self.parts.first().map(ToSpan::to_span))
-			.unwrap_or_else(|| Span::new(css_lexer::SourceOffset(0), css_lexer::SourceOffset(0)));
-		let end = self.parts.last().map(ToSpan::to_span).unwrap_or(start);
-		Span::new(start.start(), end.end())
 	}
 }
 
@@ -223,7 +209,7 @@ impl<'a> Parse<'a> for QueryCompoundSelector<'a> {
 
 /// Selector components (type, wildcard, attribute, pseudo-class, combinator).
 /// Note: Combinators are parsed but stored separately in segments, not in QueryCompoundSelector::parts.
-#[derive(Peek, ToCursors, ToSpan, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, ToCursors, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum QuerySelectorComponent<'a> {
 	Type(QueryType),
 	Wildcard(QueryWildcard),
@@ -350,7 +336,7 @@ impl<'a> SelectorComponentTrait<'a> for QuerySelectorComponent<'a> {
 }
 
 /// Type selector.
-#[derive(Peek, Parse, ToCursors, ToSpan, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, Parse, ToCursors, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct QueryType(pub T![Ident]);
 
 impl QueryType {
@@ -373,7 +359,7 @@ impl NodeWithMetadata<QuerySelectorMetadata> for QueryType {
 }
 
 /// Universal selector (`*`).
-#[derive(Peek, Parse, ToCursors, ToSpan, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, Parse, ToCursors, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct QueryWildcard(pub T![*]);
 
 impl NodeWithMetadata<QuerySelectorMetadata> for QueryWildcard {
@@ -387,7 +373,7 @@ impl NodeWithMetadata<QuerySelectorMetadata> for QueryWildcard {
 }
 
 /// Combinator (`>`, `+`, `~`, or descendant).
-#[derive(Peek, Parse, ToCursors, ToSpan, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, Parse, ToCursors, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum QueryCombinator {
 	Child(T![>]),
 	NextSibling(T![+]),
@@ -406,7 +392,7 @@ impl NodeWithMetadata<QuerySelectorMetadata> for QueryCombinator {
 }
 
 /// Attribute selector (`[name]` or `[name=value]`).
-#[derive(Peek, Parse, ToCursors, ToSpan, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, Parse, ToCursors, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct QueryAttribute {
 	pub open: T!['['],
 	pub attr_name: T![Ident],
@@ -414,13 +400,13 @@ pub struct QueryAttribute {
 	pub close: Option<T![']']>,
 }
 
-#[derive(Peek, Parse, ToCursors, ToSpan, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, Parse, ToCursors, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct QueryAttributeMatcher {
 	pub operator: AttributeOperator,
 	pub value: QueryAttributeValue,
 }
 
-#[derive(Peek, Parse, ToCursors, ToSpan, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, Parse, ToCursors, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum QueryAttributeValue {
 	String(T![String]),
 	Ident(T![Ident]),
@@ -474,7 +460,7 @@ impl NodeWithMetadata<QuerySelectorMetadata> for QueryAttribute {
 
 // Non-functional pseudo-classes (`:important`, `:custom`, etc.).
 pseudo_class!(
-	#[derive(ToCursors, ToSpan, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+	#[derive(ToCursors, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 	pub enum QueryPseudoClass {
 		AtRule: CsskitAtomSet::AtRule,
 		Computed: CsskitAtomSet::Computed,
@@ -613,7 +599,7 @@ impl QueryPseudoClass {
 }
 
 /// Functional pseudo-classes (`:not()`, `:nth-child()`, etc.).
-#[derive(Peek, ToCursors, ToSpan, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, ToCursors, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum QueryFunctionalPseudoClass<'a> {
 	Not(QueryNotPseudo<'a>),
 	Has(QueryHasPseudo<'a>),
@@ -721,7 +707,7 @@ impl<'a> QueryFunctionalPseudoClass<'a> {
 }
 
 /// `:not(<selector>)` pseudo-class.
-#[derive(Peek, Parse, ToCursors, ToSpan, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, Parse, ToCursors, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct QueryNotPseudo<'a> {
 	pub colon: T![:],
 	pub function: T![Function],
@@ -730,7 +716,7 @@ pub struct QueryNotPseudo<'a> {
 }
 
 /// `:has(<relative-selector>)` pseudo-class.
-#[derive(Peek, ToCursors, ToSpan, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, ToCursors, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct QueryHasPseudo<'a> {
 	pub colon: T![:],
 	pub function: T![Function],
@@ -757,7 +743,7 @@ impl<'a> Parse<'a> for QueryHasPseudo<'a> {
 }
 
 /// `:nth-child()`, `:nth-last-child()`, `:nth-of-type()`, `:nth-last-of-type()` pseudo-classes.
-#[derive(Peek, Parse, ToCursors, ToSpan, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, Parse, ToCursors, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct QueryNthPseudo {
 	pub colon: T![:],
 	pub function: T![Function],
@@ -766,7 +752,7 @@ pub struct QueryNthPseudo {
 }
 
 /// `:property-type(<group>)` pseudo-class.
-#[derive(Peek, Parse, ToCursors, ToSpan, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, Parse, ToCursors, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct QueryPropertyTypePseudo {
 	pub colon: T![:],
 	pub function: T![Function],
@@ -784,7 +770,7 @@ impl QueryPropertyTypePseudo {
 }
 
 /// `:prefixed(<vendor>)` pseudo-class.
-#[derive(Peek, Parse, ToCursors, ToSpan, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, Parse, ToCursors, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct QueryPrefixedPseudo {
 	pub colon: T![:],
 	pub function: T![Function],
@@ -802,7 +788,7 @@ impl QueryPrefixedPseudo {
 }
 
 /// `:size(<comparison>)` pseudo-class.
-#[derive(Peek, Parse, ToCursors, ToSpan, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, Parse, ToCursors, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct QuerySizePseudo {
 	pub colon: T![:],
 	pub function: T![Function],
@@ -810,7 +796,7 @@ pub struct QuerySizePseudo {
 	pub close: Option<T![')']>,
 }
 
-#[derive(Peek, Parse, ToSpan, ToCursors, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, Parse, ToCursors, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct SizeComparison {
 	pub operator: Option<SizeOperator>,
 	pub value: T![Number],
@@ -818,7 +804,7 @@ pub struct SizeComparison {
 
 /// Variants are tried in order, so the two-token operators come before the one-token operators
 /// which start them.
-#[derive(Peek, Parse, ToSpan, ToCursors, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, Parse, ToCursors, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum SizeOperator {
 	/// `!=` operator (not equal)
 	NotEqual(#[semantic_eq(skip)] T![!=]),

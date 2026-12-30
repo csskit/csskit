@@ -69,12 +69,6 @@ impl ToCursors for DeclarationImportance {
 	}
 }
 
-impl ToSpan for DeclarationImportance {
-	fn to_span(&self) -> Span {
-		self.flags().to_span()
-	}
-}
-
 impl SemanticEq for DeclarationImportance {
 	fn semantic_eq(&self, other: &Self, _: &str) -> bool {
 		self.flags().len() == other.flags().len()
@@ -209,16 +203,6 @@ where
 	}
 }
 
-impl<'a, V, M> ToSpan for Declaration<'a, V, M>
-where
-	V: DeclarationValue<'a, M> + ToSpan,
-	M: NodeMetadata,
-{
-	fn to_span(&self) -> Span {
-		self.name.to_span() + self.value.to_span() + self.important.to_span() + self.semicolon.to_span()
-	}
-}
-
 impl<'a, V, M> SemanticEq for Declaration<'a, V, M>
 where
 	V: DeclarationValue<'a, M>,
@@ -256,12 +240,6 @@ mod tests {
 	impl ToCursors for Decl {
 		fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized)) {
 			s.append(self.0.into())
-		}
-	}
-
-	impl ToSpan for Decl {
-		fn to_span(&self) -> Span {
-			self.0.to_span()
 		}
 	}
 

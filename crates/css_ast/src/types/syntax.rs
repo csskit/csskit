@@ -17,7 +17,7 @@ use super::prelude::*;
 /// <syntax-string> = <string>
 /// ```
 #[node]
-#[derive(Parse, Peek, ToSpan, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[derive(csskit_derives::NodeWithMetadata)]
 pub enum Syntax<'a> {
@@ -34,7 +34,7 @@ pub enum Syntax<'a> {
 /// Whitespace is not allowed between the angle brackets and the type name they enclose, nor between a component and
 /// its multiplier. `<transform-list>` may not be followed by a multiplier.
 #[node]
-#[derive(ToSpan, ToCursors, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(ToCursors, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[derive(csskit_derives::NodeWithMetadata)]
 pub enum SyntaxComponent {
@@ -90,9 +90,7 @@ impl<'a> Parse<'a> for SyntaxComponent {
 ///                    | url | transform-function
 /// ```
 #[node]
-#[derive(
-	Parse, Peek, IntoCursor, ToSpan, ToCursors, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
-)]
+#[derive(Parse, Peek, IntoCursor, ToCursors, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[derive(csskit_derives::NodeWithMetadata)]
 pub enum SyntaxTypeName {
@@ -130,9 +128,7 @@ pub enum SyntaxTypeName {
 /// <syntax-multiplier> = [ '#' | '+' ]
 /// ```
 #[node]
-#[derive(
-	Parse, Peek, IntoCursor, ToSpan, ToCursors, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
-)]
+#[derive(Parse, Peek, IntoCursor, ToCursors, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[derive(csskit_derives::NodeWithMetadata)]
 pub enum SyntaxMultiplier {

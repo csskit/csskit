@@ -2,7 +2,7 @@ use css_ast::{
 	CSSInt, Color, CssMetadata, Declaration, DeclarationValue, NodeId, NodeVisitor, PropertyRule, StyleRule,
 	ToChromashift, Visit, VisitNode, visitor,
 };
-use css_lexer::ToSpan;
+use css_parse::ToCursors;
 use css_parse::{Cursor, NodeWithMetadata};
 
 use crate::{SemanticDecoration, SemanticKind, SemanticModifier, TokenHighlighter};

@@ -7,7 +7,7 @@ use crate::{
 use chromashift::*;
 use css_ast::{Color as ASTColor, ToChromashift, Visitable};
 use css_lexer::LineIndex;
-use css_parse::{Diagnostic, Span, ToSpan};
+use css_parse::{Diagnostic, Span, ToCursors};
 use itertools::Itertools;
 use serde::Serialize;
 use std::alloc::Allocator;

@@ -111,7 +111,7 @@ pub use kindset::KindSet;
 pub use pairwise::PairWise;
 pub use quote_style::QuoteStyle;
 pub use source_cursor::SourceCursor;
-pub use source_tools::{LineIndex, SourceOffset, Span, ToSpan};
+pub use source_tools::{LineIndex, SourceOffset, Span};
 pub use token::Token;
 pub use whitespace_style::Whitespace;
 

@@ -1,6 +1,6 @@
 use crate::{AnsiTheme, SemanticDecoration, TokenHighlighter};
 use chromashift::{Named, WcagColorContrast};
-use css_lexer::{ToSpan, Token};
+use css_lexer::Token;
 use css_parse::{SourceCursor, SourceCursorSink};
 use std::fmt::{Result, Write};
 
@@ -35,7 +35,7 @@ impl<'a, 'h, W: Write, T: AnsiTheme> SourceCursorSink<'a> for AnsiHighlightCurso
 			self.err = self.writer.write_char(' ');
 		}
 		self.last_token = Some(c.token());
-		if let Some(highlight) = self.highlighter.get(c.to_span()) {
+		if let Some(highlight) = self.highlighter.get(c.cursor().span()) {
 			if let SemanticDecoration::BackgroundColor(bg) = highlight.decoration() {
 				let fg = if bg.wcag_contrast_ratio(Named::White) > bg.wcag_contrast_ratio(Named::Black) {
 					Named::White

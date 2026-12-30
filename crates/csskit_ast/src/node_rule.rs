@@ -16,7 +16,7 @@ use crate::{QuerySelectorList, rule_block::RuleBlock};
 ///   }
 /// }
 /// ```
-#[derive(ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct NodeRule<'a> {
 	pub selector: QuerySelectorList<'a>,
 	pub block: RuleBlock<'a>,

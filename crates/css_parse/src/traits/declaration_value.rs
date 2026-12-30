@@ -1,10 +1,9 @@
 use super::prelude::*;
 use crate::{Declaration, Kind, KindSet, NodeMetadata, NodeWithMetadata, SemanticEq, ToCursors};
-use css_lexer::ToSpan;
 
 /// A trait that can be used for AST nodes representing a Declaration's Value. It offers some
 /// convenience functions for handling such values.
-pub trait DeclarationValue<'a, M: NodeMetadata>: Sized + NodeWithMetadata<M> + ToSpan + ToCursors + SemanticEq {
+pub trait DeclarationValue<'a, M: NodeMetadata>: Sized + NodeWithMetadata<M> + ToCursors + SemanticEq {
 	/// Returns metadata for this value when used in a declaration context.
 	/// This allows the value to inspect the declaration (e.g., checking for !important)
 	/// and include that information in the metadata.

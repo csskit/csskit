@@ -20,7 +20,7 @@ use impls::*;
 /// https://drafts.csswg.org/scroll-animations-1/#animation-range
 #[syntax(" [ <'animation-range-start'> <'animation-range-end'>? ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -53,7 +53,7 @@ pub struct AnimationRangeStyleValue<'a>;
 /// https://drafts.csswg.org/scroll-animations-1/#animation-range-end
 #[syntax(" [ normal | <length-percentage> | <timeline-range-name> <length-percentage>? ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -84,7 +84,7 @@ pub struct AnimationRangeEndStyleValue<'a>;
 /// https://drafts.csswg.org/scroll-animations-1/#animation-range-start
 #[syntax(" [ normal | <length-percentage> | <timeline-range-name> <length-percentage>? ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -115,7 +115,7 @@ pub struct AnimationRangeStartStyleValue<'a>;
 /// https://drafts.csswg.org/scroll-animations-1/#scroll-timeline
 #[syntax(" [ <'scroll-timeline-name'> <'scroll-timeline-axis'>? ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -145,7 +145,7 @@ pub struct ScrollTimelineStyleValue<'a>;
 /// https://drafts.csswg.org/scroll-animations-1/#scroll-timeline-axis
 #[syntax(" [ block | inline | x | y ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "block",
@@ -174,7 +174,7 @@ pub struct ScrollTimelineAxisStyleValue<'a>;
 /// https://drafts.csswg.org/scroll-animations-1/#scroll-timeline-name
 #[syntax(" [ none | <dashed-ident> ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -203,7 +203,7 @@ pub struct ScrollTimelineNameStyleValue<'a>;
 /// https://drafts.csswg.org/scroll-animations-1/#timeline-scope
 #[syntax(" none | all | <dashed-ident># ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -231,7 +231,7 @@ pub enum TimelineScopeStyleValue<'a> {}
 /// https://drafts.csswg.org/scroll-animations-1/#view-timeline
 #[syntax(" [ <'view-timeline-name'> [ <'view-timeline-axis'> || <'view-timeline-inset'> ]? ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -263,7 +263,7 @@ pub struct ViewTimelineStyleValue<'a>;
 /// https://drafts.csswg.org/scroll-animations-1/#view-timeline-axis
 #[syntax(" [ block | inline | x | y ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "block",
@@ -292,7 +292,7 @@ pub struct ViewTimelineAxisStyleValue<'a>;
 /// https://drafts.csswg.org/scroll-animations-1/#view-timeline-inset
 #[syntax(" [ [ auto | <length-percentage> ]{1,2} ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -323,7 +323,7 @@ pub struct ViewTimelineInsetStyleValue<'a>;
 /// https://drafts.csswg.org/scroll-animations-1/#view-timeline-name
 #[syntax(" [ none | <dashed-ident> ]# ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",

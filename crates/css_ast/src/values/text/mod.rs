@@ -20,7 +20,7 @@ use impls::*;
 /// https://drafts.csswg.org/css-text-5/#hanging-punctuation
 #[syntax(" none | [ first || [ force-end | allow-end ] || last ] ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -50,7 +50,7 @@ pub enum HangingPunctuationStyleValue<'a> {}
 /// https://drafts.csswg.org/css-text-5/#hyphenate-character
 #[syntax(" auto | <string> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -80,7 +80,7 @@ pub struct HyphenateCharacterStyleValue<'a>;
 /// https://drafts.csswg.org/css-text-5/#hyphenate-limit-chars
 #[syntax(" [ auto | <integer [0,∞]> ]{1,3} ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -108,7 +108,7 @@ pub struct HyphenateLimitCharsStyleValue<'a>;
 /// https://drafts.csswg.org/css-text-5/#hyphenate-limit-last
 #[syntax(" none | always | column | page | spread ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -138,7 +138,7 @@ pub enum HyphenateLimitLastStyleValue<'a> {}
 /// https://drafts.csswg.org/css-text-5/#hyphenate-limit-lines
 #[syntax(" no-limit | <integer [0,∞]> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "no-limit",
@@ -166,7 +166,7 @@ pub enum HyphenateLimitLinesStyleValue<'a> {}
 /// https://drafts.csswg.org/css-text-5/#hyphenate-limit-zone
 #[syntax(" <length-percentage> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -197,7 +197,7 @@ pub struct HyphenateLimitZoneStyleValue<'a>;
 /// https://drafts.csswg.org/css-text-5/#hyphens
 #[syntax(" none | manual | auto ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "manual",
@@ -227,7 +227,7 @@ pub enum HyphensStyleValue<'a> {}
 /// https://drafts.csswg.org/css-text-5/#letter-spacing
 #[syntax(" normal | <length-percentage> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -258,7 +258,7 @@ pub struct LetterSpacingStyleValue<'a>;
 /// https://drafts.csswg.org/css-text-5/#line-break
 #[syntax(" auto | loose | normal | strict | anywhere ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -286,7 +286,7 @@ pub enum LineBreakStyleValue<'a> {}
 /// https://drafts.csswg.org/css-text-5/#line-padding
 #[syntax(" <length> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -316,7 +316,7 @@ pub struct LinePaddingStyleValue<'a>;
 /// https://drafts.csswg.org/css-text-5/#overflow-wrap
 #[syntax(" normal | break-word | anywhere ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -346,7 +346,7 @@ pub enum OverflowWrapStyleValue<'a> {}
 /// https://drafts.csswg.org/css-text-5/#tab-size
 #[syntax(" <number [0,∞]> | <length [0,∞]> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "8",
@@ -379,7 +379,7 @@ pub struct TabSizeStyleValue<'a>;
 	" start | end | left | right | center | <string> | justify | match-parent | justify-all | -webkit-match-parent "
 )]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "start",
@@ -408,7 +408,7 @@ pub enum TextAlignStyleValue<'a> {}
 /// https://drafts.csswg.org/css-text-5/#text-align-all
 #[syntax(" start | end | left | right | center | <string> | justify | match-parent | -webkit-match-parent ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "start",
@@ -438,7 +438,7 @@ pub enum TextAlignAllStyleValue<'a> {}
 /// https://drafts.csswg.org/css-text-5/#text-align-last
 #[syntax(" auto | start | end | left | right | center | justify | match-parent ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -468,7 +468,7 @@ pub enum TextAlignLastStyleValue<'a> {}
 /// https://drafts.csswg.org/css-text-5/#text-autospace
 #[syntax(" normal | <autospace> | auto ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -496,7 +496,7 @@ pub enum TextAutospaceStyleValue<'a> {}
 /// https://drafts.csswg.org/css-text-5/#text-autospace-size
 #[syntax(" <number [0,∞]> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0.125",
@@ -526,7 +526,7 @@ pub struct TextAutospaceSizeStyleValue<'a>;
 /// https://drafts.csswg.org/css-text-5/#text-fit
 #[syntax(" [ none | grow | shrink ] [consistent | per-line | per-line-all]? <percentage>? ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -554,7 +554,7 @@ pub struct TextFitStyleValue<'a>;
 /// https://drafts.csswg.org/css-text-5/#text-group-align
 #[syntax(" none | start | end | left | right | center ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -583,7 +583,7 @@ pub enum TextGroupAlignStyleValue<'a> {}
 /// https://drafts.csswg.org/css-text-5/#text-indent
 #[syntax(" [ <length-percentage> ] && hanging? && each-line? ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -614,7 +614,7 @@ pub struct TextIndentStyleValue<'a>;
 /// https://drafts.csswg.org/css-text-5/#text-justify
 #[syntax(" [ auto | none | inter-word | inter-character | ruby ] || no-compress ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -642,7 +642,7 @@ pub enum TextJustifyStyleValue<'a> {}
 /// https://drafts.csswg.org/css-text-5/#text-spacing
 #[syntax(" none | auto | <spacing-trim> || <autospace> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -672,7 +672,7 @@ pub struct TextSpacingStyleValue<'a>;
 /// https://drafts.csswg.org/css-text-5/#text-spacing-trim
 #[syntax(" <spacing-trim> | auto ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -702,7 +702,7 @@ pub struct TextSpacingTrimStyleValue<'a>;
 /// https://drafts.csswg.org/css-text-5/#text-transform
 #[syntax(" none | [capitalize | uppercase | lowercase ] || full-width || full-size-kana | math-auto ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -732,7 +732,7 @@ pub enum TextTransformStyleValue<'a> {}
 /// https://drafts.csswg.org/css-text-5/#text-wrap
 #[syntax(" <'text-wrap-mode'> || <'text-wrap-style'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "wrap",
@@ -765,7 +765,7 @@ pub struct TextWrapStyleValue<'a>;
 /// https://drafts.csswg.org/css-text-5/#text-wrap-mode
 #[syntax(" wrap | nowrap ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "wrap",
@@ -796,7 +796,7 @@ pub enum TextWrapModeStyleValue<'a> {}
 /// https://drafts.csswg.org/css-text-5/#text-wrap-style
 #[syntax(" auto | balance | stable | pretty | avoid-short-last-line ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -829,7 +829,7 @@ pub enum TextWrapStyleStyleValue<'a> {}
 	" normal | pre | pre-wrap | pre-line | <'white-space-collapse'> || <'text-wrap-mode'> || <'white-space-trim'> "
 )]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -859,7 +859,7 @@ pub enum WhiteSpaceStyleValue<'a> {}
 /// https://drafts.csswg.org/css-text-5/#white-space-collapse
 #[syntax(" collapse | discard | preserve | preserve-breaks | preserve-spaces | break-spaces ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "collapse",
@@ -889,7 +889,7 @@ pub enum WhiteSpaceCollapseStyleValue<'a> {}
 /// https://drafts.csswg.org/css-text-5/#white-space-trim
 #[syntax(" none | discard-before || discard-after || discard-inner ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -918,7 +918,7 @@ pub struct WhiteSpaceTrimStyleValue<'a>;
 /// https://drafts.csswg.org/css-text-5/#word-break
 #[syntax(" normal | break-all | keep-all | keep-hangul | manual | auto-phrase | break-word ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -946,7 +946,7 @@ pub enum WordBreakStyleValue<'a> {}
 /// https://drafts.csswg.org/css-text-5/#word-space-transform
 #[syntax(" none | [ space | ideographic-space ] && auto-phrase? ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -976,7 +976,7 @@ pub enum WordSpaceTransformStyleValue<'a> {}
 /// https://drafts.csswg.org/css-text-5/#word-spacing
 #[syntax(" normal | <length-percentage> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "normal",
@@ -1005,7 +1005,7 @@ pub struct WordSpacingStyleValue<'a>;
 /// https://drafts.csswg.org/css-text-5/#wrap-after
 #[syntax(" auto | avoid | avoid-line | avoid-flex | line | flex ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -1032,7 +1032,7 @@ pub enum WrapAfterStyleValue<'a> {}
 /// https://drafts.csswg.org/css-text-5/#wrap-before
 #[syntax(" auto | avoid | avoid-line | avoid-flex | line | flex ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -1061,7 +1061,7 @@ pub enum WrapBeforeStyleValue<'a> {}
 /// https://drafts.csswg.org/css-text-5/#wrap-inside
 #[syntax(" auto | avoid ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",

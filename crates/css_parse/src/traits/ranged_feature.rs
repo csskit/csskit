@@ -205,7 +205,7 @@ pub fn peek_ranged_feature_name<'a>(p: &Parser<'a>) -> Cursor {
 ///
 /// ```
 /// use css_parse::*;
-/// use csskit_derives::{ToCursors, ToSpan};
+/// use csskit_derives::ToCursors;
 /// use derive_atom_set::AtomSet;
 ///
 /// #[derive(Debug, Default, AtomSet, Copy, Clone, PartialEq)]
@@ -223,7 +223,7 @@ pub fn peek_ranged_feature_name<'a>(p: &Parser<'a>) -> Cursor {
 /// // Define the Ranged Feature.
 /// ranged_feature! {
 ///   /// A ranged media feature: (thing: 1), or (1 <= thing < 10)
-///   #[derive(ToCursors, ToSpan, Debug)]
+///   #[derive(ToCursors, Debug)]
 ///   pub enum TestFeature{MyAtomSet::Thing, T![Number]}
 /// }
 ///
@@ -260,7 +260,7 @@ pub fn peek_ranged_feature_name<'a>(p: &Parser<'a>) -> Cursor {
 /// // Define the Ranged Feature.
 /// ranged_feature! {
 ///   /// A ranged media feature: (thing: 1), or (1 <= thing < 10)
-///   #[derive(Debug, ToCursors, ToSpan)]
+///   #[derive(Debug, ToCursors)]
 ///   pub enum TestFeature{MyAtomSet::Thing | MyAtomSet::MinThing | MyAtomSet::MaxThing, T![Number]}
 /// }
 ///

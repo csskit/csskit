@@ -723,7 +723,6 @@ dependencies = [
  "serde",
  "serde_json",
  "smallvec 2.0.0",
- "source_tools",
  "stable-type-layout",
  "thiserror 2.0.21",
 ]

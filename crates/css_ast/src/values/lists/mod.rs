@@ -20,7 +20,7 @@ use impls::*;
 /// https://drafts.csswg.org/css-lists-3/#counter-increment
 #[syntax(" [ <counter-name> <integer>? ]+ | none ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -49,7 +49,7 @@ pub struct CounterIncrementStyleValue<'a>;
 /// https://drafts.csswg.org/css-lists-3/#counter-reset
 #[syntax(" [ <counter-name> <integer>? | <reversed-counter-name> <integer>? ]+ | none ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -78,7 +78,7 @@ pub struct CounterResetStyleValue<'a>;
 /// https://drafts.csswg.org/css-lists-3/#counter-set
 #[syntax(" [ <counter-name> <integer>? ]+ | none ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -107,7 +107,7 @@ pub struct CounterSetStyleValue<'a>;
 /// https://drafts.csswg.org/css-lists-3/#list-style
 #[syntax(" <'list-style-position'> || <'list-style-image'> || <'list-style-type'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -140,7 +140,7 @@ pub struct ListStyleStyleValue<'a>;
 /// https://drafts.csswg.org/css-lists-3/#list-style-image
 #[syntax(" <image> | none ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "none",
@@ -171,7 +171,7 @@ pub struct ListStyleImageStyleValue<'a>;
 /// https://drafts.csswg.org/css-lists-3/#list-style-position
 #[syntax(" inside | outside ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "outside",
@@ -202,7 +202,7 @@ pub enum ListStylePositionStyleValue<'a> {}
 /// https://drafts.csswg.org/css-lists-3/#list-style-type
 #[syntax(" <counter-style> | <string> | none ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "disc",
@@ -231,7 +231,7 @@ pub enum ListStyleTypeStyleValue<'a> {}
 /// https://drafts.csswg.org/css-lists-3/#marker-side
 #[syntax(" match-self | match-parent ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "match-self",

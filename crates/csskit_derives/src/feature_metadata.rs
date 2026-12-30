@@ -32,7 +32,7 @@ pub fn derive(input: DeriveInput) -> Result<TokenStream> {
 			"WithValue" => {
 				arms.push(quote! {
 					Self::WithValue(_, _, _, value, _) => {
-						use css_lexer::ToSpan;
+						use css_parse::ToCursors;
 						crate::ConditionalFeature::Plain {
 							name: #atom,
 							value: Some(value.to_span()),
@@ -53,7 +53,7 @@ pub fn derive(input: DeriveInput) -> Result<TokenStream> {
 			"Exact" => {
 				arms.push(quote! {
 					Self::Exact(_, _, _, value, _) => {
-						use css_lexer::ToSpan;
+						use css_parse::ToCursors;
 						crate::ConditionalFeature::Ranged {
 							name: #atom,
 							form: crate::RangedForm::Exact { value: value.to_span() },
@@ -65,7 +65,7 @@ pub fn derive(input: DeriveInput) -> Result<TokenStream> {
 			"Min" => {
 				arms.push(quote! {
 					Self::Min(_, ident, colon, value, _) => {
-						use css_lexer::ToSpan;
+						use css_parse::ToCursors;
 						crate::ConditionalFeature::Ranged {
 							name: #atom,
 							form: crate::RangedForm::LegacyMin { name: ident.to_span(), colon: colon.to_span(), value: value.to_span() },
@@ -77,7 +77,7 @@ pub fn derive(input: DeriveInput) -> Result<TokenStream> {
 			"Max" => {
 				arms.push(quote! {
 					Self::Max(_, ident, colon, value, _) => {
-						use css_lexer::ToSpan;
+						use css_parse::ToCursors;
 						crate::ConditionalFeature::Ranged {
 							name: #atom,
 							form: crate::RangedForm::LegacyMax { name: ident.to_span(), colon: colon.to_span(), value: value.to_span() },
@@ -89,7 +89,7 @@ pub fn derive(input: DeriveInput) -> Result<TokenStream> {
 			"Left" => {
 				arms.push(quote! {
 					Self::Left(_, _, comparison, value, _) => {
-						use css_lexer::ToSpan;
+						use css_parse::ToCursors;
 						crate::ConditionalFeature::Ranged {
 							name: #atom,
 							form: crate::RangedForm::Left {
@@ -104,7 +104,7 @@ pub fn derive(input: DeriveInput) -> Result<TokenStream> {
 			"Right" => {
 				arms.push(quote! {
 					Self::Right(_, value, comparison, _, _) => {
-						use css_lexer::ToSpan;
+						use css_parse::ToCursors;
 						crate::ConditionalFeature::Ranged {
 							name: #atom,
 							form: crate::RangedForm::Right {
@@ -119,7 +119,7 @@ pub fn derive(input: DeriveInput) -> Result<TokenStream> {
 			"Range" => {
 				arms.push(quote! {
 					Self::Range(_, left, left_cmp, _, right_cmp, right, _) => {
-						use css_lexer::ToSpan;
+						use css_parse::ToCursors;
 						crate::ConditionalFeature::Ranged {
 							name: #atom,
 							form: crate::RangedForm::Range {

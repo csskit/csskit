@@ -19,7 +19,7 @@ use crate::{
 
 /// <https://drafts.csswg.org/cssom-1/#the-cssstylesheet-interface>
 #[node]
-#[derive(ToCursors, ToSpan, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit)]
 pub struct StyleSheet<'a> {
@@ -88,7 +88,7 @@ macro_rules! apply_rules {
 }
 
 #[node]
-#[derive(Parse, Peek, ToSpan, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit(self), queryable(skip))]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -102,7 +102,7 @@ pub struct UnknownAtRule<'a> {
 }
 
 #[node]
-#[derive(Parse, ToSpan, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[parse(stop = KindSet::LEFT_CURLY_OR_SEMICOLON)]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -121,7 +121,7 @@ impl<'a> QueryableNode for UnknownAtRule<'a> {
 }
 
 #[node]
-#[derive(Parse, Peek, ToSpan, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit)]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -136,7 +136,7 @@ macro_rules! rule {
     )+ ) => {
 		/// <https://drafts.csswg.org/cssom-1/#the-cssrule-interface>
 		#[node]
-		#[derive(ToSpan, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+		#[derive(ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 		#[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable))]
 		#[cfg_attr(feature = "serde", derive(serde::Serialize), serde(untagged))]
 		#[derive(csskit_derives::NodeWithMetadata)]
@@ -658,10 +658,22 @@ a {
 	}
 
 	#[test]
+	fn span_of_deeply_nested_rules_does_not_rewalk_each_level() {
+		use css_lexer::Lexer;
+		use css_parse::{Arena, Parser, ToCursors};
+		let depth = 64;
+		let source = format!("{}{}", "a{b:c;".repeat(depth), "d:e}".repeat(depth));
+		let alloc = Arena::new();
+		let lexer = Lexer::new(&CssAtomSet::ATOMS, &source);
+		let sheet = Parser::new(&alloc, &source, lexer).parse_entirely::<StyleSheet>().output.expect("sheet");
+		assert_eq!(sheet.to_span().len() as usize, source.len());
+	}
+
+	#[test]
 	fn missing_value_keeps_declaration() {
 		use crate::{Rule, StyleValue, Value};
 		use css_lexer::Lexer;
-		use css_parse::{Arena, Parser, ToSpan};
+		use css_parse::{Arena, Parser, ToCursors};
 		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "a{color:", "a{color:}");
 		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "a{color:fnord}", "a{color:fnord}");
 		assert_parse_recovers!(CssAtomSet::ATOMS, StyleSheet, "a{color:fnord;width:1px}", "a{color:fnord;width:1px}");

@@ -3,7 +3,7 @@ use crate::commands::{Extract, OutputFormat};
 use css_ast::specificity::ToSpecificity;
 use css_ast::{NodeVisitor, SelectorList, StyleRule, Visit, VisitNode, Visitable, visitor};
 use css_lexer::{LineIndex, Span};
-use css_parse::ToSpan;
+use css_parse::ToCursors;
 use serde::Serialize;
 use std::alloc::Allocator;
 

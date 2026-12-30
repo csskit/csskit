@@ -20,7 +20,7 @@ use impls::*;
 /// https://drafts.csswg.org/css-flexbox-2/#flex
 #[syntax(" none | [ <'flex-grow'> <'flex-shrink'>? || <'flex-basis'> ] ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0 1 auto",
@@ -52,7 +52,7 @@ pub struct FlexStyleValue<'a>;
 /// https://drafts.csswg.org/css-flexbox-2/#flex-basis
 #[syntax(" content | <'width'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",
@@ -83,7 +83,7 @@ pub enum FlexBasisStyleValue<'a> {}
 /// https://drafts.csswg.org/css-flexbox-2/#flex-direction
 #[syntax(" row | row-reverse | column | column-reverse ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "row",
@@ -113,7 +113,7 @@ pub enum FlexDirectionStyleValue<'a> {}
 /// https://drafts.csswg.org/css-flexbox-2/#flex-flow
 #[syntax(" <'flex-direction'> || <'flex-wrap'> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "see individual properties",
@@ -146,7 +146,7 @@ pub struct FlexFlowStyleValue<'a>;
 /// https://drafts.csswg.org/css-flexbox-2/#flex-grow
 #[syntax(" <number [0,∞]> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0",
@@ -174,7 +174,7 @@ pub struct FlexGrowStyleValue<'a>;
 /// https://drafts.csswg.org/css-flexbox-2/#flex-line-count
 #[syntax(" <integer [1,∞]> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "1",
@@ -203,7 +203,7 @@ pub struct FlexLineCountStyleValue<'a>;
 /// https://drafts.csswg.org/css-flexbox-2/#flex-shrink
 #[syntax(" <number [0,∞]> ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "1",
@@ -233,7 +233,7 @@ pub struct FlexShrinkStyleValue<'a>;
 /// https://drafts.csswg.org/css-flexbox-2/#flex-wrap
 #[syntax(" nowrap | [ wrap | wrap-reverse ] || balance ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "nowrap",

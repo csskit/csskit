@@ -39,15 +39,6 @@ impl<Left: ToCursors, Right: ToCursors> ToCursors for Either<Left, Right> {
 	}
 }
 
-impl<Left: ToSpan, Right: ToSpan> ToSpan for Either<Left, Right> {
-	fn to_span(&self) -> css_lexer::Span {
-		match self {
-			Self::Left(t) => t.to_span(),
-			Self::Right(t) => t.to_span(),
-		}
-	}
-}
-
 impl<Left, Right, M: NodeMetadata> NodeWithMetadata<M> for Either<Left, Right>
 where
 	Left: NodeWithMetadata<M>,

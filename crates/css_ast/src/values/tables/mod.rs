@@ -20,7 +20,7 @@ use impls::*;
 /// https://drafts.csswg.org/css-tables-3/#border-collapse
 #[syntax(" separate | collapse ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "separate",
@@ -51,7 +51,7 @@ pub enum BorderCollapseStyleValue<'a> {}
 /// https://drafts.csswg.org/css-tables-3/#border-spacing
 #[syntax(" <length [0,∞]>{1,2} ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "0px 0px",
@@ -82,7 +82,7 @@ pub struct BorderSpacingStyleValue<'a>;
 /// https://drafts.csswg.org/css-tables-3/#caption-side
 #[syntax(" top | bottom ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "top",
@@ -112,7 +112,7 @@ pub enum CaptionSideStyleValue<'a> {}
 /// https://drafts.csswg.org/css-tables-3/#empty-cells
 #[syntax(" show | hide ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "show",
@@ -142,7 +142,7 @@ pub enum EmptyCellsStyleValue<'a> {}
 /// https://drafts.csswg.org/css-tables-3/#table-layout
 #[syntax(" auto | fixed ")]
 #[derive(
-	Parse, Peek, ToSpan, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+	Parse, Peek, ToCursors, DeclarationMetadata, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 #[declaration_metadata(
     initial = "auto",

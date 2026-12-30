@@ -92,7 +92,7 @@ pub trait BooleanFeature<'a>: Sized {
 /// // Define the Boolean Feature.
 /// boolean_feature! {
 ///     /// A boolean media feature: `(test-feature)`
-///     #[derive(ToCursors, ToSpan, Debug)]
+///     #[derive(ToCursors, Debug)]
 ///     pub enum TestFeature{MyAtomSet::TestFeature}
 /// }
 ///

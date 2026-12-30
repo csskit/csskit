@@ -1,4 +1,4 @@
-use crate::{Cursor, Kind, KindSet, Span, State, ToSpan, Token};
+use crate::{Cursor, Kind, KindSet, State, Token};
 
 /// Represents a point during the [Parser's][crate::Parser] lifecycle; retaining state that can then be rewound.
 ///
@@ -30,11 +30,5 @@ impl From<ParserCheckpoint> for Token {
 impl From<ParserCheckpoint> for Kind {
 	fn from(value: ParserCheckpoint) -> Self {
 		value.cursor.token().kind()
-	}
-}
-
-impl ToSpan for ParserCheckpoint {
-	fn to_span(&self) -> Span {
-		self.cursor.span()
 	}
 }

@@ -1,18 +1,25 @@
 use super::{NodeId, NodeVisitor, Visitable};
 use crate::*;
 use css_lexer::Lexer;
-use css_parse::{Arena, Box, Diagnostic, NodeWithMetadata, Parse, Parser, ToCursors, ToSpan, Tokens, Vec};
+use css_parse::{Arena, Box, Diagnostic, NodeWithMetadata, Parse, Parser, Span, ToCursors, Tokens, Vec};
 use std::marker::PhantomData;
 use visit_flow::VisitFlow;
 
 include!(concat!(env!("OUT_DIR"), "/css_root_dispatch.rs"));
 
 /// A node whose type is erased.
-pub trait ErasedNode: ToSpan + NodeWithMetadata<CssMetadata> {
+pub trait ErasedNode: NodeWithMetadata<CssMetadata> {
+	/// The span of source text which this node covers.
+	fn span(&self) -> Span;
+
 	fn accept_dyn<'n>(&'n self, visitor: &mut dyn NodeVisitor<'n>) -> VisitFlow;
 }
 
-impl<T: ToSpan + Visitable + NodeWithMetadata<CssMetadata>> ErasedNode for T {
+impl<T: ToCursors + Visitable + NodeWithMetadata<CssMetadata>> ErasedNode for T {
+	fn span(&self) -> Span {
+		self.to_span()
+	}
+
 	fn accept_dyn<'n>(&'n self, mut visitor: &mut dyn NodeVisitor<'n>) -> VisitFlow {
 		Visitable::accept(self, &mut visitor)
 	}
@@ -31,7 +38,7 @@ struct ErasedNodeParser<'a, T>(PhantomData<&'a T>);
 
 impl<'a, T> ErasedNodeParser<'a, T>
 where
-	T: Parse<'a> + ToCursors + ToSpan + Visitable + NodeWithMetadata<CssMetadata> + 'a,
+	T: Parse<'a> + ToCursors + Visitable + NodeWithMetadata<CssMetadata> + 'a,
 {
 	fn parse(&self, arena: &'a Arena, source: &'a str) -> Option<ParsedRoot<'a>> {
 		let lexer = Lexer::new(&CssAtomSet::ATOMS, source);
@@ -93,7 +100,7 @@ mod tests {
 		let parsed = parse_root(NodeId::StyleSheet, &arena, "a{color:red}").expect("style-sheet is a root");
 		let root = parsed.root.expect("the source parses");
 		assert!(parsed.diagnostics.is_empty());
-		assert_eq!(root.to_span().end().0, 12);
+		assert_eq!(root.span().end().0, 12);
 
 		let mut kinds = Kinds(std::vec::Vec::new());
 		let _ = root.accept_dyn(&mut kinds);

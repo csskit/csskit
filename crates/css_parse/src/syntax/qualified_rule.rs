@@ -116,24 +116,12 @@ impl<'a, P, D, R, M> ToCursors for QualifiedRule<'a, P, D, R, M>
 where
 	D: DeclarationValue<'a, M> + ToCursors,
 	P: ToCursors,
-	R: ToCursors + ToSpan,
+	R: ToCursors,
 	M: NodeMetadata,
 {
 	fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized)) {
 		ToCursors::to_cursors(&self.prelude, s);
 		ToCursors::to_cursors(&self.block, s);
-	}
-}
-
-impl<'a, P, D, R, M> ToSpan for QualifiedRule<'a, P, D, R, M>
-where
-	D: DeclarationValue<'a, M> + ToSpan,
-	P: ToSpan,
-	R: ToSpan,
-	M: NodeMetadata,
-{
-	fn to_span(&self) -> Span {
-		self.prelude.to_span() + self.block.to_span()
 	}
 }
 
@@ -173,12 +161,6 @@ mod tests {
 		}
 	}
 
-	impl ToSpan for Decl {
-		fn to_span(&self) -> Span {
-			self.0.to_span()
-		}
-	}
-
 	impl SemanticEq for Decl {
 		fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
 			self.0.semantic_eq(&other.0, source_text)
@@ -197,12 +179,6 @@ mod tests {
 	impl ToCursors for Rule {
 		fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized)) {
 			ToCursors::to_cursors(&self.0, s);
-		}
-	}
-
-	impl ToSpan for Rule {
-		fn to_span(&self) -> Span {
-			self.0.to_span()
 		}
 	}
 

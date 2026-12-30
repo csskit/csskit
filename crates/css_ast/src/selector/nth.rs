@@ -1,7 +1,7 @@
 use super::prelude::*;
 
 use crate::CSSInt;
-use css_parse::{CursorSink, Nth as NthTrait, SemanticEq, Span, ToCursors, ToSpan};
+use css_parse::{CursorSink, Nth as NthTrait, SemanticEq, ToCursors};
 
 #[node]
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -95,25 +95,6 @@ impl SemanticEq for Nth {
 			(Self::Integer(a), Self::Integer(b)) => a.semantic_eq(b, source_text),
 			(Self::Anb(a1, b1, _), Self::Anb(a2, b2, _)) => a1 == a2 && b1 == b2,
 			_ => false,
-		}
-	}
-}
-
-impl ToSpan for Nth {
-	fn to_span(&self) -> Span {
-		match self {
-			Nth::Odd(c) => c.to_span(),
-			Nth::Even(c) => c.to_span(),
-			Nth::Integer(c) => c.to_span(),
-			Nth::Anb(_, _, cursors) => {
-				let mut span = Span::DUMMY;
-				for c in cursors {
-					if *c != Cursor::EMPTY {
-						span = span + (*c).into()
-					}
-				}
-				span
-			}
 		}
 	}
 }
