@@ -168,7 +168,7 @@ pub const SINGLE_CHAR_KINDS: &[Kind; 128] = &[
 	/*  30 */ Kind::Delim,
 	/*  31 */ Kind::Delim,
 	/*  32 */ Kind::Delim,
-	/*  33 */ Kind::Delim,
+	Kind::Bang,
 	/*  34 */ Kind::Delim,
 	/*  35 */ Kind::Delim,
 	/*  36 */ Kind::Delim,

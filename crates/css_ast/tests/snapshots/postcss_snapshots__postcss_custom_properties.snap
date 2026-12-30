@@ -512,25 +512,20 @@ StyleSheet(
                 len: 1,
               )),
               value: Custom(ComponentValues(
-                values: [
-                  Whitespace(Cursor(
-                    kind: "Whitespace",
-                    offset: SourceOffset(287),
-                    len: 1,
-                  )),
-                  Delim(Cursor(
-                    kind: "Delim",
-                    offset: SourceOffset(288),
-                    len: 1,
-                  )),
-                  Ident(Cursor(
-                    kind: "Ident",
-                    offset: SourceOffset(289),
-                    len: 9,
-                  )),
-                ],
+                values: [],
               )),
-              important: None,
+              important: Some(BangImportant(
+                bang: Bang(Delim(Cursor(
+                  kind: "Bang",
+                  offset: SourceOffset(288),
+                  len: 1,
+                ))),
+                important: Ident(Cursor(
+                  kind: "Ident",
+                  offset: SourceOffset(289),
+                  len: 9,
+                )),
+              )),
               semicolon: Some(Semicolon(Cursor(
                 kind: "Semicolon",
                 offset: SourceOffset(298),
@@ -549,25 +544,20 @@ StyleSheet(
                 len: 1,
               )),
               value: Custom(ComponentValues(
-                values: [
-                  Whitespace(Cursor(
-                    kind: "Whitespace",
-                    offset: SourceOffset(315),
-                    len: 1,
-                  )),
-                  Delim(Cursor(
-                    kind: "Delim",
-                    offset: SourceOffset(316),
-                    len: 1,
-                  )),
-                  Ident(Cursor(
-                    kind: "Ident",
-                    offset: SourceOffset(317),
-                    len: 9,
-                  )),
-                ],
+                values: [],
               )),
-              important: None,
+              important: Some(BangImportant(
+                bang: Bang(Delim(Cursor(
+                  kind: "Bang",
+                  offset: SourceOffset(316),
+                  len: 1,
+                ))),
+                important: Ident(Cursor(
+                  kind: "Ident",
+                  offset: SourceOffset(317),
+                  len: 9,
+                )),
+              )),
               semicolon: Some(Semicolon(Cursor(
                 kind: "Semicolon",
                 offset: SourceOffset(326),

@@ -21,7 +21,6 @@ fn kind_of(ty: &Type) -> Option<&'static str> {
 			"Function" => Some("Function"),
 			"AtKeyword" => Some("AtKeyword"),
 			"Hash" => Some("Hash"),
-			"Delim" => Some("Delim"),
 			_ => None,
 		}
 	} else {

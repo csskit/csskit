@@ -562,6 +562,17 @@ pub enum Kind {
 	/// [1]: https://drafts.csswg.org/css-syntax/#typedef-close-curly
 	RightCurly = 0b10_1001,
 
+	/// Represents a [&lt;delim-token>][1] with the value `!`. CSS does not give this its own token, but it ends a
+	/// declaration's value, so having a distinct [Kind] allows it to be part of a [KindSet].
+	///
+	/// ```md
+	/// <delim-token>
+	///  │├─ "!" ─┤│
+	/// ```
+	///
+	/// [1]: https://drafts.csswg.org/css-syntax/#typedef-delim-token
+	Bang = 0b10_1010,
+
 	/// These kind are non-standard Bad kinds and never emitted by the Lexer, but can be used by Parsers to denote a
 	/// token that are either:
 	///  - a Token that was unexpected in this position.
@@ -575,6 +586,7 @@ pub enum Kind {
 	BadRightParen = 0b11_0111,
 	BadLeftCurly = 0b11_1000,
 	BadRightCurly = 0b11_1001,
+	BadBang = 0b11_1010,
 }
 
 const KINDS_BY_BITS: [Kind; 64] = {
@@ -601,6 +613,7 @@ impl Kind {
 			Kind::RightParen | Kind::BadRightParen => Some(')'),
 			Kind::LeftCurly | Kind::BadLeftCurly => Some('{'),
 			Kind::RightCurly | Kind::BadRightCurly => Some('}'),
+			Kind::Bang | Kind::BadBang => Some('!'),
 			_ => None,
 		}
 	}
@@ -654,6 +667,7 @@ impl Kind {
 			0b10_0111 => Self::RightParen,
 			0b10_1000 => Self::LeftCurly,
 			0b10_1001 => Self::RightCurly,
+			0b10_1010 => Self::Bang,
 
 			0b11_0001 => Self::BadColon,
 			0b11_0010 => Self::BadSemicolon,
@@ -664,6 +678,7 @@ impl Kind {
 			0b11_0111 => Self::BadRightParen,
 			0b11_1000 => Self::BadLeftCurly,
 			0b11_1001 => Self::BadRightCurly,
+			0b11_1010 => Self::BadBang,
 			_ => Self::Eof,
 		}
 	}
@@ -708,6 +723,7 @@ impl Kind {
 			Kind::RightParen => "RightParen",
 			Kind::LeftCurly => "LeftCurly",
 			Kind::RightCurly => "RightCurly",
+			Kind::Bang => "Bang",
 
 			Kind::BadColon => "BadColon",
 			Kind::BadSemicolon => "BadSemicolon",
@@ -718,6 +734,7 @@ impl Kind {
 			Kind::BadRightParen => "BadRightParen",
 			Kind::BadLeftCurly => "BadLeftCurly",
 			Kind::BadRightCurly => "BadRightCurly",
+			Kind::BadBang => "BadBang",
 		}
 	}
 
@@ -783,8 +800,10 @@ fn test_from_bits() {
 	assert_eq!(Kind::from_bits(Kind::RightParen as u8), Kind::RightParen);
 	assert_eq!(Kind::from_bits(Kind::LeftCurly as u8), Kind::LeftCurly);
 	assert_eq!(Kind::from_bits(Kind::RightCurly as u8), Kind::RightCurly);
+	assert_eq!(Kind::from_bits(Kind::Bang as u8), Kind::Bang);
 
 	assert_eq!(Kind::from_bits(Kind::BadColon as u8), Kind::BadColon);
+	assert_eq!(Kind::from_bits(Kind::BadBang as u8), Kind::BadBang);
 	assert_eq!(Kind::from_bits(Kind::BadSemicolon as u8), Kind::BadSemicolon);
 	assert_eq!(Kind::from_bits(Kind::BadComma as u8), Kind::BadComma);
 	assert_eq!(Kind::from_bits(Kind::BadLeftSquare as u8), Kind::BadLeftSquare);

@@ -3355,7 +3355,7 @@ StyleSheet(
               ))))),
               important: Some(BangImportant(
                 bang: Bang(Delim(Cursor(
-                  kind: "Delim",
+                  kind: "Bang",
                   offset: SourceOffset(6979),
                   len: 1,
                 ))),

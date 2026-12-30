@@ -1783,7 +1783,7 @@ StyleSheet(
               ))))),
               important: Some(BangImportant(
                 bang: Bang(Delim(Cursor(
-                  kind: "Delim",
+                  kind: "Bang",
                   offset: SourceOffset(1326),
                   len: 1,
                 ))),
@@ -2408,7 +2408,7 @@ StyleSheet(
               ))))),
               important: Some(BangImportant(
                 bang: Bang(Delim(Cursor(
-                  kind: "Delim",
+                  kind: "Bang",
                   offset: SourceOffset(1737),
                   len: 1,
                 ))),
@@ -35258,7 +35258,7 @@ StyleSheet(
               )))), None, None, None),
               important: Some(BangImportant(
                 bang: Bang(Delim(Cursor(
-                  kind: "Delim",
+                  kind: "Bang",
                   offset: SourceOffset(26344),
                   len: 1,
                 ))),
@@ -56396,7 +56396,7 @@ StyleSheet(
                       ))))))),
                       important: Some(BangImportant(
                         bang: Bang(Delim(Cursor(
-                          kind: "Delim",
+                          kind: "Bang",
                           offset: SourceOffset(41816),
                           len: 1,
                         ))),

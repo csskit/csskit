@@ -176,7 +176,7 @@ use std::char::REPLACEMENT_CHARACTER;
 ///
 /// ### Value Data for [Kind::Delim] and single character tokens
 ///
-/// If the [Kind] is [Kind::Delim] (which includes the single character tokens [Kind::Colon]->[Kind::RightCurly]),
+/// If the [Kind] is [Kind::Delim] (which includes the single character tokens [Kind::Colon]->[Kind::Bang]),
 /// Value Data stores the [Kind] the [char] resolves to, XORed with [Kind::Delim]. A plain [Kind::Delim] has empty Value
 /// Data, so [Token::kind()] resolves single character tokens without looking at the [char].
 ///
@@ -261,7 +261,7 @@ use std::char::REPLACEMENT_CHARACTER;
 ///
 /// ## Value for [Kind::Delim] and single character tokens
 ///
-/// [Kind::Delim] and single-character tokens (i.e. [Kind::Colon]->[Kind::RightCurly]) typically have a length of `1`
+/// [Kind::Delim] and single-character tokens (i.e. [Kind::Colon]->[Kind::Bang]) typically have a length of `1`
 /// ([Kind::Delim] can have a varied length for surrogate pairs). Instead of storing the length and wasting a whole
 /// [u32], this region stores the [char]. Calling [Token::char()] will return an [Option] which will always be [Some]
 /// for [Kind::Delim] and single-character tokens.
@@ -362,7 +362,7 @@ impl Token {
 	/// Represents the `}` token.
 	pub const RIGHT_CURLY: Token = Token::new_delim('}');
 
-	/// Represents a `!` [Kind::Delim] token.
+	/// Represents the `!` token.
 	pub const BANG: Token = Token::new_delim('!');
 
 	/// Represents a `#` [Kind::Delim] token.
@@ -704,7 +704,7 @@ impl Token {
 
 	/// Check if the [Kind] is "Delim Like", i.e. it is [Kind::Delim], [Kind::Colon], [Kind::Semicolon], [Kind::Comma],
 	/// [Kind::LeftSquare], [Kind::RightSquare], [Kind::LeftParen], [Kind::RightParen], [Kind::LeftCurly],
-	/// [Kind::RightCurly].
+	/// [Kind::RightCurly], [Kind::Bang].
 	#[inline(always)]
 	pub(crate) const fn is_delim_like(&self) -> bool {
 		self.kind_bits() & 0b1111 == Kind::Delim as u8
@@ -734,6 +734,7 @@ impl Token {
 					| Kind::RightParen
 					| Kind::LeftCurly
 					| Kind::RightCurly
+					| Kind::Bang
 			));
 			self.char().unwrap().len_utf8() as u32
 		} else if self.kind_bits() & 0b1111 == Kind::Number as u8 {
@@ -755,7 +756,7 @@ impl Token {
 
 	/// If the [Kind] is "Delim Like" (i.e. it is [Kind::Delim], [Kind::Colon], [Kind::Semicolon], [Kind::Comma],
 	/// [Kind::LeftSquare], [Kind::RightSquare], [Kind::LeftParen], [Kind::RightParen], [Kind::LeftCurly],
-	/// [Kind::RightCurly]) then this will return a [Some] with a [char] representing the value.
+	/// [Kind::RightCurly], [Kind::Bang]) then this will return a [Some] with a [char] representing the value.
 	/// For non-delim-like tokens this will return [None].
 	pub const fn char(&self) -> Option<char> {
 		if self.is_delim_like() {
@@ -890,7 +891,7 @@ impl Token {
 	///
 	/// If the [Kind] is not "Delim Like" (i.e. it is not [Kind::Delim], [Kind::Colon], [Kind::Semicolon], [Kind::Comma],
 	/// [Kind::LeftSquare], [Kind::RightSquare], [Kind::LeftParen], [Kind::RightParen], [Kind::LeftCurly],
-	/// [Kind::RightCurly]) then this will always return `AssociatedWhitespaceRules::none()`.
+	/// [Kind::RightCurly], [Kind::Bang]) then this will always return `AssociatedWhitespaceRules::none()`.
 	#[inline]
 	pub fn associated_whitespace(&self) -> AssociatedWhitespaceRules {
 		if self.is_delim_like() {
@@ -905,7 +906,7 @@ impl Token {
 	///
 	/// If the [Kind] is not "Delim Like" (i.e. it is not [Kind::Delim], [Kind::Colon], [Kind::Semicolon], [Kind::Comma],
 	/// [Kind::LeftSquare], [Kind::RightSquare], [Kind::LeftParen], [Kind::RightParen], [Kind::LeftCurly],
-	/// [Kind::RightCurly]) then this will return the same [Token].
+	/// [Kind::RightCurly], [Kind::Bang]) then this will return the same [Token].
 	/// If the [AssociatedWhitespaceRules] is different it will return a new [Token].
 	#[inline]
 	pub fn with_associated_whitespace(&self, rules: AssociatedWhitespaceRules) -> Token {
@@ -1515,6 +1516,7 @@ fn test_delim_like_kinds() {
 		(')', Kind::RightParen, Kind::BadRightParen),
 		('{', Kind::LeftCurly, Kind::BadLeftCurly),
 		('}', Kind::RightCurly, Kind::BadRightCurly),
+		('!', Kind::Bang, Kind::BadBang),
 		('\0', Kind::Delim, Kind::BadDelim),
 		('>', Kind::Delim, Kind::BadDelim),
 		('\x7f', Kind::Delim, Kind::BadDelim),

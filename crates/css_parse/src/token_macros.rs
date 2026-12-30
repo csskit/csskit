@@ -31,7 +31,7 @@ macro_rules! cursor_wrapped {
 /// Shared body for [define_kinds!] and [define_fixed_kinds!]; everything except the
 /// `SemanticEq` impl, which differs between the two (see [define_fixed_kinds!]).
 macro_rules! define_kind_common {
-	($(#[$meta:meta])* $ident:ident) => {
+	($(#[$meta:meta])* $ident:ident $(| $also:ident)*) => {
 		$(#[$meta])*
 		#[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 		#[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
@@ -59,7 +59,8 @@ macro_rules! define_kind_common {
 		}
 
 		impl<'a> $crate::Peek<'a> for $ident {
-			const PEEK_KINDSET: $crate::KindSet = $crate::KindSet::new(&[$crate::Kind::$ident]);
+			const PEEK_KINDSET: $crate::KindSet =
+				$crate::KindSet::new(&[$crate::Kind::$ident $(, $crate::Kind::$also)*]);
 		}
 
 		impl<'a> $crate::Parse<'a> for $ident {
@@ -86,9 +87,9 @@ macro_rules! define_kind_common {
 }
 
 macro_rules! define_kinds {
-	($($(#[$meta:meta])* $ident:ident,)*) => {
+	($($(#[$meta:meta])* $ident:ident $(| $also:ident)*,)*) => {
 		$(
-		define_kind_common!($(#[$meta])* $ident);
+		define_kind_common!($(#[$meta])* $ident $(| $also)*);
 
 		impl $crate::SemanticEq for $ident {
 			fn semantic_eq(&self, s: &Self, source_text: &str) -> bool {
@@ -179,7 +180,7 @@ macro_rules! define_kind_idents {
 	};
 }
 
-/// A macro for defining a struct which captures a [Kind::Delim] with a specific character.
+/// A macro for defining a struct which captures a [T![Delim]][crate::T] with a specific character.
 ///
 /// # Example
 ///
@@ -217,8 +218,8 @@ macro_rules! custom_delim {
 		}
 
 		impl<'a> $crate::Peek<'a> for $ident {
-			fn peek(_: &$crate::Parser<'a>, c: $crate::Cursor) -> bool {
-				c == $crate::Kind::Delim && c == $ch
+			fn peek(p: &$crate::Parser<'a>, c: $crate::Cursor) -> bool {
+				<$crate::T![Delim] as $crate::Peek>::peek(p, c) && c == $ch
 			}
 		}
 
@@ -259,7 +260,7 @@ macro_rules! custom_delim {
 	};
 }
 
-/// A macro for defining a struct which captures two adjacent [Kind::Delim] tokens, each with a
+/// A macro for defining a struct which captures two adjacent [T![Delim]][crate::T] tokens, each with a
 /// specific character.
 ///
 /// # Example
@@ -340,8 +341,9 @@ define_kinds! {
 	/// Represents a token with [Kind::BadUrl]. Use [T![BadUrl]][crate::T] to refer to this.[
 	BadUrl,
 
-	/// Represents a token with [Kind::Delim], can be any single character. Use [T![Delim]][crate::T] to refer to this.
-	Delim,
+	/// Represents a token with [Kind::Delim] or [Kind::Bang], can be any single character. Use [T![Delim]][crate::T] to
+	/// refer to this.
+	Delim | Bang,
 }
 
 define_fixed_kinds! {
@@ -590,7 +592,7 @@ impl ToNormalisedValue for Number {
 	}
 }
 
-/// Various [T!s][crate::T] representing a tokens with [Kind::Delim], but each represents a discrete character.
+/// Various [T!s][crate::T] representing a [T![Delim]][crate::T], but each represents a discrete character.
 pub mod delim {
 	custom_delim! {
 		/// Represents a token with [Kind::Delim][crate::Kind::Delim] that has the char `&`. Use [T![&]][crate::T] to
@@ -645,8 +647,8 @@ pub mod delim {
 		Lt, '<'
 	}
 	custom_delim! {
-		/// Represents a token with [Kind::Delim][crate::Kind::Delim] that has the char `!`. Use [T![!]][crate::T] to
-		/// refer to this.
+		/// Represents a token with [Kind::Bang][crate::Kind::Bang] - a `!` character. Use [T![!]][crate::T] to refer to
+		/// this.
 		Bang, '!'
 	}
 	custom_delim! {
@@ -763,7 +765,7 @@ pub mod double {
 		StarEqual, '*', '='
 	}
 	custom_double_delim! {
-		/// Represents a two consecutive tokens with [Kind::Delim] that cannot be separated by any
+		/// Represents a [Kind::Bang] token followed by a [Kind::Delim] token, that cannot be separated by any
 		/// other token. The first token has the char `!` while the second has the char `=`, representing `!=`. Use
 		/// [T![!=]][crate::T] to refer to this.
 		BangEqual, '!', '='

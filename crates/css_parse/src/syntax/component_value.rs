@@ -50,6 +50,7 @@ impl<'a> Peek<'a> for ComponentValue<'a> {
 		Kind::String,
 		Kind::Url,
 		Kind::Delim,
+		Kind::Bang,
 		Kind::Colon,
 		Kind::Semicolon,
 		Kind::Comma,

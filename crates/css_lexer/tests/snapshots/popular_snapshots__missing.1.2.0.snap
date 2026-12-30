@@ -1076,7 +1076,7 @@ expression: tokens
     len: 4,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -1456,7 +1456,7 @@ expression: tokens
     len: 4,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -20708,7 +20708,7 @@ expression: tokens
     len: 4,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -32788,7 +32788,7 @@ expression: tokens
     len: 1,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(

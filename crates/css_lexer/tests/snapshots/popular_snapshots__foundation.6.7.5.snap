@@ -3164,7 +3164,7 @@ expression: tokens
     len: 4,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -3512,7 +3512,7 @@ expression: tokens
     len: 5,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -3552,7 +3552,7 @@ expression: tokens
     len: 4,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -52168,7 +52168,7 @@ expression: tokens
     len: 4,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -52216,7 +52216,7 @@ expression: tokens
     len: 11,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -52240,7 +52240,7 @@ expression: tokens
     len: 5,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -52280,7 +52280,7 @@ expression: tokens
     len: 4,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -52304,7 +52304,7 @@ expression: tokens
     len: 4,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -52328,7 +52328,7 @@ expression: tokens
     len: 4,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -52368,7 +52368,7 @@ expression: tokens
     len: 5,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -52408,7 +52408,7 @@ expression: tokens
     len: 4,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -52452,7 +52452,7 @@ expression: tokens
     len: 5,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -52496,7 +52496,7 @@ expression: tokens
     len: 18,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -52540,7 +52540,7 @@ expression: tokens
     len: 15,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -52584,51 +52584,7 @@ expression: tokens
     len: 9,
   ),
   Token(
-    kind: "Delim",
-    len: 1,
-  ),
-  Token(
-    kind: "Ident",
-    len: 9,
-  ),
-  Token(
-    kind: "Semicolon",
-    len: 1,
-  ),
-  Token(
-    kind: "RightCurly",
-    len: 1,
-  ),
-  Token(
-    kind: "Ident",
-    len: 2,
-  ),
-  Token(
-    kind: "Delim",
-    len: 1,
-  ),
-  Token(
-    kind: "Ident",
-    len: 14,
-  ),
-  Token(
-    kind: "LeftCurly",
-    len: 1,
-  ),
-  Token(
-    kind: "Ident",
-    len: 7,
-  ),
-  Token(
-    kind: "Colon",
-    len: 1,
-  ),
-  Token(
-    kind: "Ident",
-    len: 10,
-  ),
-  Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -52672,7 +52628,51 @@ expression: tokens
     len: 10,
   ),
   Token(
+    kind: "Bang",
+    len: 1,
+  ),
+  Token(
+    kind: "Ident",
+    len: 9,
+  ),
+  Token(
+    kind: "Semicolon",
+    len: 1,
+  ),
+  Token(
+    kind: "RightCurly",
+    len: 1,
+  ),
+  Token(
+    kind: "Ident",
+    len: 2,
+  ),
+  Token(
     kind: "Delim",
+    len: 1,
+  ),
+  Token(
+    kind: "Ident",
+    len: 14,
+  ),
+  Token(
+    kind: "LeftCurly",
+    len: 1,
+  ),
+  Token(
+    kind: "Ident",
+    len: 7,
+  ),
+  Token(
+    kind: "Colon",
+    len: 1,
+  ),
+  Token(
+    kind: "Ident",
+    len: 10,
+  ),
+  Token(
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -53128,7 +53128,7 @@ expression: tokens
     len: 4,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -71452,7 +71452,7 @@ expression: tokens
     len: 8,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -71476,7 +71476,7 @@ expression: tokens
     len: 3,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -71500,7 +71500,7 @@ expression: tokens
     len: 3,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -71524,7 +71524,7 @@ expression: tokens
     len: 1,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -71548,7 +71548,7 @@ expression: tokens
     len: 6,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -71604,7 +71604,7 @@ expression: tokens
     len: 1,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -71628,7 +71628,7 @@ expression: tokens
     len: 6,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -71652,7 +71652,7 @@ expression: tokens
     len: 1,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -133228,7 +133228,7 @@ expression: tokens
     len: 4,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -133376,7 +133376,7 @@ expression: tokens
     len: 4,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -133488,7 +133488,7 @@ expression: tokens
     len: 4,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -133576,7 +133576,7 @@ expression: tokens
     len: 4,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -133656,7 +133656,7 @@ expression: tokens
     len: 4,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -133768,7 +133768,7 @@ expression: tokens
     len: 4,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -133880,7 +133880,7 @@ expression: tokens
     len: 4,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -133968,7 +133968,7 @@ expression: tokens
     len: 4,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -134048,7 +134048,7 @@ expression: tokens
     len: 4,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -134160,7 +134160,7 @@ expression: tokens
     len: 4,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -134272,7 +134272,7 @@ expression: tokens
     len: 4,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -134328,7 +134328,7 @@ expression: tokens
     len: 8,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -134352,7 +134352,7 @@ expression: tokens
     len: 3,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -134376,7 +134376,7 @@ expression: tokens
     len: 3,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -134400,7 +134400,7 @@ expression: tokens
     len: 1,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -134424,7 +134424,7 @@ expression: tokens
     len: 6,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -134480,7 +134480,7 @@ expression: tokens
     len: 1,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -134504,7 +134504,7 @@ expression: tokens
     len: 6,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -134528,7 +134528,7 @@ expression: tokens
     len: 1,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -134596,7 +134596,7 @@ expression: tokens
     len: 6,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -134620,7 +134620,7 @@ expression: tokens
     len: 4,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -134644,7 +134644,7 @@ expression: tokens
     len: 4,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -134668,7 +134668,7 @@ expression: tokens
     len: 7,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -134692,7 +134692,7 @@ expression: tokens
     len: 4,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -134716,7 +134716,7 @@ expression: tokens
     len: 6,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -134768,7 +134768,7 @@ expression: tokens
     len: 5,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -134856,243 +134856,7 @@ expression: tokens
     len: 5,
   ),
   Token(
-    kind: "Delim",
-    len: 1,
-  ),
-  Token(
-    kind: "Ident",
-    len: 9,
-  ),
-  Token(
-    kind: "Semicolon",
-    len: 1,
-  ),
-  Token(
-    kind: "RightCurly",
-    len: 1,
-  ),
-  Token(
-    kind: "RightCurly",
-    len: 1,
-  ),
-  Token(
-    kind: "AtKeyword",
-    len: 6,
-  ),
-  Token(
-    kind: "Ident",
-    len: 6,
-  ),
-  Token(
-    kind: "Ident",
-    len: 3,
-  ),
-  Token(
-    kind: "LeftParen",
-    len: 1,
-  ),
-  Token(
-    kind: "Ident",
-    len: 11,
-  ),
-  Token(
-    kind: "Colon",
-    len: 1,
-  ),
-  Token(
-    kind: "Ident",
-    len: 8,
-  ),
-  Token(
-    kind: "RightParen",
-    len: 1,
-  ),
-  Token(
-    kind: "LeftCurly",
-    len: 1,
-  ),
-  Token(
-    kind: "Delim",
-    len: 1,
-  ),
-  Token(
-    kind: "Ident",
-    len: 18,
-  ),
-  Token(
-    kind: "Comma",
-    len: 1,
-  ),
-  Token(
-    kind: "Delim",
-    len: 1,
-  ),
-  Token(
-    kind: "Ident",
-    len: 17,
-  ),
-  Token(
-    kind: "LeftCurly",
-    len: 1,
-  ),
-  Token(
-    kind: "Ident",
-    len: 7,
-  ),
-  Token(
-    kind: "Colon",
-    len: 1,
-  ),
-  Token(
-    kind: "Ident",
-    len: 4,
-  ),
-  Token(
-    kind: "Delim",
-    len: 1,
-  ),
-  Token(
-    kind: "Ident",
-    len: 9,
-  ),
-  Token(
-    kind: "Semicolon",
-    len: 1,
-  ),
-  Token(
-    kind: "RightCurly",
-    len: 1,
-  ),
-  Token(
-    kind: "RightCurly",
-    len: 1,
-  ),
-  Token(
-    kind: "Delim",
-    len: 1,
-  ),
-  Token(
-    kind: "Ident",
-    len: 18,
-  ),
-  Token(
-    kind: "Comma",
-    len: 1,
-  ),
-  Token(
-    kind: "Delim",
-    len: 1,
-  ),
-  Token(
-    kind: "Ident",
-    len: 17,
-  ),
-  Token(
-    kind: "LeftCurly",
-    len: 1,
-  ),
-  Token(
-    kind: "Ident",
-    len: 7,
-  ),
-  Token(
-    kind: "Colon",
-    len: 1,
-  ),
-  Token(
-    kind: "Ident",
-    len: 4,
-  ),
-  Token(
-    kind: "Delim",
-    len: 1,
-  ),
-  Token(
-    kind: "Ident",
-    len: 9,
-  ),
-  Token(
-    kind: "Semicolon",
-    len: 1,
-  ),
-  Token(
-    kind: "RightCurly",
-    len: 1,
-  ),
-  Token(
-    kind: "AtKeyword",
-    len: 6,
-  ),
-  Token(
-    kind: "Ident",
-    len: 6,
-  ),
-  Token(
-    kind: "Ident",
-    len: 3,
-  ),
-  Token(
-    kind: "LeftParen",
-    len: 1,
-  ),
-  Token(
-    kind: "Ident",
-    len: 11,
-  ),
-  Token(
-    kind: "Colon",
-    len: 1,
-  ),
-  Token(
-    kind: "Ident",
-    len: 9,
-  ),
-  Token(
-    kind: "RightParen",
-    len: 1,
-  ),
-  Token(
-    kind: "LeftCurly",
-    len: 1,
-  ),
-  Token(
-    kind: "Delim",
-    len: 1,
-  ),
-  Token(
-    kind: "Ident",
-    len: 18,
-  ),
-  Token(
-    kind: "Comma",
-    len: 1,
-  ),
-  Token(
-    kind: "Delim",
-    len: 1,
-  ),
-  Token(
-    kind: "Ident",
-    len: 17,
-  ),
-  Token(
-    kind: "LeftCurly",
-    len: 1,
-  ),
-  Token(
-    kind: "Ident",
-    len: 7,
-  ),
-  Token(
-    kind: "Colon",
-    len: 1,
-  ),
-  Token(
-    kind: "Ident",
-    len: 4,
-  ),
-  Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -135181,10 +134945,246 @@ expression: tokens
   ),
   Token(
     kind: "Ident",
-    len: 5,
+    len: 4,
+  ),
+  Token(
+    kind: "Bang",
+    len: 1,
+  ),
+  Token(
+    kind: "Ident",
+    len: 9,
+  ),
+  Token(
+    kind: "Semicolon",
+    len: 1,
+  ),
+  Token(
+    kind: "RightCurly",
+    len: 1,
+  ),
+  Token(
+    kind: "RightCurly",
+    len: 1,
   ),
   Token(
     kind: "Delim",
+    len: 1,
+  ),
+  Token(
+    kind: "Ident",
+    len: 18,
+  ),
+  Token(
+    kind: "Comma",
+    len: 1,
+  ),
+  Token(
+    kind: "Delim",
+    len: 1,
+  ),
+  Token(
+    kind: "Ident",
+    len: 17,
+  ),
+  Token(
+    kind: "LeftCurly",
+    len: 1,
+  ),
+  Token(
+    kind: "Ident",
+    len: 7,
+  ),
+  Token(
+    kind: "Colon",
+    len: 1,
+  ),
+  Token(
+    kind: "Ident",
+    len: 4,
+  ),
+  Token(
+    kind: "Bang",
+    len: 1,
+  ),
+  Token(
+    kind: "Ident",
+    len: 9,
+  ),
+  Token(
+    kind: "Semicolon",
+    len: 1,
+  ),
+  Token(
+    kind: "RightCurly",
+    len: 1,
+  ),
+  Token(
+    kind: "AtKeyword",
+    len: 6,
+  ),
+  Token(
+    kind: "Ident",
+    len: 6,
+  ),
+  Token(
+    kind: "Ident",
+    len: 3,
+  ),
+  Token(
+    kind: "LeftParen",
+    len: 1,
+  ),
+  Token(
+    kind: "Ident",
+    len: 11,
+  ),
+  Token(
+    kind: "Colon",
+    len: 1,
+  ),
+  Token(
+    kind: "Ident",
+    len: 9,
+  ),
+  Token(
+    kind: "RightParen",
+    len: 1,
+  ),
+  Token(
+    kind: "LeftCurly",
+    len: 1,
+  ),
+  Token(
+    kind: "Delim",
+    len: 1,
+  ),
+  Token(
+    kind: "Ident",
+    len: 18,
+  ),
+  Token(
+    kind: "Comma",
+    len: 1,
+  ),
+  Token(
+    kind: "Delim",
+    len: 1,
+  ),
+  Token(
+    kind: "Ident",
+    len: 17,
+  ),
+  Token(
+    kind: "LeftCurly",
+    len: 1,
+  ),
+  Token(
+    kind: "Ident",
+    len: 7,
+  ),
+  Token(
+    kind: "Colon",
+    len: 1,
+  ),
+  Token(
+    kind: "Ident",
+    len: 4,
+  ),
+  Token(
+    kind: "Bang",
+    len: 1,
+  ),
+  Token(
+    kind: "Ident",
+    len: 9,
+  ),
+  Token(
+    kind: "Semicolon",
+    len: 1,
+  ),
+  Token(
+    kind: "RightCurly",
+    len: 1,
+  ),
+  Token(
+    kind: "RightCurly",
+    len: 1,
+  ),
+  Token(
+    kind: "AtKeyword",
+    len: 6,
+  ),
+  Token(
+    kind: "Ident",
+    len: 6,
+  ),
+  Token(
+    kind: "Ident",
+    len: 3,
+  ),
+  Token(
+    kind: "LeftParen",
+    len: 1,
+  ),
+  Token(
+    kind: "Ident",
+    len: 11,
+  ),
+  Token(
+    kind: "Colon",
+    len: 1,
+  ),
+  Token(
+    kind: "Ident",
+    len: 8,
+  ),
+  Token(
+    kind: "RightParen",
+    len: 1,
+  ),
+  Token(
+    kind: "LeftCurly",
+    len: 1,
+  ),
+  Token(
+    kind: "Delim",
+    len: 1,
+  ),
+  Token(
+    kind: "Ident",
+    len: 18,
+  ),
+  Token(
+    kind: "Comma",
+    len: 1,
+  ),
+  Token(
+    kind: "Delim",
+    len: 1,
+  ),
+  Token(
+    kind: "Ident",
+    len: 17,
+  ),
+  Token(
+    kind: "LeftCurly",
+    len: 1,
+  ),
+  Token(
+    kind: "Ident",
+    len: 7,
+  ),
+  Token(
+    kind: "Colon",
+    len: 1,
+  ),
+  Token(
+    kind: "Ident",
+    len: 5,
+  ),
+  Token(
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -135328,7 +135328,7 @@ expression: tokens
     len: 5,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -135368,7 +135368,7 @@ expression: tokens
     len: 4,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -135504,7 +135504,7 @@ expression: tokens
     len: 5,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -135544,7 +135544,7 @@ expression: tokens
     len: 4,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -135700,7 +135700,7 @@ expression: tokens
     len: 4,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -135740,7 +135740,7 @@ expression: tokens
     len: 5,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -148228,7 +148228,7 @@ expression: tokens
     len: 5,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -148252,7 +148252,7 @@ expression: tokens
     len: 5,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -148292,7 +148292,7 @@ expression: tokens
     len: 5,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -148316,7 +148316,7 @@ expression: tokens
     len: 5,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -148356,7 +148356,7 @@ expression: tokens
     len: 6,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -148380,7 +148380,7 @@ expression: tokens
     len: 6,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -148420,7 +148420,7 @@ expression: tokens
     len: 4,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -148444,7 +148444,7 @@ expression: tokens
     len: 4,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -148484,7 +148484,7 @@ expression: tokens
     len: 7,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -148508,7 +148508,7 @@ expression: tokens
     len: 7,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -148548,7 +148548,7 @@ expression: tokens
     len: 8,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -148572,7 +148572,7 @@ expression: tokens
     len: 8,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -148612,7 +148612,7 @@ expression: tokens
     len: 11,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -148636,7 +148636,7 @@ expression: tokens
     len: 11,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -148708,7 +148708,7 @@ expression: tokens
     len: 1,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -148764,7 +148764,7 @@ expression: tokens
     len: 1,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -148836,7 +148836,7 @@ expression: tokens
     len: 1,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -148892,7 +148892,7 @@ expression: tokens
     len: 1,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -148964,7 +148964,7 @@ expression: tokens
     len: 1,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -149020,7 +149020,7 @@ expression: tokens
     len: 1,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -149060,7 +149060,7 @@ expression: tokens
     len: 5,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -149084,7 +149084,7 @@ expression: tokens
     len: 5,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -149124,7 +149124,7 @@ expression: tokens
     len: 5,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -149148,7 +149148,7 @@ expression: tokens
     len: 5,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -151136,7 +151136,7 @@ expression: tokens
     len: 5,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -151160,7 +151160,7 @@ expression: tokens
     len: 5,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -151200,7 +151200,7 @@ expression: tokens
     len: 5,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -151224,7 +151224,7 @@ expression: tokens
     len: 5,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -151264,7 +151264,7 @@ expression: tokens
     len: 6,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -151288,7 +151288,7 @@ expression: tokens
     len: 6,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -151328,7 +151328,7 @@ expression: tokens
     len: 4,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -151352,7 +151352,7 @@ expression: tokens
     len: 4,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -151392,7 +151392,7 @@ expression: tokens
     len: 7,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -151416,7 +151416,7 @@ expression: tokens
     len: 7,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -151456,7 +151456,7 @@ expression: tokens
     len: 8,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -151480,7 +151480,7 @@ expression: tokens
     len: 8,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -151520,7 +151520,7 @@ expression: tokens
     len: 11,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -151544,7 +151544,7 @@ expression: tokens
     len: 11,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -151616,7 +151616,7 @@ expression: tokens
     len: 1,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -151672,7 +151672,7 @@ expression: tokens
     len: 1,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -151744,7 +151744,7 @@ expression: tokens
     len: 1,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -151800,7 +151800,7 @@ expression: tokens
     len: 1,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -151872,7 +151872,7 @@ expression: tokens
     len: 1,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -151928,7 +151928,7 @@ expression: tokens
     len: 1,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -151968,7 +151968,7 @@ expression: tokens
     len: 5,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -151992,7 +151992,7 @@ expression: tokens
     len: 5,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -152032,7 +152032,7 @@ expression: tokens
     len: 5,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(
@@ -152056,7 +152056,7 @@ expression: tokens
     len: 5,
   ),
   Token(
-    kind: "Delim",
+    kind: "Bang",
     len: 1,
   ),
   Token(

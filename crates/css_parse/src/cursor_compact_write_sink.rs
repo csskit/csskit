@@ -23,7 +23,8 @@ pub struct CursorCompactWriteSink<'a, T: SourceCursorSink<'a>> {
 
 // Tokens that get buffered as `pending` rather than emitted immediately.
 const PENDING_KINDSET: KindSet = KindSet::new(&[Kind::Semicolon, Kind::Whitespace]);
-const UNICODE_RANGE_RUN_KINDSET: KindSet = KindSet::new(&[Kind::Ident, Kind::Number, Kind::Dimension, Kind::Delim]);
+const UNICODE_RANGE_RUN_KINDSET: KindSet =
+	KindSet::new(&[Kind::Ident, Kind::Number, Kind::Dimension, Kind::Delim, Kind::Bang]);
 // Whitespace immediately before these tokens is never meaningful in any CSS grammar, so it can always be removed -
 // even when the parser marked it significant. `:` is absent because `.a :hover` is not `.a:hover`, and `)`/`]` only
 // appear here as the *closing* token of a block, where `foo( a )` is always `foo(a)`.
@@ -211,8 +212,8 @@ impl<'a, T: SourceCursorSink<'a>> CursorCompactWriteSink<'a, T> {
 				};
 				self.after_percentage = c.is_percentage();
 			}
+			Kind::Bang => self.after_less_than_bang = self.bang_after_less_than(token),
 			Kind::Delim => match token.char() {
-				Some('!') => self.after_less_than_bang = self.bang_after_less_than(token),
 				Some('+') => {
 					self.after_unicode_range_prefix =
 						after_unicode_range_prefix && last.is_some_and(|t| t == Kind::Ident)
@@ -845,6 +846,7 @@ mod test {
 		assert_format!("U+504-5\\46 F", "U+504-5\\46 F");
 		assert_format!("U+1F177-/**/ ", "U+1F177-");
 		assert_format!("U+1F177-/**/1", "U+1F177-/**/1");
+		assert_format!("U+0/**/!x", "U+0/**/!x");
 		assert_format!("a U+5 b", "a U+5 b");
 		assert_format!("U+1F17\\\nx", "U+1F17\\\nx");
 	}

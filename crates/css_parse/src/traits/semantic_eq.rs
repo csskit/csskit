@@ -175,6 +175,7 @@ mod tests {
 			css_lexer::Token::RIGHT_CURLY,
 			css_lexer::Token::LEFT_SQUARE,
 			css_lexer::Token::RIGHT_SQUARE,
+			css_lexer::Token::BANG,
 		] {
 			let plain = Cursor::new(css_lexer::SourceOffset(0), token);
 			let with_whitespace_rule = Cursor::new(
