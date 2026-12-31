@@ -2,7 +2,7 @@ use crate::prelude::*;
 use css_ast::{
 	Angle, CSSInt, CalcUnit, CssAtomSet, Decibel, DeclarationValue, Flex, Frequency, Length, LengthPercentage,
 	LengthPercentageNumber, MathFunction, NodeId, NumberLength, NumberPercentage, Percentage, ReducedCalc, Resolution,
-	Semitones, Time, UnitlessZeroResolves, ValueSlot, VisitMut, VisitNode, Visitable,
+	Semitones, Time, ToCalcLeaf, UnitlessZeroResolves, ValueSlot, VisitMut, VisitNode, Visitable,
 };
 use css_parse::{AtomSet, Declaration, format_in};
 use std::fmt::Write;
@@ -33,7 +33,7 @@ macro_rules! visit_calc_leaves {
 		impl Visit<'_> for CalcLeaf {
 			$(
 				fn $method(&mut self, value: &$ty) -> VisitFlow {
-					self.0 = ReducedCalc::from_token((*value).into());
+					self.0 = value.to_calc_leaf();
 					VisitFlow::STOP
 				}
 			)+

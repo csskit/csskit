@@ -1,10 +1,10 @@
 use crate::{
 	AttrFunction, CssMetadata, EnvFunction, FirstValidFunction, IdentFunction, IfFunction, MathFunction,
-	RandomItemFunction, ReducedCalc, SubstitutionKinds, TreeCountingFunction, Unresolved, VarFunction,
+	RandomItemFunction, ReducedCalc, SubstitutionKinds, ToCalcLeaf, TreeCountingFunction, Unresolved, VarFunction,
 };
 use css_parse::{
 	Box, Cursor, DeclarationValue, Kind, NodeWithMetadata, Parse, Parser, Peek, Result, SemanticEq, ToCursors,
-	ToNormalisedValue, ToNumberValue, Token,
+	ToNormalisedValue, ToNumberValue,
 };
 use csskit_derives::*;
 use csskit_proc_macro::node;
@@ -141,11 +141,11 @@ pub enum CalcableValue<'a, T> {
 
 impl_value_slot_parse!(CalcableValue, CalcableSubstitutionFunction, T);
 
-impl<'a, T: Copy + Into<Token>> CalcableValue<'a, T> {
+impl<'a, T: ToCalcLeaf> CalcableValue<'a, T> {
 	/// Reduces a literal or math function; see [`MathFunction::reduce`].
 	pub fn reduce(&self) -> Option<ReducedCalc> {
 		match self {
-			Self::Literal(literal) => ReducedCalc::from_token((*literal).into()),
+			Self::Literal(literal) => literal.to_calc_leaf(),
 			Self::Substituted(func) => match &**func {
 				CalcableSubstitutionFunction::Math(math) => math.reduce(),
 				_ => None,
@@ -197,11 +197,11 @@ pub enum NumericValue<'a, T> {
 
 impl_value_slot_parse!(NumericValue, NumericSubstitutionFunction, T);
 
-impl<'a, T: Copy + Into<Token>> NumericValue<'a, T> {
+impl<'a, T: ToCalcLeaf> NumericValue<'a, T> {
 	/// Reduces a literal or math function; see [`MathFunction::reduce`].
 	pub fn reduce(&self) -> Option<ReducedCalc> {
 		match self {
-			Self::Literal(literal) => ReducedCalc::from_token((*literal).into()),
+			Self::Literal(literal) => literal.to_calc_leaf(),
 			Self::Substituted(func) => match &**func {
 				NumericSubstitutionFunction::Math(math) => math.reduce(),
 				_ => None,

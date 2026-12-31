@@ -1,5 +1,4 @@
 use super::prelude::*;
-use css_parse::{AtomSet, Token};
 
 /// <https://drafts.csswg.org/css-values/#angles>
 ///
@@ -53,17 +52,15 @@ impl Angle {
 	const DEG_TURN: f32 = 360.0;
 
 	pub fn as_degrees(&self) -> f32 {
-		let token = Token::from(*self);
-		token.value() * Self::deg_per(CssAtomSet::from_bits(token.atom_bits())).unwrap_or(1.0)
+		f32::from(*self) * self.degrees_factor()
 	}
 
-	pub(crate) fn deg_per(unit: CssAtomSet) -> Option<f32> {
-		match unit {
-			CssAtomSet::Grad => Some(Self::DEG_GRAD),
-			CssAtomSet::Rad => Some(Self::DEG_RAD),
-			CssAtomSet::Turn => Some(Self::DEG_TURN),
-			CssAtomSet::Deg => Some(1.0),
-			_ => None,
+	pub(crate) fn degrees_factor(&self) -> f32 {
+		match self {
+			Self::Grad(_) => Self::DEG_GRAD,
+			Self::Rad(_) => Self::DEG_RAD,
+			Self::Turn(_) => Self::DEG_TURN,
+			Self::Deg(_) => 1.0,
 		}
 	}
 }
@@ -146,5 +143,12 @@ mod tests {
 		assert_parse!(CssAtomSet::ATOMS, Angle, "0grad");
 		assert_parse!(CssAtomSet::ATOMS, Angle, "0deg");
 		assert_parse!(CssAtomSet::ATOMS, AngleOrZero, "0", AngleOrZero::Zero(_));
+	}
+
+	#[test]
+	fn test_as_degrees() {
+		assert_parse!(CssAtomSet::ATOMS, Angle, "100grad", |angle| assert_eq!(angle.as_degrees(), 90.0));
+		assert_parse!(CssAtomSet::ATOMS, Angle, "2turn", |angle| assert_eq!(angle.as_degrees(), 720.0));
+		assert_parse!(CssAtomSet::ATOMS, Angle, "45deg", |angle| assert_eq!(angle.as_degrees(), 45.0));
 	}
 }
