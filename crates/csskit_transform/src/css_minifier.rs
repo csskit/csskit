@@ -157,6 +157,30 @@ mod tests {
 	}
 
 	#[test]
+	fn merging_respects_trivia_enabled_after_transform() {
+		for (input, expected, merged) in [
+			(".a{font-family:a/**/b}.b{font-family:a b}", ".a{font-family:a/**/b}.b{font-family:a b}", false),
+			(".a{font-family:a b}.b{font-family:a/**/b}", ".a{font-family:a b}.b{font-family:a/**/b}", false),
+			(".a{color:red}.b{color:red}", ".a,.b{color:red}", true),
+		] {
+			for enable_before in [true, false] {
+				let alloc = Arena::default();
+				let lexer = Lexer::new(&CssAtomSet::ATOMS, input);
+				let mut result = Parser::new(&alloc, input, lexer).parse_entirely::<StyleSheet>();
+				if enable_before {
+					result = result.with_trivia();
+				}
+				let changed =
+					Transformer::transform(&alloc, CssMinifierFeature::all_bits(), &CssAtomSet::ATOMS, &mut result);
+				let mut output = String::new();
+				result.with_trivia().to_source_cursors(&mut CursorCompactWriteSink::new(&mut output));
+				assert_eq!(output, expected, "{input}, enable_before={enable_before}");
+				assert_eq!(changed, merged, "{input}, enable_before={enable_before}");
+			}
+		}
+	}
+
+	#[test]
 	fn preserves_significant_comments_and_live_boundaries() {
 		let features = CssMinifierFeature::all_bits();
 		for input in [

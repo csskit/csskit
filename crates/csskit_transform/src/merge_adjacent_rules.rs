@@ -26,7 +26,7 @@ fn compact_candidate(
 	text: &str,
 	alloc: &Arena,
 	trivia: &mut OutputTrivia,
-	output: &mut String,
+	output: &mut (String, String),
 ) -> bool {
 	// A single unsupported selector would invalidate the whole list in some browsers.
 	let [(selector, None)] = &style.rule.prelude.0[..] else { return false };
@@ -58,10 +58,14 @@ fn compact_candidate(
 
 	// Compare the complete rewritten block, including case-sensitive names, order and importance.
 	// Leave functions alone: different uses of e.g. random() can produce different values.
-	output.clear();
-	// The compact writer discards some comments but needs others as token separators.
-	trivia.write(block, &mut CursorCompactWriteSink::with_source(text, &mut *output));
-	!output.contains('(')
+	// Callers can enable trivia after transforming. Both serializations must agree
+	// across rules, since a comment can separate tokens differently from a space.
+	let (plain, with_trivia) = output;
+	plain.clear();
+	with_trivia.clear();
+	block.to_cursors(&mut CursorCompactWriteSink::with_source(text, &mut *plain));
+	trivia.write(block, &mut CursorCompactWriteSink::with_source(text, &mut *with_trivia));
+	!plain.contains('(') && !with_trivia.contains('(')
 }
 
 #[visitor]
@@ -81,9 +85,9 @@ where
 		// Decide before editing so we borrow the transformed text once and never revisit a growing selector list.
 		let text = self.transformer.text();
 		let source: &str = &text;
-		let mut previous = String::new();
-		let mut current = String::new();
-		let mut trivia = self.transformer.trivia;
+		let mut previous = (String::new(), String::new());
+		let mut current = (String::new(), String::new());
+		let mut trivia = self.transformer.trivia.with_trivia();
 		let mut joins = css_parse::Vec::new_in(self.transformer.alloc());
 		// Only surviving siblings are adjacent. A live at-rule, nested block or unsafe selector ends a run.
 		for (index, rule) in sheet.rules.iter().enumerate() {
@@ -95,7 +99,8 @@ where
 				}
 				std::mem::swap(&mut previous, &mut current);
 			} else {
-				previous.clear();
+				previous.0.clear();
+				previous.1.clear();
 			}
 		}
 		drop(text);

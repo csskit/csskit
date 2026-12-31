@@ -14,6 +14,12 @@ pub struct OutputTrivia<'a> {
 }
 
 impl OutputTrivia<'_> {
+	/// Include trivia even if the parse result has not yet enabled it for output.
+	pub fn with_trivia(mut self) -> Self {
+		self.enabled = true;
+		self
+	}
+
 	/// Writes the next node with any trivia attached to its cursors.
 	pub fn write(&mut self, node: &impl ToCursors, sink: &mut impl CursorSink) {
 		if !self.enabled {
