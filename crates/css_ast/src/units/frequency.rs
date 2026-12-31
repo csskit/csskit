@@ -1,5 +1,4 @@
 use super::prelude::*;
-use css_parse::{AtomSet, Token};
 
 /// <https://drafts.csswg.org/css-values/#frequency>
 ///
@@ -21,15 +20,13 @@ pub enum Frequency {
 
 impl Frequency {
 	pub fn as_hertz(&self) -> f32 {
-		let token = Token::from(*self);
-		token.value() * Self::hz_per(CssAtomSet::from_bits(token.atom_bits())).unwrap_or(1.0)
+		f32::from(*self) * self.hertz_factor()
 	}
 
-	pub(crate) fn hz_per(unit: CssAtomSet) -> Option<f32> {
-		match unit {
-			CssAtomSet::Khz => Some(1000.0),
-			CssAtomSet::Hz => Some(1.0),
-			_ => None,
+	pub(crate) fn hertz_factor(&self) -> f32 {
+		match self {
+			Self::Khz(_) => 1000.0,
+			Self::Hz(_) => 1.0,
 		}
 	}
 }
@@ -71,5 +68,11 @@ mod tests {
 	fn test_errors() {
 		assert_peek_false!(CssAtomSet::ATOMS, Frequency, "40w");
 		assert_peek_false!(CssAtomSet::ATOMS, Frequency, "40kw");
+	}
+
+	#[test]
+	fn test_as_hertz() {
+		assert_parse!(CssAtomSet::ATOMS, Frequency, "40hz", |frequency| assert_eq!(frequency.as_hertz(), 40.0));
+		assert_parse!(CssAtomSet::ATOMS, Frequency, "2khz", |frequency| assert_eq!(frequency.as_hertz(), 2000.0));
 	}
 }

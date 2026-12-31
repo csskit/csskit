@@ -1,10 +1,13 @@
 use super::prelude::*;
 use crate::{
-	Angle, AngleOrNumber, AttrFunction, EnvFunction, FirstValidFunction, Frequency, IfFunction, Length, NoneOr, Number,
-	RandomItemFunction, RandomItemValue, RandomKey, RandomKeyArgument, Resolution, Time, TreeCountingFunction,
-	Unresolved, VarFunction, values::is_substitution_function,
+	Angle, AngleOrNumber, AngleOrZero, AnglePercentage, AttrFunction, CSSInt, Decibel, EnvFunction, Exact,
+	FirstValidFunction, Flex, Frequency, IfFunction, Length, LengthPercentage, LengthPercentageNumber,
+	LengthPercentageOrFlex, NonNegative, NonZero, NoneOr, Number, NumberLength, NumberOrInfinity, NumberOrPercentage,
+	NumberPercentage, OpacityValue, Percentage, Positive, RandomItemFunction, RandomItemValue, RandomKey,
+	RandomKeyArgument, Ranged, Resolution, Semitones, Time, TreeCountingFunction, Unresolved, VarFunction,
+	values::is_substitution_function,
 };
-use css_parse::{AtomSet, SemanticEq, Token};
+use css_parse::SemanticEq;
 
 /// ```text,ignore
 /// <calc()>  = calc( <calc-sum> )
@@ -1048,32 +1051,12 @@ impl ReducedCalc {
 		Self { terms, len: 1, inverted: false }
 	}
 
-	/// Reduces a number or dimension token, converting absolute lengths, angles, times, frequencies and resolutions
-	/// to their canonical unit.
-	/// Returns `None` for any other token, or a dimension with an unknown unit.
-	pub fn from_token(token: Token) -> Option<Self> {
-		let value = token.value() as f64;
-		match token.kind() {
-			Kind::Number => Some(Self::single(CalcUnit::Number, value)),
-			Kind::Dimension if token.atom_bits() != 0 => {
-				let unit = CssAtomSet::from_bits(token.atom_bits());
-				let (unit, value) = if let Some(factor) = Length::px_per(unit) {
-					(CssAtomSet::Px, value * factor as f64)
-				} else if let Some(factor) = Angle::deg_per(unit) {
-					(CssAtomSet::Deg, value * factor as f64)
-				} else if let Some(divisor) = Time::per_s(unit) {
-					(CssAtomSet::S, value / divisor as f64)
-				} else if let Some(factor) = Frequency::hz_per(unit) {
-					(CssAtomSet::Hz, value * factor as f64)
-				} else if let Some(divisor) = Resolution::per_dppx(unit) {
-					(CssAtomSet::Dppx, value / divisor as f64)
-				} else {
-					(unit, value)
-				};
-				Some(Self::single(CalcUnit::Dimension(unit), value))
-			}
-			_ => None,
-		}
+	fn from_number(value: f64) -> Self {
+		Self::single(CalcUnit::Number, value)
+	}
+
+	fn from_dimension(unit: CssAtomSet, value: f64) -> Self {
+		Self::single(CalcUnit::Dimension(unit), value)
 	}
 
 	/// The terms of the sum, in the order their units first appeared.
@@ -1198,10 +1181,227 @@ fn reduce_comparison<'a, T: 'a>(
 	sums.try_fold(first, |acc, sum| acc.pick(sum.reduce_with(leaf)?, choose))
 }
 
-impl<'a, T: Copy + Into<Token>> MathFunction<'a, T> {
+/// Converts a typed CSS numeric or dimension leaf into a [`ReducedCalc`] for constant folding.
+pub trait ToCalcLeaf {
+	/// Returns this value as a single term, with absolute lengths, angles, times, frequencies and resolutions
+	/// converted to the canonical unit described by [`CalcUnit::Dimension`].
+	/// Returns `None` if the value is not a number, percentage or dimension, such as `infinity`.
+	fn to_calc_leaf(&self) -> Option<ReducedCalc>;
+}
+
+impl ToCalcLeaf for T![Number] {
+	fn to_calc_leaf(&self) -> Option<ReducedCalc> {
+		Some(ReducedCalc::from_number(self.value() as f64))
+	}
+}
+
+impl ToCalcLeaf for CSSInt {
+	fn to_calc_leaf(&self) -> Option<ReducedCalc> {
+		Some(ReducedCalc::from_number(f32::from(*self) as f64))
+	}
+}
+
+impl ToCalcLeaf for Percentage {
+	fn to_calc_leaf(&self) -> Option<ReducedCalc> {
+		Some(ReducedCalc::from_dimension(CssAtomSet::Percent, f32::from(*self) as f64))
+	}
+}
+
+impl ToCalcLeaf for NumberOrPercentage {
+	fn to_calc_leaf(&self) -> Option<ReducedCalc> {
+		match self {
+			Self::Number(number) => number.to_calc_leaf(),
+			Self::Percentage(percentage) => percentage.to_calc_leaf(),
+		}
+	}
+}
+
+impl ToCalcLeaf for NumberPercentage {
+	fn to_calc_leaf(&self) -> Option<ReducedCalc> {
+		match self {
+			Self::Number(number) => number.to_calc_leaf(),
+			Self::Percentage(percentage) => percentage.to_calc_leaf(),
+		}
+	}
+}
+
+impl ToCalcLeaf for Length {
+	fn to_calc_leaf(&self) -> Option<ReducedCalc> {
+		let value = f32::from(*self) as f64;
+		match self {
+			Self::Zero(zero) => zero.to_calc_leaf(),
+			_ => Some(match self.px_factor() {
+				Some(factor) => ReducedCalc::from_dimension(CssAtomSet::Px, value * factor as f64),
+				None => ReducedCalc::from_dimension(self.unit()?, value),
+			}),
+		}
+	}
+}
+
+impl ToCalcLeaf for LengthPercentage {
+	fn to_calc_leaf(&self) -> Option<ReducedCalc> {
+		match self {
+			Self::Zero(zero) => zero.to_calc_leaf(),
+			Self::Length(length) => length.to_calc_leaf(),
+			Self::Percent(percentage) => percentage.to_calc_leaf(),
+		}
+	}
+}
+
+impl ToCalcLeaf for NumberLength {
+	fn to_calc_leaf(&self) -> Option<ReducedCalc> {
+		match self {
+			Self::Number(number) => number.to_calc_leaf(),
+			Self::Length(length) => length.to_calc_leaf(),
+		}
+	}
+}
+
+impl ToCalcLeaf for LengthPercentageNumber {
+	fn to_calc_leaf(&self) -> Option<ReducedCalc> {
+		match self {
+			Self::Number(number) => number.to_calc_leaf(),
+			Self::Length(length) => length.to_calc_leaf(),
+			Self::Percent(percentage) => percentage.to_calc_leaf(),
+		}
+	}
+}
+
+impl ToCalcLeaf for LengthPercentageOrFlex {
+	fn to_calc_leaf(&self) -> Option<ReducedCalc> {
+		match self {
+			Self::LengthPercentage(length_percentage) => length_percentage.to_calc_leaf(),
+			Self::Flex(flex) => flex.to_calc_leaf(),
+		}
+	}
+}
+
+impl ToCalcLeaf for Angle {
+	fn to_calc_leaf(&self) -> Option<ReducedCalc> {
+		let degrees = f32::from(*self) as f64 * self.degrees_factor() as f64;
+		Some(ReducedCalc::from_dimension(CssAtomSet::Deg, degrees))
+	}
+}
+
+impl ToCalcLeaf for AngleOrZero {
+	fn to_calc_leaf(&self) -> Option<ReducedCalc> {
+		match self {
+			Self::Angle(angle) => angle.to_calc_leaf(),
+			Self::Zero(zero) => zero.to_calc_leaf(),
+		}
+	}
+}
+
+impl ToCalcLeaf for AngleOrNumber {
+	fn to_calc_leaf(&self) -> Option<ReducedCalc> {
+		match self {
+			Self::Angle(angle) => angle.to_calc_leaf(),
+			Self::Number(number) => number.to_calc_leaf(),
+		}
+	}
+}
+
+impl ToCalcLeaf for AnglePercentage {
+	fn to_calc_leaf(&self) -> Option<ReducedCalc> {
+		match self {
+			Self::Zero(zero) => zero.to_calc_leaf(),
+			Self::Angle(angle) => angle.to_calc_leaf(),
+			Self::Percent(percentage) => percentage.to_calc_leaf(),
+		}
+	}
+}
+
+impl ToCalcLeaf for Time {
+	fn to_calc_leaf(&self) -> Option<ReducedCalc> {
+		let seconds = f32::from(*self) as f64 / self.seconds_divisor() as f64;
+		Some(ReducedCalc::from_dimension(CssAtomSet::S, seconds))
+	}
+}
+
+impl ToCalcLeaf for Frequency {
+	fn to_calc_leaf(&self) -> Option<ReducedCalc> {
+		let hertz = f32::from(*self) as f64 * self.hertz_factor() as f64;
+		Some(ReducedCalc::from_dimension(CssAtomSet::Hz, hertz))
+	}
+}
+
+impl ToCalcLeaf for Resolution {
+	fn to_calc_leaf(&self) -> Option<ReducedCalc> {
+		let dppx = f32::from(*self) as f64 / self.dppx_divisor() as f64;
+		Some(ReducedCalc::from_dimension(CssAtomSet::Dppx, dppx))
+	}
+}
+
+impl ToCalcLeaf for Flex {
+	fn to_calc_leaf(&self) -> Option<ReducedCalc> {
+		Some(ReducedCalc::from_dimension(CssAtomSet::Fr, f32::from(*self) as f64))
+	}
+}
+
+impl ToCalcLeaf for Decibel {
+	fn to_calc_leaf(&self) -> Option<ReducedCalc> {
+		Some(ReducedCalc::from_dimension(CssAtomSet::Db, f32::from(*self) as f64))
+	}
+}
+
+impl ToCalcLeaf for Semitones {
+	fn to_calc_leaf(&self) -> Option<ReducedCalc> {
+		Some(ReducedCalc::from_dimension(CssAtomSet::St, f32::from(*self) as f64))
+	}
+}
+
+impl ToCalcLeaf for OpacityValue {
+	fn to_calc_leaf(&self) -> Option<ReducedCalc> {
+		match self {
+			Self::Number(number) => number.to_calc_leaf(),
+			Self::Percent(percentage) => percentage.to_calc_leaf(),
+		}
+	}
+}
+
+impl ToCalcLeaf for NumberOrInfinity {
+	fn to_calc_leaf(&self) -> Option<ReducedCalc> {
+		match self {
+			Self::Number(number) => number.to_calc_leaf(),
+			Self::Infinity(_) | Self::NegInfinity(_) => None,
+		}
+	}
+}
+
+impl<T: ToCalcLeaf, const VALUE: i32> ToCalcLeaf for Exact<T, VALUE> {
+	fn to_calc_leaf(&self) -> Option<ReducedCalc> {
+		self.0.to_calc_leaf()
+	}
+}
+
+impl<T: ToCalcLeaf, const MIN: i32, const MAX: i32> ToCalcLeaf for Ranged<T, MIN, MAX> {
+	fn to_calc_leaf(&self) -> Option<ReducedCalc> {
+		self.0.to_calc_leaf()
+	}
+}
+
+impl<T: ToCalcLeaf> ToCalcLeaf for NonNegative<T> {
+	fn to_calc_leaf(&self) -> Option<ReducedCalc> {
+		self.0.to_calc_leaf()
+	}
+}
+
+impl<T: ToCalcLeaf> ToCalcLeaf for Positive<T> {
+	fn to_calc_leaf(&self) -> Option<ReducedCalc> {
+		self.0.to_calc_leaf()
+	}
+}
+
+impl<T: ToCalcLeaf> ToCalcLeaf for NonZero<T> {
+	fn to_calc_leaf(&self) -> Option<ReducedCalc> {
+		self.0.to_calc_leaf()
+	}
+}
+
+impl<'a, T: ToCalcLeaf> MathFunction<'a, T> {
 	/// Reduces `calc()`, `min()`, `max()`, `clamp()`, `abs()` and `sign()`; see [`MathFunction::reduce_with`].
 	pub fn reduce(&self) -> Option<ReducedCalc> {
-		self.reduce_with(&|value| ReducedCalc::from_token((*value).into()))
+		self.reduce_with(&ToCalcLeaf::to_calc_leaf)
 	}
 }
 
@@ -1282,7 +1482,7 @@ impl<'a, T> CalcOperand<'a, T> {
 impl<'a, T> CalcValue<'a, T> {
 	fn fold(&self, leaf: &impl Fn(&T) -> Option<ReducedCalc>) -> Option<ReducedCalc> {
 		match self {
-			Self::Number(number) => ReducedCalc::from_token((*number).into()),
+			Self::Number(number) => number.to_calc_leaf(),
 			Self::Typed(typed) => leaf(typed),
 			Self::Keyword(keyword) => Some(ReducedCalc::single(
 				CalcUnit::Number,
@@ -1348,6 +1548,60 @@ mod tests {
 		assert_eq!(reduce("clamp(10%, 50%, 20%)"), None);
 		assert_eq!(reduce("abs(-5%)"), None);
 		assert_eq!(reduce("sign(-5%)"), None);
+	}
+
+	#[test]
+	fn test_to_calc_leaf() {
+		macro_rules! assert_leaf {
+			($ty:ty, $source:literal, $unit:ident, $expected:expr) => {
+				assert_parse!(CssAtomSet::ATOMS, $ty, $source, |node| {
+					let (unit, value) = node.to_calc_leaf().unwrap().as_single().unwrap();
+					let expected: f64 = $expected;
+					assert_eq!(unit, CalcUnit::Dimension(CssAtomSet::$unit));
+					assert!((value - expected).abs() < 1e-5, "{} is {value}, expected {expected}", $source);
+				});
+			};
+		}
+		assert_leaf!(Length, "1cm", Px, 96.0 / 2.54);
+		assert_leaf!(Length, "1mm", Px, 96.0 / 25.4);
+		assert_leaf!(Length, "1q", Px, 96.0 / 101.6);
+		assert_leaf!(Length, "1in", Px, 96.0);
+		assert_leaf!(Length, "1pc", Px, 16.0);
+		assert_leaf!(Length, "3pt", Px, 4.0);
+		assert_leaf!(Length, "2px", Px, 2.0);
+		assert_leaf!(Length, "2em", Em, 2.0);
+		assert_leaf!(Length, "2cqw", Cqw, 2.0);
+		assert_leaf!(LengthPercentage, "2%", Percent, 2.0);
+		assert_leaf!(Angle, "100grad", Deg, 90.0);
+		assert_leaf!(Angle, "1rad", Deg, 180.0 / core::f64::consts::PI);
+		assert_leaf!(Angle, "1turn", Deg, 360.0);
+		assert_leaf!(Angle, "2deg", Deg, 2.0);
+		assert_leaf!(Time, "1500ms", S, 1.5);
+		assert_leaf!(Time, "2s", S, 2.0);
+		assert_leaf!(Frequency, "2khz", Hz, 2000.0);
+		assert_leaf!(Frequency, "2hz", Hz, 2.0);
+		assert_leaf!(Resolution, "192dpi", Dppx, 2.0);
+		assert_leaf!(Resolution, "96dpcm", Dppx, 2.54);
+		assert_leaf!(Resolution, "2dppx", Dppx, 2.0);
+		assert_leaf!(Resolution, "2x", Dppx, 2.0);
+		assert_leaf!(Flex, "2fr", Fr, 2.0);
+		assert_leaf!(Decibel, "2db", Db, 2.0);
+		assert_leaf!(Semitones, "2st", St, 2.0);
+	}
+
+	#[test]
+	fn test_to_calc_leaf_precision_and_zero() {
+		assert_parse!(CssAtomSet::ATOMS, Time, "1ms", |time| {
+			assert_eq!(time.to_calc_leaf().unwrap().as_single(), Some((CalcUnit::Dimension(CssAtomSet::S), 0.001)));
+		});
+		assert_parse!(CssAtomSet::ATOMS, Length, "-0", |length| {
+			let (unit, value) = length.to_calc_leaf().unwrap().as_single().unwrap();
+			assert_eq!(unit, CalcUnit::Number);
+			assert!(value == 0.0 && value.is_sign_negative());
+		});
+		assert_parse!(CssAtomSet::ATOMS, NumberOrInfinity, "infinity", |value| {
+			assert_eq!(value.to_calc_leaf(), None);
+		});
 	}
 
 	#[test]

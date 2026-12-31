@@ -34,12 +34,11 @@ impl From<Resolution> for f32 {
 }
 
 impl Resolution {
-	pub(crate) fn per_dppx(unit: CssAtomSet) -> Option<f32> {
-		match unit {
-			CssAtomSet::Dpi => Some(96.0),
-			CssAtomSet::Dpcm => Some(96.0 / 2.54),
-			CssAtomSet::Dppx | CssAtomSet::X => Some(1.0),
-			_ => None,
+	pub(crate) fn dppx_divisor(&self) -> f32 {
+		match self {
+			Self::Dpi(_) => 96.0,
+			Self::Dpcm(_) => 96.0 / 2.54,
+			Self::Dppx(_) | Self::X(_) => 1.0,
 		}
 	}
 }
