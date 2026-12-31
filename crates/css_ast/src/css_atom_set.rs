@@ -3,6 +3,9 @@ use derive_atom_set::AtomSet;
 
 /// Atoms used by the CSS AST, extending the lexer's atom set with additional CSS-specific atoms.
 ///
+/// An atom with a vendor prefix has the number of its vendor in bits 20 to 22: 1 for WebKit, 2 for Moz, 3 for Ms, 4 for O
+/// and 5 for Khtml. Those bits are 0 for every other atom.
+///
 /// # Examples
 ///
 /// ```rust
@@ -2587,15 +2590,8 @@ pub enum CssAtomSet {
 	#[atom("-infinity")]
 	_NegInfinity,
 
-	// Bit 23: vendor flag (always 1)
-	// Bits 20-22: vendor index (0-7) for direct array lookup
-	// WebKit: 0b00000000_10000000_00000000_00000000 (index 0)
-	// Moz:    0b00000000_10010000_00000000_00000000 (index 1)
-	// Ms:     0b00000000_10100000_00000000_00000000 (index 2)
-	// O:      0b00000000_10110000_00000000_00000000 (index 3)
-	// KHTML:  0b00000000_11000000_00000000_00000000 (index 4)
 	#[atom("-webkit-align-content")]
-	_WebkitAlignContent = 0b00000000_10000000_00000000_00000000,
+	_WebkitAlignContent = 0b00000000_00010000_00000000_00000000,
 	#[atom("-webkit-align-items")]
 	_WebkitAlignItems,
 	#[atom("-webkit-align-self")]
@@ -3014,7 +3010,7 @@ pub enum CssAtomSet {
 	_WebkitVideoPlayableInline,
 
 	#[atom("-moz-animation")]
-	_MozAnimation = 0b00000000_10010000_00000000_00000000,
+	_MozAnimation = 0b00000000_00100000_00000000_00000000,
 	#[atom("-moz-animation-delay")]
 	_MozAnimationDelay,
 	#[atom("-moz-animation-direction")]
@@ -3433,7 +3429,7 @@ pub enum CssAtomSet {
 	_MozWindowShadow,
 
 	#[atom("-ms-animation")]
-	_MsAnimation = 0b00000000_10100000_00000000_00000000,
+	_MsAnimation = 0b00000000_00110000_00000000_00000000,
 	#[atom("-ms-animation-delay")]
 	_MsAnimationDelay,
 	#[atom("-ms-animation-direction")]
@@ -3610,7 +3606,7 @@ pub enum CssAtomSet {
 	_MsWordWrap,
 
 	#[atom("-o-animation")]
-	_OAnimation = 0b00000000_10110000_00000000_00000000,
+	_OAnimation = 0b00000000_01000000_00000000_00000000,
 	#[atom("-o-animation-delay")]
 	_OAnimationDelay,
 	#[atom("-o-animation-direction")]
@@ -3715,7 +3711,7 @@ pub enum CssAtomSet {
 	_OTransitionTimingFunction,
 
 	#[atom("-khtml-border-bottom-left-radius")]
-	_KhtmlBorderBottomLeftRadius = 0b00000000_11000000_00000000_00000000,
+	_KhtmlBorderBottomLeftRadius = 0b00000000_01010000_00000000_00000000,
 	#[atom("-khtml-border-bottom-right-radius")]
 	_KhtmlBorderBottomRightRadius,
 	#[atom("-khtml-border-radius")]
@@ -3826,63 +3822,23 @@ fn test_css_atom_set() {
 
 #[test]
 fn test_all_vendor_atoms_have_correct_prefix() {
-	const VENDOR_FLAG: u32 = 0b00000000_10000000_00000000_00000000;
-	let vendor_blocks = (0..8u32).flat_map(|v| {
-		let base = VENDOR_FLAG | (v << 20);
+	const VENDORS: [&str; 5] = ["-webkit-", "-moz-", "-ms-", "-o-", "-khtml-"];
+	let vendor_blocks = (1..16u32).flat_map(|block| {
+		let base = block << 20;
 		base..base + 1024
 	});
+	let mut vendors_seen = [false; 6];
 	for bits in (0..3000u32).chain(vendor_blocks) {
 		let atom = CssAtomSet::from_bits(bits);
 		let str = atom.to_str();
 		if str.is_empty() {
 			continue;
 		}
-		let has_vendor_flag = (bits & VENDOR_FLAG) != 0;
-
-		// Determine expected vendor prefix from string
-		let expected_vendor = if str.starts_with("-webkit-") {
-			Some("webkit")
-		} else if str.starts_with("-moz-") {
-			Some("moz")
-		} else if str.starts_with("-ms-") {
-			Some("ms")
-		} else if str.starts_with("-o-") {
-			Some("o")
-		} else if str.starts_with("-khtml-") {
-			Some("khtml")
-		} else {
-			None
-		};
-
-		match expected_vendor {
-			Some(vendor) => {
-				assert!(
-					has_vendor_flag,
-					"Atom {atom:?} (bits {bits}) has {vendor} prefix in string '{str}' but vendor flag bit 23 is not set"
-				);
-				let index = (bits >> 20) & 0b111;
-				let expected_index = match vendor {
-					"webkit" => 0,
-					"moz" => 1,
-					"ms" => 2,
-					"o" => 3,
-					"khtml" => 4,
-					_ => unreachable!(),
-				};
-				assert_eq!(
-					index, expected_index,
-					"Atom {atom:?} has {vendor} prefix but wrong vendor index: expected {expected_index}, got {index}"
-				);
-			}
-			None => {
-				// Atom string has no vendor prefix - must NOT have vendor flag set
-				assert!(
-					!has_vendor_flag,
-					"Atom {atom:?} has no vendor prefix in string '{str}' but vendor flag bit 23 is set (bits: {bits:024b})"
-				);
-			}
-		}
+		let expected_vendor = VENDORS.iter().position(|vendor| str.starts_with(vendor)).map_or(0, |index| index + 1);
+		assert_eq!((bits >> 20) as usize, expected_vendor, "Atom {atom:?} (bits {bits:024b}) has the wrong vendor");
+		vendors_seen[expected_vendor] = true;
 	}
+	assert_eq!(vendors_seen, [true; 6]);
 }
 
 #[cfg(feature = "dynamic-atoms")]
