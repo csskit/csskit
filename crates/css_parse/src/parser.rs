@@ -1,6 +1,6 @@
 use crate::{
 	Arena, Cursor, Diagnostic, Feature, Kind, KindSet, ParserCheckpoint, ParserReturn, Result, SourceOffset, Span,
-	ToCursors, Token, Tokens, TriviaRun, Vec,
+	ToCursors, Token, TokenId, Tokens, TriviaRun, Vec,
 	traits::{Parse, ParseInfallible, Peek},
 };
 use atom_set::{AtomSet, DynAtomSet};
@@ -450,13 +450,20 @@ impl<'a> Parser<'a> {
 	#[allow(clippy::should_implement_trait)]
 	#[inline]
 	pub fn next(&mut self) -> Cursor {
+		self.advance().1
+	}
+
+	/// Consumes the next token as [`Self::next`] does, and also gives its [TokenId] in the parser's table.
+	#[inline]
+	pub fn advance(&mut self) -> (TokenId, Cursor) {
 		let cursor = self.current();
 		if cursor != Kind::Eof && cursor != self.skip {
+			let id = TokenId::from_position(self.position);
 			self.position += 1;
 			self.track_last_cursor(cursor);
-			return cursor;
+			return (id, cursor);
 		}
-		self.next_with_trivia()
+		self.advance_with_trivia()
 	}
 
 	#[inline(always)]
@@ -471,18 +478,19 @@ impl<'a> Parser<'a> {
 	}
 
 	#[inline(never)]
-	fn next_with_trivia(&mut self) -> Cursor {
+	fn advance_with_trivia(&mut self) -> (TokenId, Cursor) {
 		let cursor = self.advance_past_trivia();
+		let id = TokenId::from_position(self.position);
 		if cursor == Kind::Eof {
 			#[cfg(debug_assertions)]
 			{
 				self.last_cursor = None;
 			}
-			return cursor;
+			return (id, cursor);
 		}
 		self.position += 1;
 		self.track_last_cursor(cursor);
-		cursor
+		(id, cursor)
 	}
 }
 
@@ -496,6 +504,19 @@ fn next_passes_long_run_of_skip_tokens() {
 	assert_eq!(c.token(), Kind::Ident);
 	assert!(p.at_end());
 	assert_eq!(p.offset(), str.len() as u32);
+}
+
+#[test]
+fn advance_gives_ids_which_resolve_to_their_cursors() {
+	let alloc = crate::Arena::default();
+	let source = Tokens::new(&alloc, Span::new(SourceOffset(0), SourceOffset(3)), cursors_from("a b", 0));
+	let fragment = "c /**/d ";
+	let mut parser = Parser::with_tokens(&alloc, source, fragment, SourceOffset(3), cursors_from(fragment, 3));
+	for (text_offset, kind) in [(3, Kind::Ident), (9, Kind::Ident), (11, Kind::Eof)] {
+		let (id, cursor) = parser.advance();
+		assert_eq!((cursor.offset(), cursor.token().kind()), (SourceOffset(text_offset), kind));
+		assert_eq!(parser.tokens.cursor(id), cursor);
+	}
 }
 
 #[test]
@@ -793,7 +814,7 @@ fn peek_n_matches_token_sequence() {
 }
 
 #[test]
-fn next_matches_next_with_trivia() {
+fn advance_matches_advance_with_trivia() {
 	let str =
 		"a /**/ 1 /**//**//**//**//**//**//**//**//**//**//**//**//**/ b  , /**/ c 2 3 4 5 6 7 8 9 10 11 12 13 d 'x";
 	for skip in [KindSet::NONE, KindSet::COMMENTS, KindSet::WHITESPACE, KindSet::TRIVIA] {
@@ -803,8 +824,9 @@ fn next_matches_next_with_trivia() {
 		fast.set_skip(skip);
 		slow.set_skip(skip);
 		for step in 0..64 {
-			let got = fast.next();
-			let want = slow.next_with_trivia();
+			let (got_id, got) = fast.advance();
+			let (want_id, want) = slow.advance_with_trivia();
+			assert_eq!(got_id, want_id, "skip {skip:?} step {step}");
 			assert_eq!((got.offset(), got.token()), (want.offset(), want.token()), "skip {skip:?} step {step}");
 			assert_eq!(fast.position, slow.position, "skip {skip:?} step {step}");
 			assert_eq!(fast.trivia, slow.trivia, "skip {skip:?} step {step}");
