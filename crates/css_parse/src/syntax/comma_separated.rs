@@ -44,6 +44,17 @@ impl<'a, T, const MIN: usize> CommaSeparated<'a, T, MIN> {
 		self.items.len()
 	}
 
+	/// Moves all items from `other` to the end of this list, using `comma` between non-empty lists.
+	pub fn append(&mut self, comma: Comma, other: &mut Self) {
+		if other.is_empty() {
+			return;
+		}
+		if let Some((_, separator)) = self.items.last_mut() {
+			*separator = Some(comma);
+		}
+		self.items.append(&mut other.items);
+	}
+
 	/// Retains only the items for which `f` returns `true`, keeping at least `MIN` items. `f` is called on every item
 	/// in order, with whether that item may still be removed; once only `MIN` remain, the rest are kept whatever `f`
 	/// returns. The last remaining item has no trailing comma.
@@ -230,6 +241,24 @@ mod tests {
 		let mut actual = crate::String::new_in(&alloc);
 		list.to_cursors(&mut crate::CursorWriteSink::new(source_text, &mut actual));
 		assert_eq!(actual.as_str(), expected);
+	}
+
+	#[test]
+	fn append_joins_lists_without_a_trailing_comma() {
+		let alloc = Arena::default();
+		let source = "one,two,three,four";
+		let lexer = css_lexer::Lexer::new(&EmptyAtomSet::ATOMS, source);
+		let mut parser = crate::Parser::new(&alloc, source, lexer);
+		let mut left = parser.parse_entirely::<CommaSeparated<T![Ident]>>().output.unwrap();
+		let mut right = CommaSeparated { items: left.items.split_off(2) };
+		let comma = left[1].1.take().unwrap();
+		left.append(comma, &mut right);
+		assert!(right.is_empty());
+		left.append(comma, &mut right);
+		right.append(comma, &mut left);
+		let mut actual = crate::String::new_in(&alloc);
+		right.to_cursors(&mut crate::CursorWriteSink::new(source, &mut actual));
+		assert_eq!(actual.as_str(), source);
 	}
 
 	#[test]

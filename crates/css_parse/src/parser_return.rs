@@ -3,6 +3,30 @@ use crate::{
 	Tokens, Vec,
 };
 
+/// A position in a parse result's trivia, shared across successive node writes.
+#[derive(Clone, Copy)]
+pub struct OutputTrivia<'a> {
+	cursors: &'a [Cursor],
+	runs: &'a [(u32, Cursor)],
+	end: crate::SourceOffset,
+	passed: usize,
+	enabled: bool,
+}
+
+impl OutputTrivia<'_> {
+	/// Writes the next node with any trivia attached to its cursors.
+	pub fn write(&mut self, node: &impl ToCursors, sink: &mut impl CursorSink) {
+		if !self.enabled {
+			node.to_cursors(sink);
+			return;
+		}
+		let mut interleave = CursorInterleaveSink::new(sink, self.cursors, self.runs, self.end);
+		interleave.passed = self.passed;
+		node.to_cursors(&mut interleave);
+		self.passed = interleave.passed;
+	}
+}
+
 #[derive(Debug)]
 pub struct ParserReturn<'a, T>
 where
@@ -16,9 +40,9 @@ where
 	pub errors: Vec<'a, Diagnostic>,
 	output_text: Option<&'a str>,
 	/// Skipped cursors in source order.
-	trivia: Vec<'a, Cursor>,
+	trivia: &'a [Cursor],
 	/// Exclusive end index and following cursor for each trivia run.
-	trivia_runs: Vec<'a, (u32, Cursor)>,
+	trivia_runs: &'a [(u32, Cursor)],
 	with_trivia: bool,
 }
 
@@ -31,12 +55,32 @@ impl<'a, T: ToCursors> ParserReturn<'a, T> {
 		trivia: Vec<'a, Cursor>,
 		trivia_runs: Vec<'a, (u32, Cursor)>,
 	) -> Self {
-		Self { output, source_text, tokens, errors, output_text: None, trivia, trivia_runs, with_trivia: false }
+		Self {
+			output,
+			source_text,
+			tokens,
+			errors,
+			output_text: None,
+			trivia: trivia.into_slice(),
+			trivia_runs: trivia_runs.into_slice(),
+			with_trivia: false,
+		}
 	}
 
 	pub fn with_trivia(mut self) -> Self {
 		self.with_trivia = true;
 		self
+	}
+
+	/// Replays the same trivia as full-tree output when writing individual nodes in source order.
+	pub fn output_trivia(&self) -> OutputTrivia<'a> {
+		OutputTrivia {
+			cursors: self.trivia,
+			runs: self.trivia_runs,
+			end: crate::SourceOffset(self.source_text.len() as u32),
+			passed: 0,
+			enabled: self.with_trivia,
+		}
 	}
 
 	/// Returns the backing text for output cursors, including text added by edits.
@@ -70,7 +114,7 @@ impl<T: ToCursors> ToCursors for ParserReturn<'_, T> {
 			let eof_cursor = crate::Cursor::new(eof_offset, css_lexer::Token::EOF);
 
 			if self.with_trivia {
-				let mut sink = CursorInterleaveSink::new(s, &self.trivia, &self.trivia_runs, eof_offset);
+				let mut sink = CursorInterleaveSink::new(s, self.trivia, self.trivia_runs, eof_offset);
 				ToCursors::to_cursors(output, &mut sink);
 				sink.append(eof_cursor);
 			} else {

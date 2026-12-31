@@ -1,6 +1,6 @@
 use crate::{
-	ReduceCalcExpressions, ReduceCharsetRule, ReduceColors, ReduceLengths, ReduceShorthandValues, ReduceTimeUnits,
-	ReduceUrls, RemoveInertNodes, RemoveOverriddenDeclarations, transformer,
+	MergeAdjacentRules, ReduceCalcExpressions, ReduceCharsetRule, ReduceColors, ReduceLengths, ReduceShorthandValues,
+	ReduceTimeUnits, ReduceUrls, RemoveInertNodes, RemoveOverriddenDeclarations, transformer,
 };
 use bitmask_enum::bitmask;
 use css_ast::CssMetadata;
@@ -26,6 +26,8 @@ transformer!(
 		RemoveOverriddenDeclarations,
 		/// Enables the [RemoveInertNodes] transformer.
 		RemoveInertNodes,
+		/// Enables the [MergeAdjacentRules] transformer.
+		MergeAdjacentRules,
 	}
 );
 
@@ -56,6 +58,126 @@ mod tests {
 		} else {
 			panic!("Could not transform output");
 		}
+	}
+
+	#[test]
+	fn merges_after_color_reduction() {
+		let input = ".a { color: rgba(255, 0, 0, 1.0) }
+			.b { color: rgb(255, 0, 0) }
+			.c { color: rgb(255 0 0) }
+			.d { color: rgba(255 0 0 / 1) }
+			.e { color: rgb(255 none none) }";
+		let expected = ".a,.b,.c,.d,.e{color:red}";
+		let features = CssMinifierFeature::all_bits();
+		assert_eq!(minify(input, features), (expected.into(), true));
+		assert_eq!(minify(expected, features), (expected.into(), false));
+		assert_eq!(
+			minify(input, CssMinifierFeature::ReduceColors).0,
+			".a{color:red}.b{color:red}.c{color:red}.d{color:red}.e{color:red}"
+		);
+	}
+
+	#[test]
+	fn merges_whole_blocks_in_order() {
+		let input = ".a{width:1px;color:red!important;} .b{width:1px;color:red!important}.c{width:2px}.d{width:2px}";
+		let expected = ".a,.b{width:1px;color:red!important}.c,.d{width:2px}";
+		assert_eq!(minify(input, CssMinifierFeature::MergeAdjacentRules), (expected.into(), true));
+		assert!(!minify(input, CssMinifierFeature::none()).1);
+	}
+
+	#[test]
+	fn skips_unsafe_or_non_adjacent_rules() {
+		for input in [
+			".a{color:red}.b{color:red!important}",
+			".a{color:red}.b{color:tan}.c{color:red}",
+			".a{color:red;width:1px}.b{width:1px;color:red}",
+			".a{animation-name:Slide}.b{animation-name:slide}",
+			".a{color:red}.b:future{color:red}",
+			".a:hover{color:red}.b{color:red}",
+			".a,.b{color:red}.c{color:red}",
+			".a{color:red}.--b{color:red}",
+			".a{color:red}.b{color:red;width:1px}",
+			".a{color:red}.b{background:red}",
+			".a{color:red}.b{color:blue}",
+			".a{color:red}@media print{.x{color:red}}.b{color:red}",
+			".a{color:red}.b{color:red;&:hover{width:1px}}",
+			".a{color:red}. b{color:red}",
+			".a{font-family:foo/**/bar}.b{font-family:foo bar}",
+			".a{font-family:foo bar}.b{font-family:foo/**/bar}",
+			".a{color:red}@media print{}.b{color:red}",
+			".a{color:red}.x{}.b{color:red}",
+			".a{color:red;&:hover{}}.b{color:red}",
+			".a{color:red}@layer x;.b{color:red}",
+			".a{color:red;&:hover{width:1px}}.b{color:red}",
+			".a{--x:red}.b{--x:red}",
+			".a{color:var(--x)}.b{color:var(--x)}",
+			".a{width:random(1px,5px)}.b{width:random(1px,5px)}",
+			".a{color:red}.b{color:red",
+		] {
+			assert_eq!(
+				minify(input, CssMinifierFeature::MergeAdjacentRules),
+				minify(input, CssMinifierFeature::none()),
+				"{input}"
+			);
+		}
+	}
+
+	#[test]
+	fn skips_double_hyphens_exposed_by_escape_compaction() {
+		for name in ["--b", r"\--b", r"\2d -b", r"\00002d-b"] {
+			for (a, b) in [("a", name), (name, "a")] {
+				let input = format!(".{a}{{color:red}}.{b}{{color:red}}");
+				let expected = minify(&input, CssMinifierFeature::none());
+				assert_eq!(minify(&input, CssMinifierFeature::all_bits()), expected, "{input}");
+				assert_eq!(minify(&expected.0, CssMinifierFeature::all_bits()), expected, "{input}");
+			}
+		}
+	}
+
+	#[test]
+	fn merges_after_trivia_and_inert_nodes_disappear() {
+		let features = CssMinifierFeature::all_bits();
+		for input in [
+			".a{color:red}@media print{}.b{color:red}",
+			".a{color:red}.x{}.b{color:red}",
+			".a{color:red}/* boundary */.b{color:red}",
+			".a{color:red}/**/.b{color:red}",
+			".a{color:red}/*! keep */.b{color:red}",
+			".a{color:red}.b{/* keep */color:red}",
+			".a{color:/**/red}.b{color:red}",
+			".a{color:red;&:hover{}}.b{color:red}",
+			".a{color:red;@media print{}}.b{color:red}",
+			r".a{color:red}./**/\62 {color:red}",
+		] {
+			let (output, changed) = minify(input, features);
+			assert!(changed, "{input}");
+			assert_eq!(output, ".a,.b{color:red}", "{input}");
+			assert_eq!(minify(&output, features), (output, false), "{input}");
+		}
+	}
+
+	#[test]
+	fn preserves_significant_comments_and_live_boundaries() {
+		let features = CssMinifierFeature::all_bits();
+		for input in [
+			".a{font-family:foo/**/bar}.b{font-family:foo bar}",
+			".a{color:red}@media print{.x{color:red}}.b{color:red}",
+			".a{color:red;&:hover{width:1px}}.b{color:red}",
+		] {
+			assert_eq!(minify(input, features).0, input, "{input}");
+		}
+		let input = ".a{font-family:foo/**/bar}.b{font-family:foo/**/bar}";
+		assert_eq!(minify(input, features).0, ".a,.b{font-family:foo/**/bar}");
+	}
+
+	#[test]
+	fn merges_a_long_run_once() {
+		let classes: Vec<_> = (0..4096).map(|i| format!(".item{i}")).collect();
+		let input = classes.join("{width:1px}") + "{width:1px}";
+		let expected = classes.join(",") + "{width:1px}";
+		let features = CssMinifierFeature::all_bits();
+		assert_eq!(minify(&input, features), (expected.clone(), true));
+		assert_eq!(minify(&expected, features), (expected, false));
 	}
 
 	#[test]

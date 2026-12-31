@@ -11,7 +11,7 @@ pub struct CursorInterleaveSink<'a, S: ?Sized> {
 	interleave: &'a [Cursor],
 	runs: &'a [(u32, Cursor)],
 	end: SourceOffset,
-	passed: usize,
+	pub(crate) passed: usize,
 	#[cfg(debug_assertions)]
 	seen_eof: bool,
 }
