@@ -1,6 +1,6 @@
 use crate::{
-	Cursor, CursorInterleaveSink, CursorSink, CursorToSourceCursorSink, Diagnostic, SourceCursorSink, ToCursors,
-	Tokens, Vec,
+	CursorInterleaveSink, CursorSink, CursorToSourceCursorSink, Diagnostic, SourceCursorSink, ToCursors, Tokens,
+	TriviaRun, Vec,
 };
 
 #[derive(Debug)]
@@ -10,15 +10,13 @@ where
 {
 	pub output: Option<T>,
 	pub source_text: &'a str,
-	/// The whole table the parser read from: every token of `source_text`, including those in `trivia`, after any
-	/// tokens the table already held.
+	/// The whole table the parser read from: every token of `source_text`, after any tokens the table already held.
+	/// Trivia is written by reading it from here, so an edit must keep these tokens in place.
 	pub tokens: Tokens<'a>,
 	pub errors: Vec<'a, Diagnostic>,
 	output_text: Option<&'a str>,
-	/// Skipped cursors in source order.
-	trivia: Vec<'a, Cursor>,
-	/// Exclusive end index and following cursor for each trivia run.
-	trivia_runs: Vec<'a, (u32, Cursor)>,
+	/// Skipped tokens in source order.
+	trivia: Vec<'a, TriviaRun>,
 	with_trivia: bool,
 }
 
@@ -28,10 +26,9 @@ impl<'a, T: ToCursors> ParserReturn<'a, T> {
 		source_text: &'a str,
 		tokens: Tokens<'a>,
 		errors: Vec<'a, Diagnostic>,
-		trivia: Vec<'a, Cursor>,
-		trivia_runs: Vec<'a, (u32, Cursor)>,
+		trivia: Vec<'a, TriviaRun>,
 	) -> Self {
-		Self { output, source_text, tokens, errors, output_text: None, trivia, trivia_runs, with_trivia: false }
+		Self { output, source_text, tokens, errors, output_text: None, trivia, with_trivia: false }
 	}
 
 	pub fn with_trivia(mut self) -> Self {
@@ -70,7 +67,7 @@ impl<T: ToCursors> ToCursors for ParserReturn<'_, T> {
 			let eof_cursor = crate::Cursor::new(eof_offset, css_lexer::Token::EOF);
 
 			if self.with_trivia {
-				let mut sink = CursorInterleaveSink::new(s, &self.trivia, &self.trivia_runs, eof_offset);
+				let mut sink = CursorInterleaveSink::new(s, &self.tokens, &self.trivia, eof_offset);
 				ToCursors::to_cursors(output, &mut sink);
 				sink.append(eof_cursor);
 			} else {

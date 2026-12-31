@@ -5,6 +5,19 @@ use std::ops::Index;
 /// so few tables have to grow.
 const SOURCE_BYTES_PER_TOKEN: usize = 3;
 
+/// A run of tokens which the [Parser][crate::Parser] skipped together, such as the whitespace and comments between two
+/// others. It belongs to the token after it, and is never empty.
+///
+/// Both ends are positions in the [Tokens] table the parser read from.
+#[derive(Debug, Copy, Clone, PartialEq, Eq)]
+pub struct TriviaRun {
+	/// The position of the first token in the run.
+	pub start: u32,
+	/// The position just after the last token in the run, which is that of the token the run belongs to. This can be the
+	/// [Kind::Eof][crate::Kind::Eof] token.
+	pub end: u32,
+}
+
 /// The tokens of a source text in source order, plus any tokens added after it.
 ///
 /// This stores a run of [Cursor]s, including whitespace and comments, followed
