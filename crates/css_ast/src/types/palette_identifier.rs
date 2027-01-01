@@ -6,8 +6,8 @@ use super::prelude::*;
 /// <palette-identifier> = <dashed-ident>
 /// ```
 #[node]
-#[derive(Parse, Peek, IntoCursor, ToCursors, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit(self))]
 #[derive(csskit_derives::NodeWithMetadata)]
-pub struct PaletteIdentifier(T![DashedIdent]);
+pub struct PaletteIdentifier(pub(crate) T![DashedIdent]);

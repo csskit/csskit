@@ -90,7 +90,7 @@ impl<'a> Parse<'a> for SyntaxComponent {
 ///                    | url | transform-function
 /// ```
 #[node]
-#[derive(Parse, Peek, IntoCursor, ToCursors, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[derive(csskit_derives::NodeWithMetadata)]
 pub enum SyntaxTypeName {
@@ -128,7 +128,7 @@ pub enum SyntaxTypeName {
 /// <syntax-multiplier> = [ '#' | '+' ]
 /// ```
 #[node]
-#[derive(Parse, Peek, IntoCursor, ToCursors, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[derive(csskit_derives::NodeWithMetadata)]
 pub enum SyntaxMultiplier {

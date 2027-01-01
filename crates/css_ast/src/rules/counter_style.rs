@@ -27,14 +27,14 @@ impl<'a> QueryableNode for CounterStyleRule<'a> {
 
 	fn get_property(&self, kind: PropertyKind) -> Option<Cursor> {
 		match kind {
-			PropertyKind::Name => Some(self.prelude.into()),
+			PropertyKind::Name => Some(self.prelude.0.into()),
 			_ => None,
 		}
 	}
 }
 
 #[node]
-#[derive(Parse, Peek, IntoCursor, SemanticEq, ToCursors, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, SemanticEq, ToCursors, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable))]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[derive(csskit_derives::NodeWithMetadata)]
