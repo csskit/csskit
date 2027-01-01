@@ -76,11 +76,12 @@ macro_rules! pseudo_class {
 				let ident = p.parse::<$crate::T![Ident]>();
 				p.set_skip(skip);
 				let ident = ident?;
-				match p.to_atom::<$atoms>(ident.into()) {
+				let c = p.cursor(ident);
+				match p.to_atom::<$atoms>(c) {
 					$atoms::$first => Ok(Self::$first_variant(colon, ident)),
 					$($variant_pat => Ok(Self::$variant(colon, ident)),)*
 					_ => {
-						Err($crate::Diagnostic::new(ident.into(), $crate::Diagnostic::unexpected_ident))?
+						Err($crate::Diagnostic::new(c, $crate::Diagnostic::unexpected_ident))?
 					}
 				}
 			}

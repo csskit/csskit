@@ -90,7 +90,7 @@ impl<'a> Parse<'a> for IfTest<'a> {
 			return Ok(Self::Group(open, Box::new_in(p.alloc(), expr), close));
 		}
 		let function = p.parse::<Function>()?;
-		match p.to_atom::<CssAtomSet>(function.into()) {
+		match p.to_atom::<CssAtomSet>(p.cursor(function)) {
 			CssAtomSet::Supports => {
 				// `supports( <ident> : <declaration-value> )` vs `supports( <supports-condition> )`.
 				// A bare declaration is an ident (or dashed-ident) directly followed by a colon; a

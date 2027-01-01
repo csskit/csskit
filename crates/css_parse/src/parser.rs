@@ -387,6 +387,12 @@ impl<'a> Parser<'a> {
 		self.peek_n_with_skip(n, self.skip.remove(Kind::Whitespace))
 	}
 
+	/// Returns the [Cursor] for a token that this parser has parsed.
+	#[inline]
+	pub fn cursor(&self, token: impl Into<Cursor>) -> Cursor {
+		token.into()
+	}
+
 	pub fn to_source_cursor(&self, cursor: Cursor) -> SourceCursor<'a> {
 		let start = (cursor.offset().0 - self.base_offset) as usize;
 		SourceCursor::from(cursor, &self.source_text[start..start + cursor.len() as usize])

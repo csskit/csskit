@@ -296,7 +296,7 @@ impl<'a> Parse<'a> for MozFunctionalPseudoClass {
 	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let colon = p.parse::<T![:]>()?;
 		let function = p.parse::<T![Function]>()?;
-		let c: Cursor = function.into();
+		let c = p.cursor(function);
 		if p.equals_atom(c, &CssAtomSet::_MozLocaleDir) {
 			let value = p.parse::<DirValue>()?;
 			let close = p.parse_if_peek::<T![')']>()?;

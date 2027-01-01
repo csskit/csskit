@@ -168,7 +168,8 @@ impl<'a> Parse<'a> for ContainerFeature<'a> {
 	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		if p.peek::<T![Function]>() {
 			let function = p.parse::<T![Function]>()?;
-			return match p.to_atom::<CssAtomSet>(function.into()) {
+			let c = p.cursor(function);
+			return match p.to_atom::<CssAtomSet>(c) {
 				CssAtomSet::Style => {
 					let query = p.parse::<StyleQuery>()?;
 					let close = p.parse::<T![')']>()?;
@@ -179,7 +180,7 @@ impl<'a> Parse<'a> for ContainerFeature<'a> {
 					let close = p.parse::<T![')']>()?;
 					Ok(Self::ScrollState(function, query, close))
 				}
-				_ => Err(Diagnostic::new(function.into(), Diagnostic::unexpected_function))?,
+				_ => Err(Diagnostic::new(c, Diagnostic::unexpected_function))?,
 			};
 		}
 		let mut c = p.peek_n(2);
