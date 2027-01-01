@@ -1,6 +1,5 @@
 use super::prelude::*;
 use crate::{Exact, Flex, Percentage};
-use css_parse::{AtomSet, Token};
 
 macro_rules! apply_lengths {
 	($ident: ident) => {
@@ -95,22 +94,31 @@ impl Length {
 	pub fn to_px(&self) -> Option<f32> {
 		match self {
 			Self::Zero(_) => Some(0.0),
-			_ => {
-				let token = Token::from(*self);
-				Self::px_per(CssAtomSet::from_bits(token.atom_bits())).map(|factor| token.value() * factor)
-			}
+			_ => self.px_factor().map(|factor| f32::from(*self) * factor),
 		}
 	}
 
-	pub(crate) fn px_per(unit: CssAtomSet) -> Option<f32> {
-		match unit {
-			CssAtomSet::Cm => Some(Self::PX_CM),
-			CssAtomSet::Mm => Some(Self::PX_MM),
-			CssAtomSet::Q => Some(Self::PX_Q),
-			CssAtomSet::In => Some(Self::PX_IN),
-			CssAtomSet::Pc => Some(Self::PX_PC),
-			CssAtomSet::Pt => Some(Self::PX_PT),
-			CssAtomSet::Px => Some(1.0),
+	pub(crate) fn unit(&self) -> Option<CssAtomSet> {
+		macro_rules! match_unit {
+			( $($name: ident),+ $(,)* ) => {
+				match self {
+					Self::Zero(_) => None,
+					$(Self::$name(_) => Some(CssAtomSet::$name),)+
+				}
+			}
+		}
+		apply_lengths!(match_unit)
+	}
+
+	pub(crate) fn px_factor(&self) -> Option<f32> {
+		match self {
+			Self::Cm(_) => Some(Self::PX_CM),
+			Self::Mm(_) => Some(Self::PX_MM),
+			Self::Q(_) => Some(Self::PX_Q),
+			Self::In(_) => Some(Self::PX_IN),
+			Self::Pc(_) => Some(Self::PX_PC),
+			Self::Pt(_) => Some(Self::PX_PT),
+			Self::Px(_) => Some(1.0),
 			_ => None,
 		}
 	}

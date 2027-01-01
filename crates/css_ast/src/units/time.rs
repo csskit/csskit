@@ -1,5 +1,4 @@
 use super::prelude::*;
-use css_parse::{AtomSet, Token};
 
 /// <https://drafts.csswg.org/css-values/#time>
 ///
@@ -21,15 +20,13 @@ pub enum Time {
 
 impl Time {
 	pub fn as_seconds(&self) -> f32 {
-		let token = Token::from(*self);
-		token.value() / Self::per_s(CssAtomSet::from_bits(token.atom_bits())).unwrap_or(1.0)
+		f32::from(*self) / self.seconds_divisor()
 	}
 
-	pub(crate) fn per_s(unit: CssAtomSet) -> Option<f32> {
-		match unit {
-			CssAtomSet::Ms => Some(1000.0),
-			CssAtomSet::S => Some(1.0),
-			_ => None,
+	pub(crate) fn seconds_divisor(&self) -> f32 {
+		match self {
+			Self::Ms(_) => 1000.0,
+			Self::S(_) => 1.0,
 		}
 	}
 }

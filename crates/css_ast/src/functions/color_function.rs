@@ -3,6 +3,8 @@ use crate::functions::color_mix_function::ColorMixFunction;
 use crate::functions::light_dark_function::LightDarkFunction;
 use crate::functions::relative_color::RelativeColorFunction;
 use crate::{AngleOrNumber, NoneOr, NumberOrPercentage, NumericValue};
+#[cfg(feature = "chromashift")]
+use crate::{CalcUnit, ToCalcLeaf};
 use css_parse::Box;
 
 #[cfg(feature = "chromashift")]
@@ -26,10 +28,7 @@ impl Channel {
 		}
 	}
 
-	fn reduce_channel<T: Copy + Into<css_parse::Token>>(
-		channel: &NoneOr<NumericValue<'_, T>>,
-	) -> Option<(crate::CalcUnit, f64)> {
-		use crate::CalcUnit;
+	fn reduce_channel<T: ToCalcLeaf>(channel: &NoneOr<NumericValue<'_, T>>) -> Option<(CalcUnit, f64)> {
 		match channel {
 			NoneOr::None(_) => Some((CalcUnit::Number, 0.0)),
 			NoneOr::Some(value) => value.reduce()?.as_single(),
@@ -37,7 +36,6 @@ impl Channel {
 	}
 
 	fn resolve(channel: &NoneOr<NumericValue<'_, NumberOrPercentage>>) -> Option<Self> {
-		use crate::CalcUnit;
 		match Self::reduce_channel(channel)? {
 			(CalcUnit::Number, value) => Some(Self::Number(value)),
 			(CalcUnit::Dimension(CssAtomSet::Percent), value) => Some(Self::Percentage(value)),
@@ -53,7 +51,6 @@ impl Channel {
 	}
 
 	fn resolve_hue_degrees(channel: &NoneOr<NumericValue<'_, AngleOrNumber>>) -> Option<f64> {
-		use crate::CalcUnit;
 		match Self::reduce_channel(channel)? {
 			(CalcUnit::Number | CalcUnit::Dimension(CssAtomSet::Deg), value) => Some(value),
 			_ => None,

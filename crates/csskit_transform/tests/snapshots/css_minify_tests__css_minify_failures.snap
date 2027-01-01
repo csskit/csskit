@@ -69,6 +69,94 @@ FAIL calc/0042
 -a{width:var(--x,calc(-5px))}
 +a{width:var(--x,0)}
 
+FAIL calc/0048
+-a{font-size:calc(1em + 50%)}
++a{font-size:150%}
+
+FAIL calc/0049
+-a{line-height:calc(1em + 50%)}
++a{line-height:150%}
+
+FAIL calc/0050
+-:root{padding:calc(1em + 1rem)}
++:root{padding:2em}
+
+FAIL calc/0058
+-a{width:max(1em,10px,2em)}
++a{width:max(10px,2em)}
+
+FAIL calc/0063
+-a{width:min(1vw,1vh)}
++a{width:1vmin}
+
+FAIL calc/0064
+-a{width:max(1vw,1vh)}
++a{width:1vmax}
+
+FAIL calc/0065
+-a{width:calc(1vmin + 1vmax)}
++a{width:calc(1vw + 1vh)}
+
+FAIL calc/0066
+-a{width:min(1cqi,1cqb)}
++a{width:1cqmin}
+
+FAIL calc/0067
+-a{width:max(1cqi,1cqb)}
++a{width:1cqmax}
+
+FAIL calc/0068
+-a{width:calc(1cqmin + 1cqmax)}
++a{width:calc(1cqi + 1cqb)}
+
+FAIL calc/0072
+-a{width:calc(2vmin + 2vmax)}
++a{width:calc(2vw + 2vh)}
+
+FAIL calc/0073
+-a{margin:min(-1vw,-1vh)}
++a{margin:-1vmax}
+
+FAIL calc/0076
+-a{width:max(1vw,min(2vw,2vh))}
++a{width:max(1vw,2vmin)}
+
+FAIL calc/0077
+-a{width:min(1em,min(10px,5vw))}
++a{width:min(1em,10px,5vw)}
+
+FAIL calc/0078
+-a{width:min(1vw,max(1vw,1vh))}
++a{width:1vw}
+
+FAIL calc/0079
+-a{width:max(10px,min(1em,20px))}
++a{width:clamp(10px,1em,20px)}
+
+FAIL calc/0080
+-a{width:min(20px,max(10px,1em))}
++a{width:clamp(10px,1em,20px)}
+
+FAIL calc/0083
+-a{width:clamp(10px,1em,2em)}
++a{width:max(10px,1em)}
+
+FAIL calc/0084
+-a{width:clamp(10px,2em,1em)}
++a{width:max(10px,1em)}
+
+FAIL calc/0085
+-a{width:clamp(2em,1em,10px)}
++a{width:2em}
+
+FAIL calc/0086
+-a{width:clamp(2em,10px,1em)}
++a{width:2em}
+
+FAIL calc/0087
+-a{width:clamp(0px,1em,10px)}
++a{width:min(1em,10px)}
+
 FAIL charset/0005
 -@charset "gbk";.foo:before{content:""}
 +@charset "gbk";.foo:before{content:"\e61d"}
@@ -281,6 +369,18 @@ FAIL duplicates/0028
 -a{color:red}@media(min-width:900px){a{color:red}}
 +a{color:red}
 
+FAIL duplicates/0029
+-div,span{border:1px dashed red}div,span{border-width:1px;border-style:dashed;border-color:red}
++div,span{border:1px dashed red}
+
+FAIL duplicates/0030
+-.a .b::before,.a .b:before{color:red}
++.a .b:before{color:red}
+
+FAIL empty-rules/0008
+-.a{color:red}}.b{color:tan}.c{color:gold}
++.a{color:red}.c{color:gold}
+
 FAIL escaping/0013
 -[href="#"],[href="/"],[href="file.html"],[href=https\:\/\/example\.com]{color:red}
 +[href=\#],[href=\/],[href=file\.html],[href="https://example.com"]{color:red}
@@ -445,6 +545,38 @@ FAIL initial/0009
 -.a{border-top-color:currentcolor}.b{border-right-color:currentcolor}.c{border-bottom-color:currentcolor}.d{border-left-color:currentcolor}.e{border-color:currentcolor}
 +.a{border-top-color:initial}.b{border-right-color:initial}.c{border-bottom-color:initial}.d{border-left-color:initial}.e{border-color:initial}
 
+FAIL initial/0010
+-a{margin-trim:initial}
++a{margin-trim:none}
+
+FAIL initial/0011
+-a{forced-color-adjust:initial}
++a{forced-color-adjust:auto}
+
+FAIL initial/0012
+-.a{timeline-trigger-name:initial}.b{timeline-trigger-source:initial}.c{timeline-trigger-activation-range:initial}.d{timeline-trigger-activation-range-start:initial}.e{timeline-trigger-activation-range-end:initial}.f{timeline-trigger-active-range:initial}.g{timeline-trigger-active-range-start:initial}.h{timeline-trigger-active-range-end:initial}
++.a{timeline-trigger-name:none}.b{timeline-trigger-source:auto}.c{timeline-trigger-activation-range:initial}.d{timeline-trigger-activation-range-start:normal}.e{timeline-trigger-activation-range-end:normal}.f{timeline-trigger-active-range:initial}.g{timeline-trigger-active-range-start:auto}.h{timeline-trigger-active-range-end:auto}
+
+FAIL initial/0013
+-a{animation-trigger:initial}
++a{animation-trigger:none}
+
+FAIL initial/0014
+-p:before,div{content:initial}
++p:before,div{content:normal}
+
+FAIL initial/0015
+-p:before{content:none}div{content:normal}
++p:before,div{content:normal}
+
+FAIL initial/0016
+-.foo:before{content:none}a{color:red}input[type=file]{content:normal}
++a{color:red}.foo:before,input[type=file]{content:normal}
+
+FAIL initial/0017
+-.a:before{content:initial}.b:after{content:normal}
++.a:before,.b:after{content:none}
+
 FAIL keyframes/0001
 -@keyframes fade{0%{opacity:0}100%{opacity:1}}
 +@keyframes fade{0%{opacity:0}to{opacity:1}}
@@ -496,6 +628,10 @@ FAIL layer/0002
 FAIL layer/0004
 -@layer reset,base;
 +@layer reset,base
+
+FAIL layer/0006
+-@layer reset,base,app;@layer app{.widget{width:1px}}@layer base{h1{font-size:2rem}}@layer reset{*{box-sizing:border-box}}
++@layer reset{*{box-sizing:border-box}}@layer base{h1{font-size:2rem}}@layer app{.widget{width:1px}}
 
 FAIL media/0002
 -@media screen{@media(width>=768px){a{color:red}}}
@@ -553,6 +689,22 @@ FAIL media/0023
 -@media(width<80em){.a{order:1}}@media(width<64em){.b{order:2}}@media(width<80em){.c{display:none}}
 +@media(width<80em){.a{order:1}.c{display:none}}@media(width<64em){.b{order:2}}
 
+FAIL media/0025
+-@media(min-width:1400px){.a{position:sticky}}@media(min-width:1200px){.b{float:left}}@media(min-width:1400px){.c{float:left}}@media(min-width:1200px){.d{font-size:1rem}}
++@media(width>=1200px){.b{float:left}.d{font-size:1rem}}@media(width>=1400px){.a{position:sticky}.c{float:left}}
+
+FAIL media/0026
+-.b{color:tan}@media print{.b{color:gold}}.b{color:tan}
++.b{color:tan}
+
+FAIL media/0027
+-@media print{.a{top:1px}}@media screen{.b{top:2px}}@media print{.c{top:2px}}@media screen{.d{top:3px}}@media print{.e{top:3px}}@media screen{.f{top:4px}}@media print{.g{top:4px}}
++@media print{.a{top:1px}.c{top:2px}}@media screen{.b{top:2px}.d{top:3px}}@media print{.e{top:3px}.g{top:4px}}@media screen{.f{top:4px}}
+
+FAIL media/0028
+-@media(width>=calc(20em + 20rem)){a{color:red}}
++@media(width>=40em){a{color:red}}
+
 FAIL merging/0001
 -a{color:red}a{font-size:16px}
 +a{color:red;font-size:16px}
@@ -574,8 +726,8 @@ FAIL merging/0006
 +@keyframes fade{0%{opacity:.5}to{opacity:1}}
 
 FAIL merging/0008
--@media(width>=1px){a{color:red}}a{background:red;color:gold}@media(width>=1px){a{background:tan}}
-+@media(width>=1px){a{color:red}}a{background:red;color:gold;@media(width>=1px){background:tan}}
+-@media(width>=1px){a{color:tan;width:1px}}a{background:red;color:gold}@media(width>=1px){a{background:tan}}
++@media(width>=1px){a{color:tan;width:1px}}a{background:red;color:gold;@media(width>=1px){background:tan}}
 
 FAIL merging/0017
 -.x{color:#0f0}.y{color:#00f}#foo{padding:2px}.x{background:#0ff}
@@ -676,6 +828,70 @@ FAIL merging/0041
 FAIL merging/0042
 -.b{color:red;margin:0}.a{color:red;margin:1px}.b{color:red;margin:0}
 +.a,.b{color:red;margin:1px}.b{margin:0}
+
+FAIL merging/0043
+-div,span{color:red;background:tan}:is(div,span){color:red}
++div,span{color:red;background:tan}
+
+FAIL merging/0044
+-@media(width<3px){.b{color:red}}@media(width<3px){.c{width:1px}}@media(width<2px){.e{width:2px}}.a{margin:0}@media(width<3px){.d{margin:1px}}
++.a{margin:0}@media(width<3px){.b{color:red}.c{width:1px}.d{margin:1px}}@media(width<2px){.e{width:2px}}
+
+FAIL merging/0045
+-.a{color:tan}@media print{.a .b{color:red}}.a .c{color:gold}@media print{.d{color:red}}
++.a{color:tan}@media print{.a .b,.d{color:red}}.a .c{color:gold}
+
+FAIL merging/0046
+-.a{display:block}.b{display:block;color:red}.c,.b{display:block}
++.a,.b,.c{display:block}.b{color:red}
+
+FAIL merging/0047
+-.a{display:block}.b{display:block;color:red}.b,.c{display:block;padding:0}
++.a,.b,.c{display:block}.b{color:red}.b,.c{padding:0}
+
+FAIL merging/0048
+-@media print{.a{color:red}}.b{color:tan}@media print{.c{color:gold}}.b{color:tan}
++@media print{.a{color:red}.c{color:gold}}.b{color:tan}
+
+FAIL merging/0049
+-.a,.b{display:block;margin:1px 2px}.c,.e,.f{display:block;margin:1px 2px;height:6px}.x{margin:3px 1px}.c,.e{height:6px;border:none}
++.a,.b,.c,.e,.f{display:block;margin:1px 2px}.c,.e,.f{height:6px}.x{margin:3px 1px}.c,.e{border:none}
+
+FAIL merging/0050
+-.a{margin:0}.b,.c{margin:0;border:0}.d{margin:0}.c{margin:5px}
++.a,.b,.d{margin:0}.b,.c{border:0}.c{margin:5px}
+
+FAIL merging/0051
+-.a{mask-position:50%}.b{mask-image:url(b.svg);mask-repeat:no-repeat;mask-size:16px 16px;mask-position:50%;color:red}.c{mask-image:url(c.svg);mask-repeat:no-repeat;mask-size:16px 16px;mask-position:50%;color:red}
++.a{mask-position:50%}.b,.c{mask:url(b.svg)50%/16px 16px no-repeat;color:red}.c{mask-image:url(c.svg)}
+
+FAIL merging/0052
+-.a{font-weight:700}.b{font-style:normal;font-weight:700;font-size:12px;line-height:1;font-family:serif;color:red}.c{font-style:normal;font-weight:700;font-size:14px;line-height:1;font-family:serif;color:red}
++.a{font-weight:700}.b,.c{font:700 12px/1 serif;color:red}.c{font-size:14px}
+
+FAIL merging/0053
+-.a{top:0;color:red}.b{color:RED}
++.a{top:0}.a,.b{color:red}
+
+FAIL merging/0054
+-.a{top:0;color:red}.b{top:0}
++.a{color:red}.a,.b{top:0}
+
+FAIL merging/0055
+-.a{transition-duration:.3s;color:red}.b{transition-duration:.3s}
++.a{color:red}.a,.b{transition-duration:.3s}
+
+FAIL merging/0056
+-@media(hover:hover){.a{color:gold}}.b{color:red}@media(hover:hover){.c{color:tan}}.b .d{fill:red}@media(hover:hover){.e{background:tan}}
++@media(hover:hover){.a{color:gold}}.b{color:red;.d{fill:red}}@media(hover:hover){.c{color:tan}.e{background:tan}}
+
+FAIL merging/0057
+-@media print{.x{color:red}}.y{color:tan}@media print{.a,.b{top:1px}}@media print{.b{top:2px}}
++@media print{.x{color:red}.a{top:1px}.b{top:2px}}.y{color:tan}
+
+FAIL merging/0058
+-@media screen{.a{margin:0}.b[title=x]{margin:0;margin-top:0}}
++@media screen{.a,.b[title=x]{margin:0}}
 
 FAIL nesting/0007
 -.foo{color:red;& .bar{margin:0}}
@@ -901,6 +1117,74 @@ FAIL nesting/0070
 -section .a+.c,section .b+.c{margin-top:0}.x h2{margin:0;line-height:1}section h1{margin:0;font-size:2em;color:tan}section>h1{margin:0;font-size:2em}.d{font-size:2em}
 +section{.a,.b{+.c{margin-top:0}}h1,>h1{margin:0;font-size:2em}h1{color:tan}}.x h2{margin:0;line-height:1}.d{font-size:2em}
 
+FAIL nesting/0071
+-p{margin:0}a{color:red}a>b{color:gold}@media(width>1px){a{color:tan}}
++p{margin:0}/*! Comment */a{color:red;>b{color:gold}@media(width>1px){color:tan}}
+
+FAIL nesting/0074
+-.a{.t &,.d &{color:red}}
++.t .a,.d .a{color:red}
+
+FAIL nesting/0075
+-.a{color:red}.a:focus{z-index:3}@media print{.a{color:tan}}.a:hover{color:gold}
++.a{color:red;&:focus{z-index:3}&:hover{color:gold}@media print{color:tan}}
+
+FAIL nesting/0076
+-.fizzbuzz{display:flex;margin:0}.fizzbuzz>*{margin:0}.fizzbuzz{margin-left:-30px}
++.fizzbuzz{display:flex;margin:0 0 0 -30px;>*{margin:0}}
+
+FAIL nesting/0077
+-a{display:flex;margin:0}a>*{margin:0}a{margin-left:-30px}
++a{display:flex;margin:0 0 0 -30px;>*{margin:0}}
+
+FAIL nesting/0078
+-q{margin:0}nav:is(.a,.b,.c,.d){--x:1;margin:0}nav>p{color:red}nav>p>i{color:tan}nav:is(.a,.b,.c,.d)>a,nav:is(.a,.b,.c,.d)>b{color:gold}
++q{margin:0}nav{&:is(.a,.b,.c,.d){--x:1;margin:0;>a,>b{color:gold}}>p{color:red;>i{color:tan}}}
+
+FAIL nesting/0079
+-.a{color:red;& :is(.b,.c,.d)>*{margin:0}}
++.a{color:red;.b,.c,.d{>*{margin:0}}}
+
+FAIL nesting/0080
+-.foo{color:red;&:hover{color:tan}&:focus{color:gold}}.foo{color:red}.foo:hover{color:tan}.foo:focus{color:gold}
++.foo{color:red;&:hover{color:tan}&:focus{color:gold}}
+
+FAIL nesting/0081
+-input:checked .a{left:2px}input:focus .a{color:red}input:checked:focus .a{color:tan}.b{display:none}input:checked .b{display:block}
++input{&:checked{.a{left:2px}.b{display:block}&:focus .a{color:tan}}&:focus .a{color:red}}.b{display:none}
+
+FAIL nesting/0082
+-@media print{.a:disabled,.a.x{border:none}.a:active .c{color:red}.a:active .d{color:tan}.a:invalid,.a.y{border:none}}
++@media print{.a{&:active{.c{color:red}.d{color:tan}}&:disabled,&.x,&:invalid,&.y{border:none}}}
+
+FAIL nesting/0083
+-:is(.a) .b{color:red}.a .c{color:tan}
++.a{.b{color:red}.c{color:tan}}
+
+FAIL nesting/0084
+-.z :is(.b,.c) li li .x{color:red}.z :is(.b,.c) li li li .x{color:tan}
++.z{.b,.c{li li{.x{color:red}li .x{color:tan}}}}
+
+FAIL nesting/0085
+-.foo{color:red}.bar{border-style:solid;border-color:red;border-width:2px;color:tan}.foo:before{color:gold}
++.foo{color:red;&:before{color:gold}}.bar{border:2px solid red;color:tan}
+
+FAIL nesting/0086
+-.a{color:red}@media print{.b{top:0}}.b{left:0}@media print{.b{left:1px}}.c{color:red}
++.b{left:0;@media print{top:0;left:1px}}.a,.c{color:red}
+
+FAIL nesting/0087
+-.p,.q{& .a{.b>&{color:red}}}
++.p,.q{.a{.b>&{color:red}}}
+
+FAIL nesting/0088
+-@media print{.nav button:disabled{color:red}}@media print{.nav button{color:tan}}.nav button:hover{color:gold}@media print{.nav button[aria-expanded]:before{content:none}}
++.nav button{@media print{color:tan;&:disabled{color:red}&[aria-expanded]:before{content:none}}&:hover{color:gold}}
+
+FAIL nesting/0089
+-a,.a{color:red}:is(a,.a).b{color:tan}:is(a,.a).c{color:gold}
++a,.a{color:red;&.b{color:tan}&.c{color:gold}}
+
 FAIL property/0002
 -@property --size{syntax:"<length>";inherits:true;initial-value:16px}
 +@property --size{syntax:"<length>";initial-value:16px}
@@ -923,6 +1207,14 @@ FAIL property/0008
 FAIL property/0009
 -@property --x{syntax:"<integer>";inherits:false;initial-value:0}a{--x:1e2}
 +@property --x{syntax:"<integer>";inherits:false;initial-value:0}a{--x:100.0}
+
+FAIL random/0002
+-a{scale:random(auto,0,1)}
++a{scale:random(0,1)}
+
+FAIL random/0003
+-.a{scale:random(0,1)}.b{scale:random(auto,0,1)}
++.a,.b{scale:random(0,1)}
 
 FAIL selectors-advanced/0001
 -:is(a,b){color:red}
@@ -1036,6 +1328,10 @@ FAIL selectors-advanced/0036
 -[title="a"i]{width:1px}[title="b"s]{width:2px}[accept="JPG"i]{width:3px}[accept="JXL"s]{width:4px}
 +[title=a i]{width:1px}[title=b]{width:2px}[accept=JPG]{width:3px}[accept=JXL s]{width:4px}
 
+FAIL selectors-advanced/0037
+-nav{>:is(ol,ul){color:tan}}
++nav{>ol,>ul{color:tan}}
+
 FAIL selectors/0001
 -a:nth-child(2n+ 1){color:red}
 +a:nth-child(odd){color:red}
@@ -1100,6 +1396,10 @@ FAIL selectors/0022
 -[title~="a"]{width:1px}[title~="b"]{width:2px}
 +[title~=a]{width:1px}[title~=b]{width:2px}
 
+FAIL selectors/0023
+-p::first-letter{color:red}
++p:first-letter{color:red}
+
 FAIL shorthand-values/0004
 -a{background:none}
 +a{background:0 0}
@@ -1137,8 +1437,12 @@ FAIL shorthands-unsafe/0008
 +.a{font-kerning:none}.b{font-style:italic;font-weight:700;font-size:16px;line-height:1.5;font-family:Arial,sans-serif}
 
 FAIL shorthands-unsafe/0010
--.a{mask-border:url(mask.png)25/10px round}.b{mask-image:url(mask.svg);mask-position:center;mask-size:cover;mask-repeat:no-repeat;mask-origin:border-box;mask-clip:border-box;mask-composite:add;mask-mode:alpha}
-+.a{mask-border:url(mask.png)25/10px round}.b{mask-image:url(mask.svg);mask-position:center;mask-size:cover;mask-repeat:no-repeat;mask-origin:initial;mask-clip:initial;mask-composite:add;mask-mode:alpha}
+-.a{mask-border:url(mask.png)25/10px round}.b{mask-image:url(mask.svg);mask-position:50%;mask-size:cover;mask-repeat:no-repeat;mask-origin:border-box;mask-clip:border-box;mask-composite:add;mask-mode:alpha}
++.a{mask-border:url(mask.png)25/10px round}.b{mask-image:url(mask.svg);mask-position:50%;mask-size:cover;mask-repeat:no-repeat;mask-origin:initial;mask-clip:initial;mask-composite:add;mask-mode:alpha}
+
+FAIL shorthands-unsafe/0013
+-.foo{margin:0}.foo:where(.x){margin:5px}.foo{margin-top:1px}
++.foo{margin:0;&:where(.x){margin:5px}}.foo{margin-top:1px}
 
 FAIL shorthands/0001
 -a{overflow-x:hidden;overflow-y:hidden}
@@ -1368,6 +1672,42 @@ FAIL shorthands/0068
 -a{flex-grow:0;flex-shrink:1;flex-basis:auto}b{flex:initial}
 +a,b{flex:0 auto}
 
+FAIL shorthands/0069
+-a{margin:0;padding:0;padding-top:1px;margin-left:1rem}
++a{margin:0 0 0 1rem;padding:1px 0 0}
+
+FAIL shorthands/0070
+-a{text-decoration-color:red;text-decoration-inset:20px;text-decoration-line:underline;text-decoration-skip-ink:none;text-decoration-style:dotted;text-decoration-thickness:3px}
++a{text-decoration-inset:20px;text-decoration-skip-ink:none;text-decoration:underline 3px dotted red}
+
+FAIL shorthands/0071
+-.a,.b,.c{background:#0000}
++.a,.b,.c{background:0 0}
+
+FAIL shorthands/0072
+-.a{transition:color 1s ease,font-size 1s ease}.b{transition:color 0s linear}.c{transition:color 1s linear 0s allow-discrete}.d{transition:color 1s linear 1s normal}.e{transition:all 1s linear}
++.a{transition:color 1s,font-size 1s}.b{transition:color linear}.c{transition:color 1s linear allow-discrete}.d{transition:color 1s linear 1s}.e{transition:1s linear}
+
+FAIL shorthands/0073
+-.a{border-width:medium;border-style:none;border-color:currentcolor}.b{border-width:1px;border-style:none;border-color:currentcolor}.c{border-width:medium;border-style:solid;border-color:currentcolor}.d{border-width:medium;border-style:none;border-color:red}
++.a{border:none}.b{border:1px}.c{border:solid}.d{border:red}
+
+FAIL shorthands/0074
+-a{transition:transform 0s ease-in-out 0s}
++a{transition:transform ease-in-out}
+
+FAIL shorthands/0075
+-.a,.b{margin:0}.b{margin-top:0}
++.a,.b{margin:0}
+
+FAIL shorthands/0076
+-a{animation:0s ease 0s spin}
++a{animation:spin}
+
+FAIL starting-style/0003
+-.card{transition:opacity .5s,display .5s allow-discrete}@starting-style{.card{opacity:0;display:none}}
++.card{transition:opacity .5s,display .5s allow-discrete;@starting-style{opacity:0;display:none}}
+
 FAIL supports/0003
 -@supports(display:grid){a{display:grid}}
 +a{display:grid}
@@ -1403,6 +1743,10 @@ FAIL svg/0008
 FAIL svg/0009
 -a{background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="350" height="80" viewBox="0 0 350 80"><g font-family="trebuchet ms, verdana, geneva, tahoma, sans-serif"><text x="15" y="35">Hello Wolrd</text></g></svg>')}
 +a{background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="350" height="80" viewBox="0 0 350 80"><g font-family="trebuchet ms,verdana,geneva,tahoma,sans-serif"><text x="15" y="35">Hello Wolrd</text></g></svg>')}
+
+FAIL tooling/0001
+-@theme{--a:1;@keyframes x{from{opacity:0}}}
++@theme{--a:1;@keyframes x{0%{opacity:0}}}
 
 FAIL transforms/0001
 -a{transform:translate3d(10px,0,0)}
@@ -1469,8 +1813,8 @@ FAIL values/0015
 +a{background-image:url(folder/file.png)}
 
 FAIL values/0016
--.a{quotes:""""}.b{color:red}.c{quotes:""""""""}.d{color:tan}.e{quotes:none}
-+.a{quotes:none}.b{color:red}.c{quotes:none}.d{color:tan}.e{quotes:none}
+-.a{quotes:""""""""""""}.b{quotes:""""""""}.c,.d{quotes:""""}.e{quotes:none}
++.a,.b,.c,.d,.e{quotes:none}
 
 FAIL values/0017
 -.a{quotes:"a";color:red}.b{quotes:"a""b""c";color:tan}
@@ -1493,8 +1837,8 @@ FAIL values/0023
 +a{transition:color linear}
 
 FAIL values/0024
--a{transition:color cubic-bezier(.25,.1,.25,1)}
-+a{transition:color ease}
+-a{transition-timing-function:cubic-bezier(.25,.1,.25,1)}
++a{transition-timing-function:ease}
 
 FAIL values/0025
 -a{background-repeat:no-repeat no-repeat}
@@ -1600,6 +1944,34 @@ FAIL values/0068
 -a{background:url('a"b.svg')}
 +a{background:url(a\"b.svg)}
 
+FAIL values/0071
+-a{--x:calc(var(--y) * 2)}
++a{--x:calc(var(--y)*2)}
+
+FAIL values/0072
+-a{box-shadow:#0006 0 1px}
++a{box-shadow:0 1px#0006}
+
+FAIL values/0073
+-a{translate:2px 0}b{transform:translate(4px,0px)}
++a{translate:2px}b{transform:translate(4px)}
+
+FAIL values/0074
+-a{mask-position:center}
++a{mask-position:50%}
+
+FAIL values/0075
+-.a{mask-position:10% center}.b{mask-position:10% 50%}.c{mask-position:10% calc(50%*1)}
++.a,.b,.c{mask-position:10%}
+
+FAIL values/0076
+-a{background-position:center top}
++a{background-position:top}
+
+FAIL values/0077
+-.a{background-position:100% 50%}.b{background-position:right center}
++.a,.b{background-position:100%}
+
 FAIL vendors/0001
 -a{-webkit-transform:rotate(45deg);-moz-transform:rotate(45deg);-ms-transform:rotate(45deg);-o-transform:rotate(45deg);transform:rotate(45deg)}
 +a{transform:rotate(45deg)}
@@ -1632,6 +2004,10 @@ FAIL vendors/0008
 -@media(min-width:0�){a{color:red}}a{padding:1px}
 +a{padding:1px}
 
+FAIL vendors/0011
+-a{-webkit-transition:background .3s;-moz-transition:background .3s;-ms-transition:background .3s;-o-transition:background .3s;transition:background .3s}
++a{transition:background .3s}
+
 FAIL whitespace/0020
 -:root{--dropShadow:.02em -.02em .015em #45a6,-.02em .02em .015em #45a6,-.02em -.02em .02em #defa,.02em .02em .03em #106a,.1em .1em .09em #246a}
 +:root{--dropShadow:.02em -.02em .015em #45a6, -.02em .02em .015em #45a6, -.02em -.02em .02em #defa, .02em .02em .03em #106a, .1em .1em .09em #246a}
@@ -1643,3 +2019,7 @@ FAIL whitespace/0021
 FAIL zero-units/0013
 -.a{transition:color 0s}.b{transition:background 0s}
 +.a{transition:color}.b{transition:background}
+
+FAIL zero-units/0014
+-.a{margin:0}.b{padding:0}.c{margin:0}
++.a,.c{margin:0}.b{padding:0}

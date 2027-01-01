@@ -1,7 +1,7 @@
 use crate::prelude::*;
 use css_ast::{Rule, SelectorComponent, StyleRule, StyleSheet, VisitMut};
 use css_lexer::Token;
-use css_parse::{CursorCompactWriteSink, OutputTrivia, SemanticEq, SourceCursor, SourceCursorSink, T, Vec};
+use css_parse::{CursorCompactWriteSink, OutputTrivia, SemanticEq, SourceCursor, SourceCursorSink, T, Tokens, Vec};
 
 /// Combines adjacent top-level class rules with the same compacted declarations.
 pub struct MergeAdjacentRules<'a, 'ctx, N: NodeWithMetadata<CssMetadata>> {
@@ -38,12 +38,12 @@ fn mergeable(style: &StyleRule) -> bool {
 struct BlockTokens<'a, 's>(Vec<'a, SourceCursor<'s>>);
 
 impl<'s> BlockTokens<'_, 's> {
-	fn collect(&mut self, style: &StyleRule, source: &'s str, trivia: &mut OutputTrivia) {
+	fn collect(&mut self, style: &StyleRule, source: &'s str, tokens: &Tokens, trivia: &mut OutputTrivia) {
 		self.0.clear();
 		let block = &style.rule.block;
 		// Check both modes: ParserReturn::with_trivia can also be applied to the transformed tree.
 		block.to_cursors(&mut CursorCompactWriteSink::with_source(source, &mut *self));
-		trivia.write(block, &mut CursorCompactWriteSink::with_source(source, self));
+		trivia.write(tokens, block, &mut CursorCompactWriteSink::with_source(source, self));
 	}
 }
 
@@ -90,6 +90,7 @@ where
 		let alloc = self.transformer.alloc();
 		let mut previous = BlockTokens(Vec::new_in(alloc));
 		let mut current = BlockTokens(Vec::new_in(alloc));
+		let tokens = self.transformer.tokens();
 		let mut trivia = self.transformer.trivia.with_trivia();
 		let mut joins = Vec::new_in(alloc);
 		// Only collect tokens for adjacent rules with matching declarations. Reuse the right
@@ -101,15 +102,16 @@ where
 				continue;
 			}
 			if cached != Some(i) {
-				previous.collect(left, source, &mut trivia);
+				previous.collect(left, source, &tokens, &mut trivia);
 			}
-			current.collect(right, source, &mut trivia);
+			current.collect(right, source, &tokens, &mut trivia);
 			if previous == current {
 				joins.push(i + 1);
 			}
 			std::mem::swap(&mut previous, &mut current);
 			cached = Some(i + 1);
 		}
+		drop(tokens);
 		drop(text);
 
 		if joins.is_empty() {

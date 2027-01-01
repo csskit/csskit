@@ -1,6 +1,6 @@
 use crate::{
 	Arena, Cursor, Diagnostic, Feature, Kind, KindSet, ParserCheckpoint, ParserReturn, Result, SourceOffset, Span,
-	ToCursors, Token, Tokens, Vec,
+	ToCursors, Token, TokenId, Tokens, TriviaRun, Vec,
 	traits::{Parse, ParseInfallible, Peek},
 };
 use atom_set::{AtomSet, DynAtomSet};
@@ -22,8 +22,7 @@ pub struct Parser<'a> {
 
 	pub(crate) errors: Vec<'a, Diagnostic>,
 
-	pub(crate) trivia: Vec<'a, Cursor>,
-	pub(crate) trivia_runs: Vec<'a, (u32, Cursor)>,
+	pub(crate) trivia: Vec<'a, TriviaRun>,
 
 	pub(crate) state: State,
 
@@ -87,7 +86,6 @@ impl<'a> Parser<'a> {
 			features: Feature::none(),
 			errors: Vec::new_in(alloc),
 			trivia: Vec::new_in(alloc),
-			trivia_runs: Vec::new_in(alloc),
 			state: State::none(),
 			skip: KindSet::TRIVIA,
 			stop: KindSet::NONE,
@@ -218,8 +216,7 @@ impl<'a> Parser<'a> {
 		self.position = 0;
 		let errors = mem::replace(&mut self.errors, Vec::new_in(self.alloc));
 		let trivia = mem::replace(&mut self.trivia, Vec::new_in(self.alloc));
-		let trivia_runs = mem::replace(&mut self.trivia_runs, Vec::new_in(self.alloc));
-		ParserReturn::new(output, self.source_text, tokens, errors, trivia, trivia_runs)
+		ParserReturn::new(output, self.source_text, tokens, errors, trivia)
 	}
 
 	pub fn parse<T: Parse<'a>>(&mut self) -> Result<T> {
@@ -332,8 +329,6 @@ impl<'a> Parser<'a> {
 
 		self.errors.truncate(errors_pos as usize);
 		self.trivia.truncate(trivia_pos as usize);
-		let retained_runs = self.trivia_runs.partition_point(|(end, _)| *end <= trivia_pos);
-		self.trivia_runs.truncate(retained_runs);
 
 		self.skip = skip;
 		self.stop = stop;
@@ -422,16 +417,12 @@ impl<'a> Parser<'a> {
 	}
 
 	fn advance_past_trivia(&mut self) -> Cursor {
-		let start = self.trivia.len();
-		loop {
-			let cursor = self.current();
-			if cursor == Kind::Eof || cursor != self.skip {
-				self.finish_trivia(start, cursor);
-				return cursor;
-			}
-			self.record_trivia(cursor);
-			self.position += 1;
+		let start = self.position;
+		self.position = self.content_position();
+		if self.position != start {
+			self.record_trivia(start);
 		}
+		self.current()
 	}
 
 	/// Consume trivia and attach it to the next content token for output preservation.
@@ -441,51 +432,38 @@ impl<'a> Parser<'a> {
 		self.advance_past_trivia();
 	}
 
-	fn finish_trivia(&mut self, start: usize, anchor: Cursor) {
-		if self.trivia.len() != start {
-			self.trivia_runs.push((self.trivia.len() as u32, anchor));
-		}
-	}
-
+	/// Records the tokens from `start` up to the current position as trivia.
 	#[inline]
-	fn record_trivia(&mut self, cursor: Cursor) {
-		if self.trivia.len() == self.trivia.capacity() {
-			self.reserve_trivia(cursor.end_offset());
-		}
-		self.trivia.push(cursor);
-	}
-
-	#[cold]
-	fn reserve_trivia(&mut self, consumed: SourceOffset) {
-		let len = self.trivia.len();
-		let source_len = self.source_text.len() as u64;
-		let consumed = u64::from(consumed.0).max(1);
-		let projected = len as u64 * source_len / consumed;
-		let target =
-			(projected + projected / 8).clamp(2 * len as u64, 8 * len as u64).min(source_len).max(len as u64 + 1);
-		self.trivia.reserve(usize::try_from(target).unwrap_or(usize::MAX) - len);
+	fn record_trivia(&mut self, start: usize) {
+		self.trivia.push(TriviaRun { start: start as u32, end: self.position as u32 });
 	}
 
 	/// Consume trivia, attaching it to the next content token only when it holds a comment.
 	pub fn consume_trivia_keeping_comments(&mut self) {
-		let content = self.content_position();
-		if (self.position..content).any(|position| self.tokens[position] == Kind::Comment) {
-			self.advance_past_trivia();
-		} else {
-			self.position = content;
+		let start = self.position;
+		self.position = self.content_position();
+		if (start..self.position).any(|position| self.tokens[position] == Kind::Comment) {
+			self.record_trivia(start);
 		}
 	}
 
 	#[allow(clippy::should_implement_trait)]
 	#[inline]
 	pub fn next(&mut self) -> Cursor {
+		self.advance().1
+	}
+
+	/// Consumes the next token as [`Self::next`] does, and also gives its [TokenId] in the parser's table.
+	#[inline]
+	pub fn advance(&mut self) -> (TokenId, Cursor) {
 		let cursor = self.current();
 		if cursor != Kind::Eof && cursor != self.skip {
+			let id = TokenId::from_position(self.position);
 			self.position += 1;
 			self.track_last_cursor(cursor);
-			return cursor;
+			return (id, cursor);
 		}
-		self.next_with_trivia()
+		self.advance_with_trivia()
 	}
 
 	#[inline(always)]
@@ -500,18 +478,19 @@ impl<'a> Parser<'a> {
 	}
 
 	#[inline(never)]
-	fn next_with_trivia(&mut self) -> Cursor {
+	fn advance_with_trivia(&mut self) -> (TokenId, Cursor) {
 		let cursor = self.advance_past_trivia();
+		let id = TokenId::from_position(self.position);
 		if cursor == Kind::Eof {
 			#[cfg(debug_assertions)]
 			{
 				self.last_cursor = None;
 			}
-			return cursor;
+			return (id, cursor);
 		}
 		self.position += 1;
 		self.track_last_cursor(cursor);
-		cursor
+		(id, cursor)
 	}
 }
 
@@ -525,6 +504,19 @@ fn next_passes_long_run_of_skip_tokens() {
 	assert_eq!(c.token(), Kind::Ident);
 	assert!(p.at_end());
 	assert_eq!(p.offset(), str.len() as u32);
+}
+
+#[test]
+fn advance_gives_ids_which_resolve_to_their_cursors() {
+	let alloc = crate::Arena::default();
+	let source = Tokens::new(&alloc, Span::new(SourceOffset(0), SourceOffset(3)), cursors_from("a b", 0));
+	let fragment = "c /**/d ";
+	let mut parser = Parser::with_tokens(&alloc, source, fragment, SourceOffset(3), cursors_from(fragment, 3));
+	for (text_offset, kind) in [(3, Kind::Ident), (9, Kind::Ident), (11, Kind::Eof)] {
+		let (id, cursor) = parser.advance();
+		assert_eq!((cursor.offset(), cursor.token().kind()), (SourceOffset(text_offset), kind));
+		assert_eq!(parser.tokens.cursor(id), cursor);
+	}
 }
 
 #[test]
@@ -542,9 +534,18 @@ fn rewind_keeps_trivia_past_u16() {
 	let speculative = parser.next();
 	parser.rewind(checkpoint);
 	assert_eq!(parser.trivia.len(), trivia_len);
-	assert_eq!(parser.trivia_runs.len(), trivia_len);
 	assert_eq!(parser.next(), speculative);
-	assert_eq!(parser.trivia_runs.len(), trivia_len + 1);
+	assert_eq!(parser.trivia.len(), trivia_len + 1);
+}
+
+#[test]
+fn with_tokens_records_trivia_at_its_place_in_the_whole_table() {
+	let alloc = crate::Arena::default();
+	let source = Tokens::new(&alloc, Span::new(SourceOffset(0), SourceOffset(3)), cursors_from("a b", 0));
+	let fragment = "c /**/d ";
+	let mut parser = Parser::with_tokens(&alloc, source, fragment, SourceOffset(3), cursors_from(fragment, 3));
+	while parser.next() != Kind::Eof {}
+	assert_eq!(&parser.trivia[..], [TriviaRun { start: 5, end: 7 }, TriviaRun { start: 8, end: 9 }]);
 }
 
 #[test]
@@ -813,7 +814,7 @@ fn peek_n_matches_token_sequence() {
 }
 
 #[test]
-fn next_matches_next_with_trivia() {
+fn advance_matches_advance_with_trivia() {
 	let str =
 		"a /**/ 1 /**//**//**//**//**//**//**//**//**//**//**//**//**/ b  , /**/ c 2 3 4 5 6 7 8 9 10 11 12 13 d 'x";
 	for skip in [KindSet::NONE, KindSet::COMMENTS, KindSet::WHITESPACE, KindSet::TRIVIA] {
@@ -823,8 +824,9 @@ fn next_matches_next_with_trivia() {
 		fast.set_skip(skip);
 		slow.set_skip(skip);
 		for step in 0..64 {
-			let got = fast.next();
-			let want = slow.next_with_trivia();
+			let (got_id, got) = fast.advance();
+			let (want_id, want) = slow.advance_with_trivia();
+			assert_eq!(got_id, want_id, "skip {skip:?} step {step}");
 			assert_eq!((got.offset(), got.token()), (want.offset(), want.token()), "skip {skip:?} step {step}");
 			assert_eq!(fast.position, slow.position, "skip {skip:?} step {step}");
 			assert_eq!(fast.trivia, slow.trivia, "skip {skip:?} step {step}");
