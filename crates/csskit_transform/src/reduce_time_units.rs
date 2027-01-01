@@ -34,7 +34,7 @@ where
 	fn visit_time(&mut self, time: &mut Time) {
 		if let Time::Ms(_) = *time {
 			let seconds = time.as_seconds();
-			if !seconds.is_finite() {
+			if !seconds.is_finite() || !self.transformer.to_source_cursor((*time).into()).roundtrips_f32() {
 				return;
 			}
 			let seconds_text = format_in!(in self.transformer.alloc(), "{seconds}s").into_str();

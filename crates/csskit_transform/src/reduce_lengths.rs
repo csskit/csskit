@@ -104,7 +104,9 @@ where
 			} else {
 				return;
 			};
-		if let Some(reduced) = self.transformer.parse::<Length>(replacement) {
+		if self.transformer.to_source_cursor((*length).into()).roundtrips_f32()
+			&& let Some(reduced) = self.transformer.parse::<Length>(replacement)
+		{
 			self.transformer.replace(length, reduced);
 		}
 	}

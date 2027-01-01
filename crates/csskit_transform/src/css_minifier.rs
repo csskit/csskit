@@ -190,10 +190,29 @@ mod tests {
 	}
 
 	#[test]
+	fn unit_reduction_preserves_distinct_values_across_passes() {
+		for (input, reduce) in [
+			(".a{width:96px}.b{width:1.00000001in}", CssMinifierFeature::ReduceLengths),
+			(".a{margin-left:-48px}.b{margin-left:-.50000001in}", CssMinifierFeature::ReduceLengths),
+			(".a{width:0}.b{width:1e-60in}", CssMinifierFeature::ReduceLengths),
+			(".a{animation-duration:.001s}.b{animation-duration:1.00000001ms}", CssMinifierFeature::ReduceTimeUnits),
+			(".a{animation-delay:-.001s}.b{animation-delay:-1.00000001ms}", CssMinifierFeature::ReduceTimeUnits),
+		] {
+			for features in [reduce, reduce | CssMinifierFeature::MergeAdjacentRules, CssMinifierFeature::all_bits()] {
+				let first = minify(input, features);
+				assert_eq!(first, (input.into(), false), "{features:?}");
+				assert_eq!(minify(&first.0, features), first, "{features:?}");
+			}
+		}
+	}
+
+	#[test]
 	fn merges_equivalent_spellings_on_the_first_pass() {
 		for (input, expected) in [
 			(".a{--x:url( a )}.b{--x:url(a)}", ".a,.b{--x:url(a)}"),
 			(r".a{--n:1px}.b{--n:1\70 x}", ".a,.b{--n:1px}"),
+			(".a{width:16px}.b{width:12pt}", ".a,.b{width:16px}"),
+			(".a{animation-delay:.5s}.b{animation-delay:500ms}", ".a,.b{animation-delay:.5s}"),
 			(".a{width:1.0px}.b{width:1px}", ".a,.b{width:1px}"),
 			(".a{opacity:0.50}.b{opacity:.5}", ".a,.b{opacity:.5}"),
 			(r".a{font-family:\61 bc}.b{font-family:abc}", ".a,.b{font-family:abc}"),

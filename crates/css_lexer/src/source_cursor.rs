@@ -310,6 +310,25 @@ impl<'a> SourceCursor<'a> {
 		(significant <= f32::DIGITS as usize).then_some((int_digits, frac_digits))
 	}
 
+	/// Whether the shortest decimal spelling of this number or dimension's `f32` value
+	/// preserves the source value. Check before replacing units using floating-point arithmetic.
+	pub fn roundtrips_f32(&self) -> bool {
+		if !matches!(self.token().kind(), Kind::Number | Kind::Dimension) {
+			return false;
+		}
+		if (self.token().is_int() && !self.exceeds_f32_precision()) || self.short_decimal_source().is_some() {
+			return true;
+		}
+		self.exact_scientific(&mut SmallStrBuf::new()).is_some()
+	}
+
+	fn exact_scientific<'s>(&self, buf: &'s mut SmallStrBuf<16>) -> Option<&'s str> {
+		write!(buf, "{:e}", self.token().value().abs()).ok()?;
+		let scientific = buf.as_str()?;
+		// Rounding distinct values to the same spelling can merge rules on the next pass.
+		Self::eq_numeric_source(self.numeric_source().trim_start_matches('-'), scientific).then_some(scientific)
+	}
+
 	/// Splits the number into significant digits and a power of ten, or `None` when the source must be kept verbatim.
 	///
 	/// Integers beyond f32 precision take their digits from source, as the parsed value may be rounded.
@@ -343,12 +362,7 @@ impl<'a> SourceCursor<'a> {
 			return None;
 		} else {
 			let mut scientific = SmallStrBuf::<16>::new();
-			write!(&mut scientific, "{:e}", value.abs()).ok()?;
-			let scientific = scientific.as_str()?;
-			// Rounding distinct values to the same spelling can merge rules on the next pass.
-			if !Self::eq_numeric_source(self.numeric_source().trim_start_matches('-'), scientific) {
-				return None;
-			}
+			let scientific = self.exact_scientific(&mut scientific)?;
 			let (mantissa, exponent) = scientific.split_once('e')?;
 			let (int_digits, frac_digits) = mantissa.split_once('.').unwrap_or((mantissa, ""));
 			buf.append_str(int_digits);
