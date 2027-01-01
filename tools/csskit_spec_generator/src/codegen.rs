@@ -501,9 +501,14 @@ fn determine_box_side(property_name: &str) -> Option<TokenStream> {
 /// Examples where unitless zero resolves to number (NOT safe to reduce):
 /// - `line-height: <number> | <length>`: `0` is a number (0x multiplier)
 /// - `tab-size: <number> | <length>`: `0` is a number (0 tab characters)
-fn detect_unitless_zero_resolves(def: Option<&Def>) -> Option<TokenStream> {
-	let def = def?;
-	if number_precedes_length(def) { Some(quote! { unitless_zero_resolves = Number }) } else { None }
+/// - `flex: <'flex-grow'> <'flex-shrink'>? || <'flex-basis'>`: `0` is a number (0 `flex-grow` or `flex-shrink`). Its
+///   types are behind property references, which the grammar check does not follow.
+fn detect_unitless_zero_resolves(property_name: &str, def: Option<&Def>) -> Option<TokenStream> {
+	if property_name == "flex" || def.is_some_and(number_precedes_length) {
+		Some(quote! { unitless_zero_resolves = Number })
+	} else {
+		None
+	}
 }
 
 /// Recursively check if `<number>` precedes `<length>` in any defs.
@@ -701,7 +706,7 @@ fn generate_property_type(
 	let property_group_attr = Some(quote! { property_group = #property_group });
 	let box_portion_attr = determine_box_portion(&prop.name);
 	let box_side_attr = determine_box_side(&prop.name);
-	let unitless_zero_resolves_attr = detect_unitless_zero_resolves(parsed_def.as_ref());
+	let unitless_zero_resolves_attr = detect_unitless_zero_resolves(&prop.name, parsed_def.as_ref());
 
 	let metadata_attrs = [
 		Some(quote! { initial = #initial }),

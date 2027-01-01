@@ -1,6 +1,10 @@
 use crate::prelude::*;
-use css_ast::{ColumnGapStyleValue, CssAtomSet, DeclarationValue, RowGapStyleValue, StyleValue, VisitMut, VisitNode};
-use css_parse::{Cursor, CursorSink, Declaration, Kind, SemanticEq, ToCursors, TokenId, Tokens};
+use css_ast::{
+	AutoOr, BoxSize, CalcableValue, ColumnGapStyleValue, CssAtomSet, DeclarationValue, FlexBasisStyleValue,
+	FlexStyleValue, LengthPercentage, NoneOr, NumericValue, RowGapStyleValue, StyleValue, Value, VisitMut, VisitNode,
+	WidthStyleValue,
+};
+use css_parse::{Cursor, CursorSink, Declaration, Kind, SemanticEq, T, ToCursors, TokenId, Tokens};
 
 struct VaryingFunctionFinder<'a, 'ctx, N: NodeWithMetadata<CssMetadata>> {
 	transformer: &'ctx Transformer<'a, CssMetadata, N, CssMinifierFeature>,
@@ -73,6 +77,54 @@ where
 		}
 		self.reduce_two(first, second);
 	}
+
+	/// Removes the parts of a `flex` value which match what the shorthand sets when they are omitted: `1` for
+	/// `flex-grow` and `flex-shrink`, and `0%` for `flex-basis`.
+	///
+	/// A `flex-basis` of `0px` is not the same as `0%`, which behaves as `content` when the size of the container is
+	/// indefinite. It can only be written as `0` after both numbers, as any earlier `0` is read as one of them.
+	fn reduce_flex(&self, value: &mut FlexStyleValue<'a>) {
+		let NoneOr::Some(flex) = &mut value.0 else { return };
+		let Some((grow, shrink)) = &mut flex.flex_grow else { return };
+		let basis = match &flex.flex_basis {
+			Some(FlexBasisStyleValue::Width(WidthStyleValue(AutoOr::Some(Value::Literal(
+				BoxSize::LengthPercentage(basis),
+			))))) => match &basis.0 {
+				CalcableValue::Literal(basis) => Some(*basis),
+				// Without both numbers before it, a math function is parsed as one of them.
+				_ => return,
+			},
+			_ => None,
+		};
+		let shrinks_by_one = shrink.as_ref().is_none_or(|shrink| is_one(&shrink.0.0));
+		let numbers_are_default = shrinks_by_one && is_one(&grow.0.0);
+
+		match basis {
+			Some(LengthPercentage::Percent(percent)) if percent.value() == 0.0 => self.delete(&mut flex.flex_basis),
+			Some(LengthPercentage::Percent(_)) | None => {}
+			Some(length) if f32::from(length) == 0.0 => {
+				let zero = if shrink.is_some() && !numbers_are_default { "0" } else { "0px" };
+				if self.transformer.compacted_len(&length) != zero.len() {
+					let Some(reduced) = self.transformer.parse::<FlexBasisStyleValue>(zero) else { return };
+					self.transformer.replace(&mut flex.flex_basis, Some(reduced));
+				}
+				if numbers_are_default {
+					self.delete(&mut flex.flex_grow);
+				}
+				return;
+			}
+			Some(_) => {}
+		}
+		if numbers_are_default && flex.flex_basis.is_some() {
+			self.delete(&mut flex.flex_grow);
+		} else if shrinks_by_one && shrink.is_some() {
+			self.delete(shrink);
+		}
+	}
+}
+
+fn is_one(number: &NumericValue<'_, T![Number]>) -> bool {
+	matches!(number, NumericValue::Literal(number) if f32::from(*number) == 1.0)
 }
 
 impl<'a, 'ctx, N> Transform<'a, 'ctx, CssMetadata, N, CssMinifierFeature> for ReduceShorthandValues<'a, 'ctx, N>
@@ -157,6 +209,7 @@ where
 				let value = &mut **value;
 				self.reduce_two(&value.0, &mut value.1);
 			}
+			StyleValue::Flex(value) => self.reduce_flex(value),
 			_ => {}
 		}
 	}
@@ -288,6 +341,38 @@ mod tests {
 			StyleSheet,
 			"a { border-color: red red red red; border-radius: 10px 10px 10px 10px / 5px 5px 5px 5px; border-style: solid solid; border-width: 1px 2px 1px 2px; gap: 1px 1px; overflow: hidden hidden; }",
 			"a { border-color: red; border-radius: 10px / 5px; border-style: solid; border-width: 1px 2px; gap: 1px; overflow: hidden; }"
+		);
+	}
+
+	#[test]
+	fn removes_flex_parts_which_match_their_defaults() {
+		assert_transform!(
+			CssMinifierFeature::ReduceShorthandValues,
+			CssAtomSet,
+			StyleSheet,
+			"a { flex: 0 1 0%; } b { flex: 2 2 0%; } c { flex: 1 0%; } d { flex: 1 1 10px; } e { flex: 1 auto; } f { flex: 0 1 auto; } g { flex: 2 1; } h { flex: 50% 1 1; }",
+			"a { flex: 0; } b { flex: 2 2; } c { flex: 1; } d { flex: 10px; } e { flex: auto; } f { flex: 0 auto; } g { flex: 2; } h { flex: 50%; }"
+		);
+	}
+
+	#[test]
+	fn reduces_zero_length_flex_basis() {
+		assert_transform!(
+			CssMinifierFeature::ReduceShorthandValues,
+			CssAtomSet,
+			StyleSheet,
+			"a { flex: 0 1 0px; } b { flex: 1 0 0rem; } c { flex: 1 1 0px; } d { flex: 1 1 0; } e { flex: 1 0px; } f { flex: 0px 2 3; } g { flex: 2 0rem; }",
+			"a { flex: 0 1 0; } b { flex: 1 0 0; } c { flex: 0px; } d { flex: 0px; } e { flex: 0px; } f { flex: 2 3 0; } g { flex: 2 0px; }"
+		);
+	}
+
+	#[test]
+	fn keeps_flex_parts_which_change_the_value() {
+		assert_no_transform!(
+			CssMinifierFeature::ReduceShorthandValues,
+			CssAtomSet,
+			StyleSheet,
+			"a { flex: 0; } b { flex: 0px; } c { flex: 2 0px; } d { flex: 0 0; } e { flex: 0 1 0; } f { flex: 0%; } g { flex: none; } h { flex: 1 0 auto; } i { flex: 1 1 var(--b); } j { flex: 0 1 calc(0% + 1px); } k { flex: 0 0 0; }"
 		);
 	}
 

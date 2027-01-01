@@ -31,6 +31,7 @@ use impls::*;
     property_group = Flexbox,
     computed_value_type = SeeIndividualProperties,
     canonical_order = "per grammar",
+    unitless_zero_resolves = Number,
 )]
 #[declaration_writes(FlexGrow, FlexShrink, FlexBasis)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]

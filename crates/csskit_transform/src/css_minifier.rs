@@ -142,6 +142,22 @@ mod tests {
 	}
 
 	#[test]
+	fn minifies_zero_flex_basis() {
+		for (input, expected) in [
+			("a{flex:0 1 0px}", "a{flex:0 1 0}"),
+			("a{flex:0 1 0%}", "a{flex:0}"),
+			("a{flex:0px}", "a{flex:0px}"),
+			("a{flex:1 0px}", "a{flex:0px}"),
+			("a{flex:2 0px}", "a{flex:2 0px}"),
+			("a{flex:1 1 calc(5px - 5px)}", "a{flex:0px}"),
+			("a{flex-basis:0px}", "a{flex-basis:0}"),
+		] {
+			let (output, _) = minify(input, CssMinifierFeature::all_bits());
+			assert_eq!(output, expected, "input: {}", input);
+		}
+	}
+
+	#[test]
 	fn drops_stray_semicolons_between_nested_rules() {
 		let (output, _) = minify("a{b{color:red};c{color:blue}}", CssMinifierFeature::all_bits());
 		assert_eq!(output, "a{b{color:red}c{color:blue}}");
