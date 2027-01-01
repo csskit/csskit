@@ -146,9 +146,38 @@ mod tests {
 	}
 
 	#[test]
+	fn merging_preserves_numeric_source() {
+		for input in [
+			".a{--n:12345678.1px}.b{--n:12345678.2px}",
+			".a{--n:1.000000001}.b{--n:1.000000002}",
+			".a{--n:1.000000001px}.b{--n:1.000000002px}",
+			".a{--n:1}.b{--n:1.0}",
+			".a{--n:1e-60}.b{--n:2e-60}",
+			r".a{--n:1n}.b{--n:1.0\6e}",
+		] {
+			for trivia in [false, true] {
+				for features in [CssMinifierFeature::none(), CssMinifierFeature::MergeAdjacentRules] {
+					let alloc = Arena::default();
+					let lexer = Lexer::new(&CssAtomSet::ATOMS, input);
+					let mut result = Parser::new(&alloc, input, lexer).parse_entirely::<StyleSheet>();
+					if trivia {
+						result = result.with_trivia();
+					}
+					let changed = Transformer::transform(&alloc, features, &CssAtomSet::ATOMS, &mut result);
+					let mut output = String::new();
+					result.to_source_cursors(&mut output);
+					assert_eq!(output, input, "trivia={trivia}, {features:?}");
+					assert!(!changed, "{input}, trivia={trivia}, {features:?}");
+				}
+			}
+		}
+	}
+
+	#[test]
 	fn merges_equivalent_spellings_on_the_first_pass() {
 		for (input, expected) in [
 			(".a{--x:url( a )}.b{--x:url(a)}", ".a,.b{--x:url(a)}"),
+			(r".a{--n:1px}.b{--n:1\70 x}", ".a,.b{--n:1px}"),
 			(".a{width:1.0px}.b{width:1px}", ".a,.b{width:1px}"),
 			(".a{opacity:0.50}.b{opacity:.5}", ".a,.b{opacity:.5}"),
 			(r".a{font-family:\61 bc}.b{font-family:abc}", ".a,.b{font-family:abc}"),

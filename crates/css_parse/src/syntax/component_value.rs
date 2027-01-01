@@ -82,12 +82,9 @@ impl<'a> Parse<'a> for ComponentValue<'a> {
 			Self::Number(p.parse::<T![Number]>()?.preserve_type())
 		} else if <T![Dimension]>::peek(p, c) {
 			let dimension = p.parse::<T![Dimension]>()?;
-			let unit_start = p.to_source_cursor(c).source().as_bytes().get(c.token().numeric_len() as usize);
-			Self::Dimension(if matches!(unit_start, Some(b'n' | b'N' | b'\\')) {
-				dimension.preserve_type()
-			} else {
-				dimension
-			})
+			// A unit starting with n can be part of An+B, even when escaped.
+			let unit_start = p.to_source_cursor(c).content_chars().next();
+			Self::Dimension(if matches!(unit_start, Some('n' | 'N')) { dimension.preserve_type() } else { dimension })
 		} else if <T![Ident]>::peek(p, c) {
 			Self::Ident(p.parse::<T![Ident]>()?)
 		} else if <T![AtKeyword]>::peek(p, c) {

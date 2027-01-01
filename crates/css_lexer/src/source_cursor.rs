@@ -638,6 +638,38 @@ impl<'a> SourceCursor<'a> {
 		Ok(())
 	}
 
+	// Compare significant digits and the position of the decimal point directly. The
+	// formatter can round through f32, but a merge also affects non-compact output.
+	fn eq_numeric_source(&self, other: &Self) -> bool {
+		fn decimal(source: &str) -> Option<(i64, impl Iterator<Item = u8> + '_)> {
+			let source = source.trim_start_matches(['+', '-']);
+			let (mantissa, exponent) = source.split_once(['e', 'E']).unwrap_or((source, "0"));
+			let exponent = exponent.parse::<i64>().ok()?;
+			let (whole, fraction) = mantissa.split_once('.').unwrap_or((mantissa, ""));
+			let whole = whole.trim_start_matches('0');
+			let point = if whole.is_empty() {
+				fraction.trim_start_matches('0').len() as i64 - fraction.len() as i64
+			} else {
+				whole.len() as i64
+			};
+			let digits = mantissa.trim_matches(['0', '.']);
+			let point = if digits.is_empty() { 0 } else { exponent.checked_add(point)? };
+			Some((point, digits.bytes().filter(|&b| b != b'.')))
+		}
+
+		let (a, b) = (self.numeric_source(), other.numeric_source());
+		if a == b {
+			return true;
+		}
+		if a.starts_with('-') != b.starts_with('-') {
+			return false;
+		}
+		match (decimal(a), decimal(b)) {
+			(Some((x, a)), Some((y, b))) => x == y && a.eq(b),
+			_ => false,
+		}
+	}
+
 	/// Compares compact tokens without rendering them. Preserve identifier case, numeric
 	/// type requirements and digits beyond the precision of the token's floating-point value.
 	pub fn eq_compact(&self, other: &Self) -> bool {
@@ -661,13 +693,11 @@ impl<'a> SourceCursor<'a> {
 				{
 					return false;
 				}
-				let mut a = SmallStrBuf::new();
-				let mut b = SmallStrBuf::new();
-				match (self.compact_number(&mut a), other.compact_number(&mut b)) {
-					(Some(a), Some(b)) => a == b,
-					(None, None) => self.numeric_source() == other.numeric_source(),
-					_ => false,
-				}
+				let (a, b) = (self.token(), other.token());
+				a.numeric_type_is_required() == b.numeric_type_is_required()
+					&& (!a.numeric_type_is_required() || a.is_int() == b.is_int())
+					&& (kind != Kind::Number || a.sign_is_required() == b.sign_is_required())
+					&& self.eq_numeric_source(other)
 			}
 			Kind::Hash => self.token().hash_is_id_like() == other.token().hash_is_id_like() && self.eq_parsed(other),
 			Kind::Url => {
@@ -805,7 +835,8 @@ impl<'a> SourceCursor<'a> {
 		ParsedChars::new(self.content_slice(), self.token().kind() == Kind::String)
 	}
 
-	fn content_chars(&self) -> impl Iterator<Item = char> + 'a {
+	/// Iterates over decoded token content, excluding delimiters and the numeric part of dimensions.
+	pub fn content_chars(&self) -> impl Iterator<Item = char> + 'a {
 		self.parsed_chars().map(|(c, _)| c)
 	}
 }
@@ -850,7 +881,6 @@ impl PartialEq<KindSet> for SourceCursor<'_> {
 }
 
 /// A number decomposed as `sign digits * 10^exponent`.
-#[derive(PartialEq)]
 struct CompactNumber<'s> {
 	sign: &'static str,
 	/// Significant digits, without leading or trailing zeros (`"0"` for zero).
@@ -1000,6 +1030,11 @@ mod test {
 		assert!(compact("url( a )").eq_compact(&compact("url(a)")));
 		assert!(compact("1.0px").eq_compact(&compact("1px")));
 		assert!(!compact("1px").eq_compact(&compact("1em")));
+		assert!(compact("0.00120px").eq_compact(&compact("12e-4px")));
+		assert!(!compact("1.000000001").eq_compact(&compact("1.000000002")));
+		assert!(!compact("12345678.1px").eq_compact(&compact("12345678.2px")));
+		assert!(!compact("1e-60").eq_compact(&compact("2e-60")));
+		assert!(!compact("-0").eq_compact(&compact("0")));
 		assert!(!compact("16777216px").eq_compact(&compact("16777217px")));
 		assert!(compact("  ").eq_compact(&SourceCursor::SPACE));
 		assert!(!compact("  ").eq_compact(&SourceCursor::EMPTY_COMMENT));
