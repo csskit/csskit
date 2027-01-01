@@ -228,7 +228,8 @@ mod tests {
 		let mut keep = keep.iter();
 		list.retain_mut(|_, _| *keep.next().unwrap());
 		let mut actual = crate::String::new_in(&alloc);
-		list.to_cursors(&mut crate::CursorWriteSink::new(source_text, &mut actual));
+		let writer = crate::CursorWriteSink::new(&mut actual);
+		list.to_cursors(&mut crate::CursorToSourceCursorSink::new(source_text, writer));
 		assert_eq!(actual.as_str(), expected);
 	}
 

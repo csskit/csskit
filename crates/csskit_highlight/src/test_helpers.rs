@@ -1,20 +1,19 @@
 use core::fmt;
 
 use crate::TokenHighlighter;
-use css_lexer::{Cursor, SourceCursor, Token};
-use css_parse::CursorSink;
+use css_lexer::{SourceCursor, Token};
+use css_parse::SourceCursorSink;
 
-pub(crate) struct HTMLHighlightCursorStream<'a, T> {
-	source_text: &'a str,
+pub(crate) struct HTMLHighlightCursorStream<T> {
 	writer: T,
 	last_token: Option<Token>,
 	err: Option<fmt::Error>,
 	pub highlighter: TokenHighlighter,
 }
 
-impl<'a, T: fmt::Write> HTMLHighlightCursorStream<'a, T> {
-	pub fn new(source_text: &'a str, writer: T) -> Self {
-		Self { source_text, writer, last_token: None, err: None, highlighter: TokenHighlighter::new() }
+impl<T: fmt::Write> HTMLHighlightCursorStream<T> {
+	pub fn new(writer: T) -> Self {
+		Self { writer, last_token: None, err: None, highlighter: TokenHighlighter::new() }
 	}
 
 	pub fn finish(&mut self) {
@@ -30,8 +29,8 @@ impl<'a, T: fmt::Write> HTMLHighlightCursorStream<'a, T> {
 	}
 }
 
-impl<'a, T: fmt::Write> CursorSink for HTMLHighlightCursorStream<'a, T> {
-	fn append(&mut self, c: Cursor) {
+impl<'a, T: fmt::Write> SourceCursorSink<'a> for HTMLHighlightCursorStream<T> {
+	fn append(&mut self, c: SourceCursor<'a>) {
 		if self.last_token.is_none()
 			&& let Err(err) = self.writer.write_str(
 				r#"
@@ -60,7 +59,7 @@ impl<'a, T: fmt::Write> CursorSink for HTMLHighlightCursorStream<'a, T> {
 			return;
 		}
 		if let Some(last) = self.last_token
-			&& last.needs_separator_for(c.into())
+			&& last.needs_separator_for(c.token())
 			&& let Err(err) = self.writer.write_char(' ')
 		{
 			self.err = Some(err);
@@ -68,15 +67,15 @@ impl<'a, T: fmt::Write> CursorSink for HTMLHighlightCursorStream<'a, T> {
 		if self.err.is_some() {
 			return;
 		}
-		self.last_token = Some(c.into());
-		let highlight = self.highlighter.get(c.into());
+		self.last_token = Some(c.token());
+		let highlight = self.highlighter.get(c.cursor().span());
 		if let Some(highlight) = highlight
 			&& let Err(err) =
 				self.writer.write_str(format!(r#"<span class="{}{}">"#, highlight.kind, highlight.modifier).as_str())
 		{
 			self.err = Some(err);
 		}
-		if let Err(err) = write!(&mut self.writer, "{}", SourceCursor::from(c, c.str_slice(self.source_text))) {
+		if let Err(err) = write!(&mut self.writer, "{c}") {
 			self.err = Some(err);
 		}
 		if highlight.is_some()
@@ -91,7 +90,7 @@ macro_rules! assert_highlight {
 	($name: literal, $str: literal $(,)*) => {
 		use css_ast::{CssAtomSet, StyleSheet, Visitable};
 		use css_lexer::Lexer;
-		use css_parse::{Arena, Parser, ToCursors};
+		use css_parse::{Arena, Parser};
 
 		let alloc = Arena::default();
 		let lexer = Lexer::new(&CssAtomSet::ATOMS, $str);
@@ -101,10 +100,10 @@ macro_rules! assert_highlight {
 			panic!("\n\nParse on {}:{} failed. ({:?}) saw error {:?}", file!(), line!(), $str, result.errors[0]);
 		}
 		let mut actual = css_parse::String::new_in(&alloc);
-		let mut cursors = HTMLHighlightCursorStream::new($str, &mut actual);
+		let mut cursors = HTMLHighlightCursorStream::new(&mut actual);
 		let node = result.output.clone().unwrap();
 		let _ = node.accept(&mut cursors.highlighter);
-		result.to_cursors(&mut cursors);
+		result.to_source_cursors(&mut cursors);
 		cursors.finish();
 		::insta::assert_snapshot!($name, actual)
 	};

@@ -1171,7 +1171,7 @@ impl_tuple!(T, U, V, W, X, Y, Z, A, B, C, D, E);
 mod tests {
 	use super::*;
 	use css_lexer::Lexer;
-	use css_parse::{Arena, CursorWriteSink, Parser};
+	use css_parse::{Arena, CursorToSourceCursorSink, CursorWriteSink, Parser};
 
 	#[derive(Default)]
 	struct DropCompoundSelectors {
@@ -1204,7 +1204,7 @@ mod tests {
 		assert_eq!(visitor.asked, 2);
 		assert_eq!(visitor.visited, 1);
 		let mut actual = css_parse::String::new_in(&alloc);
-		list.to_cursors(&mut CursorWriteSink::new(source_text, &mut actual));
+		list.to_cursors(&mut CursorToSourceCursorSink::new(source_text, CursorWriteSink::new(&mut actual)));
 		assert_eq!(actual.as_str(), "c");
 	}
 

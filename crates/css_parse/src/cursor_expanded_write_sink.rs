@@ -1,19 +1,18 @@
-use crate::{Cursor, CursorSink, Kind, SourceCursor, SourceCursorSink, Token};
+use crate::{Kind, SourceCursor, SourceCursorSink, Token};
 
-/// This is a [CursorSink] that wraps a sink (`impl SourceCursorSink`) and on each [CursorSink::append()] call, will write
-/// the contents of the cursor [Cursor] given into the given sink - using the given `&'a str` as the original source.
-/// Tokens will be expanded to their most verbose form. It can be used as an "anti-minifier" for ToCursors structs.
-pub struct CursorExpandedWriteSink<'a, T: SourceCursorSink<'a>> {
-	source_text: &'a str,
+/// This is a [SourceCursorSink] that wraps another, and on each [SourceCursorSink::append()] call, will pass the given
+/// [SourceCursor] on to it. Tokens will be expanded to their most verbose form. It can be used as an "anti-minifier"
+/// for ToCursors structs.
+pub struct CursorExpandedWriteSink<T> {
 	sink: T,
 	last_token: Option<Token>,
 	extra_semicolons: u8,
 	escape_idents: bool,
 }
 
-impl<'a, T: SourceCursorSink<'a>> CursorExpandedWriteSink<'a, T> {
-	pub fn new(source_text: &'a str, sink: T) -> Self {
-		Self { source_text, sink, last_token: None, extra_semicolons: 0, escape_idents: false }
+impl<T> CursorExpandedWriteSink<T> {
+	pub fn new(sink: T) -> Self {
+		Self { sink, last_token: None, extra_semicolons: 0, escape_idents: false }
 	}
 
 	/// Set the number of extra semicolons to add after each semicolon.
@@ -27,8 +26,10 @@ impl<'a, T: SourceCursorSink<'a>> CursorExpandedWriteSink<'a, T> {
 		self.escape_idents = escape;
 		self
 	}
+}
 
-	fn write(&mut self, c: SourceCursor<'a>) {
+impl<'a, T: SourceCursorSink<'a>> SourceCursorSink<'a> for CursorExpandedWriteSink<T> {
+	fn append(&mut self, c: SourceCursor<'a>) {
 		if let Some(last) = self.last_token
 			&& last.needs_separator_for(c.token())
 		{
@@ -53,23 +54,11 @@ impl<'a, T: SourceCursorSink<'a>> CursorExpandedWriteSink<'a, T> {
 	}
 }
 
-impl<'a, T: SourceCursorSink<'a>> CursorSink for CursorExpandedWriteSink<'a, T> {
-	fn append(&mut self, c: Cursor) {
-		self.write(SourceCursor::from(c, c.str_slice(self.source_text)))
-	}
-}
-
-impl<'a, T: SourceCursorSink<'a>> SourceCursorSink<'a> for CursorExpandedWriteSink<'a, T> {
-	fn append(&mut self, c: SourceCursor<'a>) {
-		self.write(c)
-	}
-}
-
 #[cfg(test)]
 mod test {
 	use super::*;
 	use crate::Arena;
-	use crate::{ComponentValues, EmptyAtomSet, Parser, ToCursors};
+	use crate::{ComponentValues, EmptyAtomSet, Parser};
 	use css_lexer::Lexer;
 
 	macro_rules! assert_expand {
@@ -80,10 +69,10 @@ mod test {
 			let source_text = $before;
 			let alloc = Arena::default();
 			let mut sink = String::new();
-			let mut stream = CursorExpandedWriteSink::new(source_text, &mut sink).with_escape_idents(true);
+			let mut stream = CursorExpandedWriteSink::new(&mut sink).with_escape_idents(true);
 			let lexer = Lexer::new(&EmptyAtomSet::ATOMS, source_text);
 			let mut parser = Parser::new(&alloc, source_text, lexer);
-			parser.parse_entirely::<$struct>().output.unwrap().to_cursors(&mut stream);
+			parser.parse_entirely::<$struct>().to_source_cursors(&mut stream);
 			assert_eq!(sink, $after);
 		};
 	}
