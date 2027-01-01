@@ -44,8 +44,9 @@ impl<'a> Parse<'a> for BangImportant {
 	fn parse(p: &mut Parser<'a>) -> Result<Self> {
 		let bang = p.parse::<T![!]>()?;
 		let important = p.parse::<T![Ident]>()?;
-		if !p.to_source_cursor(important.into()).eq_ignore_ascii_case("important") {
-			Err(Diagnostic::new(important.into(), Diagnostic::unexpected_ident))?
+		let c = p.cursor(important);
+		if !p.to_source_cursor(c).eq_ignore_ascii_case("important") {
+			Err(Diagnostic::new(c, Diagnostic::unexpected_ident))?
 		}
 		Ok(Self { bang, important })
 	}

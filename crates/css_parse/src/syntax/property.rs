@@ -50,7 +50,7 @@ impl<'a> Peek<'a> for Property<'a> {
 impl<'a> Parse<'a> for Property<'a> {
 	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let name = p.parse::<T![Ident]>()?;
-		let c: Cursor = name.into();
+		let c = p.cursor(name);
 		if !Self::valid_property(p, c) {
 			Err(Diagnostic::unknown_declaration(c.into()))?;
 		}

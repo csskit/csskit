@@ -165,7 +165,7 @@ impl<'a> Parse<'a> for QueryCompoundSelector<'a> {
 			// Track type/wildcard for rightmost_type_id computation
 			match &component {
 				QuerySelectorComponent::Type(t) => {
-					let c: Cursor = t.0.into();
+					let c = p.cursor(t.0);
 					let node_id = CsskitAtomSet::from_bits(c.token().atom_bits()).to_node_id();
 					if rightmost_type.is_none() {
 						rightmost_type = node_id;
@@ -421,7 +421,7 @@ impl<'a> Parse<'a> for QueryAttribute {
 		let attr_name = p.parse::<T![Ident]>()?;
 		let matcher = p.parse_if_peek::<QueryAttributeMatcher>()?;
 		let close = p.parse_if_peek::<T![']']>()?;
-		let property_kind = p.to_atom::<CsskitAtomSet>(attr_name.into()).to_property_kind();
+		let property_kind = p.to_atom::<CsskitAtomSet>(p.cursor(attr_name)).to_property_kind();
 		Ok(Self { open, attr_name, matcher, close, property_kind })
 	}
 }
@@ -804,7 +804,7 @@ impl<'a> Parse<'a> for QueryPropertyTypePseudo {
 		let function = p.parse::<T![Function]>()?;
 		let group = p.parse::<T![Ident]>()?;
 		let close = p.parse_if_peek::<T![')']>()?;
-		let property_group = p.to_atom::<CsskitAtomSet>(group.into()).to_property_group();
+		let property_group = p.to_atom::<CsskitAtomSet>(p.cursor(group)).to_property_group();
 		Ok(Self { colon, function, group, close, property_group })
 	}
 }
@@ -846,7 +846,7 @@ impl<'a> Parse<'a> for QueryPrefixedPseudo {
 		let function = p.parse::<T![Function]>()?;
 		let vendor = p.parse::<T![Ident]>()?;
 		let close = p.parse_if_peek::<T![')']>()?;
-		let vendor_prefix = p.to_atom::<CsskitAtomSet>(vendor.into()).to_vendor_prefix();
+		let vendor_prefix = p.to_atom::<CsskitAtomSet>(p.cursor(vendor)).to_vendor_prefix();
 		Ok(Self { colon, function, vendor, close, vendor_prefix })
 	}
 }

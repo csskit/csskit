@@ -64,8 +64,9 @@ impl<'a> Parse<'a> for KeyframesName {
 			return Ok(Self::String(p.parse::<T![String]>()?));
 		}
 		let ident = p.parse::<T![Ident]>()?;
-		if KeyframesName::invalid_ident(p.to_atom::<CssAtomSet>(ident.into())) {
-			Err(Diagnostic::new(ident.into(), Diagnostic::reserved_keyframe_name))?
+		let c = p.cursor(ident);
+		if KeyframesName::invalid_ident(p.to_atom::<CssAtomSet>(c)) {
+			Err(Diagnostic::new(c, Diagnostic::reserved_keyframe_name))?
 		}
 		Ok(Self::Ident(ident))
 	}

@@ -156,7 +156,7 @@ pub trait RangedFeature<'a>: Sized {
 			let left_comparison = p.parse::<Comparison>()?;
 			let c = p.peek_n(1);
 			let ident = p.parse::<T![Ident]>()?;
-			if &p.to_atom::<A>(ident.into()) != name {
+			if &p.to_atom::<A>(c) != name {
 				Err(Diagnostic::new(c, Diagnostic::unexpected))?
 			}
 			if !<T![Delim]>::peek(p, p.peek_n(1)) {

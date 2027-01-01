@@ -19,7 +19,8 @@ fn ordered_variant_rewinds_partial_all_must_occur_extension() {
 		let extension = match parser.parse::<PartiallyExtended>().unwrap() {
 			PartiallyExtended::Number(number) => (number.value(), None),
 			PartiallyExtended::NumberXY(number, x, y) => {
-				(number.value(), Some((parser.to_atom::<CssAtomSet>(x.into()), parser.to_atom::<CssAtomSet>(y.into()))))
+				let atom = |ident| parser.to_atom::<CssAtomSet>(parser.cursor(ident));
+				(number.value(), Some((atom(x), atom(y))))
 			}
 		};
 		(extension, parser.to_atom::<CssAtomSet>(parser.peek_n(1)))

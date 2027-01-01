@@ -168,7 +168,7 @@ where
 	fn parse(p: &mut Parser<'a>) -> Result<Self> {
 		let name = p.parse::<T![Ident]>()?;
 		let colon = p.parse::<T![:]>()?;
-		let c: Cursor = name.into();
+		let c = p.cursor(name);
 		let checkpoint = p.checkpoint();
 		let stop = p.set_stop(KindSet::RIGHT_CURLY_SEMICOLON_OR_RIGHT_PAREN);
 		let value = <V>::parse_declaration_value(p, c);
