@@ -1,5 +1,5 @@
 use crossbeam_channel::{Receiver, Sender, bounded};
-use css_ast::{CssAtomSet, StyleSheet, Visitable};
+use css_ast::{CssAtomSet, StyleSheet};
 use css_lexer::Lexer;
 use css_parse::{Arena, Diagnostic, Parser, ParserReturn, Severity};
 use csskit_highlight::{SemanticKind, SemanticModifier, TokenHighlighter};
@@ -87,7 +87,7 @@ impl File {
 								let mut highlighter = TokenHighlighter::new();
 								let mut tokens = vec![];
 								if let Some(stylesheet) = &result.output {
-									let _ = stylesheet.accept(&mut highlighter);
+									highlighter.highlight(stylesheet, &result.tokens);
 									let mut current_line = 0;
 									let mut current_start = 0;
 									tokens = highlighter

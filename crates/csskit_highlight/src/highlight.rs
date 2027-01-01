@@ -1,6 +1,7 @@
 use crate::{AnsiTheme, DefaultAnsiTheme, SemanticDecoration, TokenHighlighter};
-use css_ast::{CssAtomSet, StyleSheet, Visitable};
+use css_ast::{CssAtomSet, StyleSheet};
 use css_lexer::{Lexer, SourceOffset, Span};
+use css_parse::Tokens;
 use miette::SpanContents;
 use miette::highlighters::{Highlighter, HighlighterState};
 use owo_colors::Style;
@@ -12,9 +13,10 @@ pub struct CssHighlighter {
 }
 
 impl CssHighlighter {
-	pub fn new(source: String, stylesheet: &StyleSheet) -> Self {
+	/// Highlights `stylesheet`, whose text is `source`. `tokens` must be the table which it was parsed with.
+	pub fn new(source: String, stylesheet: &StyleSheet, tokens: &Tokens) -> Self {
 		let mut token_colors = TokenHighlighter::new();
-		let _ = stylesheet.accept(&mut token_colors);
+		token_colors.highlight(stylesheet, tokens);
 		Self { source, token_colors }
 	}
 }

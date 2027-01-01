@@ -87,88 +87,70 @@ impl<'a, T: Write> SourceCursorSink<'a> for CursorWriteSink<'a, T> {
 mod test {
 	use super::*;
 	use crate::Arena;
-	use crate::{ComponentValues, Cursor, CursorSink, CursorToSourceCursorSink, EmptyAtomSet, Parser, ToCursors};
-	use css_lexer::Lexer;
+	use crate::{ComponentValues, Cursor, EmptyAtomSet, Parser};
+	use css_lexer::{Lexer, SourceOffset};
+
+	fn written(source_text: &str, cursors: impl IntoIterator<Item = Cursor>) -> String {
+		let mut str = String::new();
+		let mut sink = CursorWriteSink::new(&mut str);
+		for cursor in cursors {
+			sink.append(SourceCursor::from(cursor, cursor.str_slice(source_text)));
+		}
+		str
+	}
+
+	fn lex_without_whitespace(source_text: &str) -> impl Iterator<Item = Cursor> {
+		Lexer::new(&EmptyAtomSet::ATOMS, source_text).filter(|cursor| cursor.token() != Kind::Whitespace)
+	}
 
 	#[test]
 	fn test() {
 		let source_text = "foo{bar:baz();}";
 		let alloc = Arena::default();
 		let mut str = String::new();
-		let mut stream = CursorToSourceCursorSink::new(source_text, CursorWriteSink::new(&mut str));
 		let lexer = Lexer::new(&EmptyAtomSet::ATOMS, source_text);
 		let mut parser = Parser::new(&alloc, source_text, lexer);
-		parser.parse_entirely::<ComponentValues>().output.unwrap().to_cursors(&mut stream);
+		parser.parse_entirely::<ComponentValues>().to_source_cursors(&mut CursorWriteSink::new(&mut str));
 		assert_eq!(str, "foo{bar:baz();}");
 	}
 
 	#[test]
 	fn backslash_delim_separator_is_not_an_escape() {
-		let source_text = "\\\n";
-		let mut str = String::new();
-		let mut stream = CursorToSourceCursorSink::new(source_text, CursorWriteSink::new(&mut str));
 		let backslash = Token::BACKSLASH.with_associated_whitespace(crate::AssociatedWhitespaceRules::EnforceAfter);
-		CursorSink::append(&mut stream, Cursor::new(css_lexer::SourceOffset(0), backslash));
-		CursorSink::append(&mut stream, Cursor::new(css_lexer::SourceOffset(2), Token::EOF));
-		assert_eq!(str, "\\\n");
+		let cursors = [Cursor::new(SourceOffset(0), backslash), Cursor::new(SourceOffset(2), Token::EOF)];
+		assert_eq!(written("\\\n", cursors), "\\\n");
 	}
 
 	#[test]
 	fn backslash_delim_before_synthetic_closer_keeps_its_newline() {
-		let source_text = "\\\n";
-		let mut str = String::new();
-		let mut stream = CursorToSourceCursorSink::new(source_text, CursorWriteSink::new(&mut str));
-		CursorSink::append(&mut stream, Cursor::new(css_lexer::SourceOffset(0), Token::BACKSLASH));
-		CursorSink::append(&mut stream, Cursor::new(css_lexer::SourceOffset(2), Token::dummy(Kind::RightCurly)));
-		assert_eq!(str, "\\\n}");
+		let closer = Cursor::new(SourceOffset(2), Token::dummy(Kind::RightCurly));
+		let cursors = [Cursor::new(SourceOffset(0), Token::BACKSLASH), closer];
+		assert_eq!(written("\\\n", cursors), "\\\n}");
 	}
 
 	#[test]
 	fn bad_string_keeps_its_newline() {
 		let source_text = "'a\nb";
-		let mut str = String::new();
-		let mut stream = CursorToSourceCursorSink::new(source_text, CursorWriteSink::new(&mut str));
-		for cursor in Lexer::new(&EmptyAtomSet::ATOMS, source_text).filter(|cursor| cursor.token() != Kind::Whitespace)
-		{
-			CursorSink::append(&mut stream, cursor);
-		}
-		assert_eq!(str, "'a\nb");
+		assert_eq!(written(source_text, lex_without_whitespace(source_text)), "'a\nb");
 	}
 
 	#[test]
 	fn bad_string_at_eof_keeps_its_newline() {
 		let source_text = "'a\n";
-		let mut str = String::new();
-		let mut stream = CursorToSourceCursorSink::new(source_text, CursorWriteSink::new(&mut str));
-		for cursor in Lexer::new(&EmptyAtomSet::ATOMS, source_text).filter(|cursor| cursor.token() != Kind::Whitespace)
-		{
-			CursorSink::append(&mut stream, cursor);
-		}
-		CursorSink::append(&mut stream, Cursor::new(css_lexer::SourceOffset(3), Token::EOF));
-		assert_eq!(str, "'a\n");
+		let eof = Cursor::new(SourceOffset(3), Token::EOF);
+		assert_eq!(written(source_text, lex_without_whitespace(source_text).chain([eof])), "'a\n");
 	}
 
 	#[test]
 	fn bad_string_after_escaped_cr_does_not_form_crlf() {
 		let source_text = "'a\\\r\x0Cb";
-		let mut str = String::new();
-		let mut stream = CursorToSourceCursorSink::new(source_text, CursorWriteSink::new(&mut str));
-		for cursor in Lexer::new(&EmptyAtomSet::ATOMS, source_text).filter(|cursor| cursor.token() != Kind::Whitespace)
-		{
-			CursorSink::append(&mut stream, cursor);
-		}
-		assert_eq!(str, "'a\\\r\x0Cb");
+		assert_eq!(written(source_text, lex_without_whitespace(source_text)), "'a\\\r\x0Cb");
 	}
 
 	#[test]
 	fn source_adjacent_tokens_stay_adjacent() {
 		let source_text = "\\3.02xl";
-		let mut str = String::new();
-		let mut stream = CursorToSourceCursorSink::new(source_text, CursorWriteSink::new(&mut str));
-		for cursor in Lexer::new(&EmptyAtomSet::ATOMS, source_text) {
-			CursorSink::append(&mut stream, cursor);
-		}
-		assert_eq!(str, "\\3.02xl");
+		assert_eq!(written(source_text, Lexer::new(&EmptyAtomSet::ATOMS, source_text)), "\\3.02xl");
 	}
 
 	#[test]

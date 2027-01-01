@@ -1,11 +1,17 @@
 use super::prelude::*;
-use crate::{SourceCursor, SourceOffset, Token};
+use crate::{SourceCursor, SourceOffset, Token, TokenId};
 
 /// This trait provides the generic `impl` that [ToCursors][crate::ToCursors] can use. This provides just enough API
 /// surface for nodes to put the cursors they represent into some buffer which can later be read, the details of which
 /// are elided.
 pub trait CursorSink {
 	fn append(&mut self, c: Cursor);
+
+	/// The cursor of the token which `id` stands for, for a node which holds ids to [append][CursorSink::append].
+	///
+	/// A sink looks this up in the [Tokens][crate::Tokens] table which the nodes written to it were parsed with. One which
+	/// ignores the cursors appended to it can return any.
+	fn cursor(&self, id: TokenId) -> Cursor;
 
 	/// Appends a cursor skipped by the parser and retained for round-trip output.
 	fn append_trivia(&mut self, c: Cursor) {
@@ -59,6 +65,10 @@ mod test {
 	impl<'a> CursorSink for Vec<'a, Cursor> {
 		fn append(&mut self, cursor: Cursor) {
 			self.push(cursor);
+		}
+
+		fn cursor(&self, _: TokenId) -> Cursor {
+			unimplemented!("a Vec has no token table")
 		}
 	}
 

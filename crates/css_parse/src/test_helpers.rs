@@ -39,7 +39,7 @@ macro_rules! assert_parse {
 			let mut actual = $crate::String::new_in(&alloc);
 			{
 				let writer = $crate::CursorWriteSink::new(&mut actual);
-				let mut write_sink = $crate::CursorToSourceCursorSink::new(&source_text, writer);
+				let mut write_sink = $crate::CursorToSourceCursorSink::new(&result.tokens, &source_text, writer);
 				let mut ordered_sink = $crate::CursorOrderedSink::new(&alloc, &mut write_sink);
 				use $crate::ToCursors;
 				result.to_cursors(&mut ordered_sink);
@@ -53,6 +53,9 @@ macro_rules! assert_parse {
 		assert_parse!($atomset, $ty, $str, _);
 	};
 	($atomset: path, $ty: ty, $str: literal, |$node: ident| $body: expr) => {
+		assert_parse!($atomset, $ty, $str, |$node, _tokens| $body);
+	};
+	($atomset: path, $ty: ty, $str: literal, |$node: ident, $tokens: ident| $body: expr) => {
 		{
 			let source_text = $str;
 			let alloc = $crate::Arena::default();
@@ -65,7 +68,7 @@ macro_rules! assert_parse {
 			let mut actual = $crate::String::new_in(&alloc);
 			{
 				let writer = $crate::CursorWriteSink::new(&mut actual);
-				let mut write_sink = $crate::CursorToSourceCursorSink::new(&source_text, writer);
+				let mut write_sink = $crate::CursorToSourceCursorSink::new(&result.tokens, &source_text, writer);
 				let mut ordered_sink = $crate::CursorOrderedSink::new(&alloc, &mut write_sink);
 				use $crate::ToCursors;
 				result.to_cursors(&mut ordered_sink);
@@ -73,6 +76,7 @@ macro_rules! assert_parse {
 			if source_text.trim() != actual.trim() {
 				panic!("\n\nParse failed: did not match expected format:\n\n   parser input: {:?}\n  parser output: {:?}\n", source_text, actual);
 			}
+			let $tokens = &result.tokens;
 			let $node = result.output.expect("parse succeeded");
 			$body
 		}
@@ -93,7 +97,7 @@ macro_rules! assert_parse {
 			let mut actual = $crate::String::new_in(&alloc);
 			{
 				let writer = $crate::CursorWriteSink::new(&mut actual);
-				let mut write_sink = $crate::CursorToSourceCursorSink::new(&source_text, writer);
+				let mut write_sink = $crate::CursorToSourceCursorSink::new(&result.tokens, &source_text, writer);
 				let mut ordered_sink = $crate::CursorOrderedSink::new(&alloc, &mut write_sink);
 				use $crate::ToCursors;
 				result.to_cursors(&mut ordered_sink);
@@ -144,7 +148,7 @@ macro_rules! assert_parse_recovers {
 			let mut actual = $crate::String::new_in(&alloc);
 			{
 				let writer = $crate::CursorWriteSink::new(&mut actual);
-				let mut write_sink = $crate::CursorToSourceCursorSink::new(&source_text, writer);
+				let mut write_sink = $crate::CursorToSourceCursorSink::new(&result.tokens, &source_text, writer);
 				let mut ordered_sink = $crate::CursorOrderedSink::new(&alloc, &mut write_sink);
 				use $crate::ToCursors;
 				result.to_cursors(&mut ordered_sink);
@@ -186,7 +190,7 @@ macro_rules! assert_parse_error {
 				let mut actual = $crate::String::new_in(&alloc);
 				{
 					let writer = $crate::CursorWriteSink::new(&mut actual);
-					let mut write_sink = $crate::CursorToSourceCursorSink::new(&source_text, writer);
+					let mut write_sink = $crate::CursorToSourceCursorSink::new(parser.tokens(), &source_text, writer);
 					let mut ordered_sink = $crate::CursorOrderedSink::new(&alloc, &mut write_sink);
 					use $crate::ToCursors;
 					result.to_cursors(&mut ordered_sink);
@@ -225,7 +229,7 @@ macro_rules! assert_peek_false {
 				let mut actual = $crate::String::new_in(&alloc);
 				{
 					let writer = $crate::CursorWriteSink::new(&mut actual);
-					let mut write_sink = $crate::CursorToSourceCursorSink::new(&source_text, writer);
+					let mut write_sink = $crate::CursorToSourceCursorSink::new(parser.tokens(), &source_text, writer);
 					let mut ordered_sink = $crate::CursorOrderedSink::new(&alloc, &mut write_sink);
 					use $crate::ToCursors;
 					result.to_cursors(&mut ordered_sink);
@@ -263,7 +267,7 @@ macro_rules! assert_parse_span {
 		match result {
 			Ok(result) => {
 				use $crate::ToCursors;
-				let span = result.to_span();
+				let span = result.to_span(parser.tokens());
 				let indent = &source_text[0..span.start().into()];
 				if indent.trim().len() > 0 {
 					panic!(

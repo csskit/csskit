@@ -122,13 +122,16 @@ macro_rules! assert_visit_flow {
 		let alloc = ::css_parse::Arena::new();
 		let lexer = css_lexer::Lexer::new(&$crate::CssAtomSet::ATOMS, $source);
 		let mut parser = css_parse::Parser::new(&alloc, $source, lexer);
-		let mut parsed = parser.parse_entirely::<$ty>().output.expect("parse failed");
+		let result = parser.parse_entirely::<$ty>();
+		let mut parsed = result.output.expect("parse failed");
 		let mut v = $visitor;
+		v.tokens = Some(&result.tokens);
 		let _result = parsed.accept(&mut v);
 		assert_eq!(v.entered(), vec![$(NodeId::$enter),*], "entered mismatch for {:?}", $source);
 		assert_eq!(v.exited(), vec![$(NodeId::$exit),*], "exited mismatch for {:?}", $source);
 		$(assert!(matches!(_result, $result), "result mismatch for {:?}: got {:?}", $source, _result);)?
 		let mut v = $visitor;
+		v.tokens = Some(&result.tokens);
 		let _result = parsed.accept_mut(&mut v);
 		assert_eq!(v.entered(), vec![$(NodeId::$enter),*], "accept_mut entered mismatch for {:?}", $source);
 		assert_eq!(v.exited(), vec![$(NodeId::$exit),*], "accept_mut exited mismatch for {:?}", $source);
@@ -166,26 +169,27 @@ macro_rules! assert_feature_id {
 use visit_flow::{VisitFlow, VisitFlowExt};
 
 #[cfg(feature = "visitable")]
-pub(crate) struct ControlFlowTestVisitor {
+pub(crate) struct ControlFlowTestVisitor<'t> {
 	pub events: Vec<(bool, crate::NodeId)>, // (is_enter, node_id)
+	pub tokens: Option<&'t css_parse::Tokens<'t>>,
 	span_filter: Option<css_lexer::Span>,
 	on_visit: Box<dyn Fn(crate::NodeId) -> VisitFlow>,
 }
 
 #[cfg(feature = "visitable")]
-impl ControlFlowTestVisitor {
+impl ControlFlowTestVisitor<'_> {
 	/// Records all nodes without any control flow.
 	pub fn new() -> Self {
 		Self::with_callback(|_| VisitFlow::DESCEND)
 	}
 
 	pub fn with_callback(on_visit: impl Fn(crate::NodeId) -> VisitFlow + 'static) -> Self {
-		Self { events: Vec::new(), span_filter: None, on_visit: Box::new(on_visit) }
+		Self { events: Vec::new(), tokens: None, span_filter: None, on_visit: Box::new(on_visit) }
 	}
 
-	/// Only visit nodes whose span overlaps `span`.
+	/// Only visit nodes whose span overlaps `span`. [`Self::tokens`] must be set before the walk.
 	pub fn with_span_filter(span: css_lexer::Span) -> Self {
-		Self { events: Vec::new(), span_filter: Some(span), on_visit: Box::new(|_| VisitFlow::DESCEND) }
+		Self { span_filter: Some(span), ..Self::new() }
 	}
 
 	pub fn entered(&self) -> Vec<crate::NodeId> {
@@ -198,13 +202,13 @@ impl ControlFlowTestVisitor {
 }
 
 #[cfg(feature = "visitable")]
-impl crate::Visit<'_> for ControlFlowTestVisitor {}
+impl crate::Visit<'_> for ControlFlowTestVisitor<'_> {}
 
 #[cfg(feature = "visitable")]
-impl crate::NodeVisitor<'_> for ControlFlowTestVisitor {
+impl crate::NodeVisitor<'_> for ControlFlowTestVisitor<'_> {
 	fn consider_node(&self, node: crate::VisitNode) -> VisitFlow {
 		if let Some(filter_span) = self.span_filter {
-			let span = node.span();
+			let span = node.span(self.tokens.expect("a span filter needs the token table"));
 			// Prune if no overlap: span must share at least one byte with filter_span.
 			if span.start() >= filter_span.end() || filter_span.start() >= span.end() {
 				return VisitFlow::SKIP_CHILDREN;
@@ -226,7 +230,7 @@ impl crate::NodeVisitor<'_> for ControlFlowTestVisitor {
 }
 
 #[cfg(feature = "visitable")]
-impl<'a> crate::VisitMut<'a> for ControlFlowTestVisitor {
+impl<'a> crate::VisitMut<'a> for ControlFlowTestVisitor<'_> {
 	fn consider_node(&self, node: crate::VisitNode) -> VisitFlow {
 		crate::NodeVisitor::consider_node(self, node)
 	}

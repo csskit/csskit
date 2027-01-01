@@ -1,7 +1,4 @@
-use crate::{
-	AssociatedWhitespaceRules, Cursor, CursorToSourceCursorSink, CursorWriteSink, Kind, KindSet, SourceCursor,
-	SourceCursorSink, Token,
-};
+use crate::{AssociatedWhitespaceRules, Cursor, CursorWriteSink, Kind, KindSet, SourceCursor, SourceCursorSink, Token};
 
 /// Writes source cursors in compact CSS form.
 pub struct CursorCompactWriteSink<'a, T: SourceCursorSink<'a>> {
@@ -68,11 +65,6 @@ impl<'a, T: SourceCursorSink<'a>> CursorCompactWriteSink<'a, T> {
 			pending_comment: None,
 			unclosed: None,
 		}
-	}
-
-	/// Compacts cursors whose text is backed by `source_text`.
-	pub fn with_source(source_text: &'a str, sink: T) -> CursorToSourceCursorSink<'a, Self> {
-		CursorToSourceCursorSink::new(source_text, Self::new(sink))
 	}
 
 	/// Would emitting `next` immediately after `last_token` change tokenisation?
@@ -409,7 +401,7 @@ impl<'a, T: SourceCursorSink<'a>> SourceCursorSink<'a> for CursorCompactWriteSin
 mod test {
 	use super::*;
 	use crate::Arena;
-	use crate::{ComponentValues, CursorSink, EmptyAtomSet, Parser};
+	use crate::{ComponentValues, EmptyAtomSet, Parser};
 	use css_lexer::Lexer;
 
 	macro_rules! assert_format {
@@ -756,12 +748,13 @@ mod test {
 	fn raw_format(source_text: &str) -> String {
 		let mut sink = String::new();
 		{
-			let mut stream = CursorCompactWriteSink::with_source(source_text, &mut sink);
+			let mut stream = CursorCompactWriteSink::new(&mut sink);
 			let mut lexer = Lexer::new(&EmptyAtomSet::ATOMS, source_text);
 			loop {
 				let offset = lexer.offset();
 				let token = lexer.advance();
-				CursorSink::append(&mut stream, crate::Cursor::new(offset, token));
+				let cursor = Cursor::new(offset, token);
+				stream.append(SourceCursor::from(cursor, cursor.str_slice(source_text)));
 				if token == Kind::Eof {
 					break;
 				}

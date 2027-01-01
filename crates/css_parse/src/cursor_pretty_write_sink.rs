@@ -177,22 +177,14 @@ mod test {
 			let alloc = Arena::default();
 			let mut sink = String::new();
 			let writer = CursorPrettyWriteSink::new(&mut sink, None, QuoteStyle::Double);
-			let mut stream = CursorToSourceCursorSink::new(source_text, writer);
 			let lexer = Lexer::new(&EmptyAtomSet::ATOMS, source_text);
-			let mut parser = Parser::new(&alloc, source_text, lexer);
-			parser.parse_entirely::<$struct>().output.unwrap().to_cursors(&mut stream);
+			let result = Parser::new(&alloc, source_text, lexer).parse_entirely::<$struct>();
+			let mut stream = CursorToSourceCursorSink::new(&result.tokens, source_text, writer);
+			result.output.unwrap().to_cursors(&mut stream);
 			assert_eq!(sink, $after.trim());
 		};
 		($before: literal, $after: literal) => {
-			let source_text = $before;
-			let alloc = Arena::default();
-			let mut sink = String::new();
-			let writer = CursorPrettyWriteSink::new(&mut sink, None, QuoteStyle::Double);
-			let mut stream = CursorToSourceCursorSink::new(source_text, writer);
-			let lexer = Lexer::new(&EmptyAtomSet::ATOMS, source_text);
-			let mut parser = Parser::new(&alloc, source_text, lexer);
-			parser.parse_entirely::<ComponentValues>().output.unwrap().to_cursors(&mut stream);
-			assert_eq!(sink, $after.trim());
+			assert_format!(ComponentValues, $before, $after);
 		};
 	}
 

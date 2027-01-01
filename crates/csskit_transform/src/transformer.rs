@@ -1,8 +1,8 @@
 use atom_set::{AtomSet, DynAtomSet};
 use css_lexer::{Cursor, KindSet, Lexer};
 use css_parse::{
-	Arena, CursorCompactWriteSink, NodeMetadata, NodeWithMetadata, Parse, Parser, ParserReturn, SourceCursor,
-	SourceCursorSink, SourceOffset, ToCursors, Tokens,
+	Arena, CursorCompactWriteSink, CursorToSourceCursorSink, NodeMetadata, NodeWithMetadata, Parse, Parser,
+	ParserReturn, SourceCursor, SourceCursorSink, SourceOffset, ToCursors, Tokens,
 };
 use std::{
 	cell::{Cell, Ref, RefCell},
@@ -142,9 +142,11 @@ impl<'a, M: NodeMetadata, N: NodeWithMetadata<M>, F: TransformerFeatures<M, N>> 
 
 	/// Returns the length of `node` once written by [CursorCompactWriteSink].
 	pub fn compacted_len(&self, node: &impl ToCursors) -> usize {
+		let tokens = self.tokens();
 		let text = self.text();
 		let mut counter = LenCounter(0);
-		node.to_cursors(&mut CursorCompactWriteSink::with_source(&text, &mut counter));
+		let writer = CursorCompactWriteSink::new(&mut counter);
+		node.to_cursors(&mut CursorToSourceCursorSink::new(&tokens, &text, writer));
 		counter.0
 	}
 

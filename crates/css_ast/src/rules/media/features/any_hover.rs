@@ -38,9 +38,9 @@ mod tests {
 
 	#[test]
 	fn test_feature_metadata_bare() {
-		assert_parse!(CssAtomSet::ATOMS, AnyHoverMediaFeature, "(any-hover)", |node| {
+		assert_parse!(CssAtomSet::ATOMS, AnyHoverMediaFeature, "(any-hover)", |node, tokens| {
 			assert!(matches!(
-				node.feature_metadata(),
+				node.feature_metadata(tokens),
 				ConditionalFeature::Plain { name: CssAtomSet::AnyHover, value: None }
 			));
 		});
@@ -48,9 +48,9 @@ mod tests {
 
 	#[test]
 	fn test_feature_metadata_with_value() {
-		assert_parse!(CssAtomSet::ATOMS, AnyHoverMediaFeature, "(any-hover:hover)", |node| {
+		assert_parse!(CssAtomSet::ATOMS, AnyHoverMediaFeature, "(any-hover:hover)", |node, tokens| {
 			assert!(matches!(
-				node.feature_metadata(),
+				node.feature_metadata(tokens),
 				ConditionalFeature::Plain { name: CssAtomSet::AnyHover, value: Some(_) }
 			));
 		});

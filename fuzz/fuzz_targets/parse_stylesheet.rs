@@ -16,7 +16,8 @@ fuzz_target!(|data: &[u8]| {
 	let result = parser.parse_entirely::<StyleSheet>().with_trivia();
 	if let Some(node) = result.output {
 		let mut out = String::new_in(&alloc);
-		let mut write_sink = CursorToSourceCursorSink::new(source, CursorWriteSink::new(&mut out));
+		let writer = CursorWriteSink::new(&mut out);
+		let mut write_sink = CursorToSourceCursorSink::new(&result.tokens, source, writer);
 		let mut ordered_sink = CursorOrderedSink::new(&alloc, &mut write_sink);
 		node.to_cursors(&mut ordered_sink);
 	}

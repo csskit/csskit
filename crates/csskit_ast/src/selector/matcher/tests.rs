@@ -26,7 +26,7 @@ fn erased_root_matches_preserve_node_identity() {
 		.expect("the selector parses");
 
 	let match_keys = || {
-		SelectorMatcher::new(&selectors, selector_source, source)
+		SelectorMatcher::new(&selectors, selector_source, &parsed.tokens, source)
 			.run(root)
 			.map(|matched| matched.node_key.expect("a matched node has identity"))
 			.collect::<std::vec::Vec<_>>()
@@ -77,8 +77,9 @@ fn count_matches_run_len() {
 			.parse_entirely::<QuerySelectorList>()
 			.output
 			.expect("the selector parses");
-		let count = SelectorMatcher::new(&selectors, selector_source, source).count(root);
-		let run_len = SelectorMatcher::new(&selectors, selector_source, source).run(root).count();
+		let matcher = || SelectorMatcher::new(&selectors, selector_source, &parsed.tokens, source);
+		let count = matcher().count(root);
+		let run_len = matcher().run(root).count();
 		assert_eq!(count, expected, "{selector_source}");
 		assert_eq!(count, run_len, "{selector_source}");
 	}

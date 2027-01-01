@@ -1,4 +1,4 @@
-use crate::{Cursor, CursorSink, Kind, SourceOffset, Tokens, TriviaRun};
+use crate::{Cursor, CursorSink, Kind, SourceOffset, TokenId, Tokens, TriviaRun};
 
 /// This is a [CursorSink] that wraps a Sink (`impl CursorSink`) and the [TriviaRun]s to interleave. On each
 /// [CursorSink::append()] call, will append to the delegate sink, while also interleaving the tokens of any run which
@@ -85,6 +85,11 @@ impl<'a, S: CursorSink + ?Sized> CursorSink for CursorInterleaveSink<'a, S> {
 		}
 
 		self.sink.append(c);
+	}
+
+	#[inline]
+	fn cursor(&self, id: TokenId) -> Cursor {
+		self.tokens.cursor(id)
 	}
 }
 

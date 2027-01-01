@@ -49,7 +49,7 @@ impl JsSink<'_> {
 		let flow = match if exit { self.exit.as_ref() } else { self.enter.as_ref() } {
 			None => VisitFlow::DESCEND,
 			Some(cb) => {
-				let span = node.span();
+				let span = node.span(self.ast.tokens());
 				let (start, end) = (span.start().0, span.end().0);
 				let node = match self.root.clone(self.env).and_then(|root| {
 					Node { owner: Owner::Descendant(root), node_id: id, node_key: Some(node_key), start, end }

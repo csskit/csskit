@@ -203,7 +203,7 @@ mod tests {
 	fn test_empty_span_is_dummy() {
 		let alloc = Arena::default();
 		let empty = CommaSeparated::<T![Ident], 0>::new_in(&alloc);
-		assert_eq!(empty.to_span(), Span::DUMMY);
+		assert_eq!(empty.to_span(&crate::Tokens::empty(&alloc)), Span::DUMMY);
 	}
 
 	#[test]
@@ -224,12 +224,13 @@ mod tests {
 		let alloc = Arena::default();
 		let lexer = css_lexer::Lexer::new(&EmptyAtomSet::ATOMS, source_text);
 		let mut parser = crate::Parser::new(&alloc, source_text, lexer);
-		let mut list = parser.parse_entirely::<CommaSeparated<T![Ident], MIN>>().output.unwrap();
+		let result = parser.parse_entirely::<CommaSeparated<T![Ident], MIN>>();
+		let mut list = result.output.unwrap();
 		let mut keep = keep.iter();
 		list.retain_mut(|_, _| *keep.next().unwrap());
 		let mut actual = crate::String::new_in(&alloc);
 		let writer = crate::CursorWriteSink::new(&mut actual);
-		list.to_cursors(&mut crate::CursorToSourceCursorSink::new(source_text, writer));
+		list.to_cursors(&mut crate::CursorToSourceCursorSink::new(&result.tokens, source_text, writer));
 		assert_eq!(actual.as_str(), expected);
 	}
 

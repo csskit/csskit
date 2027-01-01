@@ -1,6 +1,6 @@
 use super::prelude::*;
 use crate::{
-	BadDeclaration, Declaration, DeclarationGroup, DeclarationOrBad, RuleVariants, SourceOffset, token_macros,
+	BadDeclaration, Declaration, DeclarationGroup, DeclarationOrBad, RuleVariants, SourceOffset, TokenId, token_macros,
 };
 
 pub(crate) const STRAY_KINDS: KindSet =
@@ -322,6 +322,11 @@ where
 	fn append(&mut self, cursor: Cursor) {
 		self.write_declarations_before(cursor.offset());
 		self.sink.append(cursor);
+	}
+
+	#[inline]
+	fn cursor(&self, id: TokenId) -> Cursor {
+		self.sink.cursor(id)
 	}
 
 	fn append_trivia(&mut self, cursor: Cursor) {

@@ -332,8 +332,8 @@ pub(crate) trait QueryableNode: ToCursors + NodeWithMetadata<CssMetadata> {
 /// Blanket bridge so any [`QueryableNode`] can be held as a `&dyn` in [`VisitNode`].
 impl<T: QueryableNode> QueryNodeData for T {
 	#[inline]
-	fn span(&self) -> Span {
-		ToCursors::to_span(self)
+	fn span(&self, tokens: &css_parse::Tokens) -> Span {
+		ToCursors::to_span(self, tokens)
 	}
 
 	#[inline]
@@ -1198,13 +1198,15 @@ mod tests {
 		let source_text = "a,b,c";
 		let lexer = Lexer::new(&CssAtomSet::ATOMS, source_text);
 		let mut parser = Parser::new(&alloc, source_text, lexer);
-		let mut list = parser.parse_entirely::<SelectorList>().output.unwrap();
+		let result = parser.parse_entirely::<SelectorList>();
+		let mut list = result.output.unwrap();
 		let mut visitor = DropCompoundSelectors::default();
 		let _ = list.accept_mut(&mut visitor);
 		assert_eq!(visitor.asked, 2);
 		assert_eq!(visitor.visited, 1);
 		let mut actual = css_parse::String::new_in(&alloc);
-		list.to_cursors(&mut CursorToSourceCursorSink::new(source_text, CursorWriteSink::new(&mut actual)));
+		let writer = CursorWriteSink::new(&mut actual);
+		list.to_cursors(&mut CursorToSourceCursorSink::new(&result.tokens, source_text, writer));
 		assert_eq!(actual.as_str(), "c");
 	}
 
@@ -1338,14 +1340,16 @@ mod tests {
 		let source_text = "a{color:red}";
 		let lexer = Lexer::new(&CssAtomSet::ATOMS, source_text);
 		let mut parser = Parser::new(&alloc, source_text, lexer);
-		let sheet = parser.parse_entirely::<StyleSheet>().output.expect("the source parses");
+		let result = parser.parse_entirely::<StyleSheet>();
+		let sheet = result.output.expect("the source parses");
+		let end = |node: &VisitNode| node.span(&result.tokens).end().0;
 
 		let mut collector = Collector(std::vec::Vec::new());
 		let _ = sheet.accept(&mut collector);
 
 		assert_eq!(collector.0[0].node_id, Some(NodeId::StyleSheet));
-		assert_eq!(collector.0[0].span().end().0, 12);
-		assert!(collector.0.iter().any(|n| n.node_id == Some(NodeId::StyleRule) && n.span().end().0 == 12));
+		assert_eq!(end(&collector.0[0]), 12);
+		assert!(collector.0.iter().any(|n| n.node_id == Some(NodeId::StyleRule) && end(n) == 12));
 		assert!(collector.0.iter().all(|n| n.key().is_some()));
 	}
 }

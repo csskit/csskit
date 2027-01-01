@@ -3,7 +3,7 @@ use crate::{
 	commands::{Extract, OutputFormat},
 	green,
 };
-use css_ast::{Visitable, visit::NodeId};
+use css_ast::visit::NodeId;
 use css_lexer::{Cursor, LineIndex, SourceOffset, Span};
 use css_parse::{NodeWithMetadata, SourceCursor, SourceCursorSink};
 use csskit_ast::{CsskitAtomSet, QuerySelectorList, SelectorMatcher};
@@ -130,8 +130,9 @@ impl Find {
 
 			let lexer = Lexer::new(&CssAtomSet::ATOMS, src);
 			let mut parser = Parser::new(&alloc, src, lexer);
-			let Some(stylesheet) = parser.parse_entirely::<StyleSheet>().output else { continue };
-			for m in SelectorMatcher::new(selectors, &self.selector, src).run(&stylesheet) {
+			let result = parser.parse_entirely::<StyleSheet>();
+			let Some(stylesheet) = result.output else { continue };
+			for m in SelectorMatcher::new(selectors, &self.selector, &result.tokens, src).run(&stylesheet) {
 				let text = &src[usize::from(m.span.start())..usize::from(m.span.end())];
 				*groups.entry((m.node_id.tag_name(), one_line(text))).or_default() += 1;
 				total += 1;
@@ -156,8 +157,9 @@ impl Find {
 
 			let lexer = Lexer::new(&CssAtomSet::ATOMS, src);
 			let mut parser = Parser::new(&alloc, src, lexer);
-			let Some(stylesheet) = parser.parse_entirely::<StyleSheet>().output else { continue };
-			let count = SelectorMatcher::new(selectors, &self.selector, src).count(&stylesheet);
+			let result = parser.parse_entirely::<StyleSheet>();
+			let Some(stylesheet) = result.output else { continue };
+			let count = SelectorMatcher::new(selectors, &self.selector, &result.tokens, src).count(&stylesheet);
 			if count == 0 {
 				continue;
 			}
@@ -216,16 +218,16 @@ impl Extract for Find {
 		self.format
 	}
 
-	fn build_context<'a>(&self, stylesheet: &StyleSheet<'a>, _src: &str) -> TokenHighlighter {
+	fn build_context<'a>(&self, stylesheet: &StyleSheet<'a>, tokens: &Tokens, _src: &str) -> TokenHighlighter {
 		let mut highlighter = TokenHighlighter::new();
-		let _ = stylesheet.accept(&mut highlighter);
+		highlighter.highlight(stylesheet, tokens);
 		highlighter
 	}
 
-	fn extract<'a>(&self, stylesheet: &StyleSheet<'a>, src: &str, out: &mut Vec<(Span, FindData)>) {
+	fn extract<'a>(&self, stylesheet: &StyleSheet<'a>, tokens: &Tokens, src: &str, out: &mut Vec<(Span, FindData)>) {
 		let alloc = Arena::default();
 		let Some(selectors) = self.parsed_selectors(&alloc) else { return };
-		for m in SelectorMatcher::new(&selectors, &self.selector, src).run(stylesheet) {
+		for m in SelectorMatcher::new(&selectors, &self.selector, tokens, src).run(stylesheet) {
 			let start = usize::from(m.span.start());
 			let end = usize::from(m.span.end());
 			let text = src[start..end].to_string();

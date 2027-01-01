@@ -106,8 +106,8 @@ pub trait Extract: Sized {
 	/// Return the chosen output format.
 	fn format(&self) -> OutputFormat;
 
-	/// Walk the stylesheet and emit (span, row) pairs into `out`.
-	fn extract<'a>(&self, stylesheet: &StyleSheet<'a>, src: &str, out: &mut Vec<(Span, Self::Row)>);
+	/// Walk the stylesheet, which was parsed with `tokens`, and emit (span, row) pairs into `out`.
+	fn extract<'a>(&self, stylesheet: &StyleSheet<'a>, tokens: &Tokens, src: &str, out: &mut Vec<(Span, Self::Row)>);
 
 	/// Format one row for text output.
 	#[allow(clippy::too_many_arguments)]
@@ -122,8 +122,8 @@ pub trait Extract: Sized {
 		color: bool,
 	);
 
-	/// Build the per-file context from the parsed stylesheet and source.
-	fn build_context<'a>(&self, _stylesheet: &StyleSheet<'a>, _src: &str) -> Self::FileContext {
+	/// Build the per-file context from the parsed stylesheet, its tokens and its source.
+	fn build_context<'a>(&self, _stylesheet: &StyleSheet<'a>, _tokens: &Tokens, _src: &str) -> Self::FileContext {
 		Self::FileContext::default()
 	}
 
@@ -151,7 +151,7 @@ pub trait Extract: Sized {
 		file: &str,
 		src: &str,
 		alloc: &Arena,
-		on_stylesheet: &mut dyn for<'a> FnMut(&StyleSheet<'a>),
+		on_stylesheet: &mut dyn for<'a> FnMut(&StyleSheet<'a>, &Tokens<'a>),
 	) -> Result<Vec<(Span, Self::Row)>, ErrorRecord> {
 		let mut rows = Vec::new();
 		if self.try_content(src, alloc, &mut rows) {
@@ -163,8 +163,8 @@ pub trait Extract: Sized {
 		let result = parser.parse_entirely::<StyleSheet>();
 
 		if let Some(stylesheet) = result.output {
-			on_stylesheet(&stylesheet);
-			self.extract(&stylesheet, src, &mut rows);
+			on_stylesheet(&stylesheet, &result.tokens);
+			self.extract(&stylesheet, &result.tokens, src, &mut rows);
 			Ok(rows)
 		} else {
 			let message = result
@@ -207,9 +207,9 @@ pub trait Extract: Sized {
 			};
 
 			let mut ctx = Self::FileContext::default();
-			let mut on_stylesheet = |ss: &StyleSheet| {
+			let mut on_stylesheet = |ss: &StyleSheet, tokens: &Tokens| {
 				if matches!(self.format(), OutputFormat::Text) {
-					ctx = self.build_context(ss, src);
+					ctx = self.build_context(ss, tokens, src);
 				}
 			};
 
