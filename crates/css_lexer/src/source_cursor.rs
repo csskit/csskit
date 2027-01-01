@@ -344,7 +344,12 @@ impl<'a> SourceCursor<'a> {
 		} else {
 			let mut scientific = SmallStrBuf::<16>::new();
 			write!(&mut scientific, "{:e}", value.abs()).ok()?;
-			let (mantissa, exponent) = scientific.as_str()?.split_once('e')?;
+			let scientific = scientific.as_str()?;
+			// Rounding distinct values to the same spelling can merge rules on the next pass.
+			if !Self::eq_numeric_source(self.numeric_source().trim_start_matches('-'), scientific) {
+				return None;
+			}
+			let (mantissa, exponent) = scientific.split_once('e')?;
 			let (int_digits, frac_digits) = mantissa.split_once('.').unwrap_or((mantissa, ""));
 			buf.append_str(int_digits);
 			buf.append_str(frac_digits);
@@ -638,9 +643,8 @@ impl<'a> SourceCursor<'a> {
 		Ok(())
 	}
 
-	// Compare significant digits and the position of the decimal point directly. The
-	// formatter can round through f32, but a merge also affects non-compact output.
-	fn eq_numeric_source(&self, other: &Self) -> bool {
+	// Compare significant digits and the position of the decimal point without rounding through f32.
+	fn eq_numeric_source(a: &str, b: &str) -> bool {
 		fn decimal(source: &str) -> Option<(i64, impl Iterator<Item = u8> + '_)> {
 			let source = source.trim_start_matches(['+', '-']);
 			let (mantissa, exponent) = source.split_once(['e', 'E']).unwrap_or((source, "0"));
@@ -657,7 +661,6 @@ impl<'a> SourceCursor<'a> {
 			Some((point, digits.bytes().filter(|&b| b != b'.')))
 		}
 
-		let (a, b) = (self.numeric_source(), other.numeric_source());
 		if a == b {
 			return true;
 		}
@@ -697,7 +700,7 @@ impl<'a> SourceCursor<'a> {
 				a.numeric_type_is_required() == b.numeric_type_is_required()
 					&& (!a.numeric_type_is_required() || a.is_int() == b.is_int())
 					&& (kind != Kind::Number || a.sign_is_required() == b.sign_is_required())
-					&& self.eq_numeric_source(other)
+					&& Self::eq_numeric_source(self.numeric_source(), other.numeric_source())
 			}
 			Kind::Hash => self.token().hash_is_id_like() == other.token().hash_is_id_like() && self.eq_parsed(other),
 			Kind::Url => {

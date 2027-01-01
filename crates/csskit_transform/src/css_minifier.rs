@@ -174,6 +174,22 @@ mod tests {
 	}
 
 	#[test]
+	fn compaction_preserves_distinct_values_across_passes() {
+		for input in [
+			".a{width:1px}.b{width:1.00000001px}",
+			".a{--n:12345678.1px}.b{--n:12345678.2px}",
+			".a{--n:1.000000001}.b{--n:1.000000002}",
+			".a{--x:1e-60}.b{--x:2e-60}",
+		] {
+			for features in [CssMinifierFeature::MergeAdjacentRules, CssMinifierFeature::all_bits()] {
+				let first = minify(input, features);
+				assert_eq!(first, (input.into(), false), "{features:?}");
+				assert_eq!(minify(&first.0, features), first, "{features:?}");
+			}
+		}
+	}
+
+	#[test]
 	fn merges_equivalent_spellings_on_the_first_pass() {
 		for (input, expected) in [
 			(".a{--x:url( a )}.b{--x:url(a)}", ".a,.b{--x:url(a)}"),
