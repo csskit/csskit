@@ -5,7 +5,7 @@ use css_parse::{Arena, Vec};
 use css_parse::{
 	AtomSet, AttributeOperator, CompoundSelector as CompoundSelectorTrait, Cursor, CursorSink, Diagnostic, KindSet,
 	NodeMetadata, NodeWithMetadata, Parse, Parser, Peek, Result, SelectorComponent as SelectorComponentTrait,
-	SemanticEq, State, T, ToCursors, pseudo_class, syntax::CommaSeparated,
+	SemanticEq, State, T, ToCursors, Tokens, pseudo_class, syntax::CommaSeparated,
 };
 use csskit_derives::*;
 use smallvec::SmallVec;
@@ -112,7 +112,7 @@ impl ToCursors for QueryCompoundSelector<'_> {
 }
 
 impl SemanticEq for QueryCompoundSelector<'_> {
-	fn semantic_eq(&self, other: &Self, _source_text: &str) -> bool {
+	fn semantic_eq(&self, other: &Self, _tokens: &Tokens, _source_text: &str) -> bool {
 		self.parts == other.parts && self.segments == other.segments
 	}
 }

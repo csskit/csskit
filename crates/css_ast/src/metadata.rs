@@ -5,7 +5,7 @@ use crate::{
 	traits::{AppliesTo, BoxPortion, BoxSide, PropertyGroup},
 };
 use bitmask_enum::bitmask;
-use css_parse::{Cursor, NodeMetadata, SemanticEq, ToCursors};
+use css_parse::{Cursor, NodeMetadata, SemanticEq, ToCursors, Tokens};
 
 /// How unitless zero (0 without a unit) resolves in a given context.
 ///
@@ -576,7 +576,7 @@ impl ToCursors for CssTypes {
 	fn to_cursors(&self, _: &mut (impl css_parse::CursorSink + ?Sized)) {}
 }
 impl SemanticEq for CssTypes {
-	fn semantic_eq(&self, other: &Self, _source_text: &str) -> bool {
+	fn semantic_eq(&self, other: &Self, _tokens: &Tokens, _source_text: &str) -> bool {
 		self == other
 	}
 }
@@ -584,13 +584,13 @@ impl ToCursors for SubstitutionKinds {
 	fn to_cursors(&self, _: &mut (impl css_parse::CursorSink + ?Sized)) {}
 }
 impl SemanticEq for SubstitutionKinds {
-	fn semantic_eq(&self, other: &Self, _source_text: &str) -> bool {
+	fn semantic_eq(&self, other: &Self, _tokens: &Tokens, _source_text: &str) -> bool {
 		self == other
 	}
 }
 
 impl SemanticEq for CssMetadata {
-	fn semantic_eq(&self, other: &Self, _source_text: &str) -> bool {
+	fn semantic_eq(&self, other: &Self, _tokens: &Tokens, _source_text: &str) -> bool {
 		self == other
 	}
 }

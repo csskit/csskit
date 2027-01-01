@@ -112,8 +112,8 @@ impl<'a, T: ToCursors, const MIN: usize> ToCursors for CommaSeparated<'a, T, MIN
 }
 
 impl<'a, T: SemanticEq, const MIN: usize> SemanticEq for CommaSeparated<'a, T, MIN> {
-	fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
-		self.items.semantic_eq(&other.items, source_text)
+	fn semantic_eq(&self, other: &Self, tokens: &Tokens, source_text: &str) -> bool {
+		self.items.semantic_eq(&other.items, tokens, source_text)
 	}
 }
 

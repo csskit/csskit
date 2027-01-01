@@ -408,7 +408,7 @@ macro_rules! __assert_semantic {
 			panic!("\n\nExpected exactly two nodes but {:?} parsed as {} nodes.", source_text, list.len());
 		}
 		use $crate::SemanticEq;
-		let semantically_equal = list[0].0.semantic_eq(&list[1].0, source_text);
+		let semantically_equal = list[0].0.semantic_eq(&list[1].0, &result.tokens, source_text);
 		if semantically_equal != $expected {
 			if $expected {
 				panic!(

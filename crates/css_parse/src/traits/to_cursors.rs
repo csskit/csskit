@@ -203,8 +203,8 @@ mod tests {
 	}
 
 	impl SemanticEq for TestDecl {
-		fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
-			self.0.semantic_eq(&other.0, source_text)
+		fn semantic_eq(&self, other: &Self, tokens: &Tokens, source_text: &str) -> bool {
+			self.0.semantic_eq(&other.0, tokens, source_text)
 		}
 	}
 

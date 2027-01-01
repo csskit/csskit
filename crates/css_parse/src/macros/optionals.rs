@@ -1,4 +1,4 @@
-use crate::{Cursor, CursorSink, Parse, Parser, Peek, Result as ParserResult, SemanticEq, ToCursors};
+use crate::{Cursor, CursorSink, Parse, Parser, Peek, Result as ParserResult, SemanticEq, ToCursors, Tokens};
 
 macro_rules! impl_optionals {
 	($($name:ident, ($($T:ident[ $A:ident, $B:ident ]),+))+) => {
@@ -46,10 +46,10 @@ macro_rules! impl_optionals {
 			where
 				$($T: SemanticEq,)+
 			{
-				fn semantic_eq(&self, o: &Self, source_text: &str) -> bool {
+				fn semantic_eq(&self, o: &Self, tokens: &Tokens, source_text: &str) -> bool {
 					let $name($($A),+) = self;
 					let $name($($B),+) = o;
-					$($A.semantic_eq($B, source_text))&&+
+					$($A.semantic_eq($B, tokens, source_text))&&+
 				}
 			}
 

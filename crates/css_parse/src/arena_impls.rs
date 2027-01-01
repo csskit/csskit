@@ -1,4 +1,4 @@
-use crate::{Cursor, CursorSink, Parse, Parser, Peek, SemanticEq, ToCursors};
+use crate::{Cursor, CursorSink, Parse, Parser, Peek, SemanticEq, ToCursors, Tokens};
 use css_lexer::KindSet;
 use csskit_arena::Box;
 use std::alloc::Allocator;
@@ -15,8 +15,8 @@ impl<'a, T: ToCursors, A: Allocator> ToCursors for Box<'a, T, A> {
 }
 
 impl<'a, T: SemanticEq, A: Allocator> SemanticEq for Box<'a, T, A> {
-	fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
-		(**self).semantic_eq(other, source_text)
+	fn semantic_eq(&self, other: &Self, tokens: &Tokens, source_text: &str) -> bool {
+		(**self).semantic_eq(other, tokens, source_text)
 	}
 }
 

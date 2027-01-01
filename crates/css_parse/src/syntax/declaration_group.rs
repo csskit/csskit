@@ -37,8 +37,8 @@ where
 	D: DeclarationValue<'a, M>,
 	M: NodeMetadata,
 {
-	fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
-		self.declarations.semantic_eq(&other.declarations, source_text)
+	fn semantic_eq(&self, other: &Self, tokens: &Tokens, source_text: &str) -> bool {
+		self.declarations.semantic_eq(&other.declarations, tokens, source_text)
 	}
 }
 

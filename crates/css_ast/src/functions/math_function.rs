@@ -7,7 +7,7 @@ use crate::{
 	RandomKeyArgument, Ranged, Resolution, Semitones, Time, TreeCountingFunction, Unresolved, VarFunction,
 	values::is_substitution_function,
 };
-use css_parse::SemanticEq;
+use css_parse::{SemanticEq, Tokens};
 
 /// ```text,ignore
 /// <calc()>  = calc( <calc-sum> )
@@ -745,125 +745,155 @@ pub enum CalcOperand<'a, T> {
 crate::values::impl_value_slot_parse!(CalcOperand, CalcOperandSubstitutionFunction, CalcValue<T>);
 
 impl<'a, T: SemanticEq> SemanticEq for CalcOperand<'a, T> {
-	fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
-		calc_operand_eq(self, other, source_text)
+	fn semantic_eq(&self, other: &Self, tokens: &Tokens, source_text: &str) -> bool {
+		calc_operand_eq(self, other, tokens, source_text)
 	}
 }
 
-fn calc_operand_eq<'a, T: SemanticEq>(a: &CalcOperand<'a, T>, b: &CalcOperand<'a, T>, source_text: &str) -> bool {
+fn calc_operand_eq<'a, T: SemanticEq>(
+	a: &CalcOperand<'a, T>,
+	b: &CalcOperand<'a, T>,
+	tokens: &Tokens,
+	source_text: &str,
+) -> bool {
 	match (a, b) {
-		(CalcOperand::Literal(a), CalcOperand::Literal(b)) => calc_value_eq(a, b, source_text),
-		(CalcOperand::Substituted(a), CalcOperand::Substituted(b)) => calc_operand_substitution_eq(a, b, source_text),
+		(CalcOperand::Literal(a), CalcOperand::Literal(b)) => calc_value_eq(a, b, tokens, source_text),
+		(CalcOperand::Substituted(a), CalcOperand::Substituted(b)) => {
+			calc_operand_substitution_eq(a, b, tokens, source_text)
+		}
 		(CalcOperand::Unresolved(a), CalcOperand::Unresolved(b)) | (CalcOperand::Bad(a), CalcOperand::Bad(b)) => {
-			a.semantic_eq(b, source_text)
+			a.semantic_eq(b, tokens, source_text)
 		}
 		_ => false,
 	}
 }
 
-fn calc_value_eq<'a, T: SemanticEq>(a: &CalcValue<'a, T>, b: &CalcValue<'a, T>, source_text: &str) -> bool {
+fn calc_value_eq<'a, T: SemanticEq>(
+	a: &CalcValue<'a, T>,
+	b: &CalcValue<'a, T>,
+	tokens: &Tokens,
+	source_text: &str,
+) -> bool {
 	match (a, b) {
-		(CalcValue::Number(a), CalcValue::Number(b)) => a.semantic_eq(b, source_text),
-		(CalcValue::Typed(a), CalcValue::Typed(b)) => a.semantic_eq(b, source_text),
-		(CalcValue::Keyword(a), CalcValue::Keyword(b)) => a.semantic_eq(b, source_text),
-		(CalcValue::TreeCounting(a), CalcValue::TreeCounting(b)) => a.semantic_eq(b, source_text),
-		(CalcValue::Parenthesized(a), CalcValue::Parenthesized(b)) => calc_in_parens_eq(a, b, source_text),
+		(CalcValue::Number(a), CalcValue::Number(b)) => a.semantic_eq(b, tokens, source_text),
+		(CalcValue::Typed(a), CalcValue::Typed(b)) => a.semantic_eq(b, tokens, source_text),
+		(CalcValue::Keyword(a), CalcValue::Keyword(b)) => a.semantic_eq(b, tokens, source_text),
+		(CalcValue::TreeCounting(a), CalcValue::TreeCounting(b)) => a.semantic_eq(b, tokens, source_text),
+		(CalcValue::Parenthesized(a), CalcValue::Parenthesized(b)) => calc_in_parens_eq(a, b, tokens, source_text),
 		_ => false,
 	}
 }
 
-fn calc_in_parens_eq<'a, T: SemanticEq>(a: &CalcInParens<'a, T>, b: &CalcInParens<'a, T>, source_text: &str) -> bool {
-	a.open.semantic_eq(&b.open, source_text) && calc_sum_eq(&a.sum, &b.sum, source_text)
+fn calc_in_parens_eq<'a, T: SemanticEq>(
+	a: &CalcInParens<'a, T>,
+	b: &CalcInParens<'a, T>,
+	tokens: &Tokens,
+	source_text: &str,
+) -> bool {
+	a.open.semantic_eq(&b.open, tokens, source_text) && calc_sum_eq(&a.sum, &b.sum, tokens, source_text)
 }
 
-fn calc_sum_eq<'a, T: SemanticEq>(a: &CalcSum<'a, T>, b: &CalcSum<'a, T>, source_text: &str) -> bool {
+fn calc_sum_eq<'a, T: SemanticEq>(a: &CalcSum<'a, T>, b: &CalcSum<'a, T>, tokens: &Tokens, source_text: &str) -> bool {
 	if a.rest.len() != b.rest.len() {
 		return false;
 	}
-	calc_product_eq(&a.first, &b.first, source_text)
+	calc_product_eq(&a.first, &b.first, tokens, source_text)
 		&& a.rest.iter().zip(b.rest.iter()).all(|((op_a, p_a), (op_b, p_b))| {
-			op_a.semantic_eq(op_b, source_text) && calc_product_eq(p_a, p_b, source_text)
+			op_a.semantic_eq(op_b, tokens, source_text) && calc_product_eq(p_a, p_b, tokens, source_text)
 		})
 }
 
-fn calc_product_eq<'a, T: SemanticEq>(a: &CalcProduct<'a, T>, b: &CalcProduct<'a, T>, source_text: &str) -> bool {
+fn calc_product_eq<'a, T: SemanticEq>(
+	a: &CalcProduct<'a, T>,
+	b: &CalcProduct<'a, T>,
+	tokens: &Tokens,
+	source_text: &str,
+) -> bool {
 	if a.rest.len() != b.rest.len() {
 		return false;
 	}
-	calc_operand_eq(&a.first, &b.first, source_text)
+	calc_operand_eq(&a.first, &b.first, tokens, source_text)
 		&& a.rest.iter().zip(b.rest.iter()).all(|((op_a, p_a), (op_b, p_b))| {
-			op_a.semantic_eq(op_b, source_text) && calc_operand_eq(p_a, p_b, source_text)
+			op_a.semantic_eq(op_b, tokens, source_text) && calc_operand_eq(p_a, p_b, tokens, source_text)
 		})
 }
 
 fn calc_operand_substitution_eq<'a, T: SemanticEq>(
 	a: &CalcOperandSubstitutionFunction<'a, T>,
 	b: &CalcOperandSubstitutionFunction<'a, T>,
+	tokens: &Tokens,
 	source_text: &str,
 ) -> bool {
 	match (a, b) {
 		(CalcOperandSubstitutionFunction::Math(a), CalcOperandSubstitutionFunction::Math(b)) => {
-			math_function_eq(a, b, source_text)
+			math_function_eq(a, b, tokens, source_text)
 		}
 		(CalcOperandSubstitutionFunction::Var(a), CalcOperandSubstitutionFunction::Var(b)) => {
-			a.semantic_eq(b, source_text)
+			a.semantic_eq(b, tokens, source_text)
 		}
 		(CalcOperandSubstitutionFunction::Env(a), CalcOperandSubstitutionFunction::Env(b)) => {
-			a.semantic_eq(b, source_text)
+			a.semantic_eq(b, tokens, source_text)
 		}
 		(CalcOperandSubstitutionFunction::Attr(a), CalcOperandSubstitutionFunction::Attr(b)) => {
-			a.semantic_eq(b, source_text)
+			a.semantic_eq(b, tokens, source_text)
 		}
 		(CalcOperandSubstitutionFunction::If(a), CalcOperandSubstitutionFunction::If(b)) => {
-			a.semantic_eq(b, source_text)
+			a.semantic_eq(b, tokens, source_text)
 		}
 		(CalcOperandSubstitutionFunction::FirstValid(a), CalcOperandSubstitutionFunction::FirstValid(b)) => {
-			a.semantic_eq(b, source_text)
+			a.semantic_eq(b, tokens, source_text)
 		}
 		(CalcOperandSubstitutionFunction::RandomItem(a), CalcOperandSubstitutionFunction::RandomItem(b)) => {
-			a.semantic_eq(b, source_text)
+			a.semantic_eq(b, tokens, source_text)
 		}
 		_ => false,
 	}
 }
 
-fn math_function_eq<'a, T: SemanticEq>(a: &MathFunction<'a, T>, b: &MathFunction<'a, T>, source_text: &str) -> bool {
+fn math_function_eq<'a, T: SemanticEq>(
+	a: &MathFunction<'a, T>,
+	b: &MathFunction<'a, T>,
+	tokens: &Tokens,
+	source_text: &str,
+) -> bool {
 	use MathFunction::*;
 	match (a, b) {
-		(CalcFunction(a), CalcFunction(b)) => calc_sum_eq(&a.params, &b.params, source_text),
-		(MinFunction(a), MinFunction(b)) => a.params.semantic_eq(&b.params, source_text),
-		(MaxFunction(a), MaxFunction(b)) => a.params.semantic_eq(&b.params, source_text),
+		(CalcFunction(a), CalcFunction(b)) => calc_sum_eq(&a.params, &b.params, tokens, source_text),
+		(MinFunction(a), MinFunction(b)) => a.params.semantic_eq(&b.params, tokens, source_text),
+		(MaxFunction(a), MaxFunction(b)) => a.params.semantic_eq(&b.params, tokens, source_text),
 		(ClampFunction(a), ClampFunction(b)) => {
-			calc_sum_or_none_eq(&a.min, &b.min, source_text)
-				&& calc_sum_eq(&a.value, &b.value, source_text)
-				&& calc_sum_or_none_eq(&a.max, &b.max, source_text)
+			calc_sum_or_none_eq(&a.min, &b.min, tokens, source_text)
+				&& calc_sum_eq(&a.value, &b.value, tokens, source_text)
+				&& calc_sum_or_none_eq(&a.max, &b.max, tokens, source_text)
 		}
 		(RoundFunction(a), RoundFunction(b)) => {
-			a.strategy.semantic_eq(&b.strategy, source_text)
-				&& calc_sum_eq(&a.value, &b.value, source_text)
-				&& calc_sum_opt_eq(&a.step, &b.step, source_text)
+			a.strategy.semantic_eq(&b.strategy, tokens, source_text)
+				&& calc_sum_eq(&a.value, &b.value, tokens, source_text)
+				&& calc_sum_opt_eq(&a.step, &b.step, tokens, source_text)
 		}
 		(ModFunction(a), ModFunction(b)) => {
-			calc_sum_eq(&a.dividend, &b.dividend, source_text) && calc_sum_eq(&a.divisor, &b.divisor, source_text)
+			calc_sum_eq(&a.dividend, &b.dividend, tokens, source_text)
+				&& calc_sum_eq(&a.divisor, &b.divisor, tokens, source_text)
 		}
 		(RemFunction(a), RemFunction(b)) => {
-			calc_sum_eq(&a.dividend, &b.dividend, source_text) && calc_sum_eq(&a.divisor, &b.divisor, source_text)
+			calc_sum_eq(&a.dividend, &b.dividend, tokens, source_text)
+				&& calc_sum_eq(&a.divisor, &b.divisor, tokens, source_text)
 		}
-		(SinFunction(a), SinFunction(b)) => a.semantic_eq(b, source_text),
-		(CosFunction(a), CosFunction(b)) => a.semantic_eq(b, source_text),
-		(TanFunction(a), TanFunction(b)) => a.semantic_eq(b, source_text),
-		(AsinFunction(a), AsinFunction(b)) => a.semantic_eq(b, source_text),
-		(AcosFunction(a), AcosFunction(b)) => a.semantic_eq(b, source_text),
-		(AtanFunction(a), AtanFunction(b)) => a.semantic_eq(b, source_text),
-		(Atan2Function(a), Atan2Function(b)) => a.semantic_eq(b, source_text),
-		(PowFunction(a), PowFunction(b)) => a.semantic_eq(b, source_text),
-		(SqrtFunction(a), SqrtFunction(b)) => a.semantic_eq(b, source_text),
-		(HypotFunction(a), HypotFunction(b)) => a.semantic_eq(b, source_text),
-		(LogFunction(a), LogFunction(b)) => a.semantic_eq(b, source_text),
-		(ExpFunction(a), ExpFunction(b)) => a.semantic_eq(b, source_text),
-		(AbsFunction(a), AbsFunction(b)) => a.semantic_eq(b, source_text),
-		(SignFunction(a), SignFunction(b)) => calc_sum_eq(&a.params, &b.params, source_text),
-		(RandomFunction(a), RandomFunction(b)) => a.semantic_eq(b, source_text),
+		(SinFunction(a), SinFunction(b)) => a.semantic_eq(b, tokens, source_text),
+		(CosFunction(a), CosFunction(b)) => a.semantic_eq(b, tokens, source_text),
+		(TanFunction(a), TanFunction(b)) => a.semantic_eq(b, tokens, source_text),
+		(AsinFunction(a), AsinFunction(b)) => a.semantic_eq(b, tokens, source_text),
+		(AcosFunction(a), AcosFunction(b)) => a.semantic_eq(b, tokens, source_text),
+		(AtanFunction(a), AtanFunction(b)) => a.semantic_eq(b, tokens, source_text),
+		(Atan2Function(a), Atan2Function(b)) => a.semantic_eq(b, tokens, source_text),
+		(PowFunction(a), PowFunction(b)) => a.semantic_eq(b, tokens, source_text),
+		(SqrtFunction(a), SqrtFunction(b)) => a.semantic_eq(b, tokens, source_text),
+		(HypotFunction(a), HypotFunction(b)) => a.semantic_eq(b, tokens, source_text),
+		(LogFunction(a), LogFunction(b)) => a.semantic_eq(b, tokens, source_text),
+		(ExpFunction(a), ExpFunction(b)) => a.semantic_eq(b, tokens, source_text),
+		(AbsFunction(a), AbsFunction(b)) => a.semantic_eq(b, tokens, source_text),
+		(SignFunction(a), SignFunction(b)) => calc_sum_eq(&a.params, &b.params, tokens, source_text),
+		(RandomFunction(a), RandomFunction(b)) => a.semantic_eq(b, tokens, source_text),
 		_ => false,
 	}
 }
@@ -871,10 +901,11 @@ fn math_function_eq<'a, T: SemanticEq>(a: &MathFunction<'a, T>, b: &MathFunction
 fn calc_sum_or_none_eq<'a, T: SemanticEq>(
 	a: &NoneOr<Box<'a, CalcSum<'a, T>>>,
 	b: &NoneOr<Box<'a, CalcSum<'a, T>>>,
+	tokens: &Tokens,
 	source_text: &str,
 ) -> bool {
 	match (a, b) {
-		(NoneOr::Some(a), NoneOr::Some(b)) => calc_sum_eq(a, b, source_text),
+		(NoneOr::Some(a), NoneOr::Some(b)) => calc_sum_eq(a, b, tokens, source_text),
 		(NoneOr::None(_), NoneOr::None(_)) => true,
 		_ => false,
 	}
@@ -883,11 +914,12 @@ fn calc_sum_or_none_eq<'a, T: SemanticEq>(
 fn calc_sum_opt_eq<'a, T: SemanticEq>(
 	a: &Option<Box<'a, CalcSum<'a, T>>>,
 	b: &Option<Box<'a, CalcSum<'a, T>>>,
+	tokens: &Tokens,
 	source_text: &str,
 ) -> bool {
 	match (a, b) {
 		(None, None) => true,
-		(Some(a), Some(b)) => calc_sum_eq(a, b, source_text),
+		(Some(a), Some(b)) => calc_sum_eq(a, b, tokens, source_text),
 		_ => false,
 	}
 }
@@ -925,8 +957,8 @@ pub struct CalcProduct<'a, T> {
 }
 
 impl<'a, T: SemanticEq> SemanticEq for CalcProduct<'a, T> {
-	fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
-		calc_product_eq(self, other, source_text)
+	fn semantic_eq(&self, other: &Self, tokens: &Tokens, source_text: &str) -> bool {
+		calc_product_eq(self, other, tokens, source_text)
 	}
 }
 

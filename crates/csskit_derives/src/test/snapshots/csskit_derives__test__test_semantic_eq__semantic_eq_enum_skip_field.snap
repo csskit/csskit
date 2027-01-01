@@ -4,11 +4,16 @@ expression: pretty
 ---
 #[automatically_derived]
 impl ::css_parse::SemanticEq for Foo {
-    fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
+    fn semantic_eq(
+        &self,
+        other: &Self,
+        tokens: &::css_parse::Tokens,
+        source_text: &str,
+    ) -> bool {
         use ::css_parse::SemanticEq;
         match (self, other) {
             (Self::Bar { name: a_name, .. }, Self::Bar { name: b_name, .. }) => {
-                a_name.semantic_eq(b_name, source_text)
+                a_name.semantic_eq(b_name, tokens, source_text)
             }
         }
     }

@@ -42,8 +42,8 @@ impl<D, M> ToCursors for NoBlockAllowed<D, M> {
 }
 
 impl<D, M> SemanticEq for NoBlockAllowed<D, M> {
-	fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
-		self.semicolon.semantic_eq(&other.semicolon, source_text)
+	fn semantic_eq(&self, other: &Self, tokens: &Tokens, source_text: &str) -> bool {
+		self.semicolon.semantic_eq(&other.semicolon, tokens, source_text)
 	}
 }
 
