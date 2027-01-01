@@ -401,16 +401,16 @@ mod tests {
 	fn test_escaped_names_decode() {
 		use css_parse::SourceCursor;
 		let source = r"d\69v#\66 oo.b\61r";
-		assert_parse!(CssAtomSet::ATOMS, CompoundSelector, r"d\69v#\66 oo.b\61r", |compound| {
+		assert_parse!(CssAtomSet::ATOMS, CompoundSelector, r"d\69v#\66 oo.b\61r", |compound, tokens| {
 			let arena = css_parse::Arena::new();
 			let names: std::vec::Vec<std::string::String> = compound
 				.0
 				.iter()
 				.map(|component| {
 					let cursor: Cursor = match component {
-						SelectorComponent::Tag(Tag::Html(HtmlTag::Div(ident))) => (*ident).into(),
+						SelectorComponent::Tag(Tag::Html(HtmlTag::Div(ident))) => tokens.cursor((*ident).into()),
 						SelectorComponent::Id(id) => id.0.into(),
-						SelectorComponent::Class(class) => class.name.into(),
+						SelectorComponent::Class(class) => tokens.cursor(class.name.into()),
 						_ => panic!("unexpected {component:?}"),
 					};
 					SourceCursor::from(cursor, cursor.str_slice(source)).parse(&arena).to_string()

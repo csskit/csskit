@@ -1,7 +1,7 @@
 use super::{NodeData, SelectorBuckets};
 use css_ast::VisitNode;
 use css_ast::visit::{NodeId, NodeVisitor, Visit, visitor};
-use css_parse::Arena;
+use css_parse::{Arena, Tokens};
 use smallvec::SmallVec;
 use std::{collections::HashMap, mem};
 use visit_flow::{VisitFlow, VisitFlowExt};
@@ -44,11 +44,12 @@ pub(crate) struct NodeCollector<'x, 'a, 'b, 'arena> {
 	/// Bucketed selectors, consulted to skip subtrees that can't contain any match.
 	buckets: &'x SelectorBuckets<'a, 'b>,
 	allocator: &'arena Arena,
+	tokens: &'a Tokens<'a>,
 }
 
 impl<'x, 'a, 'b, 'arena> NodeCollector<'x, 'a, 'b, 'arena> {
-	pub fn new(buckets: &'x SelectorBuckets<'a, 'b>, allocator: &'arena Arena) -> Self {
-		Self { nodes: Vec::new(), stack: Vec::new(), buckets, allocator }
+	pub fn new(buckets: &'x SelectorBuckets<'a, 'b>, allocator: &'arena Arena, tokens: &'a Tokens<'a>) -> Self {
+		Self { nodes: Vec::new(), stack: Vec::new(), buckets, allocator, tokens }
 	}
 
 	pub fn finalize(mut self, needs_type_tracking: bool) -> Vec<TreeNode<'arena>> {
@@ -117,7 +118,7 @@ impl<'x, 'a, 'b, 'arena> Visit<'arena> for NodeCollector<'x, 'a, 'b, 'arena> {
 		let (parent_idx, parent_children_nested) =
 			self.stack.last().map(|&(idx, nested)| (Some(idx), nested)).unwrap_or((None, false));
 
-		let node_data = NodeData::from_query(query);
+		let node_data = NodeData::from_query(query, self.tokens);
 		let node_idx = self.nodes.len();
 		let is_nested = parent_children_nested;
 

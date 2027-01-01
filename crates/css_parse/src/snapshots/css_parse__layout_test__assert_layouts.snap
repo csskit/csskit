@@ -12,7 +12,7 @@ AttributeOperator: size=28 align=4
 BadDeclaration: size=24 align=8 {
     0: 0
 }
-BangImportant: size=24 align=4 {
+BangImportant: size=16 align=4 {
     bang: 0
     important: 12
 }
@@ -38,10 +38,10 @@ ComponentValue: size=24 align=8
 ComponentValues: size=24 align=8 {
     values: 0
 }
-FunctionBlock: size=56 align=8 {
+FunctionBlock: size=48 align=8 {
     name: 0
-    params: 16
-    close: 40
+    params: 8
+    close: 32
 }
 SimpleBlock: size=56 align=8 {
     open: 0

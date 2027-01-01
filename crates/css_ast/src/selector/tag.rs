@@ -7,6 +7,8 @@ use crate::{
 	PropertyKind,
 	visit::{NodeId, QueryableNode},
 };
+#[cfg(feature = "visitable")]
+use css_parse::Tokens;
 
 #[node]
 #[derive(Parse, ToCursors, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -697,9 +699,9 @@ pub struct UnknownTag(T![Ident]);
 impl QueryableNode for UnknownTag {
 	const NODE_ID: NodeId = NodeId::UnknownTag;
 
-	fn get_property(&self, kind: PropertyKind) -> Option<Cursor> {
+	fn get_property(&self, kind: PropertyKind, tokens: &Tokens) -> Option<Cursor> {
 		match kind {
-			PropertyKind::Name => Some(self.0.into()),
+			PropertyKind::Name => Some(tokens.cursor(self.0.into())),
 			_ => None,
 		}
 	}

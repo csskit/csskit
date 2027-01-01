@@ -16,6 +16,8 @@ use crate::{
 	PropertyKind,
 	visit::{NodeId, QueryableNode},
 };
+#[cfg(feature = "visitable")]
+use css_parse::Tokens;
 
 /// <https://drafts.csswg.org/cssom-1/#the-cssstylesheet-interface>
 #[node]
@@ -112,7 +114,7 @@ pub struct UnknownAtRulePrelude<'a>(pub ComponentValues<'a>);
 impl<'a> QueryableNode for UnknownAtRule<'a> {
 	const NODE_ID: NodeId = NodeId::UnknownAtRule;
 
-	fn get_property(&self, kind: PropertyKind) -> Option<Cursor> {
+	fn get_property(&self, kind: PropertyKind, _tokens: &Tokens) -> Option<Cursor> {
 		match kind {
 			PropertyKind::Name => Some(self.name.into()),
 			_ => None,

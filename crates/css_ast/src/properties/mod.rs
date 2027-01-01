@@ -385,7 +385,7 @@ fn with_declaration_flags<'a>(decl: &Declaration<'a, StyleValue<'a>, CssMetadata
 	if decl.value.is_unknown() {
 		meta.node_kinds |= NodeKinds::Unknown;
 	}
-	meta.vendor_prefixes |= crate::metadata::vendor_prefixes_of(decl.name.into());
+	meta.vendor_prefixes |= decl.name.metadata().vendor_prefixes;
 	meta.property_kinds |= PropertyKind::Name;
 	meta
 }

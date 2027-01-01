@@ -13,7 +13,7 @@ pub(crate) trait QueryNodeData {
 	/// Metadata for this node and its entire subtree.
 	fn subtree_metadata(&self) -> CssMetadata;
 	/// Returns a cursor for the given property kind, if the node has that property.
-	fn get_property(&self, kind: PropertyKind) -> Option<Cursor>;
+	fn get_property(&self, kind: PropertyKind, tokens: &Tokens) -> Option<Cursor>;
 }
 
 /// Identity of one node within a parsed tree.
@@ -88,9 +88,9 @@ impl<'n> VisitNode<'n> {
 		if self.rule_root { Some(self.subtree_metadata()) } else { None }
 	}
 
-	/// Retrieve a named property from this node, if present.
+	/// Retrieve a named property from this node, if present. `tokens` must be the table which its tree was parsed with.
 	#[inline]
-	pub fn property(&self, kind: PropertyKind) -> Option<Cursor> {
-		self.source.and_then(|s| s.get_property(kind))
+	pub fn property(&self, kind: PropertyKind, tokens: &Tokens) -> Option<Cursor> {
+		self.source.and_then(|s| s.get_property(kind, tokens))
 	}
 }

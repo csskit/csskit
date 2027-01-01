@@ -195,6 +195,79 @@ macro_rules! define_kind_idents {
 	};
 }
 
+macro_rules! define_name_tokens {
+	($(#[$meta:meta])* $name:ident, $kind:ident, $peek:expr) => {
+		$(#[$meta])*
+		#[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+		#[cfg_attr(feature = "serde", derive(serde::Serialize))]
+		pub struct $name(crate::TokenId);
+
+		impl $name {
+			/// Checks whether the name begins with two hyphens.
+			#[inline]
+			pub fn is_dashed_ident(self) -> bool {
+				self.0.is_dashed_name()
+			}
+
+			/// The vendor code from bits 20 through 22 of the static atom, or zero for dynamic atoms.
+			#[inline]
+			pub fn vendor_code(self) -> u8 {
+				self.0.vendor_code()
+			}
+		}
+
+		impl From<$name> for crate::TokenId {
+			#[inline]
+			fn from(value: $name) -> Self {
+				value.0
+			}
+		}
+
+		impl From<$name> for Kind {
+			fn from(_: $name) -> Self {
+				Kind::$kind
+			}
+		}
+
+		impl<'a> Peek<'a> for $name {
+			const PEEK_KINDSET: KindSet = KindSet::new(&[Kind::$kind]);
+
+			#[inline]
+			fn peek(_: &Parser<'a>, cursor: Cursor) -> bool {
+				cursor == Kind::$kind && ($peek)(cursor)
+			}
+		}
+
+		impl<'a> Parse<'a> for $name {
+			fn parse(p: &mut Parser<'a>) -> Result<Self> {
+				let (id, cursor) = p.advance();
+				if Self::peek(p, cursor) {
+					Ok(Self(id.with_name_flags(cursor.token())))
+				} else {
+					Err(crate::Diagnostic::new(cursor, crate::Diagnostic::unexpected))?
+				}
+			}
+		}
+
+		impl crate::ToCursors for $name {
+			fn to_cursors(&self, sink: &mut (impl CursorSink + ?Sized)) {
+				sink.append(sink.cursor(self.0));
+			}
+
+			#[inline]
+			fn has_cursors(&self) -> bool {
+				true
+			}
+		}
+
+		impl crate::SemanticEq for $name {
+			fn semantic_eq(&self, other: &Self, tokens: &crate::Tokens, source_text: &str) -> bool {
+				tokens.cursor(self.0).semantic_eq(&tokens.cursor(other.0), tokens, source_text)
+			}
+		}
+	};
+}
+
 /// A macro for defining a struct which captures a [T![Delim]][crate::T] with a specific character.
 ///
 /// # Example
@@ -406,18 +479,22 @@ impl PartialEq<char> for Delim {
 	}
 }
 
-define_kind_idents! {
+define_name_tokens! {
 	/// Represents a token with [Kind::Ident]. Use [T![Ident]][crate::T] to refer to this.
-	Ident,
+	Ident, Ident, |_: Cursor| true
+}
 
+define_name_tokens! {
+	/// Represents a token with [Kind::Function]. Use [T![Function]][crate::T] to refer to this.
+	Function, Function, |_: Cursor| true
+}
+
+define_kind_idents! {
 	/// Represents a token with [Kind::String]. Use [T![String]][crate::T] to refer to this.
 	String,
 
 	/// Represents a token with [Kind::Url]. Use [T![Url]][crate::T] to refer to this.
 	Url,
-
-	/// Represents a token with [Kind::Function]. Use [T![Function]][crate::T] to refer to this.
-	Function,
 
 	/// Represents a token with [Kind::AtKeyword]. Use [T![AtKeyword]][crate::T] to refer to this.
 	AtKeyword,
@@ -468,31 +545,9 @@ impl<'a> Parse<'a> for Whitespace {
 	}
 }
 
-/// Represents a token with [Kind::Ident] that also begins with two HYPHEN MINUS (`--`)
-/// characters. Use [T![DashedIdent]][crate::T] to refer to this.
-#[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
-pub struct DashedIdent(Ident);
-cursor_wrapped!(DashedIdent);
-
-impl<'a> Peek<'a> for DashedIdent {
-	const PEEK_KINDSET: KindSet = KindSet::new(&[Kind::Ident]);
-
-	#[inline]
-	fn peek(_: &Parser<'a>, c: Cursor) -> bool {
-		c == Kind::Ident && c.token().is_dashed_ident()
-	}
-}
-
-impl<'a> Parse<'a> for DashedIdent {
-	fn parse(p: &mut Parser<'a>) -> Result<Self> {
-		let c = p.next();
-		if Self::peek(p, c) {
-			Ok(Self(Ident(c)))
-		} else {
-			Err(crate::Diagnostic::new(c, crate::Diagnostic::unexpected))?
-		}
-	}
+define_name_tokens! {
+	/// Represents an ident beginning with two hyphens. Use [T![DashedIdent]][crate::T] to refer to this.
+	DashedIdent, Ident, |cursor: Cursor| cursor.token().is_dashed_ident()
 }
 
 /// Represents a token with [Kind::Dimension]. Use [T![Dimension]][crate::T] to refer to this.

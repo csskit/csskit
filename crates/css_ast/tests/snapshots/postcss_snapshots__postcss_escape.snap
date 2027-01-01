@@ -8,11 +8,7 @@ StyleSheet(
       rule: QualifiedRule(
         prelude: SelectorList([
           (CompoundSelector([
-            Tag(Html(A(Ident(Cursor(
-              kind: "Ident",
-              offset: SourceOffset(0),
-              len: 1,
-            ))))),
+            Tag(Html(A(Ident(TokenId(16))))),
           ]), None),
         ]),
         block: Block(
@@ -23,11 +19,7 @@ StyleSheet(
           )),
           declarations: [
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(8),
-                len: 10,
-              )),
+              name: Ident(TokenId(80)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(18),
@@ -35,11 +27,7 @@ StyleSheet(
               )),
               value: BackgroundStyleValue([
                 (Literal(BgLayer(
-                  image: Some(r#Some(Url(UrlFunction(Function(Cursor(
-                    kind: "Function",
-                    offset: SourceOffset(20),
-                    len: 4,
-                  )), String(Cursor(
+                  image: Some(r#Some(Url(UrlFunction(Function(TokenId(128)), String(Cursor(
                     kind: "String",
                     offset: SourceOffset(24),
                     len: 8,
@@ -64,11 +52,7 @@ StyleSheet(
               ))),
             ),
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(39),
-                len: 10,
-              )),
+              name: Ident(TokenId(208)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(49),
@@ -97,11 +81,7 @@ StyleSheet(
               ))),
             ),
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(65),
-                len: 10,
-              )),
+              name: Ident(TokenId(304)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(75),
@@ -130,11 +110,7 @@ StyleSheet(
               ))),
             ),
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(91),
-                len: 10,
-              )),
+              name: Ident(TokenId(400)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(101),
@@ -149,11 +125,7 @@ StyleSheet(
                         offset: SourceOffset(102),
                         len: 1,
                       )),
-                      Ident(Cursor(
-                        kind: "Ident",
-                        offset: SourceOffset(103),
-                        len: 3,
-                      )),
+                      Ident(TokenId(448)),
                     ],
                   ),
                   expected: CssTypes(
@@ -192,11 +164,7 @@ StyleSheet(
                 offset: SourceOffset(111),
                 len: 1,
               )),
-              function: Function(Cursor(
-                kind: "Function",
-                offset: SourceOffset(112),
-                len: 4,
-              )),
+              function: Function(TokenId(544)),
               value: SelectorList([
                 (CompoundSelector([
                   Attribute(Attribute(
@@ -206,11 +174,7 @@ StyleSheet(
                       len: 1,
                     )),
                     namespace_prefix: None,
-                    attribute: Ident(Cursor(
-                      kind: "Ident",
-                      offset: SourceOffset(117),
-                      len: 3,
-                    )),
+                    attribute: Ident(TokenId(576)),
                     operator: Some(Exact(Eq(Delim(Cursor(
                       kind: "Delim",
                       offset: SourceOffset(120),
@@ -264,18 +228,10 @@ StyleSheet(
                 offset: SourceOffset(131),
                 len: 1,
               )),
-              function: Function(Cursor(
-                kind: "Function",
-                offset: SourceOffset(132),
-                len: 4,
-              )),
+              function: Function(TokenId(752)),
               value: SelectorList([
                 (CompoundSelector([
-                  Tag(Html(Div(Ident(Cursor(
-                    kind: "Ident",
-                    offset: SourceOffset(136),
-                    len: 3,
-                  ))))),
+                  Tag(Html(Div(Ident(TokenId(768))))),
                 ]), None),
               ]),
               close: Some(RightParen(Cursor(
@@ -311,11 +267,7 @@ StyleSheet(
             len: 1,
           )),
           FunctionBlock(
-            name: Function(Cursor(
-              kind: "Function",
-              offset: SourceOffset(151),
-              len: 4,
-            )),
+            name: Function(TokenId(912)),
             params: ComponentValues(
               values: [
                 Colon(Cursor(
@@ -324,11 +276,7 @@ StyleSheet(
                   len: 1,
                 )),
                 FunctionBlock(
-                  name: Function(Cursor(
-                    kind: "Function",
-                    offset: SourceOffset(156),
-                    len: 10,
-                  )),
+                  name: Function(TokenId(944)),
                   params: ComponentValues(
                     values: [
                       Dimension(Cursor(
@@ -341,11 +289,7 @@ StyleSheet(
                         offset: SourceOffset(168),
                         len: 1,
                       )),
-                      Ident(Cursor(
-                        kind: "Ident",
-                        offset: SourceOffset(169),
-                        len: 2,
-                      )),
+                      Ident(TokenId(992)),
                       Whitespace(Cursor(
                         kind: "Whitespace",
                         offset: SourceOffset(171),
@@ -359,11 +303,7 @@ StyleSheet(
                         )),
                         values: ComponentValues(
                           values: [
-                            Ident(Cursor(
-                              kind: "Ident",
-                              offset: SourceOffset(173),
-                              len: 3,
-                            )),
+                            Ident(TokenId(1040)),
                             Delim(Cursor(
                               kind: "Delim",
                               offset: SourceOffset(176),
@@ -426,21 +366,13 @@ StyleSheet(
                 len: 1,
               )),
               namespace_prefix: None,
-              attribute: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(189),
-                len: 3,
-              )),
+              attribute: Ident(TokenId(1232)),
               operator: Some(Exact(Eq(Delim(Cursor(
                 kind: "Delim",
                 offset: SourceOffset(192),
                 len: 1,
               ))))),
-              value: Some(Ident(Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(193),
-                len: 2,
-              )))),
+              value: Some(Ident(Ident(TokenId(1264)))),
               modifier: None,
               close: Some(RightSquare(Cursor(
                 kind: "RightSquare",
@@ -477,21 +409,13 @@ StyleSheet(
                 len: 1,
               )),
               namespace_prefix: None,
-              attribute: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(202),
-                len: 3,
-              )),
+              attribute: Ident(TokenId(1392)),
               operator: Some(Exact(Eq(Delim(Cursor(
                 kind: "Delim",
                 offset: SourceOffset(205),
                 len: 1,
               ))))),
-              value: Some(Ident(Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(206),
-                len: 2,
-              )))),
+              value: Some(Ident(Ident(TokenId(1424)))),
               modifier: None,
               close: Some(RightSquare(Cursor(
                 kind: "RightSquare",
@@ -528,21 +452,13 @@ StyleSheet(
                 len: 1,
               )),
               namespace_prefix: None,
-              attribute: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(215),
-                len: 3,
-              )),
+              attribute: Ident(TokenId(1552)),
               operator: Some(Exact(Eq(Delim(Cursor(
                 kind: "Delim",
                 offset: SourceOffset(218),
                 len: 1,
               ))))),
-              value: Some(Ident(Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(219),
-                len: 2,
-              )))),
+              value: Some(Ident(Ident(TokenId(1584)))),
               modifier: None,
               close: Some(RightSquare(Cursor(
                 kind: "RightSquare",
@@ -579,21 +495,13 @@ StyleSheet(
                 len: 1,
               )),
               namespace_prefix: None,
-              attribute: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(228),
-                len: 3,
-              )),
+              attribute: Ident(TokenId(1712)),
               operator: Some(Exact(Eq(Delim(Cursor(
                 kind: "Delim",
                 offset: SourceOffset(231),
                 len: 1,
               ))))),
-              value: Some(Ident(Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(232),
-                len: 20,
-              )))),
+              value: Some(Ident(Ident(TokenId(1744)))),
               modifier: None,
               close: Some(RightSquare(Cursor(
                 kind: "RightSquare",
@@ -623,11 +531,7 @@ StyleSheet(
       rule: QualifiedRule(
         prelude: SelectorList([
           (CompoundSelector([
-            Tag(Unknown(UnknownTag(Ident(Cursor(
-              kind: "Ident",
-              offset: SourceOffset(259),
-              len: 6,
-            ))))),
+            Tag(Unknown(UnknownTag(Ident(TokenId(1856))))),
           ]), None),
         ]),
         block: Block(
@@ -650,11 +554,7 @@ StyleSheet(
       rule: QualifiedRule(
         prelude: SelectorList([
           (CompoundSelector([
-            Tag(Unknown(UnknownTag(Ident(Cursor(
-              kind: "Ident",
-              offset: SourceOffset(271),
-              len: 4,
-            ))))),
+            Tag(Unknown(UnknownTag(Ident(TokenId(1952))))),
           ]), None),
         ]),
         block: Block(
@@ -665,11 +565,7 @@ StyleSheet(
           )),
           declarations: [
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(281),
-                len: 5,
-              )),
+              name: Ident(TokenId(2000)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(286),
@@ -683,11 +579,7 @@ StyleSheet(
                       offset: SourceOffset(287),
                       len: 1,
                     )),
-                    Ident(Cursor(
-                      kind: "Ident",
-                      offset: SourceOffset(288),
-                      len: 2,
-                    )),
+                    Ident(TokenId(2048)),
                   ],
                 ),
                 expected: CssTypes(
@@ -726,11 +618,7 @@ StyleSheet(
             )),
             values: ComponentValues(
               values: [
-                Ident(Cursor(
-                  kind: "Ident",
-                  offset: SourceOffset(296),
-                  len: 4,
-                )),
+                Ident(TokenId(2144)),
                 Delim(Cursor(
                   kind: "Delim",
                   offset: SourceOffset(300),
@@ -776,11 +664,7 @@ StyleSheet(
                 offset: SourceOffset(309),
                 len: 1,
               ))),
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(310),
-                len: 4,
-              )),
+              name: Ident(TokenId(2304)),
             )),
           ]), None),
         ]),
@@ -792,11 +676,7 @@ StyleSheet(
           )),
           declarations: [
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(321),
-                len: 8,
-              )),
+              name: Ident(TokenId(2368)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(329),
@@ -809,11 +689,7 @@ StyleSheet(
                     offset: SourceOffset(330),
                     len: 1,
                   )),
-                  Ident(Cursor(
-                    kind: "Ident",
-                    offset: SourceOffset(331),
-                    len: 3,
-                  )),
+                  Ident(TokenId(2416)),
                 ],
               )),
               important: None,

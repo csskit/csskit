@@ -230,7 +230,8 @@ impl Ast {
 			return Err(msg);
 		};
 		let index = self.index();
-		let mut matches: Vec<QueryMatch> = SelectorMatcher::new(&selectors, selector, self.tokens(), self.source())
+		let matcher = SelectorMatcher::new(&selectors, selector, self.tokens(), self.source(), &result.tokens);
+		let mut matches: Vec<QueryMatch> = matcher
 			.run(root)
 			.map(|m| {
 				let node_key = m.node_key.expect("selector matches are real nodes");

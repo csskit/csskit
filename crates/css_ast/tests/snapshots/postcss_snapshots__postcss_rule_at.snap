@@ -8,11 +8,7 @@ StyleSheet(
       rule: QualifiedRule(
         prelude: SelectorList([
           (CompoundSelector([
-            Tag(Html(A(Ident(Cursor(
-              kind: "Ident",
-              offset: SourceOffset(0),
-              len: 1,
-            ))))),
+            Tag(Html(A(Ident(TokenId(16))))),
           ]), None),
         ]),
         block: Block(
@@ -23,11 +19,7 @@ StyleSheet(
           )),
           declarations: [
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(8),
-                len: 5,
-              )),
+              name: Ident(TokenId(80)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(13),
@@ -46,11 +38,7 @@ StyleSheet(
               ))),
             ),
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(25),
-                len: 6,
-              )),
+              name: Ident(TokenId(176)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(31),
@@ -102,11 +90,7 @@ StyleSheet(
                     offset: SourceOffset(53),
                     len: 1,
                   )),
-                  Ident(Cursor(
-                    kind: "Ident",
-                    offset: SourceOffset(54),
-                    len: 6,
-                  )),
+                  Ident(TokenId(336)),
                 ],
               )),
               block: Some(SimpleBlock(
@@ -122,11 +106,7 @@ StyleSheet(
                       offset: SourceOffset(62),
                       len: 9,
                     )),
-                    Ident(Cursor(
-                      kind: "Ident",
-                      offset: SourceOffset(71),
-                      len: 6,
-                    )),
+                    Ident(TokenId(400)),
                     Colon(Cursor(
                       kind: "Colon",
                       offset: SourceOffset(77),

@@ -389,8 +389,8 @@ impl<'a> Parser<'a> {
 
 	/// Returns the [Cursor] for a token that this parser has parsed.
 	#[inline]
-	pub fn cursor(&self, token: impl Into<Cursor>) -> Cursor {
-		token.into()
+	pub fn cursor(&self, token: impl Into<TokenId>) -> Cursor {
+		self.tokens.cursor(token.into())
 	}
 
 	pub fn to_source_cursor(&self, cursor: Cursor) -> SourceCursor<'a> {

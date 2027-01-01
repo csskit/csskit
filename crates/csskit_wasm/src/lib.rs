@@ -7,6 +7,7 @@ use csskit_transform::{CssMinifierFeature, Transformer};
 use miette::JSONReportHandler;
 #[cfg(feature = "fancy")]
 use miette::{GraphicalReportHandler, GraphicalTheme};
+use serde::ser::Serializer;
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::*;
 
@@ -57,7 +58,11 @@ pub fn parse(source_text: String) -> Result<SerializableParserResult, serde_wasm
 			.unwrap()
 		})
 		.collect::<Vec<_>>();
-	Ok(SerializableParserResult { ast: result.output.serialize(&serializer).unwrap(), diagnostics })
+	Ok(SerializableParserResult {
+		ast: result.output.serialize(&serializer)?,
+		tokens: serializer.collect_seq(result.tokens.iter())?,
+		diagnostics,
+	})
 }
 
 #[wasm_bindgen]
@@ -145,6 +150,7 @@ fn build_error(err: &Diagnostic, source: &str, w: &mut impl Write) {
 #[derive(Debug)]
 pub struct SerializableParserResult {
 	ast: JsValue,
+	tokens: JsValue,
 	diagnostics: Vec<JsValue>,
 }
 
@@ -207,6 +213,13 @@ impl SerializableParserResult {
 	#[wasm_bindgen(getter)]
 	pub fn ast(&self) -> JsValue {
 		self.ast.clone()
+	}
+
+	/// Returns the table for the AST's numeric token IDs. An ID's cursor is at `(id >>> 4) - 1`.
+	/// Cursor offsets and lengths count UTF-8 bytes.
+	#[wasm_bindgen(getter)]
+	pub fn tokens(&self) -> JsValue {
+		self.tokens.clone()
 	}
 
 	#[wasm_bindgen(getter)]
