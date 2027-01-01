@@ -618,7 +618,8 @@ mod tests {
 
 	fn written<'a>(alloc: &'a css_parse::Arena, input: &str, node: &impl ToCursors) -> css_parse::String<'a> {
 		let mut out = css_parse::String::new_in(alloc);
-		let mut write_sink = css_parse::CursorWriteSink::new(input, &mut out);
+		let writer = css_parse::CursorWriteSink::new(&mut out);
+		let mut write_sink = css_parse::CursorToSourceCursorSink::new(input, writer);
 		let mut ordered_sink = css_parse::CursorOrderedSink::new(alloc, &mut write_sink);
 		node.to_cursors(&mut ordered_sink);
 		out

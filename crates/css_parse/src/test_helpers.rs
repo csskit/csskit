@@ -38,7 +38,8 @@ macro_rules! assert_parse {
 			}
 			let mut actual = $crate::String::new_in(&alloc);
 			{
-				let mut write_sink = $crate::CursorWriteSink::new(&source_text, &mut actual);
+				let writer = $crate::CursorWriteSink::new(&mut actual);
+				let mut write_sink = $crate::CursorToSourceCursorSink::new(&source_text, writer);
 				let mut ordered_sink = $crate::CursorOrderedSink::new(&alloc, &mut write_sink);
 				use $crate::ToCursors;
 				result.to_cursors(&mut ordered_sink);
@@ -63,7 +64,8 @@ macro_rules! assert_parse {
 			}
 			let mut actual = $crate::String::new_in(&alloc);
 			{
-				let mut write_sink = $crate::CursorWriteSink::new(&source_text, &mut actual);
+				let writer = $crate::CursorWriteSink::new(&mut actual);
+				let mut write_sink = $crate::CursorToSourceCursorSink::new(&source_text, writer);
 				let mut ordered_sink = $crate::CursorOrderedSink::new(&alloc, &mut write_sink);
 				use $crate::ToCursors;
 				result.to_cursors(&mut ordered_sink);
@@ -90,7 +92,8 @@ macro_rules! assert_parse {
 			}
 			let mut actual = $crate::String::new_in(&alloc);
 			{
-				let mut write_sink = $crate::CursorWriteSink::new(&source_text, &mut actual);
+				let writer = $crate::CursorWriteSink::new(&mut actual);
+				let mut write_sink = $crate::CursorToSourceCursorSink::new(&source_text, writer);
 				let mut ordered_sink = $crate::CursorOrderedSink::new(&alloc, &mut write_sink);
 				use $crate::ToCursors;
 				result.to_cursors(&mut ordered_sink);
@@ -140,7 +143,8 @@ macro_rules! assert_parse_recovers {
 			}
 			let mut actual = $crate::String::new_in(&alloc);
 			{
-				let mut write_sink = $crate::CursorWriteSink::new(&source_text, &mut actual);
+				let writer = $crate::CursorWriteSink::new(&mut actual);
+				let mut write_sink = $crate::CursorToSourceCursorSink::new(&source_text, writer);
 				let mut ordered_sink = $crate::CursorOrderedSink::new(&alloc, &mut write_sink);
 				use $crate::ToCursors;
 				result.to_cursors(&mut ordered_sink);
@@ -181,7 +185,8 @@ macro_rules! assert_parse_error {
 			if let Ok(result) = result {
 				let mut actual = $crate::String::new_in(&alloc);
 				{
-					let mut write_sink = $crate::CursorWriteSink::new(&source_text, &mut actual);
+					let writer = $crate::CursorWriteSink::new(&mut actual);
+					let mut write_sink = $crate::CursorToSourceCursorSink::new(&source_text, writer);
 					let mut ordered_sink = $crate::CursorOrderedSink::new(&alloc, &mut write_sink);
 					use $crate::ToCursors;
 					result.to_cursors(&mut ordered_sink);
@@ -219,7 +224,8 @@ macro_rules! assert_peek_false {
 			if let Ok(result) = result {
 				let mut actual = $crate::String::new_in(&alloc);
 				{
-					let mut write_sink = $crate::CursorWriteSink::new(&source_text, &mut actual);
+					let writer = $crate::CursorWriteSink::new(&mut actual);
+					let mut write_sink = $crate::CursorToSourceCursorSink::new(&source_text, writer);
 					let mut ordered_sink = $crate::CursorOrderedSink::new(&alloc, &mut write_sink);
 					use $crate::ToCursors;
 					result.to_cursors(&mut ordered_sink);
