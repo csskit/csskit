@@ -1,6 +1,6 @@
 use crate::prelude::*;
 use css_ast::{ColumnGapStyleValue, CssAtomSet, DeclarationValue, RowGapStyleValue, StyleValue, VisitMut, VisitNode};
-use css_parse::{Cursor, CursorSink, Declaration, Kind, SemanticEq, ToCursors, TokenId};
+use css_parse::{Cursor, CursorSink, Declaration, Kind, SemanticEq, ToCursors, TokenId, Tokens};
 
 struct VaryingFunctionFinder<'a, 'ctx, N: NodeWithMetadata<CssMetadata>> {
 	transformer: &'ctx Transformer<'a, CssMetadata, N, CssMinifierFeature>,
@@ -28,7 +28,8 @@ where
 	N: NodeWithMetadata<CssMetadata>,
 {
 	fn values_equal<T: SemanticEq + ToCursors>(&self, first: &T, second: &T) -> bool {
-		first.semantic_eq(second, &self.transformer.text()) && !self.may_vary_between_uses(first)
+		first.semantic_eq(second, &self.transformer.tokens(), &self.transformer.text())
+			&& !self.may_vary_between_uses(first)
 	}
 
 	fn may_vary_between_uses(&self, value: &impl ToCursors) -> bool {
@@ -146,7 +147,7 @@ where
 			StyleValue::Gap(value) => {
 				let value = &mut **value;
 				if let Some(second) = &value.1
-					&& gap_values_equal(&value.0, second, &self.transformer.text())
+					&& gap_values_equal(&value.0, second, &self.transformer.tokens(), &self.transformer.text())
 					&& !self.may_vary_between_uses(second)
 				{
 					self.delete(&mut value.1);
@@ -164,17 +165,18 @@ where
 pub(crate) fn gap_values_equal<'a>(
 	first: &RowGapStyleValue<'a>,
 	second: &ColumnGapStyleValue<'a>,
+	tokens: &Tokens,
 	source_text: &str,
 ) -> bool {
 	match (first, second) {
 		(RowGapStyleValue::Normal(first), ColumnGapStyleValue::Normal(second)) => {
-			first.semantic_eq(second, source_text)
+			first.semantic_eq(second, tokens, source_text)
 		}
 		(RowGapStyleValue::LengthPercentage(first), ColumnGapStyleValue::LengthPercentage(second)) => {
-			first.semantic_eq(second, source_text)
+			first.semantic_eq(second, tokens, source_text)
 		}
 		(RowGapStyleValue::LineWidth(first), ColumnGapStyleValue::LineWidth(second)) => {
-			first.semantic_eq(second, source_text)
+			first.semantic_eq(second, tokens, source_text)
 		}
 		_ => false,
 	}

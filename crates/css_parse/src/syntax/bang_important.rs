@@ -60,7 +60,7 @@ impl ToCursors for BangImportant {
 }
 
 impl SemanticEq for BangImportant {
-	fn semantic_eq(&self, _: &Self, _source_text: &str) -> bool {
+	fn semantic_eq(&self, _: &Self, _tokens: &Tokens, _source_text: &str) -> bool {
 		// The presence of !important is semantic in of itself, so this is just always true
 		true
 	}

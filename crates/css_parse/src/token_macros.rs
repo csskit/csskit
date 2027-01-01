@@ -26,8 +26,8 @@ macro_rules! cursor_wrapped {
 		}
 
 		impl $crate::SemanticEq for $ident {
-			fn semantic_eq(&self, s: &Self, source_text: &str) -> bool {
-				self.0.semantic_eq(&s.0, source_text)
+			fn semantic_eq(&self, s: &Self, tokens: &$crate::Tokens, source_text: &str) -> bool {
+				self.0.semantic_eq(&s.0, tokens, source_text)
 			}
 		}
 	};
@@ -102,8 +102,8 @@ macro_rules! define_kinds {
 		define_kind_common!($(#[$meta])* $ident $(| $also)*);
 
 		impl $crate::SemanticEq for $ident {
-			fn semantic_eq(&self, s: &Self, source_text: &str) -> bool {
-				self.0.semantic_eq(&s.0, source_text)
+			fn semantic_eq(&self, s: &Self, tokens: &$crate::Tokens, source_text: &str) -> bool {
+				self.0.semantic_eq(&s.0, tokens, source_text)
 			}
 		}
 		)*
@@ -122,7 +122,7 @@ macro_rules! define_fixed_kinds {
 
 		impl $crate::SemanticEq for $ident {
 			#[inline]
-			fn semantic_eq(&self, _: &Self, _source_text: &str) -> bool {
+			fn semantic_eq(&self, _: &Self, _tokens: &$crate::Tokens, _source_text: &str) -> bool {
 				true
 			}
 		}
@@ -180,8 +180,8 @@ macro_rules! define_kind_idents {
 		}
 
 		impl $crate::SemanticEq for $ident {
-			fn semantic_eq(&self, s: &Self, source_text: &str) -> bool {
-				self.0.semantic_eq(&s.0, source_text)
+			fn semantic_eq(&self, s: &Self, tokens: &$crate::Tokens, source_text: &str) -> bool {
+				self.0.semantic_eq(&s.0, tokens, source_text)
 			}
 		}
 
@@ -271,7 +271,7 @@ macro_rules! custom_delim {
 
 		impl $crate::SemanticEq for $ident {
 			#[inline]
-			fn semantic_eq(&self, _: &Self, _source_text: &str) -> bool {
+			fn semantic_eq(&self, _: &Self, _tokens: &$crate::Tokens, _source_text: &str) -> bool {
 				// The character is fixed by the type itself (parsing only succeeds for
 				// `$ch`), so there is nothing left to compare.
 				true
@@ -341,7 +341,7 @@ macro_rules! custom_double_delim {
 
 		impl $crate::SemanticEq for $ident {
 			#[inline]
-			fn semantic_eq(&self, _: &Self, _source_text: &str) -> bool {
+			fn semantic_eq(&self, _: &Self, _tokens: &$crate::Tokens, _source_text: &str) -> bool {
 				// Both characters are fixed by the type itself (`$first` then `$second`), so
 				// there is nothing left to compare.
 				true
@@ -727,7 +727,7 @@ pub mod delim {
 /// convenient as it can be tricky to parse two consecutive tokens given the default behaviour of the parser is to skip
 /// whitespace and comments.
 pub mod double {
-	use crate::{Cursor, CursorSink, Kind, KindSet, Parse, Parser, Peek, Result, SemanticEq, T, ToCursors};
+	use crate::{Cursor, CursorSink, Kind, KindSet, Parse, Parser, Peek, Result, SemanticEq, T, ToCursors, Tokens};
 
 	custom_double_delim! {
 		/// Represents a two consecutive tokens with [Kind::Delim] that cannot be separated by any
@@ -832,7 +832,7 @@ pub mod double {
 
 	impl SemanticEq for ColonColon {
 		#[inline]
-		fn semantic_eq(&self, _: &Self, _source_text: &str) -> bool {
+		fn semantic_eq(&self, _: &Self, _tokens: &Tokens, _source_text: &str) -> bool {
 			// Both `:` characters are fixed by the type itself, so there is nothing left to
 			// compare.
 			true
@@ -990,7 +990,7 @@ macro_rules! T {
 #[cfg(test)]
 mod fixed_kind_semantic_eq_tests {
 	use super::*;
-	use crate::SemanticEq;
+	use crate::{Arena, SemanticEq, Tokens};
 	use css_lexer::{AssociatedWhitespaceRules, SourceOffset, Token};
 
 	// Colon, Semicolon, Comma, and the paren/curly/square brackets are "delim-like": they
@@ -1000,6 +1000,7 @@ mod fixed_kind_semantic_eq_tests {
 	// content once the type is known.
 	#[test]
 	fn fixed_punctuation_kinds_are_always_semantic_eq() {
+		let alloc = Arena::new();
 		macro_rules! check {
 			($ty:ident, $token:expr) => {{
 				let plain = $ty(Cursor::new(SourceOffset(0), $token));
@@ -1014,7 +1015,7 @@ mod fixed_kind_semantic_eq_tests {
 					stringify!($ty)
 				);
 				assert!(
-					plain.semantic_eq(&with_rule, ""),
+					plain.semantic_eq(&with_rule, &Tokens::empty(&alloc), ""),
 					"{} should always be semantic_eq regardless of associated whitespace",
 					stringify!($ty)
 				);

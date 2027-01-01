@@ -70,7 +70,7 @@ impl ToCursors for DeclarationImportance {
 }
 
 impl SemanticEq for DeclarationImportance {
-	fn semantic_eq(&self, other: &Self, _: &str) -> bool {
+	fn semantic_eq(&self, other: &Self, _tokens: &Tokens, _source_text: &str) -> bool {
 		self.flags().len() == other.flags().len()
 	}
 }
@@ -211,11 +211,11 @@ where
 	V: DeclarationValue<'a, M>,
 	M: NodeMetadata,
 {
-	fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
+	fn semantic_eq(&self, other: &Self, tokens: &Tokens, source_text: &str) -> bool {
 		// Semicolon is not semantically relevant!
-		self.name.semantic_eq(&other.name, source_text)
-			&& self.value.semantic_eq(&other.value, source_text)
-			&& self.important.semantic_eq(&other.important, source_text)
+		self.name.semantic_eq(&other.name, tokens, source_text)
+			&& self.value.semantic_eq(&other.value, tokens, source_text)
+			&& self.important.semantic_eq(&other.important, tokens, source_text)
 	}
 }
 
@@ -247,8 +247,8 @@ mod tests {
 	}
 
 	impl SemanticEq for Decl {
-		fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
-			self.0.semantic_eq(&other.0, source_text)
+		fn semantic_eq(&self, other: &Self, tokens: &Tokens, source_text: &str) -> bool {
+			self.0.semantic_eq(&other.0, tokens, source_text)
 		}
 	}
 

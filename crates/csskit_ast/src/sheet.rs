@@ -1,5 +1,5 @@
 use crate::prelude::*;
-use css_parse::{ComponentValues, CursorSink, RuleVariants, SemanticEq, StyleSheet, ToCursors};
+use css_parse::{ComponentValues, CursorSink, RuleVariants, SemanticEq, StyleSheet, ToCursors, Tokens};
 
 use crate::node_rule::NodeRule;
 use crate::stat_rule::StatRule;
@@ -31,11 +31,11 @@ impl ToCursors for Sheet<'_> {
 }
 
 impl SemanticEq for Sheet<'_> {
-	fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
+	fn semantic_eq(&self, other: &Self, tokens: &Tokens, source_text: &str) -> bool {
 		if self.rules.len() != other.rules.len() {
 			return false;
 		}
-		self.rules.iter().zip(other.rules.iter()).all(|(a, b)| a.semantic_eq(b, source_text))
+		self.rules.iter().zip(other.rules.iter()).all(|(a, b)| a.semantic_eq(b, tokens, source_text))
 	}
 }
 

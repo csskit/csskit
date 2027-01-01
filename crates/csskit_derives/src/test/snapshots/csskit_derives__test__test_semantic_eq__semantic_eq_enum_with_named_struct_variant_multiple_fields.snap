@@ -4,7 +4,12 @@ expression: pretty
 ---
 #[automatically_derived]
 impl ::css_parse::SemanticEq for BorderStyle {
-    fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
+    fn semantic_eq(
+        &self,
+        other: &Self,
+        tokens: &::css_parse::Tokens,
+        source_text: &str,
+    ) -> bool {
         use ::css_parse::SemanticEq;
         match (self, other) {
             (Self::Solid, Self::Solid) => true,
@@ -12,8 +17,8 @@ impl ::css_parse::SemanticEq for BorderStyle {
                 Self::Dotted { radius: a_radius, spacing: a_spacing, .. },
                 Self::Dotted { radius: b_radius, spacing: b_spacing, .. },
             ) => {
-                a_radius.semantic_eq(b_radius, source_text)
-                    && a_spacing.semantic_eq(b_spacing, source_text)
+                a_radius.semantic_eq(b_radius, tokens, source_text)
+                    && a_spacing.semantic_eq(b_spacing, tokens, source_text)
             }
             _ => false,
         }

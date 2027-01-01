@@ -395,11 +395,11 @@ where
 	R: SemanticEq,
 	M: NodeMetadata,
 {
-	fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
-		self.open_curly.semantic_eq(&other.open_curly, source_text)
-			&& self.close_curly.semantic_eq(&other.close_curly, source_text)
-			&& self.declarations.semantic_eq(&other.declarations, source_text)
-			&& self.rules.semantic_eq(&other.rules, source_text)
+	fn semantic_eq(&self, other: &Self, tokens: &Tokens, source_text: &str) -> bool {
+		self.open_curly.semantic_eq(&other.open_curly, tokens, source_text)
+			&& self.close_curly.semantic_eq(&other.close_curly, tokens, source_text)
+			&& self.declarations.semantic_eq(&other.declarations, tokens, source_text)
+			&& self.rules.semantic_eq(&other.rules, tokens, source_text)
 	}
 }
 
@@ -420,9 +420,9 @@ where
 	R: SemanticEq,
 	M: NodeMetadata,
 {
-	fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
-		self.declarations.semantic_eq(&other.declarations, source_text)
-			&& self.rules.semantic_eq(&other.rules, source_text)
+	fn semantic_eq(&self, other: &Self, tokens: &Tokens, source_text: &str) -> bool {
+		self.declarations.semantic_eq(&other.declarations, tokens, source_text)
+			&& self.rules.semantic_eq(&other.rules, tokens, source_text)
 	}
 }
 
@@ -454,8 +454,8 @@ mod tests {
 	}
 
 	impl SemanticEq for Decl {
-		fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
-			self.0.semantic_eq(&other.0, source_text)
+		fn semantic_eq(&self, other: &Self, tokens: &Tokens, source_text: &str) -> bool {
+			self.0.semantic_eq(&other.0, tokens, source_text)
 		}
 	}
 

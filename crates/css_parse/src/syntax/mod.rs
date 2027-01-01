@@ -39,7 +39,7 @@ pub use unknown_rule_block::*;
 mod prelude {
 	pub(crate) use crate::{
 		Cursor, CursorSink, DeclarationValue, Diagnostic, Kind, KindSet, NodeMetadata, NodeWithMetadata, Parse,
-		ParseInfallible, Parser, Peek, Result, SemanticEq, State, T, ToCursors, Vec,
+		ParseInfallible, Parser, Peek, Result, SemanticEq, State, T, ToCursors, Tokens, Vec,
 	};
 	pub(crate) use csskit_proc_macro::node;
 }
