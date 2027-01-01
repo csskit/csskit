@@ -207,6 +207,72 @@ mod tests {
 	}
 
 	#[test]
+	fn unit_conversion_does_not_round_before_merging() {
+		use CssMinifierFeature as F;
+		use css_parse::{CursorWriteSink, ToCursors};
+
+		for (input, reduce) in [
+			(".a{width:96px}.b{width:1.00000001in}", F::ReduceLengths),
+			(".a{animation-duration:.001s}.b{animation-duration:1.00000001ms}", F::ReduceTimeUnits),
+			(".a{width:32px}.b{width:.33333334in}", F::ReduceLengths),
+			(".a{margin-left:-32px}.b{margin-left:-.33333334in}", F::ReduceLengths),
+			(".a{width:37.79528px}.b{width:1.0000001cm}", F::ReduceLengths),
+			(".a{width:3.779529px}.b{width:1.0000004mm}", F::ReduceLengths),
+			(".a{width:.944887px}.b{width:1.0000054q}", F::ReduceLengths),
+			(".a{width:1.3333335px}.b{width:1.0000001pt}", F::ReduceLengths),
+			(".a{width:16.00001px}.b{width:1.0000006pc}", F::ReduceLengths),
+			(".a{animation-duration:.063s}.b{animation-duration:63.000004ms}", F::ReduceTimeUnits),
+			(".a{animation-delay:-.063s}.b{animation-delay:-63.000004ms}", F::ReduceTimeUnits),
+			(".a{animation-duration:0s}.b{animation-duration:1e-45ms}", F::ReduceTimeUnits),
+			(".a{animation-delay:-0s}.b{animation-delay:-1e-45ms}", F::ReduceTimeUnits),
+		] {
+			for features in [F::MergeAdjacentRules, reduce, reduce | F::MergeAdjacentRules, F::all_bits()] {
+				let plain = |source: &str| {
+					let alloc = Arena::default();
+					let lexer = Lexer::new(&CssAtomSet::ATOMS, source);
+					let mut result = Parser::new(&alloc, source, lexer).parse_entirely::<StyleSheet>().with_trivia();
+					assert!(result.errors.is_empty() && result.output.is_some());
+					Transformer::transform(&alloc, features, &CssAtomSet::ATOMS, &mut result);
+					let mut plain = String::new();
+					let text = result.edit(|_, text, _| (text, None)).unwrap();
+					result.to_cursors(&mut CursorWriteSink::new(text, &mut plain));
+					plain
+				};
+				let first = plain(input);
+				assert_eq!(first, input, "{features:?}");
+				assert_eq!(plain(&first), input, "{features:?}");
+				let first = minify(input, features).0;
+				assert_eq!(first, input, "{features:?}");
+				assert_eq!(minify(&first, features).0, input, "{features:?}");
+			}
+		}
+	}
+
+	#[test]
+	fn converts_exact_units() {
+		for (value, expected) in [
+			("2.54cm", "96px"),
+			("25.4mm", "96px"),
+			("101.6q", "96px"),
+			("12pt", "16px"),
+			("1.0000005pt", "1.333334px"),
+			(".5pc", "8px"),
+			(".5in", "48px"),
+			("2pc", "2pc"),
+			("1in", "1in"),
+			("0rem", "0"),
+			("0px", "0"),
+		] {
+			let input = format!(".a{{width:{value}}}");
+			assert_eq!(minify(&input, CssMinifierFeature::ReduceLengths).0, format!(".a{{width:{expected}}}"));
+		}
+		assert_eq!(
+			minify(".a{animation-delay:-500ms}", CssMinifierFeature::ReduceTimeUnits).0,
+			".a{animation-delay:-.5s}"
+		);
+	}
+
+	#[test]
 	fn merges_equivalent_spellings_on_the_first_pass() {
 		for (input, expected) in [
 			(".a{--x:url( a )}.b{--x:url(a)}", ".a,.b{--x:url(a)}"),

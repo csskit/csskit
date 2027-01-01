@@ -310,16 +310,51 @@ impl<'a> SourceCursor<'a> {
 		(significant <= f32::DIGITS as usize).then_some((int_digits, frac_digits))
 	}
 
-	/// Whether the shortest decimal spelling of this number or dimension's `f32` value
-	/// preserves the source value. Check before replacing units using floating-point arithmetic.
-	pub fn roundtrips_f32(&self) -> bool {
-		if !matches!(self.token().kind(), Kind::Number | Kind::Dimension) {
+	/// Decimal point relative to the first significant digit, and the unsigned significant digits.
+	fn decimal(source: &str) -> Option<(i64, impl Iterator<Item = u8> + '_)> {
+		let source = source.trim_start_matches(['+', '-']);
+		let (mantissa, exponent) = source.split_once(['e', 'E']).unwrap_or((source, "0"));
+		let exponent = exponent.parse::<i64>().ok()?;
+		let (whole, fraction) = mantissa.split_once('.').unwrap_or((mantissa, ""));
+		let whole = whole.trim_start_matches('0');
+		let point = if whole.is_empty() {
+			fraction.trim_start_matches('0').len() as i64 - fraction.len() as i64
+		} else {
+			whole.len() as i64
+		};
+		let digits = mantissa.trim_matches(['0', '.']);
+		let point = if digits.is_empty() { 0 } else { exponent.checked_add(point)? };
+		Some((point, digits.bytes().filter(|&b| b != b'.')))
+	}
+
+	/// Whether scaling this token by a positive ratio gives exactly the supplied CSS number
+	/// (without its unit). Floating-point conversion can round even a round-trippable input.
+	pub fn eq_scaled_number(&self, numerator: u32, denominator: u32, number: &str) -> bool {
+		// Normalize the two cross products without expanding powers of ten.
+		fn product(source: &str, factor: u32) -> Option<(u64, i64)> {
+			let (mut exponent, digits) = SourceCursor::decimal(source)?;
+			let mut value = 0u64;
+			for digit in digits {
+				value = value.checked_mul(10)?.checked_add(u64::from(char::from(digit).to_digit(10)?))?;
+				exponent = exponent.checked_sub(1)?;
+			}
+			value = value.checked_mul(u64::from(factor))?;
+			while value != 0 && value.is_multiple_of(10) {
+				value /= 10;
+				exponent = exponent.checked_add(1)?;
+			}
+			Some((value, exponent))
+		}
+
+		if !matches!(self.token().kind(), Kind::Number | Kind::Dimension) || numerator == 0 || denominator == 0 {
 			return false;
 		}
-		if (self.token().is_int() && !self.exceeds_f32_precision()) || self.short_decimal_source().is_some() {
-			return true;
-		}
-		self.exact_scientific(&mut SmallStrBuf::new()).is_some()
+		let source = self.numeric_source();
+		let Some(left) = product(source, numerator) else {
+			return false;
+		};
+		(left.0 == 0 || source.starts_with('-') == number.starts_with('-'))
+			&& Some(left) == product(number, denominator)
 	}
 
 	fn exact_scientific<'s>(&self, buf: &'s mut SmallStrBuf<16>) -> Option<&'s str> {
@@ -659,29 +694,13 @@ impl<'a> SourceCursor<'a> {
 
 	// Compare significant digits and the position of the decimal point without rounding through f32.
 	fn eq_numeric_source(a: &str, b: &str) -> bool {
-		fn decimal(source: &str) -> Option<(i64, impl Iterator<Item = u8> + '_)> {
-			let source = source.trim_start_matches(['+', '-']);
-			let (mantissa, exponent) = source.split_once(['e', 'E']).unwrap_or((source, "0"));
-			let exponent = exponent.parse::<i64>().ok()?;
-			let (whole, fraction) = mantissa.split_once('.').unwrap_or((mantissa, ""));
-			let whole = whole.trim_start_matches('0');
-			let point = if whole.is_empty() {
-				fraction.trim_start_matches('0').len() as i64 - fraction.len() as i64
-			} else {
-				whole.len() as i64
-			};
-			let digits = mantissa.trim_matches(['0', '.']);
-			let point = if digits.is_empty() { 0 } else { exponent.checked_add(point)? };
-			Some((point, digits.bytes().filter(|&b| b != b'.')))
-		}
-
 		if a == b {
 			return true;
 		}
 		if a.starts_with('-') != b.starts_with('-') {
 			return false;
 		}
-		match (decimal(a), decimal(b)) {
+		match (Self::decimal(a), Self::decimal(b)) {
 			(Some((x, a)), Some((y, b))) => x == y && a.eq(b),
 			_ => false,
 		}
@@ -1226,6 +1245,21 @@ mod test {
 		assert_eq!(compact(float("1.0", 1.0).with_numeric_type_required(), "1.0"), "1.0");
 		assert_eq!(compact(float("0.50", 0.5).with_numeric_type_required(), "0.50"), ".5");
 		assert_eq!(compact(float("1000.0", 1000.0).with_numeric_type_required(), "1000.0"), "1e3");
+	}
+
+	#[test]
+	fn scaled_numbers_require_exact_products() {
+		let matches = |source: &str, number: &str| {
+			let token = Token::new_number(true, source.starts_with('-'), source.len() as u32, source.parse().unwrap());
+			SourceCursor::from(Cursor::new(SourceOffset(0), token), source).eq_scaled_number(4, 3, number)
+		};
+		assert!(matches("-001.50e+2", "-200"));
+		assert!(matches("-0", "0"));
+		assert!(!matches("-1.5", "2"));
+		assert!(!matches("1e-45", "0"));
+		assert!(!matches("18446744073709551615", "24595658764946068820"));
+		assert!(!matches("1e9223372036854775807", "1e9223372036854775807"));
+		assert!(!matches("1.5e-9223372036854775808", "2e-9223372036854775808"));
 	}
 
 	#[test]

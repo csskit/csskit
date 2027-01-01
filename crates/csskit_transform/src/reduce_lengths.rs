@@ -104,7 +104,20 @@ where
 			} else {
 				return;
 			};
-		if self.transformer.to_source_cursor((*length).into()).roundtrips_f32()
+		// Exact CSS pixel ratios, using 1in = 2.54cm = 96px.
+		let (numerator, denominator) = match length {
+			_ if replacement == "0" => (1, 1),
+			Length::Cm(_) => (4800, 127),
+			Length::Mm(_) => (480, 127),
+			Length::Q(_) => (120, 127),
+			Length::In(_) => (96, 1),
+			Length::Pc(_) => (16, 1),
+			Length::Pt(_) => (4, 3),
+			_ => return,
+		};
+		let source = self.transformer.to_source_cursor((*length).into());
+		let number = replacement.strip_suffix("px").unwrap_or(replacement);
+		if source.eq_scaled_number(numerator, denominator, number)
 			&& let Some(reduced) = self.transformer.parse::<Length>(replacement)
 		{
 			self.transformer.replace(length, reduced);
