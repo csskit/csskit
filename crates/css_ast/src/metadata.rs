@@ -107,13 +107,19 @@ pub enum VendorPrefixes {
 impl TryFrom<CssAtomSet> for VendorPrefixes {
 	type Error = ();
 	fn try_from(atom: CssAtomSet) -> Result<Self, Self::Error> {
-		match (atom as u32 >> 20) & 0b111 {
-			1 => Ok(Self::WebKit),
-			2 => Ok(Self::Moz),
-			3 => Ok(Self::Ms),
-			4 => Ok(Self::O),
-			5 => Ok(Self::Khtml),
-			_ => Err(()),
+		Self::from_vendor_code(((atom as u32 >> 20) & 0b111) as u8).ok_or(())
+	}
+}
+
+impl VendorPrefixes {
+	pub(crate) fn from_vendor_code(code: u8) -> Option<Self> {
+		match code {
+			1 => Some(Self::WebKit),
+			2 => Some(Self::Moz),
+			3 => Some(Self::Ms),
+			4 => Some(Self::O),
+			5 => Some(Self::Khtml),
+			_ => None,
 		}
 	}
 }
@@ -625,21 +631,21 @@ impl_token_metadata!(
 	LeftParen
 );
 
-pub(crate) fn vendor_prefixes_of(cursor: css_parse::Cursor) -> VendorPrefixes {
-	<CssAtomSet as css_parse::AtomSet>::from_bits(cursor.token().atom_bits())
-		.try_into()
-		.unwrap_or(VendorPrefixes::none())
-}
-
 impl css_parse::NodeWithMetadata<CssMetadata> for css_parse::T![Ident] {
 	fn metadata(&self) -> CssMetadata {
-		CssMetadata { vendor_prefixes: vendor_prefixes_of((*self).into()), ..Default::default() }
+		CssMetadata {
+			vendor_prefixes: VendorPrefixes::from_vendor_code(self.vendor_code()).unwrap_or(VendorPrefixes::none()),
+			..Default::default()
+		}
 	}
 }
 
 impl css_parse::NodeWithMetadata<CssMetadata> for css_parse::T![Function] {
 	fn metadata(&self) -> CssMetadata {
-		CssMetadata { vendor_prefixes: vendor_prefixes_of((*self).into()), ..Default::default() }
+		CssMetadata {
+			vendor_prefixes: VendorPrefixes::from_vendor_code(self.vendor_code()).unwrap_or(VendorPrefixes::none()),
+			..Default::default()
+		}
 	}
 }
 

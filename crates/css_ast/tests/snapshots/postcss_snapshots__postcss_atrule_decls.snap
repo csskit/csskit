@@ -18,11 +18,7 @@ StyleSheet(
               kind: "Colon",
               offset: SourceOffset(6),
               len: 1,
-            )), Ident(Cursor(
-              kind: "Ident",
-              offset: SourceOffset(7),
-              len: 4,
-            ))),
+            )), Ident(TokenId(64))),
           ],
         ), None),
       ])),
@@ -34,11 +30,7 @@ StyleSheet(
         )),
         declarations: [
           Declaration(
-            name: Ident(Cursor(
-              kind: "Ident",
-              offset: SourceOffset(18),
-              len: 10,
-            )),
+            name: Ident(TokenId(128)),
             colon: Colon(Cursor(
               kind: "Colon",
               offset: SourceOffset(28),
@@ -52,11 +44,7 @@ StyleSheet(
                 attachment: None,
                 origin: None,
                 clip: None,
-                color: Some(Named(Black(Ident(Cursor(
-                  kind: "Ident",
-                  offset: SourceOffset(30),
-                  len: 5,
-                ))))),
+                color: Some(Named(Black(Ident(TokenId(176))))),
               )), None),
             ]),
             important: None,
@@ -86,11 +74,7 @@ StyleSheet(
             kind: "LeftParen",
             offset: SourceOffset(45),
             len: 1,
-          )), Ident(Cursor(
-            kind: "Ident",
-            offset: SourceOffset(46),
-            len: 9,
-          )), Colon(Cursor(
+          )), Ident(TokenId(272)), Colon(Cursor(
             kind: "Colon",
             offset: SourceOffset(55),
             len: 1,
@@ -113,11 +97,7 @@ StyleSheet(
         )),
         declarations: [
           Declaration(
-            name: Ident(Cursor(
-              kind: "Ident",
-              offset: SourceOffset(66),
-              len: 10,
-            )),
+            name: Ident(TokenId(400)),
             colon: Colon(Cursor(
               kind: "Colon",
               offset: SourceOffset(76),
@@ -131,11 +111,7 @@ StyleSheet(
                 attachment: None,
                 origin: None,
                 clip: None,
-                color: Some(Named(White(Ident(Cursor(
-                  kind: "Ident",
-                  offset: SourceOffset(78),
-                  len: 5,
-                ))))),
+                color: Some(Named(White(Ident(TokenId(448))))),
               )), None),
             ]),
             important: None,
@@ -164,11 +140,7 @@ StyleSheet(
         )),
         declarations: [
           Declaration(Declaration(
-            name: Ident(Cursor(
-              kind: "Ident",
-              offset: SourceOffset(104),
-              len: 11,
-            )),
+            name: Ident(TokenId(576)),
             colon: Colon(Cursor(
               kind: "Colon",
               offset: SourceOffset(115),
@@ -225,11 +197,7 @@ StyleSheet(
               offset: SourceOffset(143),
               len: 5,
             )),
-            Ident(Cursor(
-              kind: "Ident",
-              offset: SourceOffset(148),
-              len: 5,
-            )),
+            Ident(TokenId(768)),
             Colon(Cursor(
               kind: "Colon",
               offset: SourceOffset(153),
@@ -282,11 +250,7 @@ StyleSheet(
               offset: SourceOffset(180),
               len: 5,
             )),
-            Ident(Cursor(
-              kind: "Ident",
-              offset: SourceOffset(185),
-              len: 5,
-            )),
+            Ident(TokenId(960)),
             Colon(Cursor(
               kind: "Colon",
               offset: SourceOffset(190),

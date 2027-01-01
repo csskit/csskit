@@ -112,7 +112,7 @@ use css_parse::{
 	AttributeOperator, Block, Box, CommaSeparated, Comparison, ComponentValue, ComponentValues, Cursor, Declaration,
 	DeclarationGroup, DeclarationList, DeclarationOrBad, DeclarationValue, Either, NoBlockAllowed, NodeMetadata,
 	NodeWithMetadata, Optionals2, Optionals3, Optionals4, Optionals5, Parse, Peek, QualifiedRule, RuleList, Span,
-	ToCursors, UnknownRuleBlock, syntax::BadDeclaration, token_macros,
+	ToCursors, Tokens, UnknownRuleBlock, syntax::BadDeclaration, token_macros,
 };
 use std::ops::ControlFlow;
 use visit_flow::try_visit;
@@ -313,7 +313,7 @@ pub(crate) trait QueryableNode: ToCursors + NodeWithMetadata<CssMetadata> {
 	///
 	/// For `PropertyKind::Name`, returns a cursor to the node's name (e.g., property
 	/// name for declarations, animation name for `@keyframes`).
-	fn get_property(&self, _kind: PropertyKind) -> Option<Cursor> {
+	fn get_property(&self, _kind: PropertyKind, _tokens: &Tokens) -> Option<Cursor> {
 		None
 	}
 
@@ -332,7 +332,7 @@ pub(crate) trait QueryableNode: ToCursors + NodeWithMetadata<CssMetadata> {
 /// Blanket bridge so any [`QueryableNode`] can be held as a `&dyn` in [`VisitNode`].
 impl<T: QueryableNode> QueryNodeData for T {
 	#[inline]
-	fn span(&self, tokens: &css_parse::Tokens) -> Span {
+	fn span(&self, tokens: &Tokens) -> Span {
 		ToCursors::to_span(self, tokens)
 	}
 
@@ -347,8 +347,8 @@ impl<T: QueryableNode> QueryNodeData for T {
 	}
 
 	#[inline]
-	fn get_property(&self, kind: PropertyKind) -> Option<Cursor> {
-		QueryableNode::get_property(self, kind)
+	fn get_property(&self, kind: PropertyKind, tokens: &Tokens) -> Option<Cursor> {
+		QueryableNode::get_property(self, kind, tokens)
 	}
 }
 
@@ -696,9 +696,9 @@ where
 {
 	const NODE_ID: NodeId = NodeId::StyleValue;
 
-	fn get_property(&self, kind: PropertyKind) -> Option<Cursor> {
+	fn get_property(&self, kind: PropertyKind, tokens: &Tokens) -> Option<Cursor> {
 		match kind {
-			PropertyKind::Name => Some(self.name.into()),
+			PropertyKind::Name => Some(tokens.cursor(self.name.into())),
 			_ => None,
 		}
 	}

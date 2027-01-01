@@ -71,13 +71,13 @@ pub trait RangedFeature<'a>: Sized {
 	type Value: Parse<'a>;
 
 	/// Method for constructing a "legacy max" media feature. Legacy features always include a colon token.
-	fn new_max(_open: T!['('], name: T![Ident], _colon: T![:], _value: Self::Value, _close: T![')']) -> Result<Self> {
-		Err(Diagnostic::new(name.into(), Diagnostic::unexpected_ident))?
+	fn new_max(_open: T!['('], _name: T![Ident], _colon: T![:], _value: Self::Value, _close: T![')']) -> Option<Self> {
+		None
 	}
 
 	/// Method for constructing a "legacy min" media feature. Legacy features always include a colon token.
-	fn new_min(_open: T!['('], name: T![Ident], _colon: T![:], _value: Self::Value, _close: T![')']) -> Result<Self> {
-		Err(Diagnostic::new(name.into(), Diagnostic::unexpected_ident))?
+	fn new_min(_open: T!['('], _name: T![Ident], _colon: T![:], _value: Self::Value, _close: T![')']) -> Option<Self> {
+		None
 	}
 
 	/// Method for constructing a "exact" media feature. Exact features always include a colon token.
@@ -136,9 +136,11 @@ pub trait RangedFeature<'a>: Sized {
 					if &atom == name {
 						return Self::new_exact(open, ident, colon, value, close);
 					} else if min.is_some_and(|min| &atom == min) {
-						return Self::new_min(open, ident, colon, value, close);
+						return Self::new_min(open, ident, colon, value, close)
+							.ok_or_else(|| Diagnostic::new(c, Diagnostic::unexpected_ident));
 					} else if max.is_some_and(|max| &atom == max) {
-						return Self::new_max(open, ident, colon, value, close);
+						return Self::new_max(open, ident, colon, value, close)
+							.ok_or_else(|| Diagnostic::new(c, Diagnostic::unexpected_ident));
 					} else {
 						Err(Diagnostic::new(c, Diagnostic::unexpected_ident))?
 					}
@@ -321,8 +323,8 @@ macro_rules! ranged_feature {
 					colon: $crate::T![:],
 					value: Self::Value,
 					close: $crate::T![')'],
-				) -> $crate::Result<Self> {
-					Ok(Self::Max(open, ident, colon, value, close))
+				) -> Option<Self> {
+					Some(Self::Max(open, ident, colon, value, close))
 				}
 
 				#[doc = stringify!($min_name)]
@@ -332,8 +334,8 @@ macro_rules! ranged_feature {
 					colon: $crate::T![:],
 					value: Self::Value,
 					close: $crate::T![')'],
-				) -> $crate::Result<Self> {
-					Ok(Self::Min(open, ident, colon, value, close))
+				) -> Option<Self> {
+					Some(Self::Min(open, ident, colon, value, close))
 				}
 			)?
 

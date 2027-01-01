@@ -8,11 +8,7 @@ StyleSheet(
       rule: QualifiedRule(
         prelude: SelectorList([
           (CompoundSelector([
-            Tag(Html(A(Ident(Cursor(
-              kind: "Ident",
-              offset: SourceOffset(0),
-              len: 1,
-            ))))),
+            Tag(Html(A(Ident(TokenId(16))))),
           ]), None),
         ]),
         block: Block(
@@ -23,21 +19,13 @@ StyleSheet(
           )),
           declarations: [
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(2),
-                len: 5,
-              )),
+              name: Ident(TokenId(48)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(7),
                 len: 1,
               )),
-              value: ColorStyleValue(Literal(Named(Black(Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(8),
-                len: 5,
-              )))))),
+              value: ColorStyleValue(Literal(Named(Black(Ident(TokenId(80)))))),
               important: None,
               semicolon: None,
             ),

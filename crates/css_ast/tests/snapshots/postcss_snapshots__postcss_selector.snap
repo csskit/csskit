@@ -8,21 +8,13 @@ StyleSheet(
       rule: QualifiedRule(
         prelude: SelectorList([
           (CompoundSelector([
-            Tag(Html(A(Ident(Cursor(
-              kind: "Ident",
-              offset: SourceOffset(1),
-              len: 1,
-            ))))),
+            Tag(Html(A(Ident(TokenId(32))))),
             Combinator(Descendant(Whitespace(Cursor(
               kind: "Whitespace",
               offset: SourceOffset(11),
               len: 1,
             )))),
-            Tag(Html(B(Ident(Cursor(
-              kind: "Ident",
-              offset: SourceOffset(12),
-              len: 1,
-            ))))),
+            Tag(Html(B(Ident(TokenId(80))))),
           ]), None),
         ]),
         block: Block(
@@ -45,16 +37,8 @@ StyleSheet(
       rule: QualifiedRule(
         prelude: SelectorList([
           (CompoundSelector([
-            Tag(Html(A(Ident(Cursor(
-              kind: "Ident",
-              offset: SourceOffset(18),
-              len: 1,
-            ))))),
-            Tag(Html(B(Ident(Cursor(
-              kind: "Ident",
-              offset: SourceOffset(29),
-              len: 1,
-            ))))),
+            Tag(Html(A(Ident(TokenId(160))))),
+            Tag(Html(B(Ident(TokenId(192))))),
           ]), None),
         ]),
         block: Block(

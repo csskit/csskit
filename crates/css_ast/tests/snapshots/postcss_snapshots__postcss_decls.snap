@@ -8,11 +8,7 @@ StyleSheet(
       rule: QualifiedRule(
         prelude: SelectorList([
           (CompoundSelector([
-            Tag(Html(A(Ident(Cursor(
-              kind: "Ident",
-              offset: SourceOffset(0),
-              len: 1,
-            ))))),
+            Tag(Html(A(Ident(TokenId(16))))),
           ]), None),
         ]),
         block: Block(
@@ -23,21 +19,13 @@ StyleSheet(
           )),
           declarations: [
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(8),
-                len: 5,
-              )),
+              name: Ident(TokenId(80)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(13),
                 len: 1,
               )),
-              value: ColorStyleValue(Literal(Named(Black(Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(15),
-                len: 5,
-              )))))),
+              value: ColorStyleValue(Literal(Named(Black(Ident(TokenId(128)))))),
               important: None,
               semicolon: Some(Semicolon(Cursor(
                 kind: "Semicolon",
@@ -46,11 +34,7 @@ StyleSheet(
               ))),
             ),
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(26),
-                len: 10,
-              )),
+              name: Ident(TokenId(176)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(36),
@@ -64,11 +48,7 @@ StyleSheet(
                   attachment: None,
                   origin: None,
                   clip: None,
-                  color: Some(Named(White(Ident(Cursor(
-                    kind: "Ident",
-                    offset: SourceOffset(38),
-                    len: 5,
-                  ))))),
+                  color: Some(Named(White(Ident(TokenId(224))))),
                 )), None),
               ]),
               important: None,

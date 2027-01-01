@@ -304,7 +304,7 @@ where
 			return;
 		}
 		while let Some((declaration, rest)) = self.declarations.split_first() {
-			if Cursor::from(declaration.name).offset() >= offset {
+			if self.sink.cursor(declaration.name.into()).offset() >= offset {
 				break;
 			}
 			declaration.to_cursors(self.sink);

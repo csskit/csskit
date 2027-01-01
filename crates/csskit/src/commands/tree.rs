@@ -2,7 +2,7 @@ use super::prelude::*;
 use css_ast::VisitNode;
 use css_ast::visit::{ErasedNode, NodeVisitor};
 use css_ast::{PROPERTY_KIND_VARIANTS, PropertyKind};
-use css_parse::Cursor;
+use css_parse::{Cursor, Tokens};
 use csskit_ast::{QueryFunctionalPseudoClass, QueryPseudoClass};
 use visit_flow::{VisitFlow, VisitFlowExt};
 
@@ -30,13 +30,14 @@ struct NodeInfo {
 
 struct CollectionVisitor<'a> {
 	source: &'a str,
+	tokens: &'a Tokens<'a>,
 	nodes: Vec<NodeInfo>,
 	depth: usize,
 }
 
 impl<'a> CollectionVisitor<'a> {
-	fn new(source: &'a str) -> Self {
-		Self { source, nodes: Vec::new(), depth: 0 }
+	fn new(source: &'a str, tokens: &'a Tokens<'a>) -> Self {
+		Self { source, tokens, nodes: Vec::new(), depth: 0 }
 	}
 
 	fn build_display(&self, query: &VisitNode) -> String {
@@ -49,7 +50,7 @@ impl<'a> CollectionVisitor<'a> {
 			if !meta.property_kinds.contains(kind) {
 				continue;
 			}
-			if let Some(cursor) = query.property(kind) {
+			if let Some(cursor) = query.property(kind, self.tokens) {
 				let value = self.cursor_to_str(cursor);
 				let attr_name = match kind {
 					PropertyKind::Name => "name",
@@ -147,7 +148,7 @@ impl Tree {
 			};
 
 			// Collect all nodes
-			let mut visitor = CollectionVisitor::new(src);
+			let mut visitor = CollectionVisitor::new(src, &result.tokens);
 			let _ = stylesheet.accept_dyn(&mut visitor);
 
 			// Print root

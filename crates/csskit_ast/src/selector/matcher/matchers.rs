@@ -4,7 +4,7 @@ use crate::{
 	QueryPropertyTypePseudo, QueryPseudoClass, QuerySelectorComponent, QueryType, QueryWildcard,
 };
 use css_ast::NodeKinds;
-use css_parse::{AtomSet, Cursor};
+use css_parse::AtomSet;
 
 /// Trait for matching selector components against a node context.
 pub(crate) trait Matcher<'a, 'b> {
@@ -13,13 +13,13 @@ pub(crate) trait Matcher<'a, 'b> {
 
 impl<'a, 'b> Matcher<'a, 'b> for QueryType {
 	fn matches(&self, ctx: &MatchContext<'a, 'b>) -> bool {
-		self.node_id(ctx.query_str).is_some_and(|expected| ctx.node.node_id == expected)
+		self.node_id(ctx.query_tokens).is_some_and(|expected| ctx.node.node_id == expected)
 	}
 }
 
 impl<'a, 'b> Matcher<'a, 'b> for QueryAttribute {
 	fn matches(&self, ctx: &MatchContext<'a, 'b>) -> bool {
-		ctx.node.properties.matches_attribute(self, ctx.query_str, ctx.source)
+		ctx.node.properties.matches_attribute(self, ctx.query_str, ctx.source, ctx.query_tokens)
 	}
 }
 
@@ -75,7 +75,7 @@ impl<'a, 'b> Matcher<'a, 'b> for QueryPrefixedPseudo {
 		self.vendor_prefix().is_some_and(|v| ctx.node.metadata.vendor_prefixes.contains(v))
 			|| ctx.node.properties.vendor_prefix(ctx.source).is_some_and(|prefix| {
 				CsskitAtomSet::from_str(prefix)
-					== CsskitAtomSet::from_bits(Cursor::from(self.vendor).token().atom_bits())
+					== CsskitAtomSet::from_bits(ctx.query_tokens.cursor(self.vendor.into()).token().atom_bits())
 			})
 	}
 }

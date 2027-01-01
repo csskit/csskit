@@ -441,7 +441,7 @@ class CsskitViewer extends HTMLElement {
           this.dispatchEvent(new CsskitDiagnosticEvent([]));
         } else {
           const start = performance.now();
-          const { ast, diagnostics } = parse(this.code);
+          const { ast, diagnostics, tokens } = parse(this.code);
           this.dispatchEvent(
             new MetricEvent("parseend", performance.now() - start),
           );
@@ -450,7 +450,7 @@ class CsskitViewer extends HTMLElement {
               changes: {
                 from: 0,
                 to: this.view.state.doc.length,
-                insert: JSON.stringify(ast, null, 2),
+                insert: JSON.stringify({ ast, tokens }, null, 2),
               },
             }),
           );

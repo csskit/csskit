@@ -2,7 +2,7 @@ use crate::prelude::*;
 use css_ast::{
 	CssAtomSet, DeclarationValue, NestedGroupRule, NodeId, Shorthand, StyleRule, StyleValue, VisitMut, VisitNode,
 };
-use css_parse::{AtomSet, Cursor, Declaration};
+use css_parse::{AtomSet, Declaration};
 
 /// Removes declarations which a later declaration of the same block fully overrides, for example the `margin-top` of
 /// `margin-top: 1px; margin: 2px`.
@@ -44,8 +44,8 @@ where
 		metadata.has_shorthands() || metadata.has_css_wide_keywords()
 	}
 
-	fn property<'s>(declaration: &Declaration<'s, StyleValue<'s>, CssMetadata>) -> Property {
-		let cursor: Cursor = declaration.name.into();
+	fn property<'s>(&self, declaration: &Declaration<'s, StyleValue<'s>, CssMetadata>) -> Property {
+		let cursor = self.transformer.tokens().cursor(declaration.name.into());
 		let name = CssAtomSet::from_bits(cursor.token().atom_bits());
 		let metadata = declaration.value.property_metadata();
 		let not_shorthand =
@@ -54,11 +54,15 @@ where
 		Property { name, important: declaration.important.is_some(), shorthand }
 	}
 
-	fn overrider<'s>(index: usize, declaration: &Declaration<'s, StyleValue<'s>, CssMetadata>) -> Option<Overrider> {
+	fn overrider<'s>(
+		&self,
+		index: usize,
+		declaration: &Declaration<'s, StyleValue<'s>, CssMetadata>,
+	) -> Option<Overrider> {
 		if !Self::may_contain_overrider(&declaration.value.property_metadata()) || !Self::can_override(declaration) {
 			return None;
 		}
-		let Property { name, important, shorthand } = Self::property(declaration);
+		let Property { name, important, shorthand } = self.property(declaration);
 		Some(Overrider { index, name, important, shorthand: shorthand? })
 	}
 
@@ -84,7 +88,7 @@ where
 		self.overriders.clear();
 		self.overridden.clear();
 		for (index, declaration) in declarations.clone().enumerate().skip(1) {
-			let Some(overrider) = Self::overrider(index, declaration) else {
+			let Some(overrider) = self.overrider(index, declaration) else {
 				continue;
 			};
 			if let Some(earlier) = self
@@ -103,7 +107,7 @@ where
 			if declaration.is_unknown() {
 				continue;
 			}
-			let earlier = Self::property(declaration);
+			let earlier = self.property(declaration);
 			let earlier_reset_by =
 				StyleValue::longhand_by_name(earlier.name).map_or(&[][..], |longhand| longhand.reset_by);
 			let later = &self.overriders[self.overriders.partition_point(|later| later.index <= index)..];

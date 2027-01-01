@@ -25,9 +25,9 @@ pub struct KeyframesRule<'a> {
 impl<'a> QueryableNode for KeyframesRule<'a> {
 	const NODE_ID: NodeId = NodeId::KeyframesRule;
 
-	fn get_property(&self, kind: PropertyKind) -> Option<Cursor> {
+	fn get_property(&self, kind: PropertyKind, tokens: &Tokens) -> Option<Cursor> {
 		match kind {
-			PropertyKind::Name => Some(self.prelude.cursor()),
+			PropertyKind::Name => Some(self.prelude.cursor(tokens)),
 			_ => None,
 		}
 	}
@@ -49,9 +49,9 @@ impl KeyframesName {
 	}
 
 	#[cfg(feature = "visitable")]
-	pub(crate) fn cursor(&self) -> Cursor {
+	pub(crate) fn cursor(&self, tokens: &Tokens) -> Cursor {
 		match self {
-			Self::Ident(ident) => (*ident).into(),
+			Self::Ident(ident) => tokens.cursor((*ident).into()),
 			Self::String(string) => (*string).into(),
 		}
 	}

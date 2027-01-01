@@ -12,11 +12,7 @@ StyleSheet(
               kind: "Colon",
               offset: SourceOffset(0),
               len: 1,
-            )), Ident(Cursor(
-              kind: "Ident",
-              offset: SourceOffset(1),
-              len: 4,
-            )))),
+            )), Ident(TokenId(32)))),
           ]), None),
         ]),
         block: Block(
@@ -27,11 +23,7 @@ StyleSheet(
           )),
           declarations: [
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(10),
-                len: 8,
-              )),
+              name: Ident(TokenId(104)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(18),
@@ -59,11 +51,7 @@ StyleSheet(
               ))),
             ),
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(25),
-                len: 6,
-              )),
+              name: Ident(TokenId(200)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(31),
@@ -91,11 +79,7 @@ StyleSheet(
               ))),
             ),
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(42),
-                len: 7,
-              )),
+              name: Ident(TokenId(296)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(49),
@@ -123,11 +107,7 @@ StyleSheet(
               ))),
             ),
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(60),
-                len: 10,
-              )),
+              name: Ident(TokenId(392)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(70),
@@ -141,11 +121,7 @@ StyleSheet(
                     len: 1,
                   )),
                   FunctionBlock(
-                    name: Function(Cursor(
-                      kind: "Function",
-                      offset: SourceOffset(72),
-                      len: 5,
-                    )),
+                    name: Function(TokenId(432)),
                     params: ComponentValues(
                       values: [
                         Number(Cursor(
@@ -191,11 +167,7 @@ StyleSheet(
               ))),
             ),
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(87),
-                len: 10,
-              )),
+              name: Ident(TokenId(584)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(97),
@@ -209,18 +181,10 @@ StyleSheet(
                     len: 1,
                   )),
                   FunctionBlock(
-                    name: Function(Cursor(
-                      kind: "Function",
-                      offset: SourceOffset(99),
-                      len: 4,
-                    )),
+                    name: Function(TokenId(624)),
                     params: ComponentValues(
                       values: [
-                        Ident(Cursor(
-                          kind: "Ident",
-                          offset: SourceOffset(103),
-                          len: 6,
-                        )),
+                        Ident(TokenId(648)),
                       ],
                     ),
                     close: RightParen(Cursor(
@@ -239,11 +203,7 @@ StyleSheet(
               ))),
             ),
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(115),
-                len: 8,
-              )),
+              name: Ident(TokenId(712)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(123),
@@ -271,11 +231,7 @@ StyleSheet(
               ))),
             ),
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(151),
-                len: 8,
-              )),
+              name: Ident(TokenId(808)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(159),
@@ -303,11 +259,7 @@ StyleSheet(
               ))),
             ),
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(188),
-                len: 14,
-              )),
+              name: Ident(TokenId(904)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(202),
@@ -381,11 +333,7 @@ StyleSheet(
               ))),
             ),
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(217),
-                len: 13,
-              )),
+              name: Ident(TokenId(1128)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(230),
@@ -459,11 +407,7 @@ StyleSheet(
               ))),
             ),
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(246),
-                len: 8,
-              )),
+              name: Ident(TokenId(1352)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(254),
@@ -480,11 +424,7 @@ StyleSheet(
               ))),
             ),
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(260),
-                len: 8,
-              )),
+              name: Ident(TokenId(1432)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(268),
@@ -501,11 +441,7 @@ StyleSheet(
               ))),
             ),
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(278),
-                len: 8,
-              )),
+              name: Ident(TokenId(1528)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(286),
@@ -520,11 +456,7 @@ StyleSheet(
                   offset: SourceOffset(288),
                   len: 1,
                 ))),
-                important: Ident(Cursor(
-                  kind: "Ident",
-                  offset: SourceOffset(289),
-                  len: 9,
-                )),
+                important: Ident(TokenId(1584)),
               )),
               semicolon: Some(Semicolon(Cursor(
                 kind: "Semicolon",
@@ -533,11 +465,7 @@ StyleSheet(
               ))),
             ),
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(302),
-                len: 8,
-              )),
+              name: Ident(TokenId(1640)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(310),
@@ -552,11 +480,7 @@ StyleSheet(
                   offset: SourceOffset(316),
                   len: 1,
                 ))),
-                important: Ident(Cursor(
-                  kind: "Ident",
-                  offset: SourceOffset(317),
-                  len: 9,
-                )),
+                important: Ident(TokenId(1712)),
               )),
               semicolon: Some(Semicolon(Cursor(
                 kind: "Semicolon",
@@ -565,11 +489,7 @@ StyleSheet(
               ))),
             ),
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(330),
-                len: 8,
-              )),
+              name: Ident(TokenId(1768)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(338),
@@ -586,11 +506,7 @@ StyleSheet(
               ))),
             ),
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(349),
-                len: 15,
-              )),
+              name: Ident(TokenId(1864)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(364),
@@ -664,11 +580,7 @@ StyleSheet(
               ))),
             ),
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(379),
-                len: 6,
-              )),
+              name: Ident(TokenId(2088)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(385),
@@ -830,11 +742,7 @@ StyleSheet(
               ))),
             ),
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(424),
-                len: 12,
-              )),
+              name: Ident(TokenId(2536)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(436),
@@ -848,18 +756,10 @@ StyleSheet(
                     len: 1,
                   )),
                   FunctionBlock(
-                    name: Function(Cursor(
-                      kind: "Function",
-                      offset: SourceOffset(438),
-                      len: 9,
-                    )),
+                    name: Function(TokenId(2576)),
                     params: ComponentValues(
                       values: [
-                        Ident(Cursor(
-                          kind: "Ident",
-                          offset: SourceOffset(447),
-                          len: 4,
-                        )),
+                        Ident(TokenId(2592)),
                       ],
                     ),
                     close: RightParen(Cursor(
@@ -886,29 +786,17 @@ StyleSheet(
                           offset: SourceOffset(454),
                           len: 1,
                         )),
-                        Ident(Cursor(
-                          kind: "Ident",
-                          offset: SourceOffset(455),
-                          len: 7,
-                        )),
+                        Ident(TokenId(2672)),
                         Delim(Cursor(
                           kind: "Delim",
                           offset: SourceOffset(462),
                           len: 1,
                         )),
                         FunctionBlock(
-                          name: Function(Cursor(
-                            kind: "Function",
-                            offset: SourceOffset(463),
-                            len: 4,
-                          )),
+                          name: Function(TokenId(2704)),
                           params: ComponentValues(
                             values: [
-                              Ident(Cursor(
-                                kind: "Ident",
-                                offset: SourceOffset(467),
-                                len: 4,
-                              )),
+                              Ident(TokenId(2720)),
                             ],
                           ),
                           close: RightParen(Cursor(
@@ -952,11 +840,7 @@ StyleSheet(
               kind: "Colon",
               offset: SourceOffset(479),
               len: 1,
-            )), Ident(Cursor(
-              kind: "Ident",
-              offset: SourceOffset(480),
-              len: 4,
-            )))),
+            )), Ident(TokenId(2864)))),
           ]), None),
         ]),
         block: Block(
@@ -967,11 +851,7 @@ StyleSheet(
           )),
           declarations: [
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(485),
-                len: 3,
-              )),
+              name: Ident(TokenId(2904)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(488),
@@ -1009,11 +889,7 @@ StyleSheet(
                 offset: SourceOffset(493),
                 len: 1,
               ))),
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(494),
-                len: 14,
-              )),
+              name: Ident(TokenId(2992)),
             )),
           ]), None),
         ]),
@@ -1025,11 +901,7 @@ StyleSheet(
           )),
           declarations: [
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(510),
-                len: 11,
-              )),
+              name: Ident(TokenId(3048)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(521),
@@ -1061,11 +933,7 @@ StyleSheet(
                 offset: SourceOffset(530),
                 len: 1,
               ))),
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(531),
-                len: 5,
-              )),
+              name: Ident(TokenId(3152)),
             )),
           ]), None),
         ]),
@@ -1077,11 +945,7 @@ StyleSheet(
           )),
           declarations: [
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(537),
-                len: 3,
-              )),
+              name: Ident(TokenId(3192)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(540),

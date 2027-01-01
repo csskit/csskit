@@ -80,6 +80,7 @@ fn selector_matching(c: &mut Criterion) {
 										&query_file.source_text,
 										&css_result.tokens,
 										&css_file.source_text,
+										&query_result.tokens,
 									);
 									let _matches: Vec<_> = black_box(matcher.run(&stylesheet).collect());
 									break;

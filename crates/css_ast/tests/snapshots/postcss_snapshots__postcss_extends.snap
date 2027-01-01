@@ -7,11 +7,7 @@ StyleSheet(
     UnknownQualifiedRule(QualifiedRule(
       prelude: ComponentValues(
         values: [
-          Ident(Cursor(
-            kind: "Ident",
-            offset: SourceOffset(0),
-            len: 3,
-          )),
+          Ident(TokenId(16)),
           Colon(Cursor(
             kind: "Colon",
             offset: SourceOffset(3),
@@ -37,11 +33,7 @@ StyleSheet(
             offset: SourceOffset(7),
             len: 2,
           )),
-          Ident(Cursor(
-            kind: "Ident",
-            offset: SourceOffset(9),
-            len: 1,
-          )),
+          Ident(TokenId(112)),
         ],
       ),
       block: Block(
@@ -52,11 +44,7 @@ StyleSheet(
         )),
         declarations: [
           Declaration(
-            name: Ident(Cursor(
-              kind: "Ident",
-              offset: SourceOffset(17),
-              len: 3,
-            )),
+            name: Ident(TokenId(176)),
             colon: Colon(Cursor(
               kind: "Colon",
               offset: SourceOffset(20),
@@ -89,11 +77,7 @@ StyleSheet(
             rule: QualifiedRule(
               prelude: SelectorList([
                 (CompoundSelector([
-                  Tag(Html(B(Ident(Cursor(
-                    kind: "Ident",
-                    offset: SourceOffset(29),
-                    len: 1,
-                  ))))),
+                  Tag(Html(B(Ident(TokenId(272))))),
                 ]), None),
               ]),
               block: Block(
@@ -104,11 +88,7 @@ StyleSheet(
                 )),
                 declarations: [
                   Declaration(
-                    name: Ident(Cursor(
-                      kind: "Ident",
-                      offset: SourceOffset(41),
-                      len: 5,
-                    )),
+                    name: Ident(TokenId(336)),
                     colon: Colon(Cursor(
                       kind: "Colon",
                       offset: SourceOffset(46),

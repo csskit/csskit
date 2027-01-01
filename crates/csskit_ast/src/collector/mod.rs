@@ -175,8 +175,8 @@ impl<'a> Collector<'a> {
 		for decl in declarations {
 			match &decl.value {
 				RuleDeclarationValue::Collect(dashed_ident) => {
-					let name =
-						CsskitAtomSet::get_dyn_set().atom_from_bits(Cursor::from(*dashed_ident).token().atom_bits());
+					let bits = self.tokens.cursor((*dashed_ident).into()).token().atom_bits();
+					let name = CsskitAtomSet::get_dyn_set().atom_from_bits(bits);
 					collectors.push(name);
 					self.stats.entry(name).or_insert((StatType::Counter, 0));
 				}
@@ -196,7 +196,7 @@ impl<'a> Collector<'a> {
 		if let Some((_, components)) = &diagnostic {
 			for component in *components {
 				if let DiagnosticComponent::DashedIdent(dashed_ident) = component {
-					diagnostic_stats.insert(Cursor::from(*dashed_ident).token().atom_bits());
+					diagnostic_stats.insert(self.tokens.cursor((*dashed_ident).into()).token().atom_bits());
 				}
 			}
 		}
@@ -268,7 +268,7 @@ impl<'a> Collector<'a> {
 		for rule in sheet.rules.iter() {
 			match rule {
 				Rule::Stat(stat_rule) => {
-					let cursor = Cursor::from(stat_rule.name);
+					let cursor = tokens.cursor(stat_rule.name.into());
 					let name = CsskitAtomSet::get_dyn_set().atom_from_bits(cursor.token().atom_bits());
 					let mut stat_type = StatType::Counter;
 					for decl in &stat_rule.block.declarations {
@@ -352,7 +352,7 @@ impl<'a> Collector<'a> {
 					message.push_str(source_cursor.parse(self.allocator).as_str());
 				}
 				DiagnosticComponent::DashedIdent(dashed_ident) => {
-					let stat_bits = Cursor::from(*dashed_ident).token().atom_bits();
+					let stat_bits = self.tokens.cursor((*dashed_ident).into()).token().atom_bits();
 					let count = matched
 						.stat_snapshot
 						.iter()
@@ -363,7 +363,8 @@ impl<'a> Collector<'a> {
 				}
 				DiagnosticComponent::Function(func) => match func {
 					DiagnosticFunction::Attr(attr_func) => {
-						let atom = CsskitAtomSet::from_bits(Cursor::from(attr_func.name).token().atom_bits());
+						let bits = self.tokens.cursor(attr_func.name.into()).token().atom_bits();
+						let atom = CsskitAtomSet::from_bits(bits);
 						let property_kind = atom.to_property_kind();
 						let value = match property_kind {
 							Some(PropertyKind::Name) => matched.output.properties.name,
@@ -384,7 +385,7 @@ impl<'a> Collector<'a> {
 
 	/// Evaluate a single if condition feature against stats.
 	fn evaluate_if_feature(&self, feature: &WhenFeature) -> bool {
-		let stat_bits = Cursor::from(feature.stat).token().atom_bits();
+		let stat_bits = self.tokens.cursor(feature.stat.into()).token().atom_bits();
 		let stat_name = CsskitAtomSet::get_dyn_set().atom_from_bits(stat_bits);
 		let stat_value = self.stats.get(&stat_name).map(|(_, count)| *count).unwrap_or(0);
 
@@ -461,7 +462,7 @@ impl<'a> Collector<'a> {
 			return false;
 		}
 
-		let matcher = SelectorMatcher::new(selector, self.source, css_tokens, css_source);
+		let matcher = SelectorMatcher::new(selector, self.source, css_tokens, css_source, self.tokens);
 		let needs_spans = rule.diagnostic.is_some()
 			|| rule
 				.collectors

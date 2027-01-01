@@ -340,9 +340,9 @@ impl<'a> SelectorComponentTrait<'a> for QuerySelectorComponent<'a> {
 pub struct QueryType(pub T![Ident]);
 
 impl QueryType {
-	pub fn node_id(&self, _source: &str) -> Option<NodeId> {
-		let c: Cursor = self.0.into();
-		CsskitAtomSet::from_bits(c.token().atom_bits()).to_node_id()
+	pub fn node_id(&self, tokens: &Tokens) -> Option<NodeId> {
+		let cursor = tokens.cursor(self.0.into());
+		CsskitAtomSet::from_bits(cursor.token().atom_bits()).to_node_id()
 	}
 }
 
@@ -450,17 +450,14 @@ impl QueryAttribute {
 	}
 
 	/// Returns the attribute value, or None for presence-only selectors like `[name]`.
-	pub fn attr_value<'a>(&self, source: &'a str) -> Option<&'a str> {
+	pub fn attr_value<'a>(&self, source: &'a str, tokens: &Tokens) -> Option<&'a str> {
 		self.matcher.as_ref().map(|m| match m.value {
 			QueryAttributeValue::String(t) => {
 				let c: Cursor = t.into();
 				let raw = c.str_slice(source);
 				&raw[1..raw.len() - 1]
 			}
-			QueryAttributeValue::Ident(t) => {
-				let c: Cursor = t.into();
-				c.str_slice(source)
-			}
+			QueryAttributeValue::Ident(ident) => tokens.cursor(ident.into()).str_slice(source),
 		})
 	}
 }
