@@ -217,7 +217,7 @@ where
 					}
 				}
 			} else if <Declaration<'a, D, M>>::peek(p, c)
-				&& let Ok(decl) = p.parse::<Declaration<'a, D, M>>().inspect_err(|_| p.rewind(checkpoint.clone()))
+				&& let Ok(mut decl) = p.parse::<Declaration<'a, D, M>>().inspect_err(|_| p.rewind(checkpoint.clone()))
 			{
 				// https://drafts.csswg.org/css-syntax-3/#consume-a-blocks-contents
 				// Parsing a declaration can result in an error, at which point the parser must be rewound and a Rule parse
@@ -250,7 +250,7 @@ where
 					}
 					// Failed to parse as rule or rule was also unknown, re-parse as declaration
 					p.rewind(checkpoint);
-					p.parse::<Declaration<'a, D, M>>().ok();
+					decl = p.parse::<Declaration<'a, D, M>>()?;
 				}
 				p.set_state(old_state);
 				flush_decls!();

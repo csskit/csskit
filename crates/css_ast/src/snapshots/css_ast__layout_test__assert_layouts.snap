@@ -13,10 +13,10 @@ AbsoluteSize: size=8 align=4
 AccentColorStyleValue: size=40 align=8 {
     0: 0
 }
-AcosFunction: size=136 align=8 {
+AcosFunction: size=112 align=8 {
     name: 0
     params: 8
-    close: 120
+    close: 104
 }
 AdditiveSymbolsStyleValue: size=24 align=8 {
     0: 0
@@ -173,18 +173,18 @@ AnimationTimingFunctionStyleValue: size=24 align=8 {
 AnimationTriggerStyleValue: size=24 align=8 {
     0: 0
 }
-AnnotationFunction: size=48 align=8 {
+AnnotationFunction: size=40 align=8 {
     name: 0
     params: 8
     close: 32
 }
-AnyHoverMediaFeature: size=52 align=4
+AnyHoverMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
 AnyHoverMediaFeatureKeyword: size=8 align=4
     0: None
     1: Hover
-AnyPointerMediaFeature: size=52 align=4
+AnyPointerMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
 AnyPointerMediaFeatureKeyword: size=8 align=4
@@ -224,19 +224,19 @@ ArcSize: size=32 align=8
 ArcSweep: size=32 align=8
     0: Cw
     1: Ccw
-AsinFunction: size=136 align=8 {
+AsinFunction: size=112 align=8 {
     name: 0
     params: 8
-    close: 120
+    close: 104
 }
-AspectRatioContainerFeature: size=232 align=8
+AspectRatioContainerFeature: size=216 align=8
     0: Left
     1: Right
     2: Range
     3: Min
     4: Max
     5: Exact
-AspectRatioMediaFeature: size=232 align=8
+AspectRatioMediaFeature: size=216 align=8
     0: Left
     1: Right
     2: Range
@@ -251,43 +251,43 @@ AtPosition: size=104 align=8 {
     keyword: 0
     position: 8
 }
-AtanFunction: size=136 align=8 {
+AtanFunction: size=112 align=8 {
     name: 0
     params: 8
-    close: 120
+    close: 104
 }
 Attachment: size=8 align=4
     0: Scroll
     1: Fixed
     2: Local
-AttrFunction: size=208 align=8 {
+AttrFunction: size=184 align=8 {
     name: 0
     params: 8
-    close: 192
+    close: 176
 }
-AttrFunctionParams: size=184 align=8 {
+AttrFunctionParams: size=168 align=8 {
     0: 0
     1: 24
-    2: 144
-    3: 160
+    2: 136
+    3: 144
 }
 AttrName: size=24 align=4 {
     0: 0
     1: 4
     2: 20
 }
-AttrType: size=120 align=8
+AttrType: size=112 align=8
     0: Type
     1: RawString
     2: Unit
-Attribute: size=112 align=4 {
+Attribute: size=92 align=4 {
     open: 0
-    namespace_prefix: 12
-    attribute: 40
-    operator: 44
-    value: 72
-    modifier: 88
-    close: 96
+    namespace_prefix: 4
+    attribute: 32
+    operator: 36
+    value: 64
+    modifier: 80
+    close: 88
 }
 AttributeModifier: size=8 align=4
     0: Sensitive
@@ -301,12 +301,12 @@ Auto: size=4 align=4 {
 AutoFillOrFit: size=8 align=4
     0: AutoFill
     1: AutoFit
-AutoTrackList: size=280 align=8 {
+AutoTrackList: size=216 align=8 {
     start_leading_names: 0
-    start_items: 56
-    auto_repeat: 80
-    end_leading_names: 200
-    end_items: 256
+    start_items: 40
+    auto_repeat: 64
+    end_leading_names: 152
+    end_items: 192
 }
 Autospace: size=104 align=8
     0: NoAutospace
@@ -400,7 +400,7 @@ BaselineSourceStyleValue: size=32 align=8
     0: Auto
     1: First
     2: Last
-BasicShape: size=120 align=8
+BasicShape: size=104 align=8
     0: Rect
     1: Circle
     2: Ellipse
@@ -417,14 +417,14 @@ BgClip: size=8 align=4
     2: BorderBox
     3: BorderArea
     4: Text
-BgLayer: size=136 align=8 {
+BgLayer: size=128 align=8 {
     image: 0
-    position: 48
-    repeat: 64
-    attachment: 84
-    origin: 92
-    clip: 100
-    color: 112
+    position: 40
+    repeat: 56
+    attachment: 76
+    origin: 84
+    clip: 92
+    color: 104
 }
 BgPosition: size=96 align=8
     0: One
@@ -461,14 +461,14 @@ BlockEllipsisStyleValue: size=32 align=8
     0: NoEllipsis
     1: Ellipsis
     2: String
-BlockSizeContainerFeature: size=152 align=8
+BlockSizeContainerFeature: size=136 align=8
     0: Left
     1: Right
     2: Range
     3: Min
     4: Max
     5: Exact
-BlockSizeStyleValue: size=96 align=8 {
+BlockSizeStyleValue: size=80 align=8 {
     0: 0
 }
 BlockStepAlignStyleValue: size=32 align=8
@@ -493,7 +493,7 @@ BlockStepStyleValue: size=128 align=8 {
     block_step_align: 64
     block_step_round: 96
 }
-BlurFunction: size=48 align=8 {
+BlurFunction: size=40 align=8 {
     name: 0
     radius: 8
     close: 32
@@ -641,10 +641,10 @@ BorderImageSliceStyleValue: size=120 align=8 {
     0: 0
     1: 96
 }
-BorderImageSourceStyleValue: size=56 align=8 {
+BorderImageSourceStyleValue: size=48 align=8 {
     0: 0
 }
-BorderImageStyleValue: size=560 align=8
+BorderImageStyleValue: size=552 align=8
     0: BorderImageSourceBorderImageSliceBorderImageWidthBorderImageRepeat
     1: BorderImageSourceBorderImageSliceBorderImageOutsetBorderImageRepeat
     2: BorderImageSourceBorderImageSliceBorderImageRepeat
@@ -780,7 +780,7 @@ BorderRightStyleValue: size=96 align=8 {
 BorderRightWidthStyleValue: size=40 align=8 {
     0: 0
 }
-BorderShapeStyleValue: size=312 align=8 {
+BorderShapeStyleValue: size=280 align=8 {
     0: 0
 }
 BorderSpacingStyleValue: size=48 align=8 {
@@ -865,7 +865,7 @@ BoxShadowSpreadStyleValue: size=24 align=8 {
 BoxShadowStyleValue: size=24 align=8 {
     0: 0
 }
-BoxSize: size=80 align=8
+BoxSize: size=64 align=8
     0: LengthPercentage
     1: Stretch
     2: Contain
@@ -924,7 +924,7 @@ BreakInsideStyleValue: size=32 align=8
     2: AvoidPage
     3: AvoidColumn
     4: AvoidRegion
-BrightnessFunction: size=48 align=8 {
+BrightnessFunction: size=40 align=8 {
     name: 0
     value: 8
     close: 32
@@ -944,17 +944,17 @@ CalcKeyword: size=8 align=4
 CalcProductOperator: size=16 align=4
     0: Multiply
     1: Divide
-CalcSizeBasis: size=120 align=8
+CalcSizeBasis: size=104 align=8
     0: CalcSize
     1: SizeKeyword
     2: Any
     3: Calculation
-CalcSizeFunction: size=72 align=8 {
+CalcSizeFunction: size=56 align=8 {
     name: 0
     basis: 8
     comma: 24
-    calculation: 40
-    close: 56
+    calculation: 32
+    close: 48
 }
 CalcSizeOperand: size=24 align=4
     0: Size
@@ -981,25 +981,25 @@ CaretStyleValue: size=144 align=8 {
     caret_animation: 80
     caret_shape: 112
 }
-CfImage: size=72 align=8 {
+CfImage: size=64 align=8 {
     image: 0
-    percentage: 48
+    percentage: 40
 }
-CfImageValue: size=48 align=8
+CfImageValue: size=40 align=8
     0: Image
     1: Color
-CharacterVariantFunction: size=48 align=8 {
+CharacterVariantFunction: size=40 align=8 {
     name: 0
     params: 8
     close: 32
 }
-CharsetRule: size=52 align=4 {
+CharsetRule: size=40 align=4 {
     at_keyword: 0
     space: 12
     string: 24
     semicolon: 36
 }
-CircleFunction: size=80 align=8 {
+CircleFunction: size=72 align=8 {
     name: 0
     radius: 8
     at: 48
@@ -1025,14 +1025,14 @@ ClearStyleValue: size=32 align=8
     9: BothBlock
     10: Both
     11: None
-ClipPathStyleValue: size=160 align=8
+ClipPathStyleValue: size=144 align=8
     0: ClipSource
     1: BasicShapeGeometryBox
     2: None
 ClipRuleStyleValue: size=32 align=8
     0: Nonzero
     1: Evenodd
-ClipStyleValue: size=208 align=8 {
+ClipStyleValue: size=176 align=8 {
     0: 0
 }
 Color: size=24 align=8
@@ -1053,7 +1053,7 @@ ColorChannelKeyword: size=8 align=4
     4: Y
     5: Z
     6: Alpha
-ColorFunction: size=216 align=8
+ColorFunction: size=192 align=8
     0: Relative
     1: Color
     2: ColorMix
@@ -1067,7 +1067,7 @@ ColorFunction: size=216 align=8
     10: Lch
     11: Oklab
     12: Oklch
-ColorFunctionColor: size=176 align=8 {
+ColorFunctionColor: size=168 align=8 {
     name: 0
     params: 8
     close: 160
@@ -1080,14 +1080,14 @@ ColorFunctionColorParams: size=152 align=8 {
     4: 104
     5: 120
 }
-ColorGamutMediaFeature: size=52 align=4
+ColorGamutMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
 ColorGamutMediaFeatureKeyword: size=8 align=4
     0: Srgb
     1: P3
     2: Rec2020
-ColorIndexMediaFeature: size=152 align=8
+ColorIndexMediaFeature: size=136 align=8
     0: Left
     1: Right
     2: Range
@@ -1106,19 +1106,19 @@ ColorInterpolationStyleValue: size=32 align=8
     0: Auto
     1: Srgb
     2: Linearrgb
-ColorMediaFeature: size=152 align=8
+ColorMediaFeature: size=136 align=8
     0: Left
     1: Right
     2: Range
     3: Min
     4: Max
     5: Exact
-ColorMixFunction: size=88 align=8 {
+ColorMixFunction: size=72 align=8 {
     name: 0
     interpolation: 4
     interpolation_comma: 32
-    parts: 48
-    close: 72
+    parts: 40
+    close: 64
 }
 ColorMixPart: size=48 align=8 {
     color: 0
@@ -1127,23 +1127,23 @@ ColorMixPart: size=48 align=8 {
 ColorProfilePrelude: size=8 align=4
     0: Name
     1: DeviceCmyk
-ColorProfileRule: size=144 align=16 {
+ColorProfileRule: size=128 align=16 {
     name: 0
     prelude: 12
     block: 32
 }
-ColorProfileRuleBlock: size=112 align=16 {
+ColorProfileRuleBlock: size=96 align=16 {
     0: 0
 }
-ColorProfileRuleStyleValue: size=40 align=8
+ColorProfileRuleStyleValue: size=32 align=8
     0: Src
     1: RenderingIntent
     2: Components
     3: Unknown
-ColorProfileSrcValue: size=32 align=4 {
+ColorProfileSrcValue: size=24 align=4 {
     0: 0
 }
-ColorRelativeFunction: size=240 align=8 {
+ColorRelativeFunction: size=232 align=8 {
     name: 0
     params: 8
     close: 224
@@ -1322,15 +1322,15 @@ ConicGeometry: size=144 align=8 {
     from: 0
     at: 40
 }
-ConicGradientFunction: size=240 align=8 {
+ConicGradientFunction: size=224 align=8 {
     name: 0
     params: 8
-    close: 224
+    close: 216
 }
-ConicGradientFunctionParams: size=216 align=8 {
+ConicGradientFunctionParams: size=208 align=8 {
     options: 0
     comma: 176
-    stops: 192
+    stops: 184
 }
 ConicGradientOptions: size=176 align=8 {
     geometry: 0
@@ -1362,14 +1362,14 @@ ContainStyleValue: size=104 align=8
     2: Content
     3: Size
     4: InlineSize
-ContainerCondition: size=264 align=8 {
+ContainerCondition: size=248 align=8 {
     name: 0
     condition: 8
 }
 ContainerConditionList: size=24 align=8 {
     0: 0
 }
-ContainerFeature: size=240 align=8
+ContainerFeature: size=224 align=8
     0: Width
     1: Height
     2: InlineSize
@@ -1381,17 +1381,17 @@ ContainerFeature: size=240 align=8
 ContainerNameStyleValue: size=32 align=8 {
     0: 0
 }
-ContainerQuery: size=256 align=8
+ContainerQuery: size=240 align=8
     0: Is
     1: Not
     2: And
     3: Or
-ContainerRule: size=176 align=16 {
+ContainerRule: size=160 align=16 {
     name: 0
     prelude: 16
     block: 48
 }
-ContainerRulesBlock: size=128 align=16 {
+ContainerRulesBlock: size=112 align=16 {
     0: 0
 }
 ContainerStyleValue: size=104 align=8 {
@@ -1411,7 +1411,7 @@ ContentDistribution: size=8 align=4
     1: SpaceAround
     2: SpaceEvenly
     3: Stretch
-ContentFunction: size=24 align=4 {
+ContentFunction: size=16 align=4 {
     name: 0
     params: 4
     close: 12
@@ -1432,7 +1432,7 @@ ContentLevel: size=24 align=8
 ContentList: size=24 align=8 {
     0: 0
 }
-ContentListItem: size=72 align=8
+ContentListItem: size=56 align=8
     0: String
     1: Image
     2: AttrFunction
@@ -1450,7 +1450,7 @@ ContentPosition: size=8 align=4
     2: End
     3: FlexStart
     4: FlexEnd
-ContentStyleValue: size=104 align=8
+ContentStyleValue: size=96 align=8
     0: Normal
     1: None
     2: ContentReplacement
@@ -1471,7 +1471,7 @@ ContinueStyleValue: size=32 align=8
     0: Normal
     1: Discard
     2: Collapse
-ContrastFunction: size=48 align=8 {
+ContrastFunction: size=40 align=8 {
     name: 0
     value: 8
     close: 32
@@ -1493,97 +1493,97 @@ CoordinatePair: size=64 align=8 {
 CopyIntoStyleValue: size=88 align=8 {
     0: 0
 }
-CornerBlockEndShapeStyleValue: size=128 align=8 {
+CornerBlockEndShapeStyleValue: size=112 align=8 {
     0: 0
-    1: 64
+    1: 56
 }
-CornerBlockEndStyleValue: size=272 align=8 {
+CornerBlockEndStyleValue: size=256 align=8 {
     corner_top_shape: 0
-    border_top_radius: 128
+    border_top_radius: 112
 }
-CornerBlockStartShapeStyleValue: size=128 align=8 {
+CornerBlockStartShapeStyleValue: size=112 align=8 {
     0: 0
-    1: 64
+    1: 56
 }
-CornerBlockStartStyleValue: size=272 align=8 {
+CornerBlockStartStyleValue: size=256 align=8 {
     corner_top_shape: 0
-    border_top_radius: 128
+    border_top_radius: 112
 }
-CornerBottomLeftShapeStyleValue: size=64 align=8 {
+CornerBottomLeftShapeStyleValue: size=56 align=8 {
     0: 0
 }
-CornerBottomLeftStyleValue: size=152 align=8 {
+CornerBottomLeftStyleValue: size=144 align=8 {
     corner_top_left_shape: 0
-    border_top_left_radius: 64
+    border_top_left_radius: 56
 }
-CornerBottomRightShapeStyleValue: size=64 align=8 {
+CornerBottomRightShapeStyleValue: size=56 align=8 {
     0: 0
 }
-CornerBottomRightStyleValue: size=152 align=8 {
+CornerBottomRightStyleValue: size=144 align=8 {
     corner_top_left_shape: 0
-    border_top_left_radius: 64
+    border_top_left_radius: 56
 }
-CornerBottomShapeStyleValue: size=128 align=8 {
+CornerBottomShapeStyleValue: size=112 align=8 {
     0: 0
-    1: 64
+    1: 56
 }
-CornerBottomStyleValue: size=272 align=8 {
+CornerBottomStyleValue: size=256 align=8 {
     corner_top_shape: 0
-    border_top_radius: 128
+    border_top_radius: 112
 }
-CornerEndEndShapeStyleValue: size=64 align=8 {
+CornerEndEndShapeStyleValue: size=56 align=8 {
     0: 0
 }
-CornerEndEndStyleValue: size=152 align=8 {
+CornerEndEndStyleValue: size=144 align=8 {
     corner_top_left_shape: 0
-    border_top_left_radius: 64
+    border_top_left_radius: 56
 }
-CornerEndStartShapeStyleValue: size=64 align=8 {
+CornerEndStartShapeStyleValue: size=56 align=8 {
     0: 0
 }
-CornerEndStartStyleValue: size=152 align=8 {
+CornerEndStartStyleValue: size=144 align=8 {
     corner_top_left_shape: 0
-    border_top_left_radius: 64
+    border_top_left_radius: 56
 }
-CornerInlineEndShapeStyleValue: size=128 align=8 {
+CornerInlineEndShapeStyleValue: size=112 align=8 {
     0: 0
-    1: 64
+    1: 56
 }
-CornerInlineEndStyleValue: size=272 align=8 {
+CornerInlineEndStyleValue: size=256 align=8 {
     corner_top_shape: 0
-    border_top_radius: 128
+    border_top_radius: 112
 }
-CornerInlineStartShapeStyleValue: size=128 align=8 {
+CornerInlineStartShapeStyleValue: size=112 align=8 {
     0: 0
-    1: 64
+    1: 56
 }
-CornerInlineStartStyleValue: size=272 align=8 {
+CornerInlineStartStyleValue: size=256 align=8 {
     corner_top_shape: 0
-    border_top_radius: 128
+    border_top_radius: 112
 }
-CornerLeftShapeStyleValue: size=128 align=8 {
+CornerLeftShapeStyleValue: size=112 align=8 {
     0: 0
-    1: 64
+    1: 56
 }
-CornerLeftStyleValue: size=272 align=8 {
+CornerLeftStyleValue: size=256 align=8 {
     corner_top_shape: 0
-    border_top_radius: 128
+    border_top_radius: 112
 }
-CornerRightShapeStyleValue: size=128 align=8 {
+CornerRightShapeStyleValue: size=112 align=8 {
     0: 0
-    1: 64
+    1: 56
 }
-CornerRightStyleValue: size=272 align=8 {
+CornerRightStyleValue: size=256 align=8 {
     corner_top_shape: 0
-    border_top_radius: 128
+    border_top_radius: 112
 }
-CornerShapeStyleValue: size=256 align=8 {
+CornerShapeStyleValue: size=224 align=8 {
     0: 0
-    1: 64
-    2: 128
-    3: 192
+    1: 56
+    2: 112
+    3: 168
 }
-CornerShapeValue: size=56 align=8
+CornerShapeValue: size=48 align=8
     0: Round
     1: Scoop
     2: Bevel
@@ -1591,63 +1591,63 @@ CornerShapeValue: size=56 align=8
     4: Square
     5: Squircle
     6: SuperellipseFunction
-CornerStartEndShapeStyleValue: size=64 align=8 {
+CornerStartEndShapeStyleValue: size=56 align=8 {
     0: 0
 }
-CornerStartEndStyleValue: size=152 align=8 {
+CornerStartEndStyleValue: size=144 align=8 {
     corner_top_left_shape: 0
-    border_top_left_radius: 64
+    border_top_left_radius: 56
 }
-CornerStartStartShapeStyleValue: size=64 align=8 {
+CornerStartStartShapeStyleValue: size=56 align=8 {
     0: 0
 }
-CornerStartStartStyleValue: size=152 align=8 {
+CornerStartStartStyleValue: size=144 align=8 {
     corner_top_left_shape: 0
-    border_top_left_radius: 64
+    border_top_left_radius: 56
 }
-CornerStyleValue: size=528 align=8 {
+CornerStyleValue: size=496 align=8 {
     corner_shape: 0
-    border_radius: 256
+    border_radius: 224
 }
-CornerTopLeftShapeStyleValue: size=64 align=8 {
+CornerTopLeftShapeStyleValue: size=56 align=8 {
     0: 0
 }
-CornerTopLeftStyleValue: size=152 align=8 {
+CornerTopLeftStyleValue: size=144 align=8 {
     corner_top_left_shape: 0
-    border_top_left_radius: 64
+    border_top_left_radius: 56
 }
-CornerTopRightShapeStyleValue: size=64 align=8 {
+CornerTopRightShapeStyleValue: size=56 align=8 {
     0: 0
 }
-CornerTopRightStyleValue: size=152 align=8 {
+CornerTopRightStyleValue: size=144 align=8 {
     corner_top_left_shape: 0
-    border_top_left_radius: 64
+    border_top_left_radius: 56
 }
-CornerTopShapeStyleValue: size=128 align=8 {
+CornerTopShapeStyleValue: size=112 align=8 {
     0: 0
-    1: 64
+    1: 56
 }
-CornerTopStyleValue: size=272 align=8 {
+CornerTopStyleValue: size=256 align=8 {
     corner_top_shape: 0
-    border_top_radius: 128
+    border_top_radius: 112
 }
-CosFunction: size=136 align=8 {
+CosFunction: size=112 align=8 {
     name: 0
     params: 8
-    close: 120
+    close: 104
 }
 Counter: size=24 align=8
     0: Counter
     1: Counters
-CounterFunction: size=112 align=8 {
+CounterFunction: size=80 align=8 {
     name: 0
     params: 8
-    close: 96
+    close: 72
 }
-CounterFunctionParams: size=88 align=8 {
+CounterFunctionParams: size=64 align=8 {
     0: 0
     1: 4
-    2: 24
+    2: 8
 }
 CounterIncrementStyleValue: size=32 align=8 {
     0: 0
@@ -1661,7 +1661,7 @@ CounterResetStyleValue: size=32 align=8 {
 CounterSetStyleValue: size=32 align=8 {
     0: 0
 }
-CounterStyle: size=64 align=8
+CounterStyle: size=56 align=8
     0: Predefined
     1: Symbolic
     2: Named
@@ -1669,15 +1669,15 @@ CounterStyle: size=64 align=8
 CounterStyleName: size=4 align=4 {
     0: 0
 }
-CounterStyleRule: size=128 align=16 {
+CounterStyleRule: size=112 align=16 {
     name: 0
     prelude: 12
     block: 16
 }
-CounterStyleRuleBlock: size=112 align=16 {
+CounterStyleRuleBlock: size=96 align=16 {
     0: 0
 }
-CounterStyleRuleStyleValue: size=120 align=8
+CounterStyleRuleStyleValue: size=104 align=8
     0: Unknown
     1: System
     2: Symbols
@@ -1689,19 +1689,19 @@ CounterStyleRuleStyleValue: size=120 align=8
     8: Pad
     9: SpeakAs
     10: Fallback
-CountersFunction: size=136 align=8 {
+CountersFunction: size=96 align=8 {
     name: 0
     params: 8
-    close: 120
+    close: 88
 }
-CountersFunctionParams: size=112 align=8 {
+CountersFunctionParams: size=80 align=8 {
     0: 0
     1: 4
-    2: 20
-    3: 32
-    4: 48
+    2: 8
+    3: 20
+    4: 24
 }
-CrossFadeFunction: size=48 align=8 {
+CrossFadeFunction: size=40 align=8 {
     name: 0
     params: 8
     close: 32
@@ -4813,31 +4813,31 @@ CssAtomSet: size=4 align=4
     3103: _KhtmlBorderTopLeftRadius = 5242883
     3104: _KhtmlBorderTopRightRadius = 5242884
     3105: _KhtmlUserSelect = 5242885
-CubicBezierFunction: size=168 align=8 {
+CubicBezierFunction: size=136 align=8 {
     name: 0
     params: 8
-    close: 152
+    close: 128
 }
-CubicBezierFunctionParams: size=144 align=8 {
+CubicBezierFunctionParams: size=120 align=8 {
     x1: 0
     c1: 24
-    y1: 40
-    c2: 64
-    x2: 80
-    c3: 104
-    y2: 120
+    y1: 32
+    c2: 56
+    x2: 64
+    c3: 88
+    y2: 96
 }
-CueAfterStyleValue: size=72 align=8 {
+CueAfterStyleValue: size=64 align=8 {
     0: 0
 }
-CueBeforeStyleValue: size=72 align=8 {
+CueBeforeStyleValue: size=64 align=8 {
     0: 0
 }
-CueStyleValue: size=144 align=8 {
+CueStyleValue: size=128 align=8 {
     0: 0
-    1: 72
+    1: 64
 }
-CursorImage: size=104 align=8
+CursorImage: size=96 align=8
     0: Url
     1: UrlSet
 CursorPredefined: size=8 align=4
@@ -4902,7 +4902,7 @@ CustomElementTag: size=4 align=4 {
 CustomIdent: size=4 align=4 {
     0: 0
 }
-CustomMediaRule: size=64 align=8 {
+CustomMediaRule: size=56 align=8 {
     name: 0
     extension: 12
     value: 16
@@ -4918,32 +4918,32 @@ DashedIdent: size=4 align=4 {
 Decibel: size=12 align=4 {
     0: 0
 }
-DeviceAspectRatioMediaFeature: size=232 align=8
+DeviceAspectRatioMediaFeature: size=216 align=8
     0: Left
     1: Right
     2: Range
     3: Min
     4: Max
     5: Exact
-DeviceHeightMediaFeature: size=152 align=8
+DeviceHeightMediaFeature: size=136 align=8
     0: Left
     1: Right
     2: Range
     3: Min
     4: Max
     5: Exact
-DeviceWidthMediaFeature: size=152 align=8
+DeviceWidthMediaFeature: size=136 align=8
     0: Left
     1: Right
     2: Range
     3: Min
     4: Max
     5: Exact
-DirPseudoFunction: size=40 align=4 {
+DirPseudoFunction: size=20 align=4 {
     colon: 0
-    function: 12
-    value: 16
-    close: 24
+    function: 4
+    value: 8
+    close: 16
 }
 DirValue: size=8 align=4
     0: Rtl
@@ -5007,7 +5007,7 @@ DisplayListitem: size=20 align=4 {
 DisplayListitemInside: size=8 align=4
     0: Flow
     1: FlowRoot
-DisplayModeMediaFeature: size=52 align=4
+DisplayModeMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
 DisplayModeMediaFeatureKeyword: size=8 align=4
@@ -5030,7 +5030,7 @@ DisplayStyleValue: size=56 align=8
 DisplayVisibilityStyleValue: size=32 align=8
     0: Normal
     1: None
-DocumentMatcher: size=32 align=4
+DocumentMatcher: size=24 align=4
     0: Url
     1: UrlFunction
     2: UrlPrefix
@@ -5040,18 +5040,18 @@ DocumentMatcher: size=32 align=4
 DocumentMatcherList: size=24 align=8 {
     0: 0
 }
-DocumentRule: size=160 align=16 {
+DocumentRule: size=144 align=16 {
     name: 0
     prelude: 16
     block: 48
 }
-DocumentRuleBlock: size=112 align=16 {
+DocumentRuleBlock: size=96 align=16 {
     0: 0
 }
 DominantBaselineStyleValue: size=32 align=8 {
     0: 0
 }
-DropShadowFunction: size=120 align=8 {
+DropShadowFunction: size=112 align=8 {
     name: 0
     color: 8
     offset_x: 32
@@ -5059,27 +5059,27 @@ DropShadowFunction: size=120 align=8 {
     blur_radius: 80
     close: 104
 }
-DynamicRangeLimitMixFunction: size=48 align=8 {
+DynamicRangeLimitMixFunction: size=40 align=8 {
     name: 0
     params: 8
     close: 32
 }
-DynamicRangeLimitMixFunctionParams: size=80 align=8 {
+DynamicRangeLimitMixFunctionParams: size=72 align=8 {
     0: 0
-    1: 56
+    1: 48
 }
-DynamicRangeLimitStyleValue: size=56 align=8
+DynamicRangeLimitStyleValue: size=48 align=8
     0: Standard
     1: NoLimit
     2: Constrained
     3: DynamicRangeLimitMixFunction
-DynamicRangeMediaFeature: size=52 align=4
+DynamicRangeMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
 DynamicRangeMediaFeatureKeyword: size=8 align=4
     0: Standard
     1: High
-EasingFunction: size=80 align=8
+EasingFunction: size=64 align=8
     0: Linear
     1: Ease
     2: EaseIn
@@ -5100,12 +5100,12 @@ EastAsianVariantValues: size=8 align=4
 EastAsianWidthValues: size=8 align=4
     0: FullWidth
     1: ProportionalWidth
-ElementFunction: size=28 align=4 {
+ElementFunction: size=20 align=4 {
     name: 0
     id: 4
     close: 16
 }
-EllipseFunction: size=56 align=8 {
+EllipseFunction: size=48 align=8 {
     name: 0
     size: 8
     at: 24
@@ -5114,7 +5114,7 @@ EllipseFunction: size=56 align=8 {
 EmptyCellsStyleValue: size=32 align=8
     0: Show
     1: Hide
-EnvironmentBlendingMediaFeature: size=52 align=4
+EnvironmentBlendingMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
 EnvironmentBlendingMediaFeatureKeyword: size=8 align=4
@@ -5133,7 +5133,7 @@ EnvironmentRotateStyleValue: size=24 align=8 {
 EnvironmentStyleValue: size=32 align=8 {
     0: 0
 }
-EventFunction: size=36 align=4
+EventFunction: size=28 align=4
     0: Click
     1: Dblclick
     2: Pointerenter
@@ -5154,16 +5154,16 @@ EventTriggerSourceStyleValue: size=24 align=8 {
 EventTriggerStyleValue: size=32 align=8 {
     0: 0
 }
-ExpFunction: size=136 align=8 {
+ExpFunction: size=112 align=8 {
     name: 0
     params: 8
-    close: 120
+    close: 104
 }
-ExplicitTrackList: size=80 align=8 {
+ExplicitTrackList: size=64 align=8 {
     leading_names: 0
-    items: 56
+    items: 40
 }
-FadeFunction: size=56 align=8 {
+FadeFunction: size=48 align=8 {
     name: 0
     params: 8
     close: 40
@@ -5192,12 +5192,12 @@ FillColorStyleValue: size=32 align=8 {
 FillImageStyleValue: size=24 align=8 {
     0: 0
 }
-FillLayer: size=136 align=8 {
+FillLayer: size=128 align=8 {
     image: 0
-    position: 64
-    repeat: 80
-    origin: 100
-    color: 112
+    position: 56
+    repeat: 72
+    origin: 92
+    color: 104
 }
 FillOpacityStyleValue: size=24 align=8 {
     0: 0
@@ -5231,7 +5231,7 @@ FillSizeStyleValue: size=24 align=8 {
 FillStyleValue: size=24 align=8 {
     0: 0
 }
-FilterFunction: size=128 align=8
+FilterFunction: size=120 align=8
     0: Blur
     1: Brightness
     2: Contrast
@@ -5245,13 +5245,13 @@ FilterFunction: size=128 align=8
 FilterStyleValue: size=40 align=8 {
     0: 0
 }
-FilterValue: size=136 align=8
+FilterValue: size=128 align=8
     0: FilterFunction
     1: Url
 FilterValueList: size=24 align=8 {
     0: 0
 }
-FitContentFunction: size=56 align=8 {
+FitContentFunction: size=48 align=8 {
     name: 0
     params: 8
     close: 40
@@ -5260,13 +5260,13 @@ FitToleranceStyleValue: size=40 align=8
     0: Normal
     1: LengthPercentage
     2: Infinite
-FixedSize: size=128 align=8
+FixedSize: size=112 align=8
     0: FixedBreadth
     1: MinmaxFunction
 Flex: size=12 align=4 {
     0: 0
 }
-FlexBasisStyleValue: size=104 align=8
+FlexBasisStyleValue: size=88 align=8
     0: Content
     1: Width
 FlexDirectionStyleValue: size=32 align=8
@@ -5287,10 +5287,10 @@ FlexLineCountStyleValue: size=24 align=8 {
 FlexShrinkStyleValue: size=24 align=8 {
     0: 0
 }
-FlexStyleValue: size=160 align=8 {
+FlexStyleValue: size=144 align=8 {
     0: 0
 }
-FlexStyleValueOptions: size=152 align=8 {
+FlexStyleValueOptions: size=136 align=8 {
     flex_grow: 0
     flex_basis: 48
 }
@@ -5310,7 +5310,7 @@ FloatReferenceStyleValue: size=32 align=8
     1: Column
     2: Region
     3: Page
-FloatStyleValue: size=104 align=8
+FloatStyleValue: size=72 align=8
     0: BlockStart
     1: BlockEnd
     2: InlineStart
@@ -5387,11 +5387,11 @@ FontFaceLineGapOverrideDescriptor: size=64 align=8 {
     0: 0
     1: 32
 }
-FontFaceRule: size=128 align=16 {
+FontFaceRule: size=112 align=16 {
     name: 0
     block: 16
 }
-FontFaceRuleBlock: size=112 align=16 {
+FontFaceRuleBlock: size=96 align=16 {
     0: 0
 }
 FontFaceRuleStyleValue: size=96 align=8
@@ -5463,22 +5463,22 @@ FontFeatureSettingsStyleValue: size=32 align=8 {
 FontFeatureValue: size=32 align=8
     0: Index
     1: Unknown
-FontFeatureValueBlock: size=112 align=16 {
+FontFeatureValueBlock: size=96 align=16 {
     0: 0
 }
 FontFeatureValueList: size=32 align=8
     0: Index
     1: Unknown
-FontFeatureValueListBlock: size=112 align=16 {
+FontFeatureValueListBlock: size=96 align=16 {
     0: 0
 }
 FontFeatureValuePair: size=56 align=8
     0: Index
     1: Unknown
-FontFeatureValuePairBlock: size=112 align=16 {
+FontFeatureValuePairBlock: size=96 align=16 {
     0: 0
 }
-FontFeatureValueTypeRule: size=144 align=16
+FontFeatureValueTypeRule: size=128 align=16
     0: Stylistic
     1: HistoricalForms
     2: Styleset
@@ -5491,12 +5491,12 @@ FontFeatureValueTypeRule: size=144 align=16
 FontFeatureValuesPrelude: size=24 align=8 {
     0: 0
 }
-FontFeatureValuesRule: size=176 align=16 {
+FontFeatureValuesRule: size=160 align=16 {
     name: 0
     prelude: 16
     block: 48
 }
-FontFeatureValuesRuleBlock: size=128 align=16 {
+FontFeatureValuesRuleBlock: size=112 align=16 {
     0: 0
 }
 FontFeatureValuesRuleStyleValue: size=32 align=8
@@ -5521,7 +5521,7 @@ FontLanguageOverrideStyleValue: size=32 align=8 {
 FontOpticalSizingStyleValue: size=32 align=8
     0: Auto
     1: None
-FontPaletteStyleValue: size=200 align=8
+FontPaletteStyleValue: size=176 align=8
     0: Normal
     1: Light
     2: Dark
@@ -5530,12 +5530,12 @@ FontPaletteStyleValue: size=200 align=8
 FontPaletteValuesFontFamilyValue: size=24 align=8 {
     0: 0
 }
-FontPaletteValuesRule: size=128 align=16 {
+FontPaletteValuesRule: size=112 align=16 {
     name: 0
     prelude: 12
     block: 16
 }
-FontPaletteValuesRuleBlock: size=112 align=16 {
+FontPaletteValuesRuleBlock: size=96 align=16 {
     0: 0
 }
 FontPaletteValuesRuleStyleValue: size=40 align=8
@@ -5562,7 +5562,7 @@ FontSizeStyleValue: size=40 align=8
     1: RelativeSize
     2: LengthPercentage
     3: Math
-FontSrc: size=136 align=8
+FontSrc: size=112 align=8
     0: Local
     1: Url
 FontSrcList: size=24 align=8 {
@@ -5606,17 +5606,17 @@ FontTech: size=8 align=4
     8: Variations
     9: Palettes
     10: Incremental
-FontVariantAlternatesStyleValue: size=320 align=8 {
+FontVariantAlternatesStyleValue: size=272 align=8 {
     0: 0
 }
-FontVariantAlternatesStyleValueOptions: size=312 align=8 {
+FontVariantAlternatesStyleValueOptions: size=264 align=8 {
     stylistic_function: 0
-    historical_forms: 48
-    styleset_function: 72
-    character_variant_function: 120
-    swash_function: 168
-    ornaments_function: 216
-    annotation_function: 264
+    historical_forms: 40
+    styleset_function: 64
+    character_variant_function: 104
+    swash_function: 144
+    ornaments_function: 184
+    annotation_function: 224
 }
 FontVariantCapsStyleValue: size=32 align=8
     0: Normal
@@ -5660,7 +5660,7 @@ FontVariantPositionStyleValue: size=32 align=8
     0: Normal
     1: Sub
     2: Super
-FontVariantStyleValue: size=704 align=8
+FontVariantStyleValue: size=656 align=8
     0: Normal
     1: None
     2: CommonLigValuesDiscretionaryLigValuesHistoricalLigValuesContextualAltValuesSmallCapsAllSmallCapsPetiteCapsAllPetiteCapsUnicaseTitlingCapsStylisticFunctionHistoricalFormsStylesetFunctionCharacterVariantFunctionSwashFunctionOrnamentsFunctionAnnotationFunctionNumericFigureValuesNumericSpacingValuesNumericFractionValuesOrdinalSlashedZeroEastAsianVariantValuesEastAsianWidthValuesRubySubSuperTextEmojiUnicode
@@ -5722,13 +5722,13 @@ ForcedColorAdjustStyleValue: size=32 align=8
     0: Auto
     1: None
     2: PreserveParentColor
-ForcedColorsMediaFeature: size=52 align=4
+ForcedColorsMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
 ForcedColorsMediaFeatureKeyword: size=8 align=4
     0: None
     1: Active
-FormatFunction: size=48 align=8 {
+FormatFunction: size=40 align=8 {
     name: 0
     params: 8
     close: 32
@@ -5745,7 +5745,7 @@ Frequency: size=16 align=4
 FrontLimitStyleValue: size=32 align=8
     0: Length
     1: Max
-FunctionalPseudoClass: size=104 align=8
+FunctionalPseudoClass: size=80 align=8
     0: Dir
     1: Has
     2: Heading
@@ -5762,7 +5762,7 @@ FunctionalPseudoClass: size=104 align=8
     13: NthOfType
     14: State
     15: Where
-FunctionalPseudoElement: size=96 align=8
+FunctionalPseudoElement: size=72 align=8
     0: Highlight
     1: Part
     2: Picker
@@ -5771,24 +5771,24 @@ FunctionalPseudoElement: size=96 align=8
     5: ViewTransitionImagePair
     6: ViewTransitionNew
     7: ViewTransitionOld
-GapRepeatRule: size=72 align=8 {
+GapRepeatRule: size=56 align=8 {
     name: 0
     count: 4
     comma: 20
-    rules: 32
-    close: 56
+    rules: 24
+    close: 48
 }
 GapRuleList: size=24 align=8 {
     0: 0
 }
-GapRuleOrRepeat: size=80 align=8
+GapRuleOrRepeat: size=72 align=8
     0: GapRule
     1: GapRepeatRule
 GapStyleValue: size=96 align=8 {
     0: 0
     1: 48
 }
-GenericFontFamily: size=40 align=8
+GenericFontFamily: size=32 align=8
     0: GenericScriptSpecific
     1: GenericComplete
     2: GenericIncomplete
@@ -5815,7 +5815,7 @@ Gradient: size=24 align=8
     3: RepeatingRadialGradientFunction
     4: ConicGradientFunction
     5: RepeatingConicGradientFunction
-GrayscaleFunction: size=48 align=8 {
+GrayscaleFunction: size=40 align=8 {
     name: 0
     value: 8
     close: 32
@@ -5850,7 +5850,7 @@ GridLine: size=48 align=8
     1: Span
     2: Area
     3: Placement
-GridMediaFeature: size=56 align=4
+GridMediaFeature: size=32 align=4
     0: WithValue
     1: Bare
 GridRowEndStyleValue: size=56 align=8 {
@@ -5863,24 +5863,24 @@ GridRowStyleValue: size=128 align=8 {
     0: 0
     1: 56
 }
-GridStyleValue: size=624 align=8
+GridStyleValue: size=496 align=8
     0: GridTemplate
     1: GridTemplateRowsAutoFlowDense
     2: AutoFlowDenseGridAutoRowsGridTemplateColumns
 GridTemplateAreasStyleValue: size=32 align=8 {
     0: 0
 }
-GridTemplateColumnsStyleValue: size=296 align=8
+GridTemplateColumnsStyleValue: size=232 align=8
     0: None
     1: TrackList
     2: AutoTrackList
     3: Subgrid
-GridTemplateRowsStyleValue: size=296 align=8
+GridTemplateRowsStyleValue: size=232 align=8
     0: None
     1: TrackList
     2: AutoTrackList
     3: Subgrid
-GridTemplateStyleValue: size=616 align=8
+GridTemplateStyleValue: size=488 align=8
     0: None
     1: GridTemplateRowsGridTemplateColumns
     2: String
@@ -5888,43 +5888,43 @@ HangingPunctuationStyleValue: size=80 align=8
     0: None
     1: ForceEnd
     2: AllowEnd
-HasPseudoFunction: size=56 align=8 {
+HasPseudoFunction: size=40 align=8 {
     colon: 0
-    function: 12
-    value: 16
-    close: 40
+    function: 4
+    value: 8
+    close: 32
 }
-HeadingPseudoFunction: size=56 align=8 {
+HeadingPseudoFunction: size=40 align=8 {
     colon: 0
-    function: 12
-    value: 16
-    close: 40
+    function: 4
+    value: 8
+    close: 32
 }
-HeightContainerFeature: size=152 align=8
+HeightContainerFeature: size=136 align=8
     0: Left
     1: Right
     2: Range
     3: Min
     4: Max
     5: Exact
-HeightMediaFeature: size=152 align=8
+HeightMediaFeature: size=136 align=8
     0: Left
     1: Right
     2: Range
     3: Min
     4: Max
     5: Exact
-HeightStyleValue: size=96 align=8 {
+HeightStyleValue: size=80 align=8 {
     0: 0
 }
 HexColor: size=12 align=4 {
     0: 0
 }
-HighlightPseudoElement: size=44 align=4 {
+HighlightPseudoElement: size=20 align=4 {
     colons: 0
-    function: 24
-    value: 28
-    close: 32
+    function: 8
+    value: 12
+    close: 16
 }
 HistoricalLigValues: size=8 align=4
     0: HistoricalLigatures
@@ -5943,26 +5943,26 @@ HorizontalLineValue: size=40 align=8
     3: Right
     4: XStart
     5: XEnd
-HorizontalViewportSegmentsMediaFeature: size=152 align=8
+HorizontalViewportSegmentsMediaFeature: size=136 align=8
     0: Left
     1: Right
     2: Range
     3: Min
     4: Max
     5: Exact
-HostContextPseudoFunction: size=56 align=8 {
+HostContextPseudoFunction: size=40 align=8 {
     colon: 0
-    function: 12
-    value: 16
-    close: 40
+    function: 4
+    value: 8
+    close: 32
 }
-HostPseudoFunction: size=56 align=8 {
+HostPseudoFunction: size=40 align=8 {
     colon: 0
-    function: 12
-    value: 16
-    close: 40
+    function: 4
+    value: 8
+    close: 32
 }
-HoverMediaFeature: size=52 align=4
+HoverMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
 HoverMediaFeatureKeyword: size=8 align=4
@@ -5973,21 +5973,21 @@ HslChannelKeyword: size=8 align=4
     1: S
     2: L
     3: Alpha
-HslFunction: size=208 align=8 {
+HslFunction: size=184 align=8 {
     name: 0
     params: 8
-    close: 192
+    close: 176
 }
-HslFunctionParams: size=184 align=8 {
+HslFunctionParams: size=168 align=8 {
     0: 0
     1: 40
-    2: 56
-    3: 88
-    4: 104
-    5: 136
-    6: 152
+    2: 48
+    3: 80
+    4: 88
+    5: 120
+    6: 136
 }
-HslRelativeFunction: size=240 align=8 {
+HslRelativeFunction: size=232 align=8 {
     name: 0
     params: 8
     close: 224
@@ -6000,12 +6000,12 @@ HslRelativeParams: size=216 align=8 {
     slash: 160
     alpha: 176
 }
-HslaFunction: size=208 align=8 {
+HslaFunction: size=184 align=8 {
     name: 0
     params: 8
-    close: 192
+    close: 176
 }
-HslaRelativeFunction: size=240 align=8 {
+HslaRelativeFunction: size=232 align=8 {
     name: 0
     params: 8
     close: 224
@@ -6167,7 +6167,7 @@ HueInterpolationMethod: size=12 align=4 {
     direction: 0
     hue_keyword: 8
 }
-HueRotateFunction: size=56 align=8 {
+HueRotateFunction: size=48 align=8 {
     name: 0
     angle: 8
     close: 40
@@ -6177,7 +6177,7 @@ HwbChannelKeyword: size=8 align=4
     1: W
     2: B
     3: Alpha
-HwbFunction: size=176 align=8 {
+HwbFunction: size=168 align=8 {
     name: 0
     params: 8
     close: 160
@@ -6189,7 +6189,7 @@ HwbFunctionParams: size=152 align=8 {
     3: 104
     4: 120
 }
-HwbRelativeFunction: size=240 align=8 {
+HwbRelativeFunction: size=232 align=8 {
     name: 0
     params: 8
     close: 224
@@ -6233,27 +6233,27 @@ IdentArg: size=32 align=8
     0: String
     1: Integer
     2: Keyword
-IdentFunction: size=48 align=8 {
+IdentFunction: size=40 align=8 {
     name: 0
     args: 8
     close: 32
 }
-IfCondition: size=128 align=8
+IfCondition: size=112 align=8
     0: Else
     1: Expr
-IfConditionExpr: size=120 align=8
+IfConditionExpr: size=104 align=8
     0: Is
     1: Not
     2: And
     3: Or
-IfTest: size=104 align=8
+IfTest: size=88 align=8
     0: SupportsDeclaration
     1: Supports
     2: Media
     3: Style
     4: Group
     5: GeneralEnclosed
-Image: size=40 align=8
+Image: size=32 align=8
     0: Url
     1: ImageFunction
     2: ImageSetFunction
@@ -6268,16 +6268,16 @@ ImageAnimationStyleValue: size=32 align=8
     1: Paused
     2: Stopped
     3: Running
-ImageFunction: size=112 align=8 {
+ImageFunction: size=80 align=8 {
     name: 0
     params: 8
-    close: 96
+    close: 72
 }
-ImageFunctionParams: size=88 align=8 {
+ImageFunctionParams: size=64 align=8 {
     tags: 0
     src: 8
-    comma: 44
-    color: 64
+    comma: 36
+    color: 40
 }
 ImageOrientationStyleValue: size=56 align=8
     0: FromImage
@@ -6293,37 +6293,37 @@ ImageResolutionStyleValue: size=72 align=8 {
     0: 0
     1: 48
 }
-ImageSetFunction: size=48 align=8 {
+ImageSetFunction: size=40 align=8 {
     name: 0
     params: 8
     close: 32
 }
-ImageSetParams: size=88 align=8
+ImageSetParams: size=72 align=8
     0: Image
     1: String
 ImageTags: size=8 align=4
     0: Ltr
     1: Rtl
-ImportLayer: size=64 align=8
+ImportLayer: size=56 align=8
     0: Layer
     1: LayerFunction
-ImportLayerFunction: size=56 align=8 {
+ImportLayerFunction: size=48 align=8 {
     name: 0
     layer: 8
     close: 40
 }
-ImportRule: size=248 align=8 {
+ImportRule: size=208 align=8 {
     name: 0
     url: 12
-    layer: 48
-    supports_condition: 112
-    media_condition: 208
-    semicolon: 232
+    layer: 40
+    supports_condition: 96
+    media_condition: 176
+    semicolon: 200
 }
-ImportSupportsFunction: size=96 align=8 {
+ImportSupportsFunction: size=80 align=8 {
     name: 0
     condition: 8
-    close: 80
+    close: 72
 }
 InflexibleBreadth: size=40 align=8
     0: LengthPercentage
@@ -6355,14 +6355,14 @@ InitialLetterWrapStyleValue: size=40 align=8
     2: All
     3: Grid
     4: LengthPercentage
-InlineSizeContainerFeature: size=152 align=8
+InlineSizeContainerFeature: size=136 align=8
     0: Left
     1: Right
     2: Range
     3: Min
     4: Max
     5: Exact
-InlineSizeStyleValue: size=96 align=8 {
+InlineSizeStyleValue: size=80 align=8 {
     0: 0
 }
 InlineSizingStyleValue: size=32 align=8
@@ -6390,7 +6390,7 @@ InsetBottomStyleValue: size=40 align=8 {
 InsetFrontStyleValue: size=40 align=8 {
     0: 0
 }
-InsetFunction: size=448 align=8 {
+InsetFunction: size=440 align=8 {
     name: 0
     params: 8
     close: 432
@@ -6452,22 +6452,22 @@ InterpolateSizeStyleValue: size=32 align=8
 InterpolationColorSpace: size=24 align=4
     0: Rectangular
     1: Polar
-InvertFunction: size=48 align=8 {
+InvertFunction: size=40 align=8 {
     name: 0
     value: 8
     close: 32
 }
-InvertedColorsMediaFeature: size=52 align=4
+InvertedColorsMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
 InvertedColorsMediaFeatureKeyword: size=8 align=4
     0: None
     1: Inverted
-IsPseudoFunction: size=56 align=8 {
+IsPseudoFunction: size=40 align=8 {
     colon: 0
-    function: 12
-    value: 16
-    close: 40
+    function: 4
+    value: 8
+    close: 32
 }
 IsolationMode: size=8 align=4
     0: Auto
@@ -6500,7 +6500,7 @@ JustifySelfStyleValue: size=56 align=8
     4: Right
     5: Stretch
     6: BaselinePosition
-Keyframe: size=176 align=16
+Keyframe: size=160 align=16
     0: Keyframe
     1: BadDeclaration
 KeyframeSelector: size=16 align=4
@@ -6513,15 +6513,15 @@ KeyframeSelectors: size=24 align=8 {
 KeyframesName: size=16 align=4
     0: Ident
     1: String
-KeyframesRule: size=144 align=16 {
+KeyframesRule: size=128 align=16 {
     name: 0
     prelude: 12
     block: 32
 }
-KeyframesRuleBlock: size=112 align=16 {
+KeyframesRuleBlock: size=96 align=16 {
     0: 0
 }
-KeypressFunction: size=32 align=4 {
+KeypressFunction: size=24 align=4 {
     name: 0
     params: 4
     close: 20
@@ -6549,7 +6549,7 @@ LabChannelKeyword: size=8 align=4
     1: A
     2: B
     3: Alpha
-LabFunction: size=168 align=8 {
+LabFunction: size=160 align=8 {
     name: 0
     params: 8
     close: 152
@@ -6561,7 +6561,7 @@ LabFunctionParams: size=144 align=8 {
     3: 96
     4: 112
 }
-LabRelativeFunction: size=232 align=8 {
+LabRelativeFunction: size=224 align=8 {
     name: 0
     params: 8
     close: 216
@@ -6574,11 +6574,11 @@ LabRelativeParams: size=208 align=8 {
     slash: 152
     alpha: 168
 }
-LangPseudoFunction: size=56 align=8 {
+LangPseudoFunction: size=40 align=8 {
     colon: 0
-    function: 12
-    value: 16
-    close: 40
+    function: 4
+    value: 8
+    close: 32
 }
 LangValue: size=16 align=4
     0: Ident
@@ -6593,13 +6593,13 @@ LayerName: size=32 align=8 {
 LayerNameList: size=24 align=8 {
     0: 0
 }
-LayerRule: size=192 align=16 {
+LayerRule: size=176 align=16 {
     name: 0
     prelude: 16
     block: 48
-    semicolon: 176
+    semicolon: 160
 }
-LayerRuleBlock: size=128 align=16 {
+LayerRuleBlock: size=112 align=16 {
     0: 0
 }
 LayoutBox: size=8 align=4
@@ -6612,7 +6612,7 @@ LchChannelKeyword: size=8 align=4
     1: C
     2: H
     3: Alpha
-LchFunction: size=176 align=8 {
+LchFunction: size=168 align=8 {
     name: 0
     params: 8
     close: 160
@@ -6624,7 +6624,7 @@ LchFunctionParams: size=152 align=8 {
     3: 104
     4: 120
 }
-LchRelativeFunction: size=240 align=8 {
+LchRelativeFunction: size=232 align=8 {
     name: 0
     params: 8
     close: 224
@@ -6637,7 +6637,7 @@ LchRelativeParams: size=216 align=8 {
     slash: 160
     alpha: 176
 }
-LeaderFunction: size=32 align=4 {
+LeaderFunction: size=24 align=4 {
     name: 0
     params: 4
     close: 20
@@ -6650,7 +6650,7 @@ LeaderType: size=16 align=4
 LeftStyleValue: size=40 align=8 {
     0: 0
 }
-LegacyPseudoElement: size=20 align=4
+LegacyPseudoElement: size=12 align=4
     0: After
     1: Before
     2: FirstLetter
@@ -6720,12 +6720,12 @@ LengthPercentageOrFlex: size=24 align=4
 LetterSpacingStyleValue: size=40 align=8 {
     0: 0
 }
-LightDarkFunction: size=88 align=8 {
+LightDarkFunction: size=72 align=8 {
     name: 0
     light: 8
     comma: 32
-    dark: 48
-    close: 72
+    dark: 40
+    close: 64
 }
 LightingColorStyleValue: size=32 align=8 {
     0: 0
@@ -6747,7 +6747,7 @@ LineClampStyleValueOptions: size=80 align=8 {
 LineColorList: size=24 align=8 {
     0: 0
 }
-LineColorOrRepeat: size=80 align=8
+LineColorOrRepeat: size=64 align=8
     0: Color
     1: RepeatFunction
 LineCommand: size=144 align=8 {
@@ -6770,10 +6770,10 @@ LineHeightStyleValue: size=40 align=8
 LineNameList: size=24 align=8 {
     0: 0
 }
-LineNames: size=56 align=8 {
+LineNames: size=40 align=8 {
     open: 0
-    idents: 16
-    close: 40
+    idents: 8
+    close: 32
 }
 LinePaddingStyleValue: size=24 align=8 {
     0: 0
@@ -6796,7 +6796,7 @@ LineStyle: size=8 align=4
 LineStyleList: size=24 align=8 {
     0: 0
 }
-LineStyleOrRepeat: size=80 align=8
+LineStyleOrRepeat: size=64 align=8
     0: LineStyle
     1: RepeatFunction
 LineWidth: size=32 align=8
@@ -6807,13 +6807,13 @@ LineWidth: size=32 align=8
 LineWidthList: size=24 align=8 {
     0: 0
 }
-LineWidthOrRepeat: size=80 align=8
+LineWidthOrRepeat: size=64 align=8
     0: LineWidth
     1: RepeatFunction
 LinearDirection: size=32 align=8
     0: Angle
     1: Named
-LinearFunction: size=48 align=8 {
+LinearFunction: size=40 align=8 {
     name: 0
     params: 8
     close: 32
@@ -6823,15 +6823,15 @@ LinearFunctionParams: size=72 align=8 {
     1: 24
     2: 48
 }
-LinearGradientFunction: size=128 align=8 {
+LinearGradientFunction: size=112 align=8 {
     name: 0
     params: 8
-    close: 112
+    close: 104
 }
-LinearGradientFunctionParams: size=104 align=8 {
+LinearGradientFunctionParams: size=96 align=8 {
     options: 0
     comma: 64
-    stops: 80
+    stops: 72
 }
 LinearGradientOptions: size=64 align=8 {
     direction: 0
@@ -6840,32 +6840,32 @@ LinearGradientOptions: size=64 align=8 {
 LinkParametersStyleValue: size=32 align=8 {
     0: 0
 }
-ListStyleImageStyleValue: size=56 align=8 {
+ListStyleImageStyleValue: size=48 align=8 {
     0: 0
 }
 ListStylePositionStyleValue: size=32 align=8
     0: Inside
     1: Outside
-ListStyleStyleValue: size=168 align=8 {
+ListStyleStyleValue: size=152 align=8 {
     list_style_position: 0
     list_style_image: 32
-    list_style_type: 88
+    list_style_type: 80
 }
-ListStyleTypeStyleValue: size=80 align=8
+ListStyleTypeStyleValue: size=72 align=8
     0: CounterStyle
     1: String
     2: None
-LocalFunction: size=56 align=8 {
+LocalFunction: size=48 align=8 {
     name: 0
     params: 8
     close: 40
 }
-LogFunction: size=168 align=8 {
+LogFunction: size=136 align=8 {
     name: 0
     value: 8
-    comma: 120
-    base: 136
-    close: 152
+    comma: 104
+    base: 112
+    close: 128
 }
 MarginBlockEndStyleValue: size=40 align=8 {
     0: 0
@@ -6900,7 +6900,7 @@ MarginLeftStyleValue: size=40 align=8 {
 MarginRightStyleValue: size=40 align=8 {
     0: 0
 }
-MarginRule: size=144 align=16
+MarginRule: size=128 align=16
     0: TopLeftCorner
     1: TopLeft
     2: TopCenter
@@ -6918,7 +6918,7 @@ MarginRule: size=144 align=16
     14: LeftMiddle
     15: LeftTop
     16: BadDeclaration
-MarginRuleBlock: size=112 align=16 {
+MarginRuleBlock: size=96 align=16 {
     0: 0
 }
 MarginStyleValue: size=160 align=8 {
@@ -6934,19 +6934,19 @@ MarginTrimStyleValue: size=56 align=8
     0: None
     1: Block
     2: BlockStartBlockEnd
-MarkerEndStyleValue: size=48 align=8 {
+MarkerEndStyleValue: size=40 align=8 {
     0: 0
 }
-MarkerMidStyleValue: size=48 align=8 {
+MarkerMidStyleValue: size=40 align=8 {
     0: 0
 }
 MarkerSideStyleValue: size=32 align=8
     0: MatchSelf
     1: MatchParent
-MarkerStartStyleValue: size=48 align=8 {
+MarkerStartStyleValue: size=40 align=8 {
     0: 0
 }
-MarkerStyleValue: size=48 align=8 {
+MarkerStyleValue: size=40 align=8 {
     0: 0
 }
 MaskBorderModeStyleValue: size=32 align=8
@@ -6961,14 +6961,14 @@ MaskBorderRepeatStyleValue: size=64 align=8 {
 MaskBorderSliceStyleValue: size=120 align=8 {
     0: 0
 }
-MaskBorderSourceStyleValue: size=56 align=8 {
+MaskBorderSourceStyleValue: size=48 align=8 {
     0: 0
 }
-MaskBorderStyleValue: size=592 align=8 {
+MaskBorderStyleValue: size=584 align=8 {
     mask_border_source: 0
-    mask_border_slice: 56
-    mask_border_repeat: 496
-    mask_border_mode: 560
+    mask_border_slice: 48
+    mask_border_repeat: 488
+    mask_border_mode: 552
 }
 MaskBorderWidthStyleValue: size=160 align=8 {
     0: 0
@@ -6982,14 +6982,14 @@ MaskCompositeStyleValue: size=24 align=8 {
 MaskImageStyleValue: size=24 align=8 {
     0: 0
 }
-MaskLayer: size=136 align=8 {
+MaskLayer: size=128 align=8 {
     image: 0
-    position: 48
-    repeat: 64
-    origin: 84
-    clip: 100
-    composite: 120
-    mode: 128
+    position: 40
+    repeat: 56
+    origin: 76
+    clip: 92
+    composite: 112
+    mode: 120
 }
 MaskLayerClip: size=20 align=4
     0: GeometryBox
@@ -7064,88 +7064,88 @@ MathmlTag: size=8 align=4
     41: Munderover
     42: None
     43: Semantics
-Matrix3dFunction: size=648 align=8 {
+Matrix3dFunction: size=520 align=8 {
     name: 0
     params: 8
-    close: 632
+    close: 512
 }
-Matrix3dFunctionParams: size=624 align=8 {
+Matrix3dFunctionParams: size=504 align=8 {
     0: 0
     1: 24
-    2: 40
-    3: 64
-    4: 80
-    5: 104
-    6: 120
-    7: 144
-    8: 160
-    9: 184
-    10: 200
-    11: 224
-    12: 240
-    13: 264
-    14: 280
-    15: 304
-    16: 320
-    17: 344
-    18: 360
-    19: 384
-    20: 400
-    21: 424
-    22: 440
-    23: 464
-    24: 480
-    25: 504
-    26: 520
-    27: 544
-    28: 560
-    29: 584
-    30: 600
+    2: 32
+    3: 56
+    4: 64
+    5: 88
+    6: 96
+    7: 120
+    8: 128
+    9: 152
+    10: 160
+    11: 184
+    12: 192
+    13: 216
+    14: 224
+    15: 248
+    16: 256
+    17: 280
+    18: 288
+    19: 312
+    20: 320
+    21: 344
+    22: 352
+    23: 376
+    24: 384
+    25: 408
+    26: 416
+    27: 440
+    28: 448
+    29: 472
+    30: 480
 }
-MatrixFunction: size=248 align=8 {
+MatrixFunction: size=200 align=8 {
     name: 0
     params: 8
-    close: 232
+    close: 192
 }
-MatrixFunctionParams: size=224 align=8 {
+MatrixFunctionParams: size=184 align=8 {
     0: 0
     1: 24
-    2: 40
-    3: 64
-    4: 80
-    5: 104
-    6: 120
-    7: 144
-    8: 160
-    9: 184
-    10: 200
+    2: 32
+    3: 56
+    4: 64
+    5: 88
+    6: 96
+    7: 120
+    8: 128
+    9: 152
+    10: 160
 }
-MaxBlockSizeStyleValue: size=96 align=8 {
+MaxBlockSizeStyleValue: size=80 align=8 {
     0: 0
 }
-MaxHeightStyleValue: size=96 align=8 {
+MaxHeightStyleValue: size=80 align=8 {
     0: 0
 }
-MaxInlineSizeStyleValue: size=96 align=8 {
+MaxInlineSizeStyleValue: size=80 align=8 {
     0: 0
 }
 MaxLinesStyleValue: size=48 align=8 {
     integer: 0
     auto: 24
 }
-MaxSizeStyleValue: size=192 align=8 {
+MaxSizeStyleValue: size=160 align=8 {
     0: 0
-    1: 96
+    1: 80
 }
-MaxWidthStyleValue: size=96 align=8 {
+MaxWidthStyleValue: size=80 align=8 {
     0: 0
 }
-MediaCondition: size=192 align=8
+MediaCondition: size=176 align=8
     0: Is
     1: Not
     2: And
     3: Or
-MediaFeature: size=176 align=8
+MediaFeature: size=160 align=8
     0: AnyHover
     1: AnyPointer
     2: AspectRatio
@@ -7206,7 +7206,7 @@ MediaFeature: size=176 align=8
 MediaPreCondition: size=8 align=4
     0: Not
     1: Only
-MediaQuery: size=216 align=8 {
+MediaQuery: size=200 align=8 {
     precondition: 0
     media_type: 8
     and: 16
@@ -7215,12 +7215,12 @@ MediaQuery: size=216 align=8 {
 MediaQueryList: size=24 align=8 {
     0: 0
 }
-MediaRule: size=176 align=16 {
+MediaRule: size=160 align=16 {
     name: 0
     prelude: 16
     block: 48
 }
-MediaRuleBlock: size=128 align=16 {
+MediaRuleBlock: size=112 align=16 {
     0: 0
 }
 MediaType: size=8 align=4
@@ -7228,36 +7228,36 @@ MediaType: size=8 align=4
     1: Print
     2: Screen
     3: Custom
-MinBlockSizeStyleValue: size=96 align=8 {
+MinBlockSizeStyleValue: size=80 align=8 {
     0: 0
 }
-MinHeightStyleValue: size=96 align=8 {
+MinHeightStyleValue: size=80 align=8 {
     0: 0
 }
-MinInlineSizeStyleValue: size=96 align=8 {
+MinInlineSizeStyleValue: size=80 align=8 {
     0: 0
 }
 MinIntrinsicSizingStyleValue: size=56 align=8
     0: Legacy
     1: ZeroIfScrollZeroIfExtrinsic
-MinSizeStyleValue: size=192 align=8 {
+MinSizeStyleValue: size=160 align=8 {
     0: 0
-    1: 96
+    1: 80
 }
-MinWidthStyleValue: size=96 align=8 {
+MinWidthStyleValue: size=80 align=8 {
     0: 0
 }
-MinmaxFunction: size=120 align=8 {
+MinmaxFunction: size=104 align=8 {
     name: 0
     min: 8
     comma: 48
-    max: 64
-    close: 104
+    max: 56
+    close: 96
 }
 MixBlendModeStyleValue: size=32 align=8
     0: BlendMode
     1: PlusLighter
-MonochromeMediaFeature: size=152 align=8
+MonochromeMediaFeature: size=136 align=8
     0: Left
     1: Right
     2: Range
@@ -7328,10 +7328,10 @@ MozBorderImageRepeatStyleValue: size=64 align=8 {
 MozBorderImageSliceStyleValue: size=120 align=8 {
     0: 0
 }
-MozBorderImageSourceStyleValue: size=56 align=8 {
+MozBorderImageSourceStyleValue: size=48 align=8 {
     0: 0
 }
-MozBorderImageStyleValue: size=560 align=8 {
+MozBorderImageStyleValue: size=552 align=8 {
     0: 0
 }
 MozBorderImageWidthStyleValue: size=160 align=8 {
@@ -7404,20 +7404,20 @@ MozColumnsStyleValue: size=112 align=8 {
 MozContextPropertiesStyleValue: size=32 align=8 {
     0: 0
 }
-MozDeviceOrientationMediaFeature: size=52 align=4
+MozDeviceOrientationMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
 MozDeviceOrientationMediaFeatureKeyword: size=8 align=4
     0: Portrait
     1: Landscape
-MozDevicePixelRatioMediaFeature: size=152 align=8
+MozDevicePixelRatioMediaFeature: size=136 align=8
     0: Left
     1: Right
     2: Range
     3: Min
     4: Max
     5: Exact
-MozDocumentRule: size=160 align=16 {
+MozDocumentRule: size=144 align=16 {
     name: 0
     prelude: 16
     block: 48
@@ -7428,9 +7428,9 @@ MozFilterStyleValue: size=40 align=8 {
 MozFontFeatureSettingsStyleValue: size=32 align=8 {
     0: 0
 }
-MozFunctionalPseudoClass: size=44 align=4
+MozFunctionalPseudoClass: size=24 align=4
     0: LocaleDir
-MozFunctionalPseudoElement: size=80 align=8
+MozFunctionalPseudoElement: size=56 align=8
     0: TreeCell
     1: TreeCellText
     2: TreeCheckbox
@@ -7457,22 +7457,22 @@ MozFunctionalPseudoElementKeyword: size=8 align=4
 MozHyphensStyleValue: size=32 align=8 {
     0: 0
 }
-MozImagesInMenusMediaFeature: size=56 align=4
+MozImagesInMenusMediaFeature: size=32 align=4
     0: WithValue
     1: Bare
-MozLocaleDirFunctionalPseudoClass: size=40 align=4 {
+MozLocaleDirFunctionalPseudoClass: size=20 align=4 {
     colon: 0
-    function: 12
-    value: 16
-    close: 24
+    function: 4
+    value: 8
+    close: 16
 }
-MozMacGraphiteThemeMediaFeature: size=56 align=4
+MozMacGraphiteThemeMediaFeature: size=32 align=4
     0: WithValue
     1: Bare
-MozMaemoClassicMediaFeature: size=56 align=4
+MozMaemoClassicMediaFeature: size=32 align=4
     0: WithValue
     1: Bare
-MozOsVersionMediaFeature: size=52 align=4
+MozOsVersionMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
 MozOsVersionMediaFeatureKeyword: size=8 align=4
@@ -7490,7 +7490,7 @@ MozPerspectiveOriginStyleValue: size=104 align=8 {
 MozPerspectiveStyleValue: size=32 align=8 {
     0: 0
 }
-MozPseudoClass: size=20 align=4
+MozPseudoClass: size=12 align=4
     0: Any
     1: AnyLink
     2: AutofillPreview
@@ -7538,7 +7538,7 @@ MozPseudoClass: size=20 align=4
     44: UserDisabled
     45: ValueEmpty
     46: WindowInactive
-MozPseudoElement: size=32 align=4
+MozPseudoElement: size=16 align=4
     0: AnonymousBlock
     1: AnonymousItem
     2: AnonymousPositionedBlock
@@ -7622,7 +7622,7 @@ MozTabSizeStyleValue: size=32 align=8 {
 MozTextSizeAdjustStyleValue: size=32 align=8 {
     0: 0
 }
-MozTouchEnabledMediaFeature: size=56 align=4
+MozTouchEnabledMediaFeature: size=32 align=4
     0: WithValue
     1: Bare
 MozTransformOriginStyleValue: size=128 align=8 {
@@ -7712,14 +7712,14 @@ MsBorderTopRightRadiusStyleValue: size=88 align=8 {
 MsBoxSizingStyleValue: size=32 align=8
     0: ContentBox
     1: BorderBox
-MsColumnCountMediaFeature: size=152 align=8
+MsColumnCountMediaFeature: size=136 align=8
     0: Left
     1: Right
     2: Range
     3: Min
     4: Max
     5: Exact
-MsDevicePixelRatioMediaFeature: size=152 align=8
+MsDevicePixelRatioMediaFeature: size=136 align=8
     0: Left
     1: Right
     2: Range
@@ -7774,13 +7774,13 @@ MsFlexPackStyleValue: size=32 align=8
 MsFlexPositiveStyleValue: size=24 align=8 {
     0: 0
 }
-MsFlexPreferredSizeStyleValue: size=104 align=8
+MsFlexPreferredSizeStyleValue: size=88 align=8
     0: Content
     1: Width
-MsFlexStyleValue: size=160 align=8 {
+MsFlexStyleValue: size=144 align=8 {
     0: 0
 }
-MsFlexStyleValueOptions: size=152 align=8 {
+MsFlexStyleValueOptions: size=136 align=8 {
     flex_grow: 0
     flex_basis: 48
 }
@@ -7811,7 +7811,7 @@ MsGridRowStyleValue: size=24 align=8 {
 MsGridRowsStyleValue: size=32 align=8 {
     0: 0
 }
-MsHighContrastMediaFeature: size=52 align=4
+MsHighContrastMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
 MsHighContrastMediaFeatureKeyword: size=8 align=4
@@ -7820,7 +7820,7 @@ MsHighContrastMediaFeatureKeyword: size=8 align=4
 MsHyphensStyleValue: size=32 align=8 {
     0: 0
 }
-MsImeAlignMediaFeature: size=48 align=4
+MsImeAlignMediaFeature: size=24 align=4
     0: WithValue
     1: Bare
 MsImeAlignMediaFeatureKeyword: size=4 align=4 {
@@ -7840,10 +7840,10 @@ MsPerspectiveOriginStyleValue: size=104 align=8 {
 MsPerspectiveStyleValue: size=32 align=8 {
     0: 0
 }
-MsPseudoClass: size=20 align=4
+MsPseudoClass: size=12 align=4
     0: Fullscreen
     1: InputPlaceholder
-MsPseudoElement: size=32 align=4
+MsPseudoElement: size=16 align=4
     0: Backdrop
     1: Browse
     2: Check
@@ -7881,15 +7881,15 @@ MsTouchActionStyleValueKeywords2: size=32 align=8
     0: PanY
     1: PanUp
     2: PanDown
-MsTrackRepeat: size=88 align=8 {
+MsTrackRepeat: size=56 align=8 {
     open_paren: 0
-    tracks: 16
-    close_paren: 40
-    open_bracket: 52
-    count: 64
-    close_bracket: 76
+    tracks: 8
+    close_paren: 32
+    open_bracket: 36
+    count: 40
+    close_bracket: 52
 }
-MsTrackSize: size=136 align=8
+MsTrackSize: size=120 align=8
     0: Repeat
     1: TrackSize
 MsTransformOriginStyleValue: size=128 align=8
@@ -7921,7 +7921,7 @@ MsUserSelectStyleValue: size=32 align=8
     1: Text
     2: None
     3: All
-MsViewStateMediaFeature: size=52 align=4
+MsViewStateMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
 MsViewStateMediaFeatureKeyword: size=8 align=4
@@ -7938,18 +7938,18 @@ MsWordBreakStyleValue: size=32 align=8
 MsWordWrapStyleValue: size=32 align=8 {
     0: 0
 }
-NameRepeat: size=96 align=8 {
+NameRepeat: size=80 align=8 {
     name: 0
     params: 8
-    close: 80
+    close: 72
 }
 NameRepeatCount: size=32 align=8
     0: Integer
     1: AutoFill
-NameRepeatParams: size=72 align=8 {
+NameRepeatParams: size=64 align=8 {
     count: 0
     comma: 32
-    names: 48
+    names: 40
 }
 NamedColor: size=8 align=4
     0: Aliceblue
@@ -8113,16 +8113,16 @@ NamespacePrefix: size=28 align=4
     0: None
     1: Name
     2: Wildcard
-NamespaceRule: size=68 align=4 {
+NamespaceRule: size=48 align=4 {
     name: 0
     prefix: 12
     resource: 16
-    semicolon: 52
+    semicolon: 44
 }
 NamespaceTag: size=16 align=4
     0: Wildcard
     1: Tag
-NavControlsMediaFeature: size=52 align=4
+NavControlsMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
 NavControlsMediaFeatureKeyword: size=8 align=4
@@ -8152,9 +8152,9 @@ NavUpStyleValue: size=56 align=8
     2: IdRoot
     3: IdTargetName
     4: Id
-NegativeStyleValue: size=112 align=8 {
+NegativeStyleValue: size=96 align=8 {
     0: 0
-    1: 56
+    1: 48
 }
 NestedGroupRule: size=32 align=8
     0: Container
@@ -8170,52 +8170,52 @@ NormalFromFontPercentage: size=32 align=8
     0: Normal
     1: FromFont
     2: Percentage
-NotPseudoFunction: size=56 align=8 {
+NotPseudoFunction: size=40 align=8 {
     colon: 0
-    function: 12
-    value: 16
-    close: 40
+    function: 4
+    value: 8
+    close: 32
 }
 Nth: size=60 align=4
     0: Odd
     1: Even
     2: Integer
     3: Anb
-NthChildPseudoFunction: size=92 align=4 {
+NthChildPseudoFunction: size=72 align=4 {
     colon: 0
-    function: 12
-    value: 16
-    close: 76
+    function: 4
+    value: 8
+    close: 68
 }
-NthColPseudoFunction: size=92 align=4 {
+NthColPseudoFunction: size=72 align=4 {
     colon: 0
-    function: 12
-    value: 16
-    close: 76
+    function: 4
+    value: 8
+    close: 68
 }
-NthLastChildPseudoFunction: size=92 align=4 {
+NthLastChildPseudoFunction: size=72 align=4 {
     colon: 0
-    function: 12
-    value: 16
-    close: 76
+    function: 4
+    value: 8
+    close: 68
 }
-NthLastColPseudoFunction: size=92 align=4 {
+NthLastColPseudoFunction: size=72 align=4 {
     colon: 0
-    function: 12
-    value: 16
-    close: 76
+    function: 4
+    value: 8
+    close: 68
 }
-NthLastOfTypePseudoFunction: size=92 align=4 {
+NthLastOfTypePseudoFunction: size=72 align=4 {
     colon: 0
-    function: 12
-    value: 16
-    close: 76
+    function: 4
+    value: 8
+    close: 68
 }
-NthOfTypePseudoFunction: size=92 align=4 {
+NthOfTypePseudoFunction: size=72 align=4 {
     colon: 0
-    function: 12
-    value: 16
-    close: 76
+    function: 4
+    value: 8
+    close: 68
 }
 NumberLength: size=20 align=4
     0: Number
@@ -8287,10 +8287,10 @@ OBorderImageRepeatStyleValue: size=64 align=8 {
 OBorderImageSliceStyleValue: size=120 align=8 {
     0: 0
 }
-OBorderImageSourceStyleValue: size=56 align=8 {
+OBorderImageSourceStyleValue: size=48 align=8 {
     0: 0
 }
-OBorderImageStyleValue: size=560 align=8 {
+OBorderImageStyleValue: size=552 align=8 {
     0: 0
 }
 OBorderImageWidthStyleValue: size=160 align=8 {
@@ -8311,7 +8311,7 @@ OBoxShadowStyleValue: size=24 align=8 {
 OBoxSizingStyleValue: size=32 align=8
     0: ContentBox
     1: BorderBox
-ODevicePixelRatioMediaFeature: size=152 align=8
+ODevicePixelRatioMediaFeature: size=136 align=8
     0: Left
     1: Right
     2: Range
@@ -8338,9 +8338,9 @@ OPerspectiveOriginStyleValue: size=104 align=8 {
 OPerspectiveStyleValue: size=32 align=8 {
     0: 0
 }
-OPseudoClass: size=20 align=4
+OPseudoClass: size=12 align=4
     0: Prefocus
-OPseudoElement: size=32 align=4
+OPseudoElement: size=16 align=4
     0: InnerSpinButton
     1: OuterSpinButton
     2: Placeholder
@@ -8393,11 +8393,11 @@ OffsetAnchorStyleValue: size=112 align=8 {
 OffsetDistanceStyleValue: size=32 align=8 {
     0: 0
 }
-OffsetPath: size=40 align=8
+OffsetPath: size=32 align=8
     0: RayFunction
     1: Url
     2: BasicShape
-OffsetPathStyleValue: size=80 align=8 {
+OffsetPathStyleValue: size=72 align=8 {
     0: 0
 }
 OffsetPositionStyleValue: size=112 align=8
@@ -8407,30 +8407,30 @@ OffsetPositionStyleValue: size=112 align=8
 OffsetRotateStyleValue: size=56 align=8
     0: Auto
     1: Reverse
-OffsetStyleValue: size=416 align=8
+OffsetStyleValue: size=408 align=8
     0: OffsetPosition
     1: OffsetPath
-OklabFunction: size=168 align=8 {
+OklabFunction: size=160 align=8 {
     name: 0
     params: 8
     close: 152
 }
-OklabRelativeFunction: size=232 align=8 {
+OklabRelativeFunction: size=224 align=8 {
     name: 0
     params: 8
     close: 216
 }
-OklchFunction: size=176 align=8 {
+OklchFunction: size=168 align=8 {
     name: 0
     params: 8
     close: 160
 }
-OklchRelativeFunction: size=240 align=8 {
+OklchRelativeFunction: size=232 align=8 {
     name: 0
     params: 8
     close: 224
 }
-OpacityFunction: size=48 align=8 {
+OpacityFunction: size=40 align=8 {
     name: 0
     value: 8
     close: 32
@@ -8447,19 +8447,19 @@ OpentypeTag: size=12 align=4 {
 OrderStyleValue: size=24 align=8 {
     0: 0
 }
-OrientationContainerFeature: size=52 align=4
+OrientationContainerFeature: size=28 align=4
     0: WithValue
     1: Bare
 OrientationContainerFeatureKeyword: size=8 align=4
     0: Portrait
     1: Landscape
-OrientationMediaFeature: size=52 align=4
+OrientationMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
 OrientationMediaFeatureKeyword: size=8 align=4
     0: Portrait
     1: Landscape
-OrnamentsFunction: size=48 align=8 {
+OrnamentsFunction: size=40 align=8 {
     name: 0
     params: 8
     close: 32
@@ -8498,7 +8498,7 @@ OutlineWidthStyleValue: size=40 align=8 {
 OverflowAnchorStyleValue: size=32 align=8
     0: Auto
     1: None
-OverflowBlockMediaFeature: size=52 align=4
+OverflowBlockMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
 OverflowBlockMediaFeatureKeyword: size=8 align=4
@@ -8555,7 +8555,7 @@ OverflowClipMarginTopStyleValue: size=48 align=8 {
     visual_box: 0
     length: 24
 }
-OverflowInlineMediaFeature: size=52 align=4
+OverflowInlineMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
 OverflowInlineMediaFeatureKeyword: size=8 align=4
@@ -8630,7 +8630,7 @@ OverscrollContainerTypeStyleValue: size=32 align=8
     1: Push
     2: Overlay
     3: None
-PadStyleValue: size=80 align=8 {
+PadStyleValue: size=72 align=8 {
     0: 0
     1: 24
 }
@@ -8672,12 +8672,12 @@ PaddingStyleValue: size=128 align=8 {
 PaddingTopStyleValue: size=32 align=8 {
     0: 0
 }
-PageRule: size=176 align=16 {
+PageRule: size=160 align=16 {
     name: 0
     prelude: 16
     block: 48
 }
-PageRuleBlock: size=128 align=16 {
+PageRuleBlock: size=112 align=16 {
     0: 0
 }
 PageSelector: size=32 align=8 {
@@ -8690,7 +8690,7 @@ PageSelectorList: size=24 align=8 {
 PageStyleValue: size=32 align=8 {
     0: 0
 }
-Paint: size=64 align=8
+Paint: size=56 align=8
     0: None
     1: Image
     2: SvgPaint
@@ -8711,14 +8711,14 @@ PaintOrderStyleValueOptions: size=72 align=8 {
 PaletteIdentifier: size=4 align=4 {
     0: 0
 }
-PaletteMixFunction: size=192 align=8 {
+PaletteMixFunction: size=168 align=8 {
     name: 0
     interpolation: 4
     interpolation_comma: 32
-    first: 48
-    comma: 104
-    second: 120
-    close: 176
+    first: 40
+    comma: 96
+    second: 104
+    close: 160
 }
 PaletteMixFunctionParams: size=56 align=8 {
     palette: 0
@@ -8729,28 +8729,28 @@ PaletteMixPalette: size=32 align=8
     1: Light
     2: Dark
     3: Identifier
-ParamFunction: size=64 align=8 {
+ParamFunction: size=48 align=8 {
     name: 0
     params: 8
-    close: 48
+    close: 40
 }
-ParamFunctionParams: size=40 align=8 {
+ParamFunctionParams: size=32 align=8 {
     ident: 0
     comma: 4
-    value: 16
+    value: 8
 }
-PartPseudoElement: size=72 align=8 {
+PartPseudoElement: size=48 align=8 {
     colons: 0
-    function: 24
-    value: 32
-    close: 56
+    function: 8
+    value: 16
+    close: 40
 }
-PathFunction: size=80 align=8 {
+PathFunction: size=64 align=8 {
     name: 0
     fill_rule: 8
     comma: 40
-    path: 56
-    close: 68
+    path: 44
+    close: 56
 }
 PauseAfterStyleValue: size=32 align=8
     0: Time
@@ -8775,7 +8775,7 @@ PauseStyleValue: size=64 align=8 {
 Percentage: size=12 align=4 {
     0: 0
 }
-PerspectiveFunction: size=56 align=8 {
+PerspectiveFunction: size=48 align=8 {
     name: 0
     params: 8
     close: 40
@@ -8786,11 +8786,11 @@ PerspectiveOriginStyleValue: size=104 align=8 {
 PerspectiveStyleValue: size=32 align=8 {
     0: 0
 }
-PickerPseudoElement: size=48 align=4 {
+PickerPseudoElement: size=20 align=4 {
     colons: 0
-    function: 24
-    value: 28
-    close: 32
+    function: 8
+    value: 12
+    close: 16
 }
 PlaceContentStyleValue: size=112 align=8 {
     0: 0
@@ -8816,7 +8816,7 @@ PointerEventsStyleValue: size=32 align=8
     8: Visiblefill
     9: Visiblestroke
     10: BoundingBox
-PointerMediaFeature: size=52 align=4
+PointerMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
 PointerMediaFeatureKeyword: size=8 align=4
@@ -8842,13 +8842,13 @@ PolarColorSpace: size=8 align=4
     1: Hwb
     2: Lch
     3: Oklch
-PolygonFunction: size=112 align=8 {
+PolygonFunction: size=96 align=8 {
     name: 0
     fill_rule: 8
     round: 40
     comma: 56
-    points: 72
-    close: 96
+    points: 64
+    close: 88
 }
 PolygonRound: size=32 align=8 {
     keyword: 0
@@ -8978,12 +8978,12 @@ PositionVisibilityStyleValue: size=80 align=8
 PositiveNonZeroInt: size=12 align=4 {
     0: 0
 }
-PowFunction: size=168 align=8 {
+PowFunction: size=136 align=8 {
     name: 0
     base: 8
-    comma: 120
-    exponent: 136
-    close: 152
+    comma: 104
+    exponent: 112
+    close: 128
 }
 PredefinedCounter: size=8 align=4
     0: Decimal
@@ -9024,13 +9024,13 @@ PredefinedCounter: size=8 align=4
     35: KatakanaIroha
     36: CjkEarthlyBranch
     37: CjkHeavenlyStem
-PrefersColorSchemeMediaFeature: size=52 align=4
+PrefersColorSchemeMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
 PrefersColorSchemeMediaFeatureKeyword: size=8 align=4
     0: Light
     1: Dark
-PrefersContrastMediaFeature: size=52 align=4
+PrefersContrastMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
 PrefersContrastMediaFeatureKeyword: size=8 align=4
@@ -9038,25 +9038,25 @@ PrefersContrastMediaFeatureKeyword: size=8 align=4
     1: Less
     2: More
     3: Custom
-PrefersReducedDataMediaFeature: size=52 align=4
+PrefersReducedDataMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
 PrefersReducedDataMediaFeatureKeyword: size=8 align=4
     0: NoPreference
     1: Reduce
-PrefersReducedMotionMediaFeature: size=52 align=4
+PrefersReducedMotionMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
 PrefersReducedMotionMediaFeatureKeyword: size=8 align=4
     0: NoPreference
     1: Reduce
-PrefersReducedTransparencyMediaFeature: size=52 align=4
+PrefersReducedTransparencyMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
 PrefersReducedTransparencyMediaFeatureKeyword: size=8 align=4
     0: NoPreference
     1: Reduce
-PrefixStyleValue: size=56 align=8 {
+PrefixStyleValue: size=48 align=8 {
     0: 0
 }
 PrintColorAdjustStyleValue: size=32 align=8
@@ -9065,12 +9065,12 @@ PrintColorAdjustStyleValue: size=32 align=8
 PropertyPrelude: size=4 align=4 {
     0: 0
 }
-PropertyRule: size=128 align=16 {
+PropertyRule: size=112 align=16 {
     name: 0
     prelude: 12
     block: 16
 }
-PropertyRuleBlock: size=112 align=16 {
+PropertyRuleBlock: size=96 align=16 {
     0: 0
 }
 PropertyRuleStyleValue: size=32 align=8
@@ -9078,7 +9078,7 @@ PropertyRuleStyleValue: size=32 align=8
     1: Syntax
     2: Inherits
     3: Unknown
-PseudoClass: size=24 align=4
+PseudoClass: size=16 align=4
     0: Active
     1: ActiveViewTransition
     2: AnimatedImage
@@ -9161,7 +9161,7 @@ PseudoClass: size=24 align=4
     79: Moz
     80: Ms
     81: O
-PseudoElement: size=36 align=4
+PseudoElement: size=20 align=4
     0: After
     1: Backdrop
     2: Before
@@ -9228,15 +9228,15 @@ RadialGeometry: size=184 align=8 {
     ending_shape: 0
     at: 80
 }
-RadialGradientFunction: size=280 align=8 {
+RadialGradientFunction: size=264 align=8 {
     name: 0
     params: 8
-    close: 264
+    close: 256
 }
-RadialGradientFunctionParams: size=256 align=8 {
+RadialGradientFunctionParams: size=248 align=8 {
     options: 0
     comma: 216
-    stops: 232
+    stops: 224
 }
 RadialGradientOptions: size=216 align=8 {
     geometry: 0
@@ -9254,13 +9254,13 @@ RandomCacheKey: size=16 align=4 {
     element_scoped: 4
     property: 8
 }
-RandomFunctionKey: size=72 align=8 {
+RandomFunctionKey: size=64 align=8 {
     0: 0
 }
-RandomItemBlock: size=72 align=8 {
+RandomItemBlock: size=56 align=8 {
     open: 0
-    value: 16
-    close: 56
+    value: 8
+    close: 48
 }
 RandomKey: size=40 align=8
     0: Auto
@@ -9284,7 +9284,7 @@ Ratio: size=64 align=8 {
     slash: 24
     denominator: 40
 }
-RayFunction: size=168 align=8 {
+RayFunction: size=160 align=8 {
     name: 0
     params: 8
     close: 152
@@ -9315,16 +9315,16 @@ ReadingFlowStyleValue: size=32 align=8
 ReadingOrderStyleValue: size=24 align=8 {
     0: 0
 }
-RectFunction: size=200 align=8 {
+RectFunction: size=168 align=8 {
     name: 0
     top: 8
     comma1: 40
-    right: 56
-    comma2: 88
-    bottom: 104
-    comma3: 136
-    left: 152
-    close: 184
+    right: 48
+    comma2: 80
+    bottom: 88
+    comma3: 120
+    left: 128
+    close: 160
 }
 RectangularColorSpace: size=8 align=4
     0: Srgb
@@ -9376,35 +9376,35 @@ RepeatStyle: size=20 align=4
     0: RepeatX
     1: RepeatY
     2: Repetition
-RepeatingConicGradientFunction: size=240 align=8 {
+RepeatingConicGradientFunction: size=224 align=8 {
     name: 0
     params: 8
-    close: 224
+    close: 216
 }
-RepeatingConicGradientFunctionParams: size=216 align=8 {
+RepeatingConicGradientFunctionParams: size=208 align=8 {
     options: 0
     comma: 176
-    stops: 192
+    stops: 184
 }
-RepeatingLinearGradientFunction: size=128 align=8 {
+RepeatingLinearGradientFunction: size=112 align=8 {
     name: 0
     params: 8
-    close: 112
+    close: 104
 }
-RepeatingLinearGradientFunctionParams: size=104 align=8 {
+RepeatingLinearGradientFunctionParams: size=96 align=8 {
     options: 0
     comma: 64
-    stops: 80
+    stops: 72
 }
-RepeatingRadialGradientFunction: size=280 align=8 {
+RepeatingRadialGradientFunction: size=264 align=8 {
     name: 0
     params: 8
-    close: 264
+    close: 256
 }
-RepeatingRadialGradientFunctionParams: size=256 align=8 {
+RepeatingRadialGradientFunctionParams: size=248 align=8 {
     options: 0
     comma: 216
-    stops: 232
+    stops: 224
 }
 Repetition: size=8 align=4
     0: Repeat
@@ -9423,7 +9423,7 @@ Resolution: size=16 align=4
     1: Dpcm
     2: Dppx
     3: X
-ResolutionMediaFeature: size=168 align=8
+ResolutionMediaFeature: size=152 align=8
     0: Left
     1: Right
     2: Range
@@ -9433,7 +9433,7 @@ ResolutionMediaFeature: size=168 align=8
 ResolutionMediaFeatureValue: size=20 align=4
     0: Infinite
     1: Resolution
-ResolutionOrType: size=40 align=8
+ResolutionOrType: size=32 align=8
     0: Resolution
     1: Type
 RestAfterStyleValue: size=32 align=8
@@ -9456,7 +9456,7 @@ RestStyleValue: size=64 align=8 {
     0: 0
     1: 32
 }
-ReversedCounterName: size=20 align=4 {
+ReversedCounterName: size=12 align=4 {
     function: 0
     name: 4
     close: 8
@@ -9466,21 +9466,21 @@ RgbChannelKeyword: size=8 align=4
     1: G
     2: B
     3: Alpha
-RgbFunction: size=200 align=8 {
+RgbFunction: size=176 align=8 {
     name: 0
     params: 8
-    close: 184
+    close: 168
 }
-RgbFunctionParams: size=176 align=8 {
+RgbFunctionParams: size=160 align=8 {
     0: 0
     1: 32
-    2: 48
-    3: 80
-    4: 96
-    5: 128
-    6: 144
+    2: 40
+    3: 72
+    4: 80
+    5: 112
+    6: 128
 }
-RgbRelativeFunction: size=232 align=8 {
+RgbRelativeFunction: size=224 align=8 {
     name: 0
     params: 8
     close: 216
@@ -9493,12 +9493,12 @@ RgbRelativeParams: size=208 align=8 {
     slash: 152
     alpha: 168
 }
-RgbaFunction: size=200 align=8 {
+RgbaFunction: size=176 align=8 {
     name: 0
     params: 8
-    close: 184
+    close: 168
 }
-RgbaRelativeFunction: size=232 align=8 {
+RgbaRelativeFunction: size=224 align=8 {
     name: 0
     params: 8
     close: 216
@@ -9506,21 +9506,21 @@ RgbaRelativeFunction: size=232 align=8 {
 RightStyleValue: size=40 align=8 {
     0: 0
 }
-Rotate3dFunction: size=176 align=8 {
+Rotate3dFunction: size=144 align=8 {
     name: 0
     params: 8
-    close: 160
+    close: 136
 }
-Rotate3dFunctionParams: size=152 align=8 {
+Rotate3dFunctionParams: size=128 align=8 {
     0: 0
     1: 24
-    2: 40
-    3: 64
-    4: 80
-    5: 104
-    6: 120
+    2: 32
+    3: 56
+    4: 64
+    5: 88
+    6: 96
 }
-RotateFunction: size=56 align=8 {
+RotateFunction: size=48 align=8 {
     name: 0
     params: 8
     close: 40
@@ -9532,17 +9532,17 @@ RotateStyleValue: size=104 align=8
     3: YAngle
     4: ZAngle
     5: NumberAngle
-RotatexFunction: size=56 align=8 {
+RotatexFunction: size=48 align=8 {
     name: 0
     params: 8
     close: 40
 }
-RotateyFunction: size=56 align=8 {
+RotateyFunction: size=48 align=8 {
     name: 0
     params: 8
     close: 40
 }
-RotatezFunction: size=56 align=8 {
+RotatezFunction: size=48 align=8 {
     name: 0
     params: 8
     close: 40
@@ -9690,73 +9690,73 @@ RuleWidthStyleValue: size=40 align=8 {
 RunningStyleValue: size=24 align=8 {
     0: 0
 }
-SaturateFunction: size=48 align=8 {
+SaturateFunction: size=40 align=8 {
     name: 0
     value: 8
     close: 32
 }
-Scale3dFunction: size=128 align=8 {
+Scale3dFunction: size=104 align=8 {
     name: 0
     params: 8
-    close: 112
+    close: 96
 }
-Scale3dFunctionParams: size=104 align=8 {
+Scale3dFunctionParams: size=88 align=8 {
     0: 0
     1: 24
-    2: 40
-    3: 64
-    4: 80
+    2: 32
+    3: 56
+    4: 64
 }
-ScaleFunction: size=88 align=8 {
+ScaleFunction: size=72 align=8 {
     name: 0
     params: 8
-    close: 72
+    close: 64
 }
 ScaleStyleValue: size=80 align=8 {
     0: 0
 }
-ScalexFunction: size=48 align=8 {
+ScalexFunction: size=40 align=8 {
     name: 0
     params: 8
     close: 32
 }
-ScaleyFunction: size=48 align=8 {
+ScaleyFunction: size=40 align=8 {
     name: 0
     params: 8
     close: 32
 }
-ScalezFunction: size=48 align=8 {
+ScalezFunction: size=40 align=8 {
     name: 0
     params: 8
     close: 32
 }
-ScanMediaFeature: size=52 align=4
+ScanMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
 ScanMediaFeatureKeyword: size=8 align=4
     0: Interlace
     1: Progressive
-ScopeEnd: size=56 align=8 {
+ScopeEnd: size=40 align=8 {
     0: 0
     1: 4
-    2: 16
-    3: 40
+    2: 8
+    3: 32
 }
-ScopeRule: size=176 align=16 {
+ScopeRule: size=160 align=16 {
     name: 0
     start: 16
     end: 32
     block: 48
 }
-ScopeRuleBlock: size=128 align=16 {
+ScopeRuleBlock: size=112 align=16 {
     0: 0
 }
-ScopeStart: size=56 align=8 {
+ScopeStart: size=40 align=8 {
     0: 0
-    1: 16
-    2: 40
+    1: 8
+    2: 32
 }
-ScriptingMediaFeature: size=52 align=4
+ScriptingMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
 ScriptingMediaFeatureKeyword: size=8 align=4
@@ -9893,11 +9893,11 @@ ScrollSnapTypeStyleValue: size=56 align=8
     16: PairMandatory
     17: PairProximity
     18: Pair
-ScrollStateFeature: size=64 align=4
+ScrollStateFeature: size=28 align=4
     0: Stuck
     1: Snapped
     2: Scrollable
-ScrollStateQuery: size=80 align=8
+ScrollStateQuery: size=40 align=8
     0: Is
     1: Not
     2: And
@@ -9971,7 +9971,7 @@ SelfPosition: size=8 align=4
 Semitones: size=12 align=4 {
     0: 0
 }
-SepiaFunction: size=48 align=8 {
+SepiaFunction: size=40 align=8 {
     name: 0
     value: 8
     close: 32
@@ -9996,19 +9996,19 @@ ShapeCommand: size=176 align=8
     5: CurveCommand
     6: SmoothCommand
     7: ArcCommand
-ShapeFunction: size=200 align=8 {
+ShapeFunction: size=184 align=8 {
     name: 0
     fill_rule: 8
     from: 40
     position: 48
     comma: 144
-    commands: 160
-    close: 184
+    commands: 152
+    close: 176
 }
 ShapeImageThresholdStyleValue: size=24 align=8 {
     0: 0
 }
-ShapeInsideStyleValue: size=160 align=8
+ShapeInsideStyleValue: size=144 align=8
     0: Auto
     1: OutsideShape
     2: ShapeBox
@@ -10017,14 +10017,14 @@ ShapeInsideStyleValue: size=160 align=8
 ShapeMarginStyleValue: size=32 align=8 {
     0: 0
 }
-ShapeOutsideStyleValue: size=160 align=8
+ShapeOutsideStyleValue: size=144 align=8
     0: None
     1: BasicShapeShapeBox
     2: Image
 ShapePaddingStyleValue: size=32 align=8 {
     0: 0
 }
-ShapeRectFunction: size=480 align=8 {
+ShapeRectFunction: size=472 align=8 {
     name: 0
     params: 8
     close: 464
@@ -10041,25 +10041,25 @@ ShapeRenderingStyleValue: size=32 align=8
     1: Optimizespeed
     2: Crispedges
     3: Geometricprecision
-SinFunction: size=136 align=8 {
+SinFunction: size=112 align=8 {
     name: 0
     params: 8
-    close: 120
+    close: 104
 }
-SingleAdditiveSymbolsStyleValue: size=80 align=8 {
+SingleAdditiveSymbolsStyleValue: size=72 align=8 {
     0: 0
     1: 24
 }
-SingleAnimation: size=224 align=8 {
+SingleAnimation: size=208 align=8 {
     duration: 0
     easing: 32
-    delay: 112
-    iteration_count: 136
-    direction: 168
-    fill_mode: 176
-    play_state: 184
-    name: 192
-    timeline: 212
+    delay: 96
+    iteration_count: 120
+    direction: 152
+    fill_mode: 160
+    play_state: 168
+    name: 176
+    timeline: 196
 }
 SingleAnimationComposition: size=8 align=4
     0: Replace
@@ -10205,12 +10205,12 @@ SingleTimelineTriggerRangeStyleValue: size=64 align=8 {
     0: 0
     1: 24
 }
-SingleTransition: size=152 align=8 {
+SingleTransition: size=136 align=8 {
     property: 0
     duration: 16
     easing: 40
-    delay: 120
-    behavior: 144
+    delay: 104
+    behavior: 128
 }
 SingleTransitionProperty: size=8 align=4
     0: All
@@ -10223,11 +10223,11 @@ SingleViewTimelineStyleValue: size=80 align=8 {
     0: 0
     1: 24
 }
-SingleWebkitMaskStyleValue: size=368 align=8 {
+SingleWebkitMaskStyleValue: size=360 align=8 {
     mask_reference: 0
-    position: 56
-    repeat_style: 272
-    webkit_mask_box: 304
+    position: 48
+    repeat_style: 264
+    webkit_mask_box: 296
 }
 SizeKeyword: size=8 align=4
     0: Auto
@@ -10240,21 +10240,21 @@ SizeKeyword: size=8 align=4
     7: WebkitMaxContent
     8: MozMinContent
     9: MozMaxContent
-SizeStyleValue: size=192 align=8 {
+SizeStyleValue: size=160 align=8 {
     0: 0
-    1: 96
+    1: 80
 }
-SkewFunction: size=104 align=8 {
+SkewFunction: size=88 align=8 {
     name: 0
     params: 8
-    close: 88
+    close: 80
 }
-SkewxFunction: size=56 align=8 {
+SkewxFunction: size=48 align=8 {
     name: 0
     params: 8
     close: 40
 }
-SkewyFunction: size=56 align=8 {
+SkewyFunction: size=48 align=8 {
     name: 0
     params: 8
     close: 40
@@ -10265,11 +10265,11 @@ SliderOrientationStyleValue: size=32 align=8
     2: RightToLeft
     3: TopToBottom
     4: BottomToTop
-SlottedPseudoElement: size=72 align=8 {
+SlottedPseudoElement: size=48 align=8 {
     colons: 0
-    function: 24
-    value: 32
-    close: 56
+    function: 8
+    value: 16
+    close: 40
 }
 SmoothCommand: size=24 align=8 {
     keyword: 0
@@ -10278,31 +10278,31 @@ SmoothCommand: size=24 align=8 {
 SmoothTarget: size=288 align=8
     0: ToPosition
     1: ByCoordinatePairWithRelativeControlPoint
-SnapBlockFunction: size=96 align=8 {
+SnapBlockFunction: size=64 align=8 {
     name: 0
     params: 8
-    close: 80
+    close: 56
 }
-SnapBlockFunctionParams: size=72 align=8 {
+SnapBlockFunctionParams: size=48 align=8 {
     0: 0
     1: 32
-    2: 48
-    3: 56
+    2: 36
+    3: 44
 }
 SnapBlockKeyword: size=8 align=4
     0: Start
     1: End
     2: Near
-SnapInlineFunction: size=96 align=8 {
+SnapInlineFunction: size=64 align=8 {
     name: 0
     params: 8
-    close: 80
+    close: 56
 }
-SnapInlineFunctionParams: size=72 align=8 {
+SnapInlineFunctionParams: size=48 align=8 {
     0: 0
     1: 32
-    2: 48
-    3: 56
+    2: 36
+    3: 44
 }
 SnapInlineKeyword: size=8 align=4
     0: Left
@@ -10355,26 +10355,26 @@ SpreadShadow: size=136 align=8 {
     spread: 104
     position: 128
 }
-SqrtFunction: size=136 align=8 {
+SqrtFunction: size=112 align=8 {
     name: 0
     params: 8
-    close: 120
+    close: 104
 }
 StartEnd: size=8 align=4
     0: Start
     1: End
-StartingStyleRule: size=128 align=16 {
+StartingStyleRule: size=112 align=16 {
     name: 0
     block: 16
 }
-StartingStyleRuleBlock: size=112 align=16 {
+StartingStyleRuleBlock: size=96 align=16 {
     0: 0
 }
-StatePseudoFunction: size=36 align=4 {
+StatePseudoFunction: size=16 align=4 {
     colon: 0
-    function: 12
-    value: 16
-    close: 20
+    function: 4
+    value: 8
+    close: 12
 }
 StepPosition: size=8 align=4
     0: JumpStart
@@ -10383,25 +10383,25 @@ StepPosition: size=8 align=4
     3: JumpBoth
     4: Start
     5: End
-StepsFunction: size=72 align=8 {
+StepsFunction: size=56 align=8 {
     name: 0
     params: 8
-    close: 56
+    close: 48
 }
-StepsFunctionParams: size=48 align=8 {
+StepsFunctionParams: size=40 align=8 {
     0: 0
     1: 24
-    2: 40
+    2: 28
 }
-StringFunction: size=44 align=4 {
+StringFunction: size=24 align=4 {
     name: 0
     params: 4
-    close: 32
+    close: 20
 }
-StringFunctionParams: size=28 align=4 {
+StringFunctionParams: size=16 align=4 {
     ident: 0
     comma: 4
-    keyword: 20
+    keyword: 8
 }
 StringKeyword: size=8 align=4
     0: First
@@ -10411,7 +10411,7 @@ StringKeyword: size=8 align=4
 StringSetStyleValue: size=32 align=8 {
     0: 0
 }
-StripesFunction: size=48 align=8 {
+StripesFunction: size=40 align=8 {
     name: 0
     params: 8
     close: 32
@@ -10443,12 +10443,12 @@ StrokeDashoffsetStyleValue: size=32 align=8 {
 StrokeImageStyleValue: size=24 align=8 {
     0: 0
 }
-StrokeLayer: size=136 align=8 {
+StrokeLayer: size=128 align=8 {
     image: 0
-    position: 64
-    repeat: 80
-    origin: 100
-    color: 112
+    position: 56
+    repeat: 72
+    origin: 92
+    color: 104
 }
 StrokeLinecapStyleValue: size=32 align=8
     0: Butt
@@ -10513,7 +10513,7 @@ StyleQuery: size=40 align=8
     1: Not
     2: And
     3: Or
-StyleRule: size=160 align=16 {
+StyleRule: size=144 align=16 {
     rule: 0
 }
 StyleSheet: size=80 align=16 {
@@ -11556,47 +11556,47 @@ StyleValue: size=40 align=8
     1032: ZAlignSelf
     1033: ZIndex
     1034: Zoom
-StylesetFunction: size=48 align=8 {
+StylesetFunction: size=40 align=8 {
     name: 0
     params: 8
     close: 32
 }
-StylisticFunction: size=48 align=8 {
+StylisticFunction: size=40 align=8 {
     name: 0
     params: 8
     close: 32
 }
-SuffixStyleValue: size=56 align=8 {
+SuffixStyleValue: size=48 align=8 {
     0: 0
 }
-SuperellipseFunction: size=48 align=8 {
+SuperellipseFunction: size=40 align=8 {
     name: 0
     params: 8
     close: 32
 }
-SupportsCondition: size=72 align=8
+SupportsCondition: size=64 align=8
     0: Is
     1: Not
     2: And
     3: Or
-SupportsFeature: size=56 align=8
+SupportsFeature: size=48 align=8
     0: FontTech
     1: FontFormat
     2: Selector
     3: Property
     4: Condition
-SupportsRule: size=224 align=16 {
+SupportsRule: size=192 align=16 {
     name: 0
     prelude: 16
-    block: 96
+    block: 80
 }
-SupportsRuleBlock: size=128 align=16 {
+SupportsRuleBlock: size=112 align=16 {
     0: 0
 }
-SvgPaint: size=56 align=8
+SvgPaint: size=48 align=8
     0: Child
     1: ChildFunction
-SvgPaintChildFunction: size=48 align=8 {
+SvgPaintChildFunction: size=40 align=8 {
     function: 0
     index: 8
     close: 32
@@ -11666,12 +11666,12 @@ SvgTag: size=8 align=4
     61: Tspan
     62: Use
     63: View
-SwashFunction: size=48 align=8 {
+SwashFunction: size=40 align=8 {
     name: 0
     params: 8
     close: 32
 }
-Symbol: size=48 align=8
+Symbol: size=40 align=8
     0: String
     1: Image
     2: CustomIdent
@@ -11680,7 +11680,7 @@ SymbolicCounterStyle: size=8 align=4
     1: Square
     2: DisclosureOpen
     3: DisclosureClosed
-SymbolsFunction: size=56 align=8 {
+SymbolsFunction: size=48 align=8 {
     name: 0
     params: 8
     close: 40
@@ -11689,7 +11689,7 @@ SymbolsFunctionParams: size=32 align=8 {
     symbols_type: 0
     symbols: 8
 }
-SymbolsFunctionSymbol: size=48 align=8
+SymbolsFunctionSymbol: size=40 align=8
     0: String
     1: Image
 SymbolsStyleValue: size=24 align=8 {
@@ -11779,55 +11779,55 @@ Tag: size=12 align=4
     4: Mathml
     5: CustomElement
     6: Unknown
-TanFunction: size=136 align=8 {
+TanFunction: size=112 align=8 {
     name: 0
     params: 8
-    close: 120
+    close: 104
 }
-Target: size=64 align=8
+Target: size=48 align=8
     0: TargetCounter
     1: TargetCounters
     2: TargetText
-TargetCounterFunction: size=144 align=8 {
+TargetCounterFunction: size=104 align=8 {
     name: 0
     params: 8
-    close: 128
+    close: 96
 }
-TargetCounterParams: size=120 align=8 {
+TargetCounterParams: size=88 align=8 {
     0: 0
     1: 16
-    2: 32
-    3: 36
-    4: 56
+    2: 20
+    3: 24
+    4: 32
 }
-TargetCountersFunction: size=168 align=8 {
+TargetCountersFunction: size=120 align=8 {
     name: 0
     params: 8
-    close: 152
+    close: 112
 }
-TargetCountersParams: size=144 align=8 {
+TargetCountersParams: size=104 align=8 {
     0: 0
     1: 16
-    2: 32
-    3: 36
-    4: 52
-    5: 64
-    6: 80
+    2: 20
+    3: 24
+    4: 28
+    5: 40
+    6: 48
 }
 TargetName: size=12 align=4 {
     0: 0
 }
-TargetTextFunction: size=56 align=4 {
+TargetTextFunction: size=36 align=4 {
     name: 0
     params: 4
-    close: 44
+    close: 32
 }
-TargetTextParams: size=40 align=4 {
+TargetTextParams: size=28 align=4 {
     0: 0
     1: 16
-    2: 32
+    2: 20
 }
-TechFunction: size=48 align=8 {
+TechFunction: size=40 align=8 {
     name: 0
     params: 8
     close: 32
@@ -12027,15 +12027,15 @@ TextOrientationStyleValue: size=32 align=8
     0: Mixed
     1: Upright
     2: Sideways
-TextOverflowSingleAxis: size=64 align=8
+TextOverflowSingleAxis: size=56 align=8
     0: Clip
     1: Ellipsis
     2: Fade
     3: String
     4: FadeFunction
-TextOverflowStyleValue: size=128 align=8 {
+TextOverflowStyleValue: size=112 align=8 {
     0: 0
-    1: 64
+    1: 56
 }
 TextRenderingStyleValue: size=32 align=8
     0: Auto
@@ -12159,11 +12159,11 @@ TrackBreadth: size=40 align=8
     2: MinContent
     3: MaxContent
     4: Auto
-TrackList: size=80 align=8 {
+TrackList: size=64 align=8 {
     leading_names: 0
-    items: 56
+    items: 40
 }
-TrackSize: size=128 align=8
+TrackSize: size=112 align=8
     0: TrackBreadth
     1: MinmaxFunction
     2: FitContentFunction
@@ -12173,7 +12173,7 @@ TransformBoxStyleValue: size=32 align=8
     2: FillBox
     3: StrokeBox
     4: ViewBox
-TransformFunction: size=184 align=8
+TransformFunction: size=152 align=8
     0: Matrix
     1: Matrix3d
     2: Translate
@@ -12228,44 +12228,44 @@ TransitionStyleValue: size=24 align=8 {
 TransitionTimingFunctionStyleValue: size=24 align=8 {
     0: 0
 }
-Translate3dFunction: size=144 align=8 {
+Translate3dFunction: size=120 align=8 {
     name: 0
     params: 8
-    close: 128
+    close: 112
 }
-Translate3dFunctionParams: size=120 align=8 {
+Translate3dFunctionParams: size=104 align=8 {
     0: 0
     1: 32
-    2: 48
-    3: 80
-    4: 96
+    2: 40
+    3: 72
+    4: 80
 }
-TranslateFunction: size=104 align=8 {
+TranslateFunction: size=88 align=8 {
     name: 0
     x: 8
     comma: 40
-    y: 56
-    close: 88
+    y: 48
+    close: 80
 }
 TranslateStyleValue: size=96 align=8 {
     0: 0
 }
-TranslatexFunction: size=56 align=8 {
+TranslatexFunction: size=48 align=8 {
     name: 0
     params: 8
     close: 40
 }
-TranslateyFunction: size=56 align=8 {
+TranslateyFunction: size=48 align=8 {
     name: 0
     params: 8
     close: 40
 }
-TranslatezFunction: size=48 align=8 {
+TranslatezFunction: size=40 align=8 {
     name: 0
     params: 8
     close: 32
 }
-TreeCountingFunction: size=20 align=4
+TreeCountingFunction: size=12 align=4
     0: SiblingCount
     1: SiblingIndex
 TriggerScopeStyleValue: size=32 align=8
@@ -12298,7 +12298,7 @@ Unknown: size=32 align=8 {
     tokens: 0
     substitutions: 24
 }
-UnknownAtRule: size=112 align=8 {
+UnknownAtRule: size=104 align=8 {
     name: 0
     prelude: 16
     block: 40
@@ -12307,7 +12307,7 @@ UnknownAtRule: size=112 align=8 {
 UnknownAtRulePrelude: size=24 align=8 {
     0: 0
 }
-UnknownQualifiedRule: size=160 align=16 {
+UnknownQualifiedRule: size=144 align=16 {
     0: 0
 }
 UnknownTag: size=4 align=4 {
@@ -12319,18 +12319,18 @@ Unresolved: size=40 align=8 {
     substitutions: 28
     start: 32
 }
-UpdateMediaFeature: size=52 align=4
+UpdateMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
 UpdateMediaFeatureKeyword: size=8 align=4
     0: None
     1: Slow
     2: Fast
-Url: size=32 align=4
+Url: size=24 align=4
     0: Url
     1: UrlFunction
     2: SrcFunction
-UrlOrString: size=36 align=4
+UrlOrString: size=28 align=4
     0: Url
     1: String
 UserSelectStyleValue: size=32 align=8
@@ -12360,21 +12360,21 @@ VerticalLineValue: size=40 align=8
     3: Bottom
     4: YStart
     5: YEnd
-VerticalViewportSegmentsMediaFeature: size=152 align=8
+VerticalViewportSegmentsMediaFeature: size=136 align=8
     0: Left
     1: Right
     2: Range
     3: Min
     4: Max
     5: Exact
-VideoColorGamutMediaFeature: size=52 align=4
+VideoColorGamutMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
 VideoColorGamutMediaFeatureKeyword: size=8 align=4
     0: Srgb
     1: P3
     2: Rec2020
-VideoDynamicRangeMediaFeature: size=52 align=4
+VideoDynamicRangeMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
 VideoDynamicRangeMediaFeatureKeyword: size=8 align=4
@@ -12400,37 +12400,37 @@ ViewTimelineStyleValue: size=24 align=8 {
 ViewTransitionClassStyleValue: size=32 align=8 {
     0: 0
 }
-ViewTransitionGroupPseudoElement: size=88 align=8 {
+ViewTransitionGroupPseudoElement: size=64 align=8 {
     colons: 0
-    function: 24
-    value: 32
-    close: 72
+    function: 8
+    value: 16
+    close: 56
 }
 ViewTransitionGroupStyleValue: size=32 align=8
     0: Normal
     1: Contain
     2: Nearest
     3: CustomIdent
-ViewTransitionImagePairPseudoElement: size=88 align=8 {
+ViewTransitionImagePairPseudoElement: size=64 align=8 {
     colons: 0
-    function: 24
-    value: 32
-    close: 72
+    function: 8
+    value: 16
+    close: 56
 }
 ViewTransitionNameStyleValue: size=32 align=8 {
     0: 0
 }
-ViewTransitionNewPseudoElement: size=88 align=8 {
+ViewTransitionNewPseudoElement: size=64 align=8 {
     colons: 0
-    function: 24
-    value: 32
-    close: 72
+    function: 8
+    value: 16
+    close: 56
 }
-ViewTransitionOldPseudoElement: size=88 align=8 {
+ViewTransitionOldPseudoElement: size=64 align=8 {
     colons: 0
-    function: 24
-    value: 32
-    close: 72
+    function: 8
+    value: 16
+    close: 56
 }
 ViewTransitionScopeStyleValue: size=32 align=8
     0: None
@@ -12552,7 +12552,7 @@ WebkitAnimationFillModeStyleValue: size=24 align=8 {
 WebkitAnimationIterationCountStyleValue: size=24 align=8 {
     0: 0
 }
-WebkitAnimationMediaFeature: size=52 align=4
+WebkitAnimationMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
 WebkitAnimationNameStyleValue: size=24 align=8 {
@@ -12567,11 +12567,11 @@ WebkitAnimationStyleValue: size=24 align=8 {
 WebkitAnimationTimingFunctionStyleValue: size=24 align=8 {
     0: 0
 }
-WebkitAnyFunctionalPseudoClass: size=56 align=8 {
+WebkitAnyFunctionalPseudoClass: size=40 align=8 {
     colon: 0
-    function: 12
-    value: 16
-    close: 40
+    function: 4
+    value: 8
+    close: 32
 }
 WebkitAppRegionStyleValue: size=32 align=8
     0: Drag
@@ -12616,10 +12616,10 @@ WebkitBorderImageRepeatStyleValue: size=64 align=8 {
 WebkitBorderImageSliceStyleValue: size=120 align=8 {
     0: 0
 }
-WebkitBorderImageSourceStyleValue: size=56 align=8 {
+WebkitBorderImageSourceStyleValue: size=48 align=8 {
     0: 0
 }
-WebkitBorderImageStyleValue: size=560 align=8 {
+WebkitBorderImageStyleValue: size=552 align=8 {
     0: 0
 }
 WebkitBorderImageWidthStyleValue: size=160 align=8 {
@@ -12665,7 +12665,7 @@ WebkitBoxPackStyleValue: size=32 align=8
     1: End
     2: Center
     3: Justify
-WebkitBoxReflectStyleValue: size=624 align=8
+WebkitBoxReflectStyleValue: size=616 align=8
     0: None
     1: Above
     2: Below
@@ -12677,7 +12677,7 @@ WebkitBoxShadowStyleValue: size=24 align=8 {
 WebkitBoxSizingStyleValue: size=32 align=8
     0: ContentBox
     1: BorderBox
-WebkitClipPathStyleValue: size=160 align=8
+WebkitClipPathStyleValue: size=144 align=8
     0: None
     1: ClipSource
     2: BasicShapeGeometryBox
@@ -12713,23 +12713,23 @@ WebkitColumnWidthStyleValue: size=32 align=8 {
 WebkitColumnsStyleValue: size=112 align=8 {
     0: 0
 }
-WebkitDevicePixelRatioMediaFeature: size=152 align=8
+WebkitDevicePixelRatioMediaFeature: size=136 align=8
     0: Left
     1: Right
     2: Range
     3: Min
     4: Max
     5: Exact
-WebkitDistrubutedFunctionalPseudoElement: size=72 align=8 {
+WebkitDistrubutedFunctionalPseudoElement: size=48 align=8 {
     colons: 0
-    function: 24
-    value: 32
-    close: 56
+    function: 8
+    value: 16
+    close: 40
 }
 WebkitFilterStyleValue: size=40 align=8 {
     0: 0
 }
-WebkitFlexBasisStyleValue: size=104 align=8
+WebkitFlexBasisStyleValue: size=88 align=8
     0: Content
     1: Width
 WebkitFlexDirectionStyleValue: size=32 align=8
@@ -12747,10 +12747,10 @@ WebkitFlexGrowStyleValue: size=24 align=8 {
 WebkitFlexShrinkStyleValue: size=24 align=8 {
     0: 0
 }
-WebkitFlexStyleValue: size=160 align=8 {
+WebkitFlexStyleValue: size=144 align=8 {
     0: 0
 }
-WebkitFlexStyleValueOptions: size=152 align=8 {
+WebkitFlexStyleValueOptions: size=136 align=8 {
     flex_grow: 0
     flex_basis: 48
 }
@@ -12769,9 +12769,9 @@ WebkitFontSmoothingStyleValue: size=32 align=8
 WebkitFontVariantLigaturesStyleValue: size=104 align=8 {
     0: 0
 }
-WebkitFunctionalPseudoClass: size=64 align=8
+WebkitFunctionalPseudoClass: size=48 align=8
     0: Any
-WebkitFunctionalPseudoElement: size=80 align=8
+WebkitFunctionalPseudoElement: size=56 align=8
     0: Distributed
 WebkitHyphensStyleValue: size=32 align=8 {
     0: 0
@@ -12782,7 +12782,7 @@ WebkitJustifyContentStyleValue: size=56 align=8
     2: ContentPosition
     3: Left
     4: Right
-WebkitKeyframesRule: size=144 align=16 {
+WebkitKeyframesRule: size=128 align=16 {
     name: 0
     prelude: 12
     block: 32
@@ -12888,7 +12888,7 @@ WebkitPerspectiveStyleValue: size=32 align=8 {
 WebkitPrintColorAdjustStyleValue: size=32 align=8
     0: Economy
     1: Exact
-WebkitPseudoClass: size=20 align=4
+WebkitPseudoClass: size=12 align=4
     0: AnimatingFullScreenTransition
     1: AnyLink
     2: Autofill
@@ -12912,7 +12912,7 @@ WebkitPseudoClass: size=20 align=4
     20: Start
     21: Vertical
     22: WindowInactive
-WebkitPseudoElement: size=32 align=4
+WebkitPseudoElement: size=16 align=4
     0: Backdrop
     1: CalendarDatePickerIndicator
     2: CapsLockIndicator
@@ -13023,10 +13023,10 @@ WebkitTextStrokeWidthStyleValue: size=40 align=8 {
 WebkitTouchCalloutStyleValue: size=32 align=8
     0: Default
     1: None
-WebkitTransform2dMediaFeature: size=52 align=4
+WebkitTransform2dMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
-WebkitTransform3dMediaFeature: size=52 align=4
+WebkitTransform3dMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
 WebkitTransformOriginStyleValue: size=128 align=8
@@ -13044,7 +13044,7 @@ WebkitTransitionDelayStyleValue: size=24 align=8 {
 WebkitTransitionDurationStyleValue: size=24 align=8 {
     0: 0
 }
-WebkitTransitionMediaFeature: size=52 align=4
+WebkitTransitionMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
 WebkitTransitionPropertyStyleValue: size=32 align=8 {
@@ -13069,14 +13069,14 @@ WebkitUserSelectStyleValue: size=32 align=8
     1: Text
     2: None
     3: All
-WebkitVideoPlayableInlineMediaFeature: size=52 align=4
+WebkitVideoPlayableInlineMediaFeature: size=28 align=4
     0: WithValue
     1: Bare
-WherePseudoFunction: size=56 align=8 {
+WherePseudoFunction: size=40 align=8 {
     colon: 0
-    function: 12
-    value: 16
-    close: 40
+    function: 4
+    value: 8
+    close: 32
 }
 WhiteSpaceCollapseStyleValue: size=32 align=8
     0: Collapse
@@ -13102,21 +13102,21 @@ WhiteSpaceTrimStyleValueOptions: size=72 align=8 {
 WidowsStyleValue: size=24 align=8 {
     0: 0
 }
-WidthContainerFeature: size=152 align=8
+WidthContainerFeature: size=136 align=8
     0: Left
     1: Right
     2: Range
     3: Min
     4: Max
     5: Exact
-WidthMediaFeature: size=152 align=8
+WidthMediaFeature: size=136 align=8
     0: Left
     1: Right
     2: Range
     3: Min
     4: Max
     5: Exact
-WidthStyleValue: size=96 align=8 {
+WidthStyleValue: size=80 align=8 {
     0: 0
 }
 Wildcard: size=12 align=4 {
@@ -13181,7 +13181,7 @@ WritingModeStyleValue: size=32 align=8
     2: VerticalLr
     3: SidewaysRl
     4: SidewaysLr
-XywhFunction: size=448 align=8 {
+XywhFunction: size=440 align=8 {
     name: 0
     params: 8
     close: 432

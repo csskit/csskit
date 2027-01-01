@@ -9,31 +9,15 @@ StyleSheet(
         prelude: SelectorList([
           (CompoundSelector([
             Tag(Html(A(Ident(TokenId(16))))),
-            PseudoElement(Before(ColonColon(Colon(Cursor(
-              kind: "Colon",
-              offset: SourceOffset(1),
-              len: 1,
-            )), Colon(Cursor(
-              kind: "Colon",
-              offset: SourceOffset(2),
-              len: 1,
-            ))), Ident(TokenId(64)))),
+            PseudoElement(Before(ColonColon(Colon(TokenId(32)), Colon(TokenId(48))), Ident(TokenId(64)))),
           ]), None),
         ]),
         block: Block(
-          open_curly: LeftCurly(Cursor(
-            kind: "LeftCurly",
-            offset: SourceOffset(10),
-            len: 1,
-          )),
+          open_curly: LeftCurly(TokenId(96)),
           declarations: [
             Declaration(
               name: Ident(TokenId(128)),
-              colon: Colon(Cursor(
-                kind: "Colon",
-                offset: SourceOffset(23),
-                len: 1,
-              )),
+              colon: Colon(TokenId(144)),
               value: ContentList(Literal(ContentList([
                 String(String(Cursor(
                   kind: "String",
@@ -42,19 +26,11 @@ StyleSheet(
                 ))),
               ])), None),
               important: None,
-              semicolon: Some(Semicolon(Cursor(
-                kind: "Semicolon",
-                offset: SourceOffset(37),
-                len: 1,
-              ))),
+              semicolon: Some(Semicolon(TokenId(192))),
             ),
             Declaration(
               name: Ident(TokenId(224)),
-              colon: Colon(Cursor(
-                kind: "Colon",
-                offset: SourceOffset(50),
-                len: 1,
-              )),
+              colon: Colon(TokenId(240)),
               value: ContentList(Literal(ContentList([
                 String(String(Cursor(
                   kind: "String",
@@ -63,19 +39,11 @@ StyleSheet(
                 ))),
               ])), None),
               important: None,
-              semicolon: Some(Semicolon(Cursor(
-                kind: "Semicolon",
-                offset: SourceOffset(59),
-                len: 1,
-              ))),
+              semicolon: Some(Semicolon(TokenId(288))),
             ),
           ],
           rules: [],
-          close_curly: RightCurly(Cursor(
-            kind: "RightCurly",
-            offset: SourceOffset(61),
-            len: 1,
-          )),
+          close_curly: RightCurly(TokenId(320)),
         ),
       ),
     ),

@@ -16,6 +16,14 @@ test("parse returns an AST with resolvable token IDs", () => {
 	assert.deepEqual(result.diagnostics, []);
 });
 
+test("parse returns a resolvable zero-width recovered closer", () => {
+	const source = "a{color:red";
+	const { ast, tokens, diagnostics } = parse(source);
+	const id = ast.rules[0].rule.block.close_curly;
+	assert.deepEqual(tokens[(id >>> 4) - 1], { kind: "BadRightCurly", offset: source.length, len: 0 });
+	assert.equal(diagnostics.length, 1);
+});
+
 test("lex, format and parseErrorReport are reachable", () => {
 	assert.ok(lex("a{}"));
 	assert.equal(typeof format("a{color:red}"), "string");

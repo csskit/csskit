@@ -34,11 +34,7 @@ StyleSheet(
                         offset: SourceOffset(21),
                         len: 11,
                       )),
-                      Comma(Cursor(
-                        kind: "Comma",
-                        offset: SourceOffset(32),
-                        len: 1,
-                      )),
+                      Comma(TokenId(96)),
                       Whitespace(Cursor(
                         kind: "Whitespace",
                         offset: SourceOffset(33),
@@ -62,11 +58,7 @@ StyleSheet(
                               offset: SourceOffset(36),
                               len: 10,
                             )),
-                            Colon(Cursor(
-                              kind: "Colon",
-                              offset: SourceOffset(46),
-                              len: 1,
-                            )),
+                            Colon(TokenId(176)),
                             Whitespace(Cursor(
                               kind: "Whitespace",
                               offset: SourceOffset(47),
@@ -87,11 +79,7 @@ StyleSheet(
                       ),
                     ],
                   ),
-                  close: RightParen(Cursor(
-                    kind: "RightParen",
-                    offset: SourceOffset(53),
-                    len: 1,
-                  )),
+                  close: RightParen(TokenId(256)),
                 ),
               ],
             ),
@@ -152,22 +140,14 @@ StyleSheet(
                     len: 5,
                   )),
                   Ident(TokenId(432)),
-                  Colon(Cursor(
-                    kind: "Colon",
-                    offset: SourceOffset(85),
-                    len: 1,
-                  )),
+                  Colon(TokenId(448)),
                   Whitespace(Cursor(
                     kind: "Whitespace",
                     offset: SourceOffset(86),
                     len: 1,
                   )),
                   Ident(TokenId(480)),
-                  Semicolon(Cursor(
-                    kind: "Semicolon",
-                    offset: SourceOffset(98),
-                    len: 1,
-                  )),
+                  Semicolon(TokenId(496)),
                 ],
               ),
               close: PairWiseEnd(Cursor(
@@ -220,11 +200,7 @@ StyleSheet(
                         offset: SourceOffset(119),
                         len: 9,
                       )),
-                      Colon(Cursor(
-                        kind: "Colon",
-                        offset: SourceOffset(128),
-                        len: 1,
-                      )),
+                      Colon(TokenId(672)),
                       Whitespace(Cursor(
                         kind: "Whitespace",
                         offset: SourceOffset(129),
@@ -290,22 +266,14 @@ StyleSheet(
                     len: 1,
                   )),
                   Ident(TokenId(864)),
-                  Colon(Cursor(
-                    kind: "Colon",
-                    offset: SourceOffset(152),
-                    len: 1,
-                  )),
+                  Colon(TokenId(880)),
                   Whitespace(Cursor(
                     kind: "Whitespace",
                     offset: SourceOffset(153),
                     len: 1,
                   )),
                   Ident(TokenId(912)),
-                  Semicolon(Cursor(
-                    kind: "Semicolon",
-                    offset: SourceOffset(157),
-                    len: 1,
-                  )),
+                  Semicolon(TokenId(928)),
                 ],
               ),
               close: PairWiseEnd(Cursor(
@@ -358,11 +326,7 @@ StyleSheet(
                         offset: SourceOffset(176),
                         len: 9,
                       )),
-                      Colon(Cursor(
-                        kind: "Colon",
-                        offset: SourceOffset(185),
-                        len: 1,
-                      )),
+                      Colon(TokenId(1104)),
                       Whitespace(Cursor(
                         kind: "Whitespace",
                         offset: SourceOffset(186),
@@ -428,22 +392,14 @@ StyleSheet(
                     len: 1,
                   )),
                   Ident(TokenId(1296)),
-                  Colon(Cursor(
-                    kind: "Colon",
-                    offset: SourceOffset(209),
-                    len: 1,
-                  )),
+                  Colon(TokenId(1312)),
                   Whitespace(Cursor(
                     kind: "Whitespace",
                     offset: SourceOffset(210),
                     len: 1,
                   )),
                   Ident(TokenId(1344)),
-                  Semicolon(Cursor(
-                    kind: "Semicolon",
-                    offset: SourceOffset(214),
-                    len: 1,
-                  )),
+                  Semicolon(TokenId(1360)),
                 ],
               ),
               close: PairWiseEnd(Cursor(
@@ -492,11 +448,7 @@ StyleSheet(
                         offset: SourceOffset(237),
                         len: 9,
                       )),
-                      Colon(Cursor(
-                        kind: "Colon",
-                        offset: SourceOffset(246),
-                        len: 1,
-                      )),
+                      Colon(TokenId(1536)),
                       Whitespace(Cursor(
                         kind: "Whitespace",
                         offset: SourceOffset(247),
@@ -509,11 +461,7 @@ StyleSheet(
                       )),
                     ],
                   ),
-                  close: RightParen(Cursor(
-                    kind: "RightParen",
-                    offset: SourceOffset(249),
-                    len: 1,
-                  )),
+                  close: RightParen(TokenId(1584)),
                 ),
               ],
             ),
@@ -562,22 +510,14 @@ StyleSheet(
                     len: 1,
                   )),
                   Ident(TokenId(1728)),
-                  Colon(Cursor(
-                    kind: "Colon",
-                    offset: SourceOffset(270),
-                    len: 1,
-                  )),
+                  Colon(TokenId(1744)),
                   Whitespace(Cursor(
                     kind: "Whitespace",
                     offset: SourceOffset(271),
                     len: 1,
                   )),
                   Ident(TokenId(1776)),
-                  Semicolon(Cursor(
-                    kind: "Semicolon",
-                    offset: SourceOffset(275),
-                    len: 1,
-                  )),
+                  Semicolon(TokenId(1792)),
                 ],
               ),
               close: PairWiseEnd(Cursor(
@@ -665,22 +605,14 @@ StyleSheet(
                     len: 1,
                   )),
                   Ident(TokenId(2080)),
-                  Colon(Cursor(
-                    kind: "Colon",
-                    offset: SourceOffset(318),
-                    len: 1,
-                  )),
+                  Colon(TokenId(2096)),
                   Whitespace(Cursor(
                     kind: "Whitespace",
                     offset: SourceOffset(319),
                     len: 1,
                   )),
                   Ident(TokenId(2128)),
-                  Semicolon(Cursor(
-                    kind: "Semicolon",
-                    offset: SourceOffset(323),
-                    len: 1,
-                  )),
+                  Semicolon(TokenId(2144)),
                 ],
               ),
               close: PairWiseEnd(Cursor(
@@ -782,22 +714,14 @@ StyleSheet(
                     len: 1,
                   )),
                   Ident(TokenId(2448)),
-                  Colon(Cursor(
-                    kind: "Colon",
-                    offset: SourceOffset(363),
-                    len: 1,
-                  )),
+                  Colon(TokenId(2464)),
                   Whitespace(Cursor(
                     kind: "Whitespace",
                     offset: SourceOffset(364),
                     len: 1,
                   )),
                   Ident(TokenId(2496)),
-                  Semicolon(Cursor(
-                    kind: "Semicolon",
-                    offset: SourceOffset(368),
-                    len: 1,
-                  )),
+                  Semicolon(TokenId(2512)),
                 ],
               ),
               close: PairWiseEnd(Cursor(
@@ -846,11 +770,7 @@ StyleSheet(
                   values: ComponentValues(
                     values: [
                       Ident(TokenId(2672)),
-                      Colon(Cursor(
-                        kind: "Colon",
-                        offset: SourceOffset(392),
-                        len: 1,
-                      )),
+                      Colon(TokenId(2688)),
                       Whitespace(Cursor(
                         kind: "Whitespace",
                         offset: SourceOffset(393),
@@ -912,22 +832,14 @@ StyleSheet(
                     len: 1,
                   )),
                   Ident(TokenId(2880)),
-                  Colon(Cursor(
-                    kind: "Colon",
-                    offset: SourceOffset(418),
-                    len: 1,
-                  )),
+                  Colon(TokenId(2896)),
                   Whitespace(Cursor(
                     kind: "Whitespace",
                     offset: SourceOffset(419),
                     len: 1,
                   )),
                   Ident(TokenId(2928)),
-                  Semicolon(Cursor(
-                    kind: "Semicolon",
-                    offset: SourceOffset(423),
-                    len: 1,
-                  )),
+                  Semicolon(TokenId(2944)),
                 ],
               ),
               close: PairWiseEnd(Cursor(
@@ -1025,11 +937,7 @@ StyleSheet(
                                                       params: ComponentValues(
                                                         values: [
                                                           Ident(TokenId(3216)),
-                                                          Colon(Cursor(
-                                                            kind: "Colon",
-                                                            offset: SourceOffset(460),
-                                                            len: 1,
-                                                          )),
+                                                          Colon(TokenId(3232)),
                                                           Whitespace(Cursor(
                                                             kind: "Whitespace",
                                                             offset: SourceOffset(461),
@@ -1059,11 +967,7 @@ StyleSheet(
                                                           ),
                                                         ],
                                                       ),
-                                                      close: RightParen(Cursor(
-                                                        kind: "RightParen",
-                                                        offset: SourceOffset(469),
-                                                        len: 1,
-                                                      )),
+                                                      close: RightParen(TokenId(3344)),
                                                     ),
                                                   ],
                                                 ),
@@ -1160,22 +1064,14 @@ StyleSheet(
                     len: 1,
                   )),
                   Ident(TokenId(3600)),
-                  Colon(Cursor(
-                    kind: "Colon",
-                    offset: SourceOffset(497),
-                    len: 1,
-                  )),
+                  Colon(TokenId(3616)),
                   Whitespace(Cursor(
                     kind: "Whitespace",
                     offset: SourceOffset(498),
                     len: 1,
                   )),
                   Ident(TokenId(3648)),
-                  Semicolon(Cursor(
-                    kind: "Semicolon",
-                    offset: SourceOffset(502),
-                    len: 1,
-                  )),
+                  Semicolon(TokenId(3664)),
                 ],
               ),
               close: PairWiseEnd(Cursor(

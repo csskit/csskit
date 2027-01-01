@@ -12,19 +12,11 @@ StyleSheet(
           ]), None),
         ]),
         block: Block(
-          open_curly: LeftCurly(Cursor(
-            kind: "LeftCurly",
-            offset: SourceOffset(2),
-            len: 1,
-          )),
+          open_curly: LeftCurly(TokenId(48)),
           declarations: [
             Declaration(
               name: Ident(TokenId(80)),
-              colon: Colon(Cursor(
-                kind: "Colon",
-                offset: SourceOffset(9),
-                len: 1,
-              )),
+              colon: Colon(TokenId(96)),
               value: ColorStyleValue(Bad(Unresolved(
                 tokens: ComponentValues(
                   values: [
@@ -51,19 +43,11 @@ StyleSheet(
                 start: SourceOffset(11),
               ))),
               important: None,
-              semicolon: Some(Semicolon(Cursor(
-                kind: "Semicolon",
-                offset: SourceOffset(23),
-                len: 1,
-              ))),
+              semicolon: Some(Semicolon(TokenId(208))),
             ),
           ],
           rules: [],
-          close_curly: RightCurly(Cursor(
-            kind: "RightCurly",
-            offset: SourceOffset(25),
-            len: 1,
-          )),
+          close_curly: RightCurly(TokenId(240)),
         ),
       ),
     ),

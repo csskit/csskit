@@ -14,28 +14,16 @@ StyleSheet(
         (PageSelector(
           page_type: None,
           pseudos: [
-            Left(Colon(Cursor(
-              kind: "Colon",
-              offset: SourceOffset(6),
-              len: 1,
-            )), Ident(TokenId(64))),
+            Left(Colon(TokenId(48)), Ident(TokenId(64))),
           ],
         ), None),
       ])),
       block: PageRuleBlock(Block(
-        open_curly: LeftCurly(Cursor(
-          kind: "LeftCurly",
-          offset: SourceOffset(12),
-          len: 1,
-        )),
+        open_curly: LeftCurly(TokenId(96)),
         declarations: [
           Declaration(
             name: Ident(TokenId(128)),
-            colon: Colon(Cursor(
-              kind: "Colon",
-              offset: SourceOffset(28),
-              len: 1,
-            )),
+            colon: Colon(TokenId(144)),
             value: BackgroundStyleValue([
               (Literal(BgLayer(
                 image: None,
@@ -52,11 +40,7 @@ StyleSheet(
           ),
         ],
         rules: [],
-        close_curly: RightCurly(Cursor(
-          kind: "RightCurly",
-          offset: SourceOffset(36),
-          len: 1,
-        )),
+        close_curly: RightCurly(TokenId(208)),
       )),
     ),
     MediaRule(
@@ -70,39 +54,19 @@ StyleSheet(
           precondition: None,
           media_type: None,
           and: None,
-          condition: Some(Is(Width(Min(LeftParen(Cursor(
-            kind: "LeftParen",
-            offset: SourceOffset(45),
-            len: 1,
-          )), Ident(TokenId(272)), Colon(Cursor(
-            kind: "Colon",
-            offset: SourceOffset(55),
-            len: 1,
-          )), Literal(Zero(Number(Cursor(
+          condition: Some(Is(Width(Min(LeftParen(TokenId(256)), Ident(TokenId(272)), Colon(TokenId(288)), Literal(Zero(Number(Cursor(
             kind: "Number",
             offset: SourceOffset(57),
             len: 1,
-          )))), RightParen(Cursor(
-            kind: "RightParen",
-            offset: SourceOffset(58),
-            len: 1,
-          )))))),
+          )))), RightParen(TokenId(336)))))),
         ), None),
       ]),
       block: MediaRuleBlock(Block(
-        open_curly: LeftCurly(Cursor(
-          kind: "LeftCurly",
-          offset: SourceOffset(60),
-          len: 1,
-        )),
+        open_curly: LeftCurly(TokenId(368)),
         declarations: [
           Declaration(
             name: Ident(TokenId(400)),
-            colon: Colon(Cursor(
-              kind: "Colon",
-              offset: SourceOffset(76),
-              len: 1,
-            )),
+            colon: Colon(TokenId(416)),
             value: BackgroundStyleValue([
               (Literal(BgLayer(
                 image: None,
@@ -119,11 +83,7 @@ StyleSheet(
           ),
         ],
         rules: [],
-        close_curly: RightCurly(Cursor(
-          kind: "RightCurly",
-          offset: SourceOffset(84),
-          len: 1,
-        )),
+        close_curly: RightCurly(TokenId(480)),
       )),
     ),
     FontFaceRule(
@@ -133,19 +93,11 @@ StyleSheet(
         len: 10,
       )),
       block: FontFaceRuleBlock(DeclarationList(
-        open_curly: LeftCurly(Cursor(
-          kind: "LeftCurly",
-          offset: SourceOffset(98),
-          len: 1,
-        )),
+        open_curly: LeftCurly(TokenId(544)),
         declarations: [
           Declaration(Declaration(
             name: Ident(TokenId(576)),
-            colon: Colon(Cursor(
-              kind: "Colon",
-              offset: SourceOffset(115),
-              len: 1,
-            )),
+            colon: Colon(TokenId(592)),
             value: Unknown(Unknown(ComponentValues(
               values: [
                 Whitespace(Cursor(
@@ -161,18 +113,10 @@ StyleSheet(
               ],
             ))),
             important: None,
-            semicolon: Some(Semicolon(Cursor(
-              kind: "Semicolon",
-              offset: SourceOffset(127),
-              len: 1,
-            ))),
+            semicolon: Some(Semicolon(TokenId(640))),
           )),
         ],
-        close_curly: RightCurly(Cursor(
-          kind: "RightCurly",
-          offset: SourceOffset(129),
-          len: 1,
-        )),
+        close_curly: RightCurly(TokenId(672)),
       )),
     ),
     UnknownAtRule(
@@ -198,11 +142,7 @@ StyleSheet(
               len: 5,
             )),
             Ident(TokenId(768)),
-            Colon(Cursor(
-              kind: "Colon",
-              offset: SourceOffset(153),
-              len: 1,
-            )),
+            Colon(TokenId(784)),
             Whitespace(Cursor(
               kind: "Whitespace",
               offset: SourceOffset(154),
@@ -213,11 +153,7 @@ StyleSheet(
               offset: SourceOffset(155),
               len: 5,
             )),
-            Semicolon(Cursor(
-              kind: "Semicolon",
-              offset: SourceOffset(160),
-              len: 1,
-            )),
+            Semicolon(TokenId(832)),
           ],
         ),
         close: PairWiseEnd(Cursor(
@@ -251,11 +187,7 @@ StyleSheet(
               len: 5,
             )),
             Ident(TokenId(960)),
-            Colon(Cursor(
-              kind: "Colon",
-              offset: SourceOffset(190),
-              len: 1,
-            )),
+            Colon(TokenId(976)),
             Whitespace(Cursor(
               kind: "Whitespace",
               offset: SourceOffset(191),
@@ -266,11 +198,7 @@ StyleSheet(
               offset: SourceOffset(192),
               len: 5,
             )),
-            Semicolon(Cursor(
-              kind: "Semicolon",
-              offset: SourceOffset(197),
-              len: 1,
-            )),
+            Semicolon(TokenId(1024)),
           ],
         ),
         close: PairWiseEnd(Cursor(

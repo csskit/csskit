@@ -19,11 +19,7 @@ StyleSheet(
         ), None),
       ]),
       block: MediaRuleBlock(Block(
-        open_curly: LeftCurly(Cursor(
-          kind: "LeftCurly",
-          offset: SourceOffset(14),
-          len: 1,
-        )),
+        open_curly: LeftCurly(TokenId(80)),
         declarations: [],
         rules: [
           StyleRule(
@@ -34,43 +30,23 @@ StyleSheet(
                 ]), None),
               ]),
               block: Block(
-                open_curly: LeftCurly(Cursor(
-                  kind: "LeftCurly",
-                  offset: SourceOffset(22),
-                  len: 1,
-                )),
+                open_curly: LeftCurly(TokenId(144)),
                 declarations: [
                   Declaration(
                     name: Ident(TokenId(176)),
-                    colon: Colon(Cursor(
-                      kind: "Colon",
-                      offset: SourceOffset(31),
-                      len: 1,
-                    )),
+                    colon: Colon(TokenId(192)),
                     value: ColorStyleValue(Literal(Named(Black(Ident(TokenId(224)))))),
                     important: None,
-                    semicolon: Some(Semicolon(Cursor(
-                      kind: "Semicolon",
-                      offset: SourceOffset(38),
-                      len: 1,
-                    ))),
+                    semicolon: Some(Semicolon(TokenId(240))),
                   ),
                 ],
                 rules: [],
-                close_curly: RightCurly(Cursor(
-                  kind: "RightCurly",
-                  offset: SourceOffset(41),
-                  len: 1,
-                )),
+                close_curly: RightCurly(TokenId(272)),
               ),
             ),
           ),
         ],
-        close_curly: RightCurly(Cursor(
-          kind: "RightCurly",
-          offset: SourceOffset(43),
-          len: 1,
-        )),
+        close_curly: RightCurly(TokenId(304)),
       )),
     ),
   ],

@@ -59,7 +59,7 @@ fn allocation_test() {
 	}
 
 	// XXX: If these fail because the numbers go down, great! If they go up, investigate why.
-	assert_eq!((simple_alloc.used_bytes(), escaped_alloc.used_bytes(), big_alloc.used_bytes()), (324, 468, 29_077_500));
+	assert_eq!((simple_alloc.used_bytes(), escaped_alloc.used_bytes(), big_alloc.used_bytes()), (324, 468, 28_749_284));
 
 	let whitespace_alloc = Arena::default();
 	let mut parser = Parser::new(&whitespace_alloc, " a", Lexer::new(&EmptyAtomSet::ATOMS, " a"));

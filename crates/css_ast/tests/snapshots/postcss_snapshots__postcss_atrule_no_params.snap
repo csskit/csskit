@@ -12,18 +12,10 @@ StyleSheet(
       )),
       prelude: None,
       block: PageRuleBlock(Block(
-        open_curly: LeftCurly(Cursor(
-          kind: "LeftCurly",
-          offset: SourceOffset(5),
-          len: 1,
-        )),
+        open_curly: LeftCurly(TokenId(32)),
         declarations: [],
         rules: [],
-        close_curly: RightCurly(Cursor(
-          kind: "RightCurly",
-          offset: SourceOffset(7),
-          len: 1,
-        )),
+        close_curly: RightCurly(TokenId(64)),
       )),
     ),
   ],

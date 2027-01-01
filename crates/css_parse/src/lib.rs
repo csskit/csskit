@@ -76,7 +76,7 @@
 //! impl ToCursors for MyProperty {
 //!   fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized)) {
 //!     self.ident.to_cursors(s);
-//!     s.append(self.colon.into());
+//!     self.colon.to_cursors(s);
 //!     s.append(self.dimension.into());
 //!   }
 //! }

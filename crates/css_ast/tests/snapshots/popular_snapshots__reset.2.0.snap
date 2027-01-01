@@ -9,620 +9,276 @@ StyleSheet(
         prelude: SelectorList([
           (CompoundSelector([
             Tag(Html(Html(Ident(TokenId(48))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(106),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(64)))),
           (CompoundSelector([
             Tag(Html(Body(Ident(TokenId(96))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(112),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(112)))),
           (CompoundSelector([
             Tag(Html(Div(Ident(TokenId(144))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(117),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(160)))),
           (CompoundSelector([
             Tag(Html(Span(Ident(TokenId(192))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(123),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(208)))),
           (CompoundSelector([
             Tag(HtmlNonConforming(Applet(Ident(TokenId(240))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(131),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(256)))),
           (CompoundSelector([
             Tag(Html(Object(Ident(TokenId(288))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(139),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(304)))),
           (CompoundSelector([
             Tag(Html(Iframe(Ident(TokenId(336))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(147),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(352)))),
           (CompoundSelector([
             Tag(Html(H1(Ident(TokenId(384))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(151),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(400)))),
           (CompoundSelector([
             Tag(Html(H2(Ident(TokenId(432))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(155),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(448)))),
           (CompoundSelector([
             Tag(Html(H3(Ident(TokenId(480))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(159),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(496)))),
           (CompoundSelector([
             Tag(Html(H4(Ident(TokenId(528))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(163),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(544)))),
           (CompoundSelector([
             Tag(Html(H5(Ident(TokenId(576))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(167),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(592)))),
           (CompoundSelector([
             Tag(Html(H6(Ident(TokenId(624))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(171),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(640)))),
           (CompoundSelector([
             Tag(Html(P(Ident(TokenId(672))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(174),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(688)))),
           (CompoundSelector([
             Tag(Html(Blockquote(Ident(TokenId(720))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(186),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(736)))),
           (CompoundSelector([
             Tag(Html(Pre(Ident(TokenId(768))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(191),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(784)))),
           (CompoundSelector([
             Tag(Html(A(Ident(TokenId(816))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(194),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(832)))),
           (CompoundSelector([
             Tag(Html(Abbr(Ident(TokenId(864))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(200),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(880)))),
           (CompoundSelector([
             Tag(HtmlNonConforming(Acronym(Ident(TokenId(912))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(209),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(928)))),
           (CompoundSelector([
             Tag(Html(Address(Ident(TokenId(960))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(218),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(976)))),
           (CompoundSelector([
             Tag(HtmlNonConforming(Big(Ident(TokenId(1008))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(223),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(1024)))),
           (CompoundSelector([
             Tag(Html(Cite(Ident(TokenId(1056))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(229),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(1072)))),
           (CompoundSelector([
             Tag(Html(Code(Ident(TokenId(1104))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(235),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(1120)))),
           (CompoundSelector([
             Tag(Html(Del(Ident(TokenId(1152))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(240),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(1168)))),
           (CompoundSelector([
             Tag(Html(Dfn(Ident(TokenId(1200))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(245),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(1216)))),
           (CompoundSelector([
             Tag(Html(Em(Ident(TokenId(1248))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(249),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(1264)))),
           (CompoundSelector([
             Tag(Html(Img(Ident(TokenId(1296))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(254),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(1312)))),
           (CompoundSelector([
             Tag(Html(Ins(Ident(TokenId(1344))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(259),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(1360)))),
           (CompoundSelector([
             Tag(Html(Kbd(Ident(TokenId(1392))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(264),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(1408)))),
           (CompoundSelector([
             Tag(Html(Q(Ident(TokenId(1440))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(267),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(1456)))),
           (CompoundSelector([
             Tag(Html(S(Ident(TokenId(1488))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(270),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(1504)))),
           (CompoundSelector([
             Tag(Html(Samp(Ident(TokenId(1536))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(276),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(1552)))),
           (CompoundSelector([
             Tag(Html(Small(Ident(TokenId(1584))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(283),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(1600)))),
           (CompoundSelector([
             Tag(HtmlNonConforming(Strike(Ident(TokenId(1632))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(291),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(1648)))),
           (CompoundSelector([
             Tag(Html(Strong(Ident(TokenId(1680))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(299),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(1696)))),
           (CompoundSelector([
             Tag(Html(Sub(Ident(TokenId(1728))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(304),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(1744)))),
           (CompoundSelector([
             Tag(Html(Sup(Ident(TokenId(1776))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(309),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(1792)))),
           (CompoundSelector([
             Tag(HtmlNonConforming(Tt(Ident(TokenId(1824))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(313),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(1840)))),
           (CompoundSelector([
             Tag(Html(Var(Ident(TokenId(1872))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(318),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(1888)))),
           (CompoundSelector([
             Tag(Html(B(Ident(TokenId(1920))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(321),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(1936)))),
           (CompoundSelector([
             Tag(Html(U(Ident(TokenId(1968))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(324),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(1984)))),
           (CompoundSelector([
             Tag(Html(I(Ident(TokenId(2016))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(327),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(2032)))),
           (CompoundSelector([
             Tag(HtmlNonConforming(Center(Ident(TokenId(2064))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(335),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(2080)))),
           (CompoundSelector([
             Tag(Html(Dl(Ident(TokenId(2112))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(339),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(2128)))),
           (CompoundSelector([
             Tag(Html(Dt(Ident(TokenId(2160))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(343),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(2176)))),
           (CompoundSelector([
             Tag(Html(Dd(Ident(TokenId(2208))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(347),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(2224)))),
           (CompoundSelector([
             Tag(Html(Ol(Ident(TokenId(2256))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(351),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(2272)))),
           (CompoundSelector([
             Tag(Html(Ul(Ident(TokenId(2304))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(355),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(2320)))),
           (CompoundSelector([
             Tag(Html(Li(Ident(TokenId(2352))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(359),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(2368)))),
           (CompoundSelector([
             Tag(Html(Fieldset(Ident(TokenId(2400))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(369),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(2416)))),
           (CompoundSelector([
             Tag(Html(Form(Ident(TokenId(2448))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(375),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(2464)))),
           (CompoundSelector([
             Tag(Html(Label(Ident(TokenId(2496))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(382),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(2512)))),
           (CompoundSelector([
             Tag(Html(Legend(Ident(TokenId(2544))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(390),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(2560)))),
           (CompoundSelector([
             Tag(Html(Table(Ident(TokenId(2592))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(397),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(2608)))),
           (CompoundSelector([
             Tag(Html(Caption(Ident(TokenId(2640))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(406),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(2656)))),
           (CompoundSelector([
             Tag(Html(Tbody(Ident(TokenId(2688))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(413),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(2704)))),
           (CompoundSelector([
             Tag(Html(Tfoot(Ident(TokenId(2736))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(420),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(2752)))),
           (CompoundSelector([
             Tag(Html(Thead(Ident(TokenId(2784))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(427),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(2800)))),
           (CompoundSelector([
             Tag(Html(Tr(Ident(TokenId(2832))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(431),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(2848)))),
           (CompoundSelector([
             Tag(Html(Th(Ident(TokenId(2880))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(435),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(2896)))),
           (CompoundSelector([
             Tag(Html(Td(Ident(TokenId(2928))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(439),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(2944)))),
           (CompoundSelector([
             Tag(Html(Article(Ident(TokenId(2976))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(448),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(2992)))),
           (CompoundSelector([
             Tag(Html(Aside(Ident(TokenId(3024))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(455),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(3040)))),
           (CompoundSelector([
             Tag(Html(Canvas(Ident(TokenId(3072))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(463),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(3088)))),
           (CompoundSelector([
             Tag(Html(Details(Ident(TokenId(3120))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(472),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(3136)))),
           (CompoundSelector([
             Tag(Html(Embed(Ident(TokenId(3168))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(479),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(3184)))),
           (CompoundSelector([
             Tag(Html(Figure(Ident(TokenId(3216))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(488),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(3232)))),
           (CompoundSelector([
             Tag(Html(Figcaption(Ident(TokenId(3264))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(500),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(3280)))),
           (CompoundSelector([
             Tag(Html(Footer(Ident(TokenId(3312))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(508),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(3328)))),
           (CompoundSelector([
             Tag(Html(Header(Ident(TokenId(3360))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(516),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(3376)))),
           (CompoundSelector([
             Tag(Html(Hgroup(Ident(TokenId(3408))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(524),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(3424)))),
           (CompoundSelector([
             Tag(Html(Menu(Ident(TokenId(3456))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(531),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(3472)))),
           (CompoundSelector([
             Tag(Html(Nav(Ident(TokenId(3504))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(536),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(3520)))),
           (CompoundSelector([
             Tag(Html(Output(Ident(TokenId(3552))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(544),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(3568)))),
           (CompoundSelector([
             Tag(Html(Ruby(Ident(TokenId(3600))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(550),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(3616)))),
           (CompoundSelector([
             Tag(Html(Section(Ident(TokenId(3648))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(559),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(3664)))),
           (CompoundSelector([
             Tag(Html(Summary(Ident(TokenId(3696))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(568),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(3712)))),
           (CompoundSelector([
             Tag(Html(Time(Ident(TokenId(3744))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(574),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(3760)))),
           (CompoundSelector([
             Tag(Html(Mark(Ident(TokenId(3792))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(580),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(3808)))),
           (CompoundSelector([
             Tag(Html(Audio(Ident(TokenId(3840))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(587),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(3856)))),
           (CompoundSelector([
             Tag(Html(Video(Ident(TokenId(3888))))),
           ]), None),
         ]),
         block: Block(
-          open_curly: LeftCurly(Cursor(
-            kind: "LeftCurly",
-            offset: SourceOffset(595),
-            len: 1,
-          )),
+          open_curly: LeftCurly(TokenId(3920)),
           declarations: [
             Declaration(
               name: Ident(TokenId(3952)),
-              colon: Colon(Cursor(
-                kind: "Colon",
-                offset: SourceOffset(604),
-                len: 1,
-              )),
+              colon: Colon(TokenId(3968)),
               value: MarginStyleValue(MarginTopStyleValue(r#Some(Literal(Zero(Number(Cursor(
                 kind: "Number",
                 offset: SourceOffset(606),
                 len: 1,
               )))))), None, None, None),
               important: None,
-              semicolon: Some(Semicolon(Cursor(
-                kind: "Semicolon",
-                offset: SourceOffset(607),
-                len: 1,
-              ))),
+              semicolon: Some(Semicolon(TokenId(4016))),
             ),
             Declaration(
               name: Ident(TokenId(4048)),
-              colon: Colon(Cursor(
-                kind: "Colon",
-                offset: SourceOffset(617),
-                len: 1,
-              )),
+              colon: Colon(TokenId(4064)),
               value: PaddingStyleValue(PaddingTopStyleValue(Literal(Zero(Number(Cursor(
                 kind: "Number",
                 offset: SourceOffset(619),
                 len: 1,
               ))))), None, None, None),
               important: None,
-              semicolon: Some(Semicolon(Cursor(
-                kind: "Semicolon",
-                offset: SourceOffset(620),
-                len: 1,
-              ))),
+              semicolon: Some(Semicolon(TokenId(4112))),
             ),
             Declaration(
               name: Ident(TokenId(4144)),
-              colon: Colon(Cursor(
-                kind: "Colon",
-                offset: SourceOffset(629),
-                len: 1,
-              )),
+              colon: Colon(TokenId(4160)),
               value: BorderStyleValue(
                 line_width: Some(Literal(Length(Literal(Zero(Number(Cursor(
                   kind: "Number",
@@ -633,72 +289,40 @@ StyleSheet(
                 color: None,
               ),
               important: None,
-              semicolon: Some(Semicolon(Cursor(
-                kind: "Semicolon",
-                offset: SourceOffset(632),
-                len: 1,
-              ))),
+              semicolon: Some(Semicolon(TokenId(4208))),
             ),
             Declaration(
               name: Ident(TokenId(4240)),
-              colon: Colon(Cursor(
-                kind: "Colon",
-                offset: SourceOffset(644),
-                len: 1,
-              )),
+              colon: Colon(TokenId(4256)),
               value: LengthPercentage(Literal(Percent(Percentage(Dimension(Cursor(
                 kind: "Dimension",
                 offset: SourceOffset(646),
                 len: 4,
               )))))),
               important: None,
-              semicolon: Some(Semicolon(Cursor(
-                kind: "Semicolon",
-                offset: SourceOffset(650),
-                len: 1,
-              ))),
+              semicolon: Some(Semicolon(TokenId(4304))),
             ),
             Declaration(
               name: Ident(TokenId(4336)),
-              colon: Colon(Cursor(
-                kind: "Colon",
-                offset: SourceOffset(657),
-                len: 1,
-              )),
+              colon: Colon(TokenId(4352)),
               value: Inherit(Ident(TokenId(4384))),
               important: None,
-              semicolon: Some(Semicolon(Cursor(
-                kind: "Semicolon",
-                offset: SourceOffset(666),
-                len: 1,
-              ))),
+              semicolon: Some(Semicolon(TokenId(4400))),
             ),
             Declaration(
               name: Ident(TokenId(4432)),
-              colon: Colon(Cursor(
-                kind: "Colon",
-                offset: SourceOffset(683),
-                len: 1,
-              )),
+              colon: Colon(TokenId(4448)),
               value: First(
                 first: None,
                 alignment_baseline: Some(Baseline(Literal(Ident(TokenId(4480))))),
                 baseline_shift: None,
               ),
               important: None,
-              semicolon: Some(Semicolon(Cursor(
-                kind: "Semicolon",
-                offset: SourceOffset(693),
-                len: 1,
-              ))),
+              semicolon: Some(Semicolon(TokenId(4496))),
             ),
           ],
           rules: [],
-          close_curly: RightCurly(Cursor(
-            kind: "RightCurly",
-            offset: SourceOffset(695),
-            len: 1,
-          )),
+          close_curly: RightCurly(TokenId(4528)),
         ),
       ),
     ),
@@ -707,107 +331,51 @@ StyleSheet(
         prelude: SelectorList([
           (CompoundSelector([
             Tag(Html(Article(Ident(TokenId(4592))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(754),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(4608)))),
           (CompoundSelector([
             Tag(Html(Aside(Ident(TokenId(4640))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(761),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(4656)))),
           (CompoundSelector([
             Tag(Html(Details(Ident(TokenId(4688))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(770),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(4704)))),
           (CompoundSelector([
             Tag(Html(Figcaption(Ident(TokenId(4736))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(782),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(4752)))),
           (CompoundSelector([
             Tag(Html(Figure(Ident(TokenId(4784))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(790),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(4800)))),
           (CompoundSelector([
             Tag(Html(Footer(Ident(TokenId(4832))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(799),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(4848)))),
           (CompoundSelector([
             Tag(Html(Header(Ident(TokenId(4880))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(807),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(4896)))),
           (CompoundSelector([
             Tag(Html(Hgroup(Ident(TokenId(4928))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(815),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(4944)))),
           (CompoundSelector([
             Tag(Html(Menu(Ident(TokenId(4976))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(821),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(4992)))),
           (CompoundSelector([
             Tag(Html(Nav(Ident(TokenId(5024))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(826),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(5040)))),
           (CompoundSelector([
             Tag(Html(Section(Ident(TokenId(5072))))),
           ]), None),
         ]),
         block: Block(
-          open_curly: LeftCurly(Cursor(
-            kind: "LeftCurly",
-            offset: SourceOffset(836),
-            len: 1,
-          )),
+          open_curly: LeftCurly(TokenId(5104)),
           declarations: [
             Declaration(
               name: Ident(TokenId(5136)),
-              colon: Colon(Cursor(
-                kind: "Colon",
-                offset: SourceOffset(846),
-                len: 1,
-              )),
+              colon: Colon(TokenId(5152)),
               value: DisplayOutsideInside(Optionals2(Some(Literal(Block(Ident(TokenId(5184))))), None)),
               important: None,
-              semicolon: Some(Semicolon(Cursor(
-                kind: "Semicolon",
-                offset: SourceOffset(853),
-                len: 1,
-              ))),
+              semicolon: Some(Semicolon(TokenId(5200))),
             ),
           ],
           rules: [],
-          close_curly: RightCurly(Cursor(
-            kind: "RightCurly",
-            offset: SourceOffset(855),
-            len: 1,
-          )),
+          close_curly: RightCurly(TokenId(5232)),
         ),
       ),
     ),
@@ -819,38 +387,22 @@ StyleSheet(
           ]), None),
         ]),
         block: Block(
-          open_curly: LeftCurly(Cursor(
-            kind: "LeftCurly",
-            offset: SourceOffset(862),
-            len: 1,
-          )),
+          open_curly: LeftCurly(TokenId(5296)),
           declarations: [
             Declaration(
               name: Ident(TokenId(5328)),
-              colon: Colon(Cursor(
-                kind: "Colon",
-                offset: SourceOffset(876),
-                len: 1,
-              )),
+              colon: Colon(TokenId(5344)),
               value: Number(Literal(Number(Cursor(
                 kind: "Number",
                 offset: SourceOffset(878),
                 len: 1,
               )))),
               important: None,
-              semicolon: Some(Semicolon(Cursor(
-                kind: "Semicolon",
-                offset: SourceOffset(879),
-                len: 1,
-              ))),
+              semicolon: Some(Semicolon(TokenId(5392))),
             ),
           ],
           rules: [],
-          close_curly: RightCurly(Cursor(
-            kind: "RightCurly",
-            offset: SourceOffset(881),
-            len: 1,
-          )),
+          close_curly: RightCurly(TokenId(5424)),
         ),
       ),
     ),
@@ -859,48 +411,28 @@ StyleSheet(
         prelude: SelectorList([
           (CompoundSelector([
             Tag(Html(Ol(Ident(TokenId(5456))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(885),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(5472)))),
           (CompoundSelector([
             Tag(Html(Ul(Ident(TokenId(5504))))),
           ]), None),
         ]),
         block: Block(
-          open_curly: LeftCurly(Cursor(
-            kind: "LeftCurly",
-            offset: SourceOffset(890),
-            len: 1,
-          )),
+          open_curly: LeftCurly(TokenId(5536)),
           declarations: [
             Declaration(
               name: Ident(TokenId(5568)),
-              colon: Colon(Cursor(
-                kind: "Colon",
-                offset: SourceOffset(903),
-                len: 1,
-              )),
+              colon: Colon(TokenId(5584)),
               value: ListStyleStyleValue(
                 list_style_position: None,
                 list_style_image: Some(ListStyleImageStyleValue(r#None(Ident(TokenId(5616))))),
                 list_style_type: None,
               ),
               important: None,
-              semicolon: Some(Semicolon(Cursor(
-                kind: "Semicolon",
-                offset: SourceOffset(909),
-                len: 1,
-              ))),
+              semicolon: Some(Semicolon(TokenId(5632))),
             ),
           ],
           rules: [],
-          close_curly: RightCurly(Cursor(
-            kind: "RightCurly",
-            offset: SourceOffset(911),
-            len: 1,
-          )),
+          close_curly: RightCurly(TokenId(5664)),
         ),
       ),
     ),
@@ -909,44 +441,24 @@ StyleSheet(
         prelude: SelectorList([
           (CompoundSelector([
             Tag(Html(Blockquote(Ident(TokenId(5696))))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(923),
-            len: 1,
-          )))),
+          ]), Some(Comma(TokenId(5712)))),
           (CompoundSelector([
             Tag(Html(Q(Ident(TokenId(5744))))),
           ]), None),
         ]),
         block: Block(
-          open_curly: LeftCurly(Cursor(
-            kind: "LeftCurly",
-            offset: SourceOffset(927),
-            len: 1,
-          )),
+          open_curly: LeftCurly(TokenId(5776)),
           declarations: [
             Declaration(
               name: Ident(TokenId(5808)),
-              colon: Colon(Cursor(
-                kind: "Colon",
-                offset: SourceOffset(936),
-                len: 1,
-              )),
+              colon: Colon(TokenId(5824)),
               value: r#None(Literal(Ident(TokenId(5856)))),
               important: None,
-              semicolon: Some(Semicolon(Cursor(
-                kind: "Semicolon",
-                offset: SourceOffset(942),
-                len: 1,
-              ))),
+              semicolon: Some(Semicolon(TokenId(5872))),
             ),
           ],
           rules: [],
-          close_curly: RightCurly(Cursor(
-            kind: "RightCurly",
-            offset: SourceOffset(944),
-            len: 1,
-          )),
+          close_curly: RightCurly(TokenId(5904)),
         ),
       ),
     ),
@@ -955,63 +467,27 @@ StyleSheet(
         prelude: SelectorList([
           (CompoundSelector([
             Tag(Html(Blockquote(Ident(TokenId(5936))))),
-            LegacyPseudoElement(Before(Colon(Cursor(
-              kind: "Colon",
-              offset: SourceOffset(956),
-              len: 1,
-            )), Ident(TokenId(5968)))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(963),
-            len: 1,
-          )))),
+            LegacyPseudoElement(Before(Colon(TokenId(5952)), Ident(TokenId(5968)))),
+          ]), Some(Comma(TokenId(5984)))),
           (CompoundSelector([
             Tag(Html(Blockquote(Ident(TokenId(6016))))),
-            LegacyPseudoElement(After(Colon(Cursor(
-              kind: "Colon",
-              offset: SourceOffset(975),
-              len: 1,
-            )), Ident(TokenId(6048)))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(981),
-            len: 1,
-          )))),
+            LegacyPseudoElement(After(Colon(TokenId(6032)), Ident(TokenId(6048)))),
+          ]), Some(Comma(TokenId(6064)))),
           (CompoundSelector([
             Tag(Html(Q(Ident(TokenId(6096))))),
-            LegacyPseudoElement(Before(Colon(Cursor(
-              kind: "Colon",
-              offset: SourceOffset(984),
-              len: 1,
-            )), Ident(TokenId(6128)))),
-          ]), Some(Comma(Cursor(
-            kind: "Comma",
-            offset: SourceOffset(991),
-            len: 1,
-          )))),
+            LegacyPseudoElement(Before(Colon(TokenId(6112)), Ident(TokenId(6128)))),
+          ]), Some(Comma(TokenId(6144)))),
           (CompoundSelector([
             Tag(Html(Q(Ident(TokenId(6176))))),
-            LegacyPseudoElement(After(Colon(Cursor(
-              kind: "Colon",
-              offset: SourceOffset(994),
-              len: 1,
-            )), Ident(TokenId(6208)))),
+            LegacyPseudoElement(After(Colon(TokenId(6192)), Ident(TokenId(6208)))),
           ]), None),
         ]),
         block: Block(
-          open_curly: LeftCurly(Cursor(
-            kind: "LeftCurly",
-            offset: SourceOffset(1001),
-            len: 1,
-          )),
+          open_curly: LeftCurly(TokenId(6240)),
           declarations: [
             Declaration(
               name: Ident(TokenId(6272)),
-              colon: Colon(Cursor(
-                kind: "Colon",
-                offset: SourceOffset(1011),
-                len: 1,
-              )),
+              colon: Colon(TokenId(6288)),
               value: ContentList(Literal(ContentList([
                 String(String(Cursor(
                   kind: "String",
@@ -1020,34 +496,18 @@ StyleSheet(
                 ))),
               ])), None),
               important: None,
-              semicolon: Some(Semicolon(Cursor(
-                kind: "Semicolon",
-                offset: SourceOffset(1015),
-                len: 1,
-              ))),
+              semicolon: Some(Semicolon(TokenId(6336))),
             ),
             Declaration(
               name: Ident(TokenId(6368)),
-              colon: Colon(Cursor(
-                kind: "Colon",
-                offset: SourceOffset(1025),
-                len: 1,
-              )),
+              colon: Colon(TokenId(6384)),
               value: r#None(Literal(Ident(TokenId(6416)))),
               important: None,
-              semicolon: Some(Semicolon(Cursor(
-                kind: "Semicolon",
-                offset: SourceOffset(1031),
-                len: 1,
-              ))),
+              semicolon: Some(Semicolon(TokenId(6432))),
             ),
           ],
           rules: [],
-          close_curly: RightCurly(Cursor(
-            kind: "RightCurly",
-            offset: SourceOffset(1033),
-            len: 1,
-          )),
+          close_curly: RightCurly(TokenId(6464)),
         ),
       ),
     ),
@@ -1059,53 +519,29 @@ StyleSheet(
           ]), None),
         ]),
         block: Block(
-          open_curly: LeftCurly(Cursor(
-            kind: "LeftCurly",
-            offset: SourceOffset(1041),
-            len: 1,
-          )),
+          open_curly: LeftCurly(TokenId(6528)),
           declarations: [
             Declaration(
               name: Ident(TokenId(6560)),
-              colon: Colon(Cursor(
-                kind: "Colon",
-                offset: SourceOffset(1059),
-                len: 1,
-              )),
+              colon: Colon(TokenId(6576)),
               value: Collapse(Literal(Ident(TokenId(6608)))),
               important: None,
-              semicolon: Some(Semicolon(Cursor(
-                kind: "Semicolon",
-                offset: SourceOffset(1069),
-                len: 1,
-              ))),
+              semicolon: Some(Semicolon(TokenId(6624))),
             ),
             Declaration(
               name: Ident(TokenId(6656)),
-              colon: Colon(Cursor(
-                kind: "Colon",
-                offset: SourceOffset(1086),
-                len: 1,
-              )),
+              colon: Colon(TokenId(6672)),
               value: BorderSpacingStyleValue(Literal(Zero(Number(Cursor(
                 kind: "Number",
                 offset: SourceOffset(1088),
                 len: 1,
               )))), None),
               important: None,
-              semicolon: Some(Semicolon(Cursor(
-                kind: "Semicolon",
-                offset: SourceOffset(1089),
-                len: 1,
-              ))),
+              semicolon: Some(Semicolon(TokenId(6720))),
             ),
           ],
           rules: [],
-          close_curly: RightCurly(Cursor(
-            kind: "RightCurly",
-            offset: SourceOffset(1091),
-            len: 1,
-          )),
+          close_curly: RightCurly(TokenId(6752)),
         ),
       ),
     ),

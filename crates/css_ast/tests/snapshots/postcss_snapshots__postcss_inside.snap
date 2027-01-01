@@ -12,11 +12,7 @@ StyleSheet(
           ]), None),
         ]),
         block: Block(
-          open_curly: LeftCurly(Cursor(
-            kind: "LeftCurly",
-            offset: SourceOffset(2),
-            len: 1,
-          )),
+          open_curly: LeftCurly(TokenId(48)),
           declarations: [],
           rules: [
             UnknownAtRule(
@@ -48,11 +44,7 @@ StyleSheet(
               semicolon: None,
             ),
           ],
-          close_curly: RightCurly(Cursor(
-            kind: "RightCurly",
-            offset: SourceOffset(20),
-            len: 1,
-          )),
+          close_curly: RightCurly(TokenId(144)),
         ),
       ),
     ),

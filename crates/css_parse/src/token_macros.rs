@@ -33,8 +33,7 @@ macro_rules! cursor_wrapped {
 	};
 }
 
-/// Shared body for [define_kinds!] and [define_fixed_kinds!]; everything except the
-/// `SemanticEq` impl, which differs between the two (see [define_fixed_kinds!]).
+/// Shared body for kinds that store a cursor.
 macro_rules! define_kind_common {
 	($(#[$meta:meta])* $ident:ident $(| $also:ident)*) => {
 		$(#[$meta])*
@@ -118,7 +117,59 @@ macro_rules! define_kinds {
 macro_rules! define_fixed_kinds {
 	($($(#[$meta:meta])* $ident:ident,)*) => {
 		$(
-		define_kind_common!($(#[$meta])* $ident);
+		$(#[$meta])*
+		#[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+		#[cfg_attr(feature = "serde", derive(serde::Serialize))]
+		pub struct $ident($crate::TokenId);
+
+		impl $ident {
+			/// Records a missing token at the next token's offset.
+			pub fn missing(p: &mut $crate::Parser<'_>) -> Self {
+				Self(p.missing_id($crate::Kind::$ident))
+			}
+
+			pub fn associated_whitespace(&self) -> $crate::AssociatedWhitespaceRules {
+				self.0.associated_whitespace()
+			}
+
+			pub fn with_associated_whitespace(&self, rules: $crate::AssociatedWhitespaceRules) -> Self {
+				Self(self.0.with_associated_whitespace(rules))
+			}
+		}
+
+		impl From<$ident> for $crate::TokenId {
+			#[inline]
+			fn from(value: $ident) -> Self {
+				value.0
+			}
+		}
+
+		impl<'a> $crate::Peek<'a> for $ident {
+			const PEEK_KINDSET: $crate::KindSet = $crate::KindSet::new(&[$crate::Kind::$ident]);
+		}
+
+		impl<'a> $crate::Parse<'a> for $ident {
+			fn parse(p: &mut $crate::Parser<'a>) -> $crate::Result<Self> {
+				let (id, cursor) = p.advance();
+				if Self::peek(p, cursor) {
+					let rules = cursor.token().associated_whitespace();
+					Ok(Self(if rules.is_none() { id } else { id.with_associated_whitespace(rules) }))
+				} else {
+					Err($crate::Diagnostic::new(cursor, $crate::Diagnostic::unexpected))?
+				}
+			}
+		}
+
+		impl $crate::ToCursors for $ident {
+			fn to_cursors(&self, sink: &mut (impl $crate::CursorSink + ?Sized)) {
+				sink.append(sink.cursor(self.0));
+			}
+
+			#[inline]
+			fn has_cursors(&self) -> bool {
+				true
+			}
+		}
 
 		impl $crate::SemanticEq for $ident {
 			#[inline]
@@ -875,8 +926,8 @@ pub mod double {
 
 	impl ToCursors for ColonColon {
 		fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized)) {
-			s.append(self.0.into());
-			s.append(self.1.into());
+			self.0.to_cursors(s);
+			self.1.to_cursors(s);
 		}
 
 		#[inline]
@@ -1045,8 +1096,8 @@ macro_rules! T {
 #[cfg(test)]
 mod fixed_kind_semantic_eq_tests {
 	use super::*;
-	use crate::{Arena, SemanticEq, Tokens};
-	use css_lexer::{AssociatedWhitespaceRules, SourceOffset, Token};
+	use crate::{Arena, SemanticEq, TokenId, Tokens};
+	use css_lexer::AssociatedWhitespaceRules;
 
 	// Colon, Semicolon, Comma, and the paren/curly/square brackets are "delim-like": they
 	// share Delim's bit layout and can carry non-semantic associated-whitespace formatting
@@ -1057,12 +1108,9 @@ mod fixed_kind_semantic_eq_tests {
 	fn fixed_punctuation_kinds_are_always_semantic_eq() {
 		let alloc = Arena::new();
 		macro_rules! check {
-			($ty:ident, $token:expr) => {{
-				let plain = $ty(Cursor::new(SourceOffset(0), $token));
-				let with_rule = $ty(Cursor::new(
-					SourceOffset(0),
-					$token.with_associated_whitespace(AssociatedWhitespaceRules::EnforceBefore),
-				));
+			($ty:ident) => {{
+				let plain = $ty(TokenId::from_position(0));
+				let with_rule = plain.with_associated_whitespace(AssociatedWhitespaceRules::EnforceBefore);
 				assert_ne!(
 					plain,
 					with_rule,
@@ -1076,14 +1124,14 @@ mod fixed_kind_semantic_eq_tests {
 				);
 			}};
 		}
-		check!(Colon, Token::COLON);
-		check!(Semicolon, Token::SEMICOLON);
-		check!(Comma, Token::COMMA);
-		check!(LeftCurly, Token::LEFT_CURLY);
-		check!(RightCurly, Token::RIGHT_CURLY);
-		check!(LeftSquare, Token::LEFT_SQUARE);
-		check!(RightSquare, Token::RIGHT_SQUARE);
-		check!(LeftParen, Token::LEFT_PAREN);
-		check!(RightParen, Token::RIGHT_PAREN);
+		check!(Colon);
+		check!(Semicolon);
+		check!(Comma);
+		check!(LeftCurly);
+		check!(RightCurly);
+		check!(LeftSquare);
+		check!(RightSquare);
+		check!(LeftParen);
+		check!(RightParen);
 	}
 }

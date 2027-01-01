@@ -19,11 +19,7 @@ StyleSheet(
         ), None),
       ]),
       block: MediaRuleBlock(Block(
-        open_curly: LeftCurly(Cursor(
-          kind: "LeftCurly",
-          offset: SourceOffset(14),
-          len: 1,
-        )),
+        open_curly: LeftCurly(TokenId(80)),
         declarations: [],
         rules: [
           UnknownAtRule(
@@ -39,11 +35,7 @@ StyleSheet(
             semicolon: None,
           ),
         ],
-        close_curly: RightCurly(Cursor(
-          kind: "RightCurly",
-          offset: SourceOffset(23),
-          len: 1,
-        )),
+        close_curly: RightCurly(TokenId(112)),
       )),
     ),
     CharsetRule(

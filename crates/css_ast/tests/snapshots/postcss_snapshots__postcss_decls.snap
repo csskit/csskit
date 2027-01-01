@@ -12,34 +12,18 @@ StyleSheet(
           ]), None),
         ]),
         block: Block(
-          open_curly: LeftCurly(Cursor(
-            kind: "LeftCurly",
-            offset: SourceOffset(2),
-            len: 1,
-          )),
+          open_curly: LeftCurly(TokenId(48)),
           declarations: [
             Declaration(
               name: Ident(TokenId(80)),
-              colon: Colon(Cursor(
-                kind: "Colon",
-                offset: SourceOffset(13),
-                len: 1,
-              )),
+              colon: Colon(TokenId(96)),
               value: ColorStyleValue(Literal(Named(Black(Ident(TokenId(128)))))),
               important: None,
-              semicolon: Some(Semicolon(Cursor(
-                kind: "Semicolon",
-                offset: SourceOffset(20),
-                len: 1,
-              ))),
+              semicolon: Some(Semicolon(TokenId(144))),
             ),
             Declaration(
               name: Ident(TokenId(176)),
-              colon: Colon(Cursor(
-                kind: "Colon",
-                offset: SourceOffset(36),
-                len: 1,
-              )),
+              colon: Colon(TokenId(192)),
               value: BackgroundStyleValue([
                 (Literal(BgLayer(
                   image: None,
@@ -52,19 +36,11 @@ StyleSheet(
                 )), None),
               ]),
               important: None,
-              semicolon: Some(Semicolon(Cursor(
-                kind: "Semicolon",
-                offset: SourceOffset(43),
-                len: 1,
-              ))),
+              semicolon: Some(Semicolon(TokenId(240))),
             ),
           ],
           rules: [],
-          close_curly: RightCurly(Cursor(
-            kind: "RightCurly",
-            offset: SourceOffset(45),
-            len: 1,
-          )),
+          close_curly: RightCurly(TokenId(272)),
         ),
       ),
     ),
