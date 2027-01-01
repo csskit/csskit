@@ -27,7 +27,7 @@ impl<'a> QueryableNode for WebkitKeyframesRule<'a> {
 
 	fn get_property(&self, kind: PropertyKind) -> Option<Cursor> {
 		match kind {
-			PropertyKind::Name => Some(self.prelude.into()),
+			PropertyKind::Name => Some(self.prelude.cursor()),
 			_ => None,
 		}
 	}

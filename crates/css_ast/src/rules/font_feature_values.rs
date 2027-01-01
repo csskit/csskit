@@ -82,7 +82,7 @@ impl<'a> DeclarationValue<'a, CssMetadata> for FontFeatureValuesRuleStyleValue<'
 
 /// <https://drafts.csswg.org/css-fonts/#descdef-font-feature-values-font-display>
 #[node]
-#[derive(Parse, Peek, IntoCursor, ToCursors, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit(self))]
 #[derive(csskit_derives::NodeWithMetadata)]

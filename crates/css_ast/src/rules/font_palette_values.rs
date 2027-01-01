@@ -38,7 +38,7 @@ impl<'a> QueryableNode for FontPaletteValuesRule<'a> {
 
 	fn get_property(&self, kind: PropertyKind) -> Option<Cursor> {
 		match kind {
-			PropertyKind::Name => Some(self.prelude.into()),
+			PropertyKind::Name => Some(self.prelude.0.into()),
 			_ => None,
 		}
 	}

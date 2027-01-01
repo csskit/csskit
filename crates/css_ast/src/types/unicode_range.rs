@@ -12,7 +12,7 @@ use css_lexer::{Feature as LexerFeature, Lexer, SourceOffset};
 /// and a dimension, so parsing re-lexes the source from the current position and consumes every
 /// token the re-lexed range covers, keeping a single [`Cursor`] over the whole range.
 #[node]
-#[derive(IntoCursor, SemanticEq, ToCursors, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(SemanticEq, ToCursors, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit(self))]
 #[derive(csskit_derives::NodeWithMetadata)]

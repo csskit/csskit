@@ -7,7 +7,6 @@ mod darling_ext;
 mod declaration_metadata;
 mod feature_metadata;
 mod field_view;
-mod into_cursor;
 mod node_with_metadata;
 mod parse;
 mod peek;
@@ -52,11 +51,6 @@ pub fn derive_parse(stream: TokenStream) -> TokenStream {
 #[proc_macro_derive(Peek, attributes(peek, atom))]
 pub fn derive_peek(stream: TokenStream) -> TokenStream {
 	run(stream, peek::derive)
-}
-
-#[proc_macro_derive(IntoCursor)]
-pub fn derive_into_cursor(stream: TokenStream) -> TokenStream {
-	run(stream, into_cursor::derive)
 }
 
 #[proc_macro_derive(Visitable, attributes(visit, queryable, visit_mut_bound))]
