@@ -6,16 +6,14 @@ use css_parse::{Arena, Parser, vec_in};
 fn run<'a>(alloc: &'a Arena, source: &'a str, css_source: &'a str) -> (Stats, Vec<'a, CollectorDiagnostic>) {
 	let sheet = {
 		let lexer = Lexer::new(CsskitAtomSet::get_dyn_set(), source);
-		let mut parser = Parser::new(alloc, source, lexer);
-		parser.parse_entirely::<crate::sheet::Sheet>().with_trivia().output.unwrap()
+		Parser::new(alloc, source, lexer).parse_entirely::<crate::sheet::Sheet>()
 	};
 	let stylesheet = {
 		let lexer = Lexer::new(&CssAtomSet::ATOMS, css_source);
-		let mut parser = Parser::new(alloc, css_source, lexer);
-		parser.parse_entirely::<StyleSheet>().with_trivia().output.unwrap()
+		Parser::new(alloc, css_source, lexer).parse_entirely::<StyleSheet>()
 	};
-	let mut collector = Collector::new(&sheet, source, alloc);
-	collector.collect(&stylesheet, css_source);
+	let mut collector = Collector::new(sheet.output.as_ref().unwrap(), &sheet.tokens, source, alloc);
+	collector.collect(stylesheet.output.as_ref().unwrap(), &stylesheet.tokens, css_source);
 	let mut diagnostics = vec_in![in alloc];
 	for diagnostic in collector.diagnostics(css_source) {
 		diagnostics.push(diagnostic);

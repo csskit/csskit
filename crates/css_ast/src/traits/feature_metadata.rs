@@ -1,5 +1,5 @@
 use css_lexer::Span;
-use css_parse::Comparison;
+use css_parse::{Comparison, Tokens};
 
 use crate::{CssAtomSet, traits::declaration_metadata::PropertyGroup};
 
@@ -102,6 +102,7 @@ pub trait FeatureMetadata: Sized {
 		PropertyGroup::none()
 	}
 
-	/// Extracts structured instance data from this parsed feature node.
-	fn feature_metadata(&self) -> ConditionalFeature;
+	/// Extracts structured instance data from this parsed feature node. `tokens` must be the table which it was parsed
+	/// with.
+	fn feature_metadata(&self, tokens: &Tokens) -> ConditionalFeature;
 }

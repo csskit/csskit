@@ -88,7 +88,7 @@ impl<'a, T: fmt::Write> SourceCursorSink<'a> for HTMLHighlightCursorStream<T> {
 
 macro_rules! assert_highlight {
 	($name: literal, $str: literal $(,)*) => {
-		use css_ast::{CssAtomSet, StyleSheet, Visitable};
+		use css_ast::{CssAtomSet, StyleSheet};
 		use css_lexer::Lexer;
 		use css_parse::{Arena, Parser};
 
@@ -101,8 +101,7 @@ macro_rules! assert_highlight {
 		}
 		let mut actual = css_parse::String::new_in(&alloc);
 		let mut cursors = HTMLHighlightCursorStream::new(&mut actual);
-		let node = result.output.clone().unwrap();
-		let _ = node.accept(&mut cursors.highlighter);
+		cursors.highlighter.highlight(result.output.as_ref().unwrap(), &result.tokens);
 		result.to_source_cursors(&mut cursors);
 		cursors.finish();
 		::insta::assert_snapshot!($name, actual)

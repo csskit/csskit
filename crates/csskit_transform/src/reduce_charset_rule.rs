@@ -59,7 +59,7 @@ where
 	}
 
 	fn retain(&mut self, node: VisitNode) -> bool {
-		if node.node_id == Some(NodeId::CharsetRule) && self.kept != Some(node.span()) {
+		if node.node_id == Some(NodeId::CharsetRule) && self.kept != Some(node.span(&self.transformer.tokens())) {
 			self.transformer.mark_changed();
 			return false;
 		}
@@ -68,7 +68,9 @@ where
 
 	fn visit_style_sheet(&mut self, sheet: &mut StyleSheet<'a>) {
 		let first_valid = sheet.rules.iter_mut().enumerate().find_map(|(index, rule)| match rule {
-			Rule::Charset(charset) => self.shorten_label(charset).then(|| (index, charset.to_span())),
+			Rule::Charset(charset) => {
+				self.shorten_label(charset).then(|| (index, charset.to_span(&self.transformer.tokens())))
+			}
 			_ => None,
 		});
 		let Some((index, kept)) = first_valid else { return };

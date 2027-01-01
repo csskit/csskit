@@ -1,9 +1,9 @@
 use css_ast::{
 	CSSInt, Color, CssMetadata, Declaration, DeclarationValue, NodeId, NodeVisitor, PropertyRule, StyleRule,
-	ToChromashift, Visit, VisitNode, visitor,
+	ToChromashift, Visit, VisitNode, Visitable, visitor,
 };
 use css_parse::ToCursors;
-use css_parse::{Cursor, NodeWithMetadata};
+use css_parse::{Cursor, NodeWithMetadata, Tokens};
 
 use crate::{SemanticDecoration, SemanticKind, SemanticModifier, TokenHighlighter};
 
@@ -104,24 +104,42 @@ impl From<&CssMetadata> for SemanticModifier {
 	}
 }
 
+struct HighlightVisitor<'h, 't> {
+	highlighter: &'h mut TokenHighlighter,
+	tokens: &'t Tokens<'t>,
+}
+
+impl TokenHighlighter {
+	/// Records the highlights of `node` and everything in it. `tokens` must be the table which it was parsed with.
+	pub fn highlight(&mut self, node: &impl Visitable, tokens: &Tokens) {
+		let _ = node.accept(&mut HighlightVisitor { highlighter: self, tokens });
+	}
+}
+
+impl HighlightVisitor<'_, '_> {
+	fn insert(&mut self, node: &impl ToCursors, kind: SemanticKind, modifier: SemanticModifier) {
+		self.highlighter.insert(node.to_span(self.tokens), kind, modifier);
+	}
+}
+
 #[visitor]
-impl Visit<'_> for TokenHighlighter {
+impl Visit<'_> for HighlightVisitor<'_, '_> {
 	fn enter_node(&mut self, query: VisitNode) {
 		let node_id = query.node_id.unwrap();
 		let modifier = SemanticModifier::from(&query.self_metadata());
 		let kind = SemanticKind::from_node_id(node_id).unwrap_or(SemanticKind::None);
 
 		if !modifier.is_none() || kind != SemanticKind::None {
-			self.insert(query.span(), kind, modifier);
+			self.highlighter.insert(query.span(self.tokens), kind, modifier);
 		}
 	}
 
 	// Visit style rules to specifically mark the curlies as Punctuation
 	fn visit_style_rule<'a>(&mut self, rule: &StyleRule<'a>) {
-		self.insert(rule.rule.block.open_curly.to_span(), SemanticKind::Punctuation, SemanticModifier::none());
+		self.insert(&rule.rule.block.open_curly, SemanticKind::Punctuation, SemanticModifier::none());
 		let close = rule.rule.block.close_curly;
 		if !Cursor::from(close).token().is_synthetic() {
-			self.insert(close.to_span(), SemanticKind::Punctuation, SemanticModifier::none());
+			self.insert(&close, SemanticKind::Punctuation, SemanticModifier::none());
 		}
 	}
 
@@ -133,14 +151,14 @@ impl Visit<'_> for TokenHighlighter {
 	) {
 		let metadata = property.self_metadata();
 		let modifier = SemanticModifier::from(&metadata);
-		self.insert(property.name.to_span(), SemanticKind::Declaration, modifier);
-		self.insert(property.colon.to_span(), SemanticKind::Punctuation, SemanticModifier::none());
+		self.insert(&property.name, SemanticKind::Declaration, modifier);
+		self.insert(&property.colon, SemanticKind::Punctuation, SemanticModifier::none());
 	}
 
 	// Visit PropertyRule to mark the AtKeyword and the Prelude
 	fn visit_property_rule<'a>(&mut self, property: &PropertyRule<'a>) {
-		self.insert(property.name.to_span(), SemanticKind::AtKeyword, SemanticModifier::none());
-		self.insert(property.prelude.to_span(), SemanticKind::Declaration, SemanticModifier::Custom);
+		self.insert(&property.name, SemanticKind::AtKeyword, SemanticModifier::none());
+		self.insert(&property.prelude, SemanticKind::Declaration, SemanticModifier::Custom);
 	}
 
 	// Visit Color nodes to decorate with the swatch
@@ -149,14 +167,15 @@ impl Visit<'_> for TokenHighlighter {
 		let modifier = SemanticModifier::from(&metadata);
 		if let Some(bg) = color.to_chromashift() {
 			let swatch = SemanticDecoration::BackgroundColor(bg.into());
-			self.insert_with_decoration(color.to_span(), SemanticKind::StyleValueColor, modifier, swatch);
+			let span = color.to_span(self.tokens);
+			self.highlighter.insert_with_decoration(span, SemanticKind::StyleValueColor, modifier, swatch);
 		} else {
-			self.insert(color.to_span(), SemanticKind::StyleValueColor, modifier);
+			self.insert(color, SemanticKind::StyleValueColor, modifier);
 		}
 	}
 
 	// Special case: CSSInt doesn't implement QueryableNode (has visit(skip))
 	fn visit_css_int(&mut self, int: &CSSInt) {
-		self.insert(int.to_span(), SemanticKind::StyleValueNumber, SemanticModifier::none());
+		self.insert(int, SemanticKind::StyleValueNumber, SemanticModifier::none());
 	}
 }

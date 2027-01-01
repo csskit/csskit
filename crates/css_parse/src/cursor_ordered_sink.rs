@@ -1,4 +1,4 @@
-use crate::{Arena, Cursor, CursorSink, Kind, SourceOffset, Vec};
+use crate::{Arena, Cursor, CursorSink, Kind, SourceOffset, TokenId, Vec};
 
 /// This is a [CursorSink] that buffers cursors and emits them in source order. It uses contiguous coverage tracking to
 /// eagerly emit cursors as soon as gaps are filled.
@@ -139,33 +139,34 @@ impl<'a, S: CursorSink + ?Sized> CursorSink for CursorOrderedSink<'a, S> {
 			self.flush();
 		}
 	}
+
+	#[inline]
+	fn cursor(&self, id: TokenId) -> Cursor {
+		self.sink.cursor(id)
+	}
 }
 
 #[cfg(test)]
 mod tests {
 	use super::*;
 	use crate::Arena;
-	use crate::{ComponentValues, EmptyAtomSet, Parser, SourceCursor, ToCursors};
+	use crate::{ComponentValues, CursorToSourceCursorSink, EmptyAtomSet, Parser, ToCursors};
 	use css_lexer::Lexer;
-	use std::fmt::Write;
 
 	#[test]
 	fn test_basic() {
 		let source_text = "foo bar";
 		let alloc = Arena::default();
-		let mut output = Vec::new_in(&alloc);
+		let lexer = Lexer::new(&EmptyAtomSet::ATOMS, source_text);
+		let result = Parser::new(&alloc, source_text, lexer).parse_entirely::<ComponentValues>();
+		let mut output = String::new();
 		{
-			let mut ordered_sink = CursorOrderedSink::new(&alloc, &mut output);
-			let lexer = Lexer::new(&EmptyAtomSet::ATOMS, source_text);
-			let mut parser = Parser::new(&alloc, source_text, lexer);
-			parser.parse_entirely::<ComponentValues>().output.unwrap().to_cursors(&mut ordered_sink);
+			let mut write_sink = CursorToSourceCursorSink::new(&result.tokens, source_text, &mut output);
+			let mut ordered_sink = CursorOrderedSink::new(&alloc, &mut write_sink);
+			result.output.unwrap().to_cursors(&mut ordered_sink);
 			ordered_sink.flush();
 		}
-		let mut result = String::new();
-		for c in output.iter() {
-			write!(&mut result, "{}", SourceCursor::from(*c, c.str_slice(source_text))).unwrap();
-		}
-		assert_eq!(result, "foo bar");
+		assert_eq!(output, "foo bar");
 	}
 
 	#[test]

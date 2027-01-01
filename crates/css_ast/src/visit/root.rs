@@ -9,15 +9,15 @@ include!(concat!(env!("OUT_DIR"), "/css_root_dispatch.rs"));
 
 /// A node whose type is erased.
 pub trait ErasedNode: NodeWithMetadata<CssMetadata> {
-	/// The span of source text which this node covers.
-	fn span(&self) -> Span;
+	/// The span of source text which this node covers. `tokens` must be the table which its tree was parsed with.
+	fn span(&self, tokens: &Tokens) -> Span;
 
 	fn accept_dyn<'n>(&'n self, visitor: &mut dyn NodeVisitor<'n>) -> VisitFlow;
 }
 
 impl<T: ToCursors + Visitable + NodeWithMetadata<CssMetadata>> ErasedNode for T {
-	fn span(&self) -> Span {
-		self.to_span()
+	fn span(&self, tokens: &Tokens) -> Span {
+		self.to_span(tokens)
 	}
 
 	fn accept_dyn<'n>(&'n self, mut visitor: &mut dyn NodeVisitor<'n>) -> VisitFlow {
@@ -100,7 +100,7 @@ mod tests {
 		let parsed = parse_root(NodeId::StyleSheet, &arena, "a{color:red}").expect("style-sheet is a root");
 		let root = parsed.root.expect("the source parses");
 		assert!(parsed.diagnostics.is_empty());
-		assert_eq!(root.span().end().0, 12);
+		assert_eq!(root.span(&parsed.tokens).end().0, 12);
 
 		let mut kinds = Kinds(std::vec::Vec::new());
 		let _ = root.accept_dyn(&mut kinds);
@@ -168,13 +168,14 @@ mod tests {
 		let arena = Arena::default();
 		let parsed = parse_root(NodeId::StyleSheet, &arena, "a{color:red}").expect("style-sheet is a root");
 		let root = parsed.root.expect("the source parses");
+		let end = |node: &VisitNode| node.span(&parsed.tokens).end().0;
 
 		let mut collector = Collector(std::vec::Vec::new());
 		let _ = root.accept_dyn(&mut collector);
 
 		assert_eq!(collector.0[0].node_id, Some(NodeId::StyleSheet));
-		assert_eq!(collector.0[0].span().end().0, 12);
-		assert!(collector.0.iter().any(|n| n.node_id == Some(NodeId::StyleRule) && n.span().end().0 == 12));
+		assert_eq!(end(&collector.0[0]), 12);
+		assert!(collector.0.iter().any(|n| n.node_id == Some(NodeId::StyleRule) && end(n) == 12));
 		assert!(collector.0.iter().all(|n| n.key().is_some()));
 	}
 }

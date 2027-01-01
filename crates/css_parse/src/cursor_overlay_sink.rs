@@ -212,7 +212,8 @@ mod test {
 		let alloc = Arena::default();
 		let lexer = Lexer::new(&EmptyAtomSet::ATOMS, source_text);
 		let mut p = Parser::new(&alloc, source_text, lexer);
-		let output = p.parse_entirely::<(T![Ident], T![Ident])>().output.unwrap();
+		let parsed = p.parse_entirely::<(T![Ident], T![Ident])>();
+		let output = parsed.output.unwrap();
 
 		let overlay_text = "green";
 		let lexer = Lexer::new(&EmptyAtomSet::ATOMS, overlay_text);
@@ -221,11 +222,11 @@ mod test {
 		let mut source_cursors = Vec::new_in(&alloc);
 		overlay.to_source_cursors(&mut source_cursors);
 		let mut overlays = CursorOverlaySet::new(&alloc);
-		overlays.insert(output.1.to_span(), source_cursors);
+		overlays.insert(output.1.to_span(&parsed.tokens), source_cursors);
 
 		let mut str = String::new();
 		let stream = CursorOverlaySink::new(&overlays, CursorWriteSink::new(&mut str));
-		output.to_cursors(&mut CursorToSourceCursorSink::new(source_text, stream));
+		output.to_cursors(&mut CursorToSourceCursorSink::new(&parsed.tokens, source_text, stream));
 
 		assert_eq!(str, "black green");
 	}
@@ -242,7 +243,7 @@ mod test {
 		let mut cursors = Vec::new_in(&alloc);
 		fragment.to_source_cursors(&mut cursors);
 		let mut overlays = CursorOverlaySet::new(&alloc);
-		overlays.insert(parsed.output.as_ref().unwrap().1.to_span(), cursors);
+		overlays.insert(parsed.output.as_ref().unwrap().1.to_span(&parsed.tokens), cursors);
 		let mut output = String::new();
 		{
 			let writer = crate::CursorCompactWriteSink::new(&mut output);
@@ -257,7 +258,8 @@ mod test {
 		let alloc = Arena::default();
 		let lexer = Lexer::new(&EmptyAtomSet::ATOMS, source_text);
 		let mut p = Parser::new(&alloc, source_text, lexer);
-		let output = p.parse_entirely::<Vec<'_, ComponentValue>>().output.unwrap();
+		let parsed = p.parse_entirely::<Vec<'_, ComponentValue>>();
+		let output = parsed.output.unwrap();
 		let ComponentValue::SimpleBlock(ref block) = output[1] else { panic!("output[1] was not a block") };
 
 		let overlay_text = "inner{foo: bar;}";
@@ -267,11 +269,11 @@ mod test {
 		let mut source_cursors = Vec::new_in(&alloc);
 		overlay.to_source_cursors(&mut source_cursors);
 		let mut overlays = CursorOverlaySet::new(&alloc);
-		overlays.insert(block.values.to_span(), source_cursors);
+		overlays.insert(block.values.to_span(&parsed.tokens), source_cursors);
 
 		let mut str = String::new();
 		let stream = CursorOverlaySink::new(&overlays, CursorPrettyWriteSink::new(&mut str, None, QuoteStyle::Double));
-		output.to_cursors(&mut CursorToSourceCursorSink::new(source_text, stream));
+		output.to_cursors(&mut CursorToSourceCursorSink::new(&parsed.tokens, source_text, stream));
 
 		assert_eq!(
 			str,
@@ -308,7 +310,7 @@ foo {
 		let alloc = Arena::default();
 		let lexer = Lexer::new(&EmptyAtomSet::ATOMS, source_text);
 		let mut parser = Parser::new(&alloc, source_text, lexer);
-		let output = parser.parse_entirely::<Vec<'_, ComponentValue>>().output.unwrap();
+		let parsed = parser.parse_entirely::<Vec<'_, ComponentValue>>();
 
 		let mut overlays = CursorOverlaySet::new(&alloc);
 		overlays.push_segment(OverlaySegment::new(
@@ -324,7 +326,7 @@ foo {
 
 		let mut str = String::new();
 		let stream = CursorOverlaySink::new(&overlays, CursorWriteSink::new(&mut str));
-		output.to_cursors(&mut CursorToSourceCursorSink::new(source_text, stream));
+		parsed.output.unwrap().to_cursors(&mut CursorToSourceCursorSink::new(&parsed.tokens, source_text, stream));
 		assert_eq!(str, "pre ab post");
 	}
 
@@ -334,7 +336,7 @@ foo {
 		let alloc = Arena::default();
 		let lexer = Lexer::new(&EmptyAtomSet::ATOMS, source_text);
 		let mut parser = Parser::new(&alloc, source_text, lexer);
-		let output = parser.parse_entirely::<Vec<'_, ComponentValue>>().output.unwrap();
+		let parsed = parser.parse_entirely::<Vec<'_, ComponentValue>>();
 
 		let mut overlays = CursorOverlaySet::new(&alloc);
 		overlays.push_segment(OverlaySegment::new(
@@ -360,7 +362,7 @@ foo {
 
 		let mut str = String::new();
 		let stream = CursorOverlaySink::new(&overlays, CursorWriteSink::new(&mut str));
-		output.to_cursors(&mut CursorToSourceCursorSink::new(source_text, stream));
+		parsed.output.unwrap().to_cursors(&mut CursorToSourceCursorSink::new(&parsed.tokens, source_text, stream));
 		assert_eq!(str, "A B x C D");
 	}
 }

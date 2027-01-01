@@ -35,7 +35,7 @@ pub fn derive(input: DeriveInput) -> Result<TokenStream> {
 						use css_parse::ToCursors;
 						crate::ConditionalFeature::Plain {
 							name: #atom,
-							value: Some(value.to_span()),
+							value: Some(value.to_span(tokens)),
 						}
 					}
 				});
@@ -56,7 +56,7 @@ pub fn derive(input: DeriveInput) -> Result<TokenStream> {
 						use css_parse::ToCursors;
 						crate::ConditionalFeature::Ranged {
 							name: #atom,
-							form: crate::RangedForm::Exact { value: value.to_span() },
+							form: crate::RangedForm::Exact { value: value.to_span(tokens) },
 						}
 					}
 				});
@@ -68,7 +68,11 @@ pub fn derive(input: DeriveInput) -> Result<TokenStream> {
 						use css_parse::ToCursors;
 						crate::ConditionalFeature::Ranged {
 							name: #atom,
-							form: crate::RangedForm::LegacyMin { name: ident.to_span(), colon: colon.to_span(), value: value.to_span() },
+							form: crate::RangedForm::LegacyMin {
+								name: ident.to_span(tokens),
+								colon: colon.to_span(tokens),
+								value: value.to_span(tokens),
+							},
 						}
 					}
 				});
@@ -80,7 +84,11 @@ pub fn derive(input: DeriveInput) -> Result<TokenStream> {
 						use css_parse::ToCursors;
 						crate::ConditionalFeature::Ranged {
 							name: #atom,
-							form: crate::RangedForm::LegacyMax { name: ident.to_span(), colon: colon.to_span(), value: value.to_span() },
+							form: crate::RangedForm::LegacyMax {
+								name: ident.to_span(tokens),
+								colon: colon.to_span(tokens),
+								value: value.to_span(tokens),
+							},
 						}
 					}
 				});
@@ -94,7 +102,7 @@ pub fn derive(input: DeriveInput) -> Result<TokenStream> {
 							name: #atom,
 							form: crate::RangedForm::Left {
 								comparison: *comparison,
-								value: value.to_span(),
+								value: value.to_span(tokens),
 							},
 						}
 					}
@@ -108,7 +116,7 @@ pub fn derive(input: DeriveInput) -> Result<TokenStream> {
 						crate::ConditionalFeature::Ranged {
 							name: #atom,
 							form: crate::RangedForm::Right {
-								value: value.to_span(),
+								value: value.to_span(tokens),
 								comparison: *comparison,
 							},
 						}
@@ -123,10 +131,10 @@ pub fn derive(input: DeriveInput) -> Result<TokenStream> {
 						crate::ConditionalFeature::Ranged {
 							name: #atom,
 							form: crate::RangedForm::Range {
-								left: left.to_span(),
+								left: left.to_span(tokens),
 								left_cmp: *left_cmp,
 								right_cmp: *right_cmp,
-								right: right.to_span(),
+								right: right.to_span(tokens),
 							},
 						}
 					}
@@ -139,7 +147,7 @@ pub fn derive(input: DeriveInput) -> Result<TokenStream> {
 	Ok(quote! {
 		#[automatically_derived]
 		impl #impl_generics crate::FeatureMetadata for #ident #type_generics #where_clause {
-			fn feature_metadata(&self) -> crate::ConditionalFeature {
+			fn feature_metadata(&self, tokens: &css_parse::Tokens) -> crate::ConditionalFeature {
 				match self {
 					#(#arms,)*
 				}

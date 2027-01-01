@@ -34,9 +34,9 @@ mod tests {
 
 	#[test]
 	fn test_feature_metadata_exact() {
-		assert_parse!(CssAtomSet::ATOMS, WidthMediaFeature, "(width:360px)", |node| {
+		assert_parse!(CssAtomSet::ATOMS, WidthMediaFeature, "(width:360px)", |node, tokens| {
 			assert!(matches!(
-				node.feature_metadata(),
+				node.feature_metadata(tokens),
 				crate::ConditionalFeature::Ranged { name: CssAtomSet::Width, form: RangedForm::Exact { .. } }
 			));
 		});
@@ -44,9 +44,9 @@ mod tests {
 
 	#[test]
 	fn test_feature_metadata_legacy_min() {
-		assert_parse!(CssAtomSet::ATOMS, WidthMediaFeature, "(min-width:35rem)", |node| {
+		assert_parse!(CssAtomSet::ATOMS, WidthMediaFeature, "(min-width:35rem)", |node, tokens| {
 			assert!(matches!(
-				node.feature_metadata(),
+				node.feature_metadata(tokens),
 				crate::ConditionalFeature::Ranged { name: CssAtomSet::Width, form: RangedForm::LegacyMin { .. } }
 			));
 		});
@@ -54,9 +54,9 @@ mod tests {
 
 	#[test]
 	fn test_feature_metadata_legacy_max() {
-		assert_parse!(CssAtomSet::ATOMS, WidthMediaFeature, "(max-width:35rem)", |node| {
+		assert_parse!(CssAtomSet::ATOMS, WidthMediaFeature, "(max-width:35rem)", |node, tokens| {
 			assert!(matches!(
-				node.feature_metadata(),
+				node.feature_metadata(tokens),
 				crate::ConditionalFeature::Ranged { name: CssAtomSet::Width, form: RangedForm::LegacyMax { .. } }
 			));
 		});
@@ -64,9 +64,9 @@ mod tests {
 
 	#[test]
 	fn test_feature_metadata_left_comparison() {
-		assert_parse!(CssAtomSet::ATOMS, WidthMediaFeature, "(width<=800px)", |node| {
+		assert_parse!(CssAtomSet::ATOMS, WidthMediaFeature, "(width<=800px)", |node, tokens| {
 			let crate::ConditionalFeature::Ranged { name, form: RangedForm::Left { comparison, .. } } =
-				node.feature_metadata()
+				node.feature_metadata(tokens)
 			else {
 				panic!("expected Ranged::Left");
 			};
@@ -77,9 +77,9 @@ mod tests {
 
 	#[test]
 	fn test_feature_metadata_right_comparison() {
-		assert_parse!(CssAtomSet::ATOMS, WidthMediaFeature, "(100px<=width)", |node| {
+		assert_parse!(CssAtomSet::ATOMS, WidthMediaFeature, "(100px<=width)", |node, tokens| {
 			let crate::ConditionalFeature::Ranged { name, form: RangedForm::Right { comparison, .. } } =
-				node.feature_metadata()
+				node.feature_metadata(tokens)
 			else {
 				panic!("expected Ranged::Right");
 			};
@@ -90,9 +90,9 @@ mod tests {
 
 	#[test]
 	fn test_feature_metadata_range() {
-		assert_parse!(CssAtomSet::ATOMS, WidthMediaFeature, "(100px<width<1400px)", |node| {
+		assert_parse!(CssAtomSet::ATOMS, WidthMediaFeature, "(100px<width<1400px)", |node, tokens| {
 			let crate::ConditionalFeature::Ranged { name, form: RangedForm::Range { left_cmp, right_cmp, .. } } =
-				node.feature_metadata()
+				node.feature_metadata(tokens)
 			else {
 				panic!("expected Ranged::Range");
 			};

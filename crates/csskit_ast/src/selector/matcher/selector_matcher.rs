@@ -5,7 +5,7 @@ use crate::{
 };
 use css_ast::PropertyKind;
 use css_ast::visit::{ErasedNode, NodeId};
-use css_parse::{Arena, NodeWithMetadata};
+use css_parse::{Arena, NodeWithMetadata, Tokens};
 
 /// Prefilter for :has() candidate nodes based on the first-matched segment's metadata.
 /// Allows skipping nodes that definitely can't match before doing full matching.
@@ -74,20 +74,29 @@ impl HasPrefilter {
 pub struct SelectorMatcher<'a, 'b> {
 	query_str: &'b str,
 	selectors: Vec<&'a QueryCompoundSelector<'b>>,
+	tokens: &'a Tokens<'a>,
 	source: &'a str,
 	needs_type_tracking: bool,
 }
 
 impl<'a, 'b> SelectorMatcher<'a, 'b> {
-	pub fn new(selectors: &'a QuerySelectorList<'b>, query_str: &'b str, source: &'a str) -> Self {
-		Self { query_str, selectors: selectors.selectors().collect(), source, needs_type_tracking: false }
+	/// Matches `selectors`, whose text is `query_str`, against nodes of the tree whose text is `source`. `tokens` must be
+	/// the table which that tree was parsed with.
+	pub fn new(
+		selectors: &'a QuerySelectorList<'b>,
+		query_str: &'b str,
+		tokens: &'a Tokens<'a>,
+		source: &'a str,
+	) -> Self {
+		Self { query_str, selectors: selectors.selectors().collect(), tokens, source, needs_type_tracking: false }
 	}
 
 	pub fn run<T: ErasedNode + ?Sized>(mut self, root: &T) -> impl Iterator<Item = MatchOutput> {
 		let mut matches = Matches::default();
+		let tokens = self.tokens;
 		self.visit_matches(root, |node| {
 			matches.push(MatchOutput {
-				span: node.node.span(),
+				span: node.node.span(tokens),
 				node_id: node.data.node_id,
 				node_key: node.node.key(),
 				properties: node.data.properties,

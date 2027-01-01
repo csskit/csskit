@@ -1,6 +1,6 @@
 use crate::prelude::*;
 use css_ast::{ColumnGapStyleValue, CssAtomSet, DeclarationValue, RowGapStyleValue, StyleValue, VisitMut, VisitNode};
-use css_parse::{Cursor, CursorSink, Declaration, Kind, SemanticEq, ToCursors};
+use css_parse::{Cursor, CursorSink, Declaration, Kind, SemanticEq, ToCursors, TokenId};
 
 struct VaryingFunctionFinder<'a, 'ctx, N: NodeWithMetadata<CssMetadata>> {
 	transformer: &'ctx Transformer<'a, CssMetadata, N, CssMinifierFeature>,
@@ -10,6 +10,10 @@ struct VaryingFunctionFinder<'a, 'ctx, N: NodeWithMetadata<CssMetadata>> {
 impl<N: NodeWithMetadata<CssMetadata>> CursorSink for VaryingFunctionFinder<'_, '_, N> {
 	fn append(&mut self, c: Cursor) {
 		self.found |= c == Kind::Function && self.transformer.to_atom::<CssAtomSet>(c) == CssAtomSet::Random;
+	}
+
+	fn cursor(&self, id: TokenId) -> Cursor {
+		self.transformer.tokens().cursor(id)
 	}
 }
 

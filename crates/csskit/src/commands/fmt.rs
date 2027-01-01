@@ -1,5 +1,4 @@
 use super::prelude::*;
-use css_ast::Visitable;
 use css_lexer::QuoteStyle;
 use css_parse::CursorPrettyWriteSink;
 use csskit_highlight::{AnsiHighlightCursorStream, DefaultAnsiTheme, TokenHighlighter};
@@ -49,7 +48,7 @@ impl Fmt {
 				let mut str = css_parse::String::new_in(&alloc);
 				if color {
 					let mut highlighter = TokenHighlighter::new();
-					let _ = stylesheet.accept(&mut highlighter);
+					highlighter.highlight(stylesheet, &result.tokens);
 					let ansi = AnsiHighlightCursorStream::new(&mut str, &highlighter, DefaultAnsiTheme);
 					result.to_source_cursors(&mut CursorPrettyWriteSink::new(ansi, *expand_tab, quotes));
 				} else {

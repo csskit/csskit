@@ -1,20 +1,28 @@
-use crate::{Cursor, CursorSink, SourceCursor, SourceCursorSink};
+use crate::{Cursor, CursorSink, SourceCursor, SourceCursorSink, TokenId, Tokens};
 use std::alloc::Allocator;
 
-pub struct CursorToSourceCursorSink<'a, T: SourceCursorSink<'a>> {
+/// This is a [CursorSink] that wraps a [SourceCursorSink], and pairs each [Cursor] with its text from `source` before
+/// passing it on. `tokens` must be the table which the nodes written to this sink were parsed with.
+pub struct CursorToSourceCursorSink<'a, 't, T: SourceCursorSink<'a>> {
+	tokens: &'t Tokens<'t>,
 	source: &'a str,
 	sink: T,
 }
 
-impl<'a, T: SourceCursorSink<'a>> CursorToSourceCursorSink<'a, T> {
-	pub fn new(source: &'a str, sink: T) -> Self {
-		Self { source, sink }
+impl<'a, 't, T: SourceCursorSink<'a>> CursorToSourceCursorSink<'a, 't, T> {
+	pub fn new(tokens: &'t Tokens<'t>, source: &'a str, sink: T) -> Self {
+		Self { tokens, source, sink }
 	}
 }
 
-impl<'a, T: SourceCursorSink<'a>> CursorSink for CursorToSourceCursorSink<'a, T> {
+impl<'a, T: SourceCursorSink<'a>> CursorSink for CursorToSourceCursorSink<'a, '_, T> {
 	fn append(&mut self, cursor: Cursor) {
 		self.sink.append(SourceCursor::from(cursor, cursor.str_slice(self.source)))
+	}
+
+	#[inline]
+	fn cursor(&self, id: TokenId) -> Cursor {
+		self.tokens.cursor(id)
 	}
 
 	fn append_trivia(&mut self, cursor: Cursor) {
@@ -56,10 +64,10 @@ mod test {
 		let source_text = "black white";
 		let alloc = Arena::default();
 		let mut str = String::new();
-		let mut transform = CursorToSourceCursorSink::new(source_text, &mut str);
 		let lexer = Lexer::new(&EmptyAtomSet::ATOMS, source_text);
-		let mut parser = Parser::new(&alloc, source_text, lexer);
-		parser.parse_entirely::<ComponentValues>().output.unwrap().to_cursors(&mut transform);
+		let result = Parser::new(&alloc, source_text, lexer).parse_entirely::<ComponentValues>();
+		let mut transform = CursorToSourceCursorSink::new(&result.tokens, source_text, &mut str);
+		result.output.unwrap().to_cursors(&mut transform);
 		assert_eq!(str, "black white");
 	}
 
@@ -69,11 +77,25 @@ mod test {
 		let alloc = crate::Arena::default();
 		let mut str = crate::String::new_in(&alloc);
 		{
-			let mut transform = CursorToSourceCursorSink::new(source_text, &mut str);
 			let lexer = Lexer::new(&EmptyAtomSet::ATOMS, source_text);
-			let mut parser = Parser::new(&alloc, source_text, lexer);
-			parser.parse_entirely::<ComponentValues>().output.unwrap().to_cursors(&mut transform);
+			let result = Parser::new(&alloc, source_text, lexer).parse_entirely::<ComponentValues>();
+			let mut transform = CursorToSourceCursorSink::new(&result.tokens, source_text, &mut str);
+			result.output.unwrap().to_cursors(&mut transform);
 		}
 		assert_eq!(str, "black white");
+	}
+
+	#[test]
+	fn writes_the_text_of_a_token_from_its_id() {
+		let source_text = "black white";
+		let alloc = Arena::default();
+		let mut parser = Parser::new(&alloc, source_text, Lexer::new(&EmptyAtomSet::ATOMS, source_text));
+		parser.advance();
+		let (white, _) = parser.advance();
+		let mut written = String::new();
+		let mut sink = CursorToSourceCursorSink::new(parser.tokens(), source_text, &mut written);
+		let cursor = sink.cursor(white);
+		sink.append(cursor);
+		assert_eq!(written, "white");
 	}
 }
