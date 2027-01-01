@@ -109,9 +109,16 @@ mod tests {
 			".a{color:red;&:hover{}}.b{color:red}",
 			".a{color:red}@layer x;.b{color:red}",
 			".a{color:red;&:hover{width:1px}}.b{color:red}",
-			".a{--x:red}.b{--x:red}",
-			".a{color:var(--x)}.b{color:var(--x)}",
-			".a{width:random(1px,5px)}.b{width:random(1px,5px)}",
+			".a{--x:red}.b{--X:red}",
+			".a{--x:1}.b{--x:1.0}",
+			".a{width:16777216px}.b{width:16777217px}",
+			r".a{--x:#\31 23}.b{--x:#123}",
+			".a{--x:Foo}.b{--x:foo}",
+			".a{--x:a/**/b}.b{--x:a b}",
+			".a{unknown:Foo}.b{unknown:foo}",
+			".a{color:var(--x)}.b{color:var(--X)}",
+			".a{width:random(1px,5px)}.b{width:random(1px,6px)}",
+			".a{color:red!important!important}.b{color:red!important}",
 			".a{color:red}.b{color:red",
 		] {
 			assert_eq!(
@@ -119,6 +126,46 @@ mod tests {
 				minify(input, CssMinifierFeature::none()),
 				"{input}"
 			);
+		}
+	}
+
+	#[test]
+	fn merges_matching_declarations_without_other_transforms() {
+		for declaration in [
+			"--x:red",
+			"unknown:Foo",
+			"color:var(--x)",
+			"width:random(1px,5px)",
+			"color:revert-rule",
+			"color:red!important!important",
+		] {
+			let input = format!(".a{{{declaration}}}.b{{{declaration}}}");
+			let expected = format!(".a,.b{{{declaration}}}");
+			assert_eq!(minify(&input, CssMinifierFeature::MergeAdjacentRules), (expected, true), "{input}");
+		}
+	}
+
+	#[test]
+	fn merges_equivalent_spellings_on_the_first_pass() {
+		for (input, expected) in [
+			(".a{--x:url( a )}.b{--x:url(a)}", ".a,.b{--x:url(a)}"),
+			(".a{width:1.0px}.b{width:1px}", ".a,.b{width:1px}"),
+			(".a{opacity:0.50}.b{opacity:.5}", ".a,.b{opacity:.5}"),
+			(r".a{font-family:\61 bc}.b{font-family:abc}", ".a,.b{font-family:abc}"),
+		] {
+			let features = CssMinifierFeature::all_bits();
+			assert_eq!(minify(input, features), (expected.into(), true), "{input}");
+			assert_eq!(minify(expected, features), (expected.into(), false), "{input}");
+		}
+	}
+
+	#[test]
+	fn class_selector_allows_comments_but_not_whitespace_after_dot() {
+		for (input, valid) in [("./**/b", true), (". b", false), ("./**/ b", false)] {
+			let alloc = Arena::default();
+			let lexer = Lexer::new(&CssAtomSet::ATOMS, input);
+			let result = Parser::new(&alloc, input, lexer).parse_entirely::<css_ast::SelectorList>();
+			assert_eq!(result.output.is_some() && result.errors.is_empty(), valid, "{input}");
 		}
 	}
 

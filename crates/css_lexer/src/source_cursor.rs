@@ -485,12 +485,8 @@ impl<'a> SourceCursor<'a> {
 		Ok(())
 	}
 
-	fn fmt_compacted_url<W: Write + ?Sized>(&self, f: &mut W) -> Result {
-		let token = self.token();
-		let leading_len = token.leading_len() as usize;
-		let trailing_len = token.trailing_len() as usize;
-		f.write_str("url(")?;
-		let url_content = &self.inner.source()[leading_len..(self.inner.source().len() - trailing_len)];
+	fn compact_url_content(&self) -> &str {
+		let url_content = self.content_slice();
 		let whitespace = [' ', '\t', '\n', '\r', '\x0C'];
 		let start = url_content.len() - url_content.trim_start_matches(whitespace).len();
 		let mut end = url_content.trim_end_matches(whitespace).len();
@@ -498,8 +494,13 @@ impl<'a> SourceCursor<'a> {
 		{
 			end += 1;
 		}
-		f.write_str(&url_content[start..end])?;
-		if token.url_has_closing_paren() {
+		&url_content[start..end]
+	}
+
+	fn fmt_compacted_url<W: Write + ?Sized>(&self, f: &mut W) -> Result {
+		f.write_str("url(")?;
+		f.write_str(self.compact_url_content())?;
+		if self.token().url_has_closing_paren() {
 			f.write_str(")")?;
 		}
 		Ok(())
@@ -635,6 +636,47 @@ impl<'a> SourceCursor<'a> {
 		}
 		f.write_char(close_quote)?;
 		Ok(())
+	}
+
+	/// Compares compact tokens without rendering them. Preserve identifier case, numeric
+	/// type requirements and digits beyond the precision of the token's floating-point value.
+	pub fn eq_compact(&self, other: &Self) -> bool {
+		let kind = self.token().kind();
+		if kind != other.token().kind() {
+			return false;
+		}
+		if kind == Kind::Whitespace {
+			let space = |c: &Self| if c.should_compact { " " } else { c.source() };
+			return space(self) == space(other);
+		}
+		if !self.should_compact || !other.should_compact {
+			return self.should_compact == other.should_compact && self.source() == other.source();
+		}
+		if self.token() == other.token() && self.source() == other.source() {
+			return true;
+		}
+		match kind {
+			Kind::Number | Kind::Dimension => {
+				if kind == Kind::Dimension && (self.is_percentage() != other.is_percentage() || !self.eq_parsed(other))
+				{
+					return false;
+				}
+				let mut a = SmallStrBuf::new();
+				let mut b = SmallStrBuf::new();
+				match (self.compact_number(&mut a), other.compact_number(&mut b)) {
+					(Some(a), Some(b)) => a == b,
+					(None, None) => self.numeric_source() == other.numeric_source(),
+					_ => false,
+				}
+			}
+			Kind::Hash => self.token().hash_is_id_like() == other.token().hash_is_id_like() && self.eq_parsed(other),
+			Kind::Url => {
+				self.token().url_has_closing_paren() == other.token().url_has_closing_paren()
+					&& self.compact_url_content() == other.compact_url_content()
+			}
+			Kind::Ident | Kind::Function | Kind::AtKeyword | Kind::String => self.eq_parsed(other),
+			_ => self.source() == other.source(),
+		}
 	}
 
 	/// Returns `true` if `self` and `other` have the same content, with escape codes parsed out.
@@ -808,6 +850,7 @@ impl PartialEq<KindSet> for SourceCursor<'_> {
 }
 
 /// A number decomposed as `sign digits * 10^exponent`.
+#[derive(PartialEq)]
 struct CompactNumber<'s> {
 	sign: &'static str,
 	/// Significant digits, without leading or trailing zeros (`"0"` for zero).
@@ -943,6 +986,23 @@ mod test {
 		assert_eq!(SourceCursor::from(c, "\\75\\52l(A)").parse_ascii_lower(Global), "a");
 		assert_eq!(SourceCursor::from(c, "u\\52\\6c(B)").parse_ascii_lower(Global), "b");
 		assert_eq!(SourceCursor::from(c, "\\75r\\6c(C)").parse_ascii_lower(Global), "c");
+	}
+
+	#[test]
+	fn compact_token_equality() {
+		fn compact(source: &str) -> SourceCursor<'_> {
+			let token = crate::Lexer::new(&crate::EmptyAtomSet::ATOMS, source).advance();
+			SourceCursor::from(Cursor::new(SourceOffset::ZERO, token), source).compact()
+		}
+		assert!(compact(r"\61 bc").eq_compact(&compact("abc")));
+		assert!(!compact("Slide").eq_compact(&compact("slide")));
+		assert!(!compact(r"#\31 23").eq_compact(&compact("#123")));
+		assert!(compact("url( a )").eq_compact(&compact("url(a)")));
+		assert!(compact("1.0px").eq_compact(&compact("1px")));
+		assert!(!compact("1px").eq_compact(&compact("1em")));
+		assert!(!compact("16777216px").eq_compact(&compact("16777217px")));
+		assert!(compact("  ").eq_compact(&SourceCursor::SPACE));
+		assert!(!compact("  ").eq_compact(&SourceCursor::EMPTY_COMMENT));
 	}
 
 	#[test]

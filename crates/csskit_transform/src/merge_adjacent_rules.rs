@@ -1,7 +1,7 @@
 use crate::prelude::*;
-use css_ast::{Rule, SelectorComponent, StyleRule, StyleSheet, StyleValue, VisitMut};
-use css_lexer::{Cursor, Kind, Lexer};
-use css_parse::{Arena, CursorCompactWriteSink, OutputTrivia, SourceCursor, T};
+use css_ast::{Rule, SelectorComponent, StyleRule, StyleSheet, VisitMut};
+use css_lexer::Token;
+use css_parse::{CursorCompactWriteSink, OutputTrivia, SemanticEq, SourceCursor, SourceCursorSink, T, Vec};
 
 /// Combines adjacent top-level class rules with the same compacted declarations.
 pub struct MergeAdjacentRules<'a, 'ctx, N: NodeWithMetadata<CssMetadata>> {
@@ -21,51 +21,53 @@ where
 	}
 }
 
-fn compact_candidate(
-	style: &StyleRule,
-	text: &str,
-	alloc: &Arena,
-	trivia: &mut OutputTrivia,
-	output: &mut (String, String),
-) -> bool {
-	// A single unsupported selector would invalidate the whole list in some browsers.
+fn mergeable(style: &StyleRule) -> bool {
 	let [(selector, None)] = &style.rule.prelude.0[..] else { return false };
 	let [SelectorComponent::Class(class)] = &selector.0[..] else { return false };
-	// Only comments can disappear between the dot and the identifier. Whitespace changes the selector.
-	let name: Cursor = class.name.into();
-	let Some(gap) = text.get(class.dot.to_span().end().0 as usize..name.offset().0 as usize) else { return false };
-	if !gap.is_empty() && !Lexer::new(&css_ast::CssAtomSet::ATOMS, gap).all(|c| c == Kind::Comment) {
-		return false;
-	}
 	let block = &style.rule.block;
-	// Escape compaction can expose a double hyphen, an invalid identifier start in CSS 2.1.
-	if SourceCursor::from(name, name.str_slice(text)).parse(alloc).starts_with("--")
-		|| block.close_curly.to_span().is_empty()
-		|| !block.rules.is_empty()
-		|| block.declarations.is_empty()
-		|| block.declarations.iter().any(|d| {
-			d.has_duplicate_important()
-				|| matches!(
-					d.value,
-					StyleValue::Unknown(_)
-						| StyleValue::Custom(_)
-						| StyleValue::Unresolved(_)
-						| StyleValue::RevertRule(_)
-				)
-		}) {
-		return false;
-	}
+	// A CSS 2.1 parser rejects a list containing a class starting with two hyphens.
+	// The lexer also marks escaped spellings that compact to this prefix.
+	!Token::from(class.name).is_dashed_ident()
+		&& !block.close_curly.to_span().is_empty()
+		&& block.rules.is_empty()
+		&& !block.declarations.is_empty()
+}
 
-	// Compare the complete rewritten block, including case-sensitive names, order and importance.
-	// Leave functions alone: different uses of e.g. random() can produce different values.
-	// Callers can enable trivia after transforming. Both serializations must agree
-	// across rules, since a comment can separate tokens differently from a space.
-	let (plain, with_trivia) = output;
-	plain.clear();
-	with_trivia.clear();
-	block.to_cursors(&mut CursorCompactWriteSink::with_source(text, &mut *plain));
-	trivia.write(block, &mut CursorCompactWriteSink::with_source(text, &mut *with_trivia));
-	!plain.contains('(') && !with_trivia.contains('(')
+// Value equality must preserve case-sensitive identifiers and token separators that
+// SemanticEq ignores. Keep borrowed cursors, never a serialized copy of the block.
+struct BlockTokens<'a, 's>(Vec<'a, SourceCursor<'s>>);
+
+impl<'s> BlockTokens<'_, 's> {
+	fn collect(&mut self, style: &StyleRule, source: &'s str, trivia: &mut OutputTrivia) {
+		self.0.clear();
+		let block = &style.rule.block;
+		// Check both modes: ParserReturn::with_trivia can also be applied to the transformed tree.
+		block.to_cursors(&mut CursorCompactWriteSink::with_source(source, &mut *self));
+		trivia.write(block, &mut CursorCompactWriteSink::with_source(source, self));
+	}
+}
+
+impl<'s> SourceCursorSink<'s> for BlockTokens<'_, 's> {
+	fn append(&mut self, cursor: SourceCursor<'s>) {
+		self.0.push(cursor);
+	}
+}
+
+impl PartialEq for BlockTokens<'_, '_> {
+	fn eq(&self, other: &Self) -> bool {
+		self.0.len() == other.0.len() && self.0.iter().zip(&other.0).all(|(a, b)| a.eq_compact(b))
+	}
+}
+
+fn same_declaration_shape<'a>(a: &StyleRule<'a>, b: &StyleRule<'a>, text: &str) -> bool {
+	let a = &a.rule.block.declarations;
+	let b = &b.rule.block.declarations;
+	a.len() == b.len()
+		&& a.iter().zip(b).all(|(a, b)| {
+			a.name.semantic_eq(&b.name, text)
+				&& a.important.semantic_eq(&b.important, text)
+				&& std::mem::discriminant(&a.value) == std::mem::discriminant(&b.value)
+		})
 }
 
 #[visitor]
@@ -85,23 +87,28 @@ where
 		// Decide before editing so we borrow the transformed text once and never revisit a growing selector list.
 		let text = self.transformer.text();
 		let source: &str = &text;
-		let mut previous = (String::new(), String::new());
-		let mut current = (String::new(), String::new());
+		let alloc = self.transformer.alloc();
+		let mut previous = BlockTokens(Vec::new_in(alloc));
+		let mut current = BlockTokens(Vec::new_in(alloc));
 		let mut trivia = self.transformer.trivia.with_trivia();
-		let mut joins = css_parse::Vec::new_in(self.transformer.alloc());
-		// Only surviving siblings are adjacent. A live at-rule, nested block or unsafe selector ends a run.
-		for (index, rule) in sheet.rules.iter().enumerate() {
-			if let Rule::Style(style) = rule
-				&& compact_candidate(style, source, self.transformer.alloc(), &mut trivia, &mut current)
-			{
-				if current == previous {
-					joins.push(index);
-				}
-				std::mem::swap(&mut previous, &mut current);
-			} else {
-				previous.0.clear();
-				previous.1.clear();
+		let mut joins = Vec::new_in(alloc);
+		// Only collect tokens for adjacent rules with matching declarations. Reuse the right
+		// block for the next comparison so each block is visited at most once in source order.
+		let mut cached = None;
+		for (i, pair) in sheet.rules.windows(2).enumerate() {
+			let [Rule::Style(left), Rule::Style(right)] = pair else { continue };
+			if !mergeable(left) || !mergeable(right) || !same_declaration_shape(left, right, source) {
+				continue;
 			}
+			if cached != Some(i) {
+				previous.collect(left, source, &mut trivia);
+			}
+			current.collect(right, source, &mut trivia);
+			if previous == current {
+				joins.push(i + 1);
+			}
+			std::mem::swap(&mut previous, &mut current);
+			cached = Some(i + 1);
 		}
 		drop(text);
 
