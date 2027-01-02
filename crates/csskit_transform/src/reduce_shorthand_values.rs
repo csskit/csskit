@@ -1,7 +1,7 @@
 use crate::prelude::*;
 use css_ast::{
 	AutoOr, BoxSize, CalcableValue, ColumnGapStyleValue, CssAtomSet, DeclarationValue, FlexBasisStyleValue,
-	FlexStyleValue, LengthPercentage, NoneOr, RowGapStyleValue, StyleValue, Value, VisitMut, VisitNode,
+	FlexStyleValue, LengthPercentage, NoneOr, NumericValue, RowGapStyleValue, StyleValue, Value, VisitMut, VisitNode,
 	WidthStyleValue,
 };
 use css_parse::{Cursor, CursorSink, Declaration, Kind, SemanticEq, ToCursors, TokenId, Tokens};
@@ -97,6 +97,8 @@ where
 			_ => None,
 		};
 		let (grows_by_one, shrinks_by_one) = match &flex.flex_grow {
+			// The basis in `calc(1px + 1%) 1 0` is parsed as `flex-grow`.
+			Some((grow, _)) if !matches!(grow.0.0, NumericValue::Literal(_)) => return,
 			Some((grow, shrink)) => (grow.0.0 == 1.0, shrink.as_ref().is_none_or(|shrink| shrink.0.0 == 1.0)),
 			None => (true, true),
 		};
@@ -372,7 +374,7 @@ mod tests {
 			CssMinifierFeature::ReduceShorthandValues,
 			CssAtomSet,
 			StyleSheet,
-			"a { flex: 0; } b { flex: 0q; } c { flex: 2 0q; } d { flex: 0 0; } e { flex: 0 2 0; } f { flex: 0%; } g { flex: none; } h { flex: 1 0 auto; } i { flex: 1 1 var(--b); } j { flex: 0 1 calc(0% + 1px); } k { flex: 0 0 0; }"
+			"a { flex: 0; } b { flex: 0q; } c { flex: 2 0q; } d { flex: 0 0; } e { flex: 0 2 0; } f { flex: 0%; } g { flex: none; } h { flex: 1 0 auto; } i { flex: 1 1 var(--b); } j { flex: 0 1 calc(0% + 1px); } k { flex: 0 0 0; } l { flex: calc(0% + 1px) 1 0; }"
 		);
 	}
 
