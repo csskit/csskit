@@ -242,7 +242,7 @@ mod tests {
 
 	impl ToCursors for Decl {
 		fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized)) {
-			s.append(self.0.into())
+			self.0.to_cursors(s);
 		}
 	}
 

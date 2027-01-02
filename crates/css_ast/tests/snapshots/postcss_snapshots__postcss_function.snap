@@ -8,11 +8,7 @@ StyleSheet(
       rule: QualifiedRule(
         prelude: SelectorList([
           (CompoundSelector([
-            Tag(Html(A(Ident(Cursor(
-              kind: "Ident",
-              offset: SourceOffset(0),
-              len: 1,
-            ))))),
+            Tag(Html(A(Ident(TokenId(16))))),
           ]), None),
         ]),
         block: Block(
@@ -23,11 +19,7 @@ StyleSheet(
           )),
           declarations: [
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(8),
-                len: 16,
-              )),
+              name: Ident(TokenId(80)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(24),
@@ -48,22 +40,14 @@ StyleSheet(
               ))),
             ),
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(115),
-                len: 16,
-              )),
+              name: Ident(TokenId(176)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(131),
                 len: 1,
               )),
               value: BackgroundImageStyleValue([
-                (Literal(r#Some(Url(UrlFunction(Function(Cursor(
-                  kind: "Function",
-                  offset: SourceOffset(133),
-                  len: 4,
-                )), String(Cursor(
+                (Literal(r#Some(Url(UrlFunction(Function(TokenId(224)), String(Cursor(
                   kind: "String",
                   offset: SourceOffset(137),
                   len: 17,
@@ -81,22 +65,14 @@ StyleSheet(
               ))),
             ),
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(161),
-                len: 16,
-              )),
+              name: Ident(TokenId(304)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(177),
                 len: 1,
               )),
               value: BackgroundImageStyleValue([
-                (Literal(r#Some(Url(UrlFunction(Function(Cursor(
-                  kind: "Function",
-                  offset: SourceOffset(179),
-                  len: 4,
-                )), String(Cursor(
+                (Literal(r#Some(Url(UrlFunction(Function(TokenId(352)), String(Cursor(
                   kind: "String",
                   offset: SourceOffset(184),
                   len: 17,

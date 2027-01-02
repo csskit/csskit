@@ -55,7 +55,11 @@ impl<'a> Parse<'a> for BangImportant {
 impl ToCursors for BangImportant {
 	fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized)) {
 		s.append(self.bang.into());
-		s.append(self.important.into());
+		self.important.to_cursors(s);
+	}
+
+	fn has_cursors(&self) -> bool {
+		true
 	}
 }
 

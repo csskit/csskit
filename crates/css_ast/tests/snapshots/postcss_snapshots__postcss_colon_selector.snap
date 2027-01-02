@@ -12,11 +12,7 @@ StyleSheet(
               kind: "Colon",
               offset: SourceOffset(0),
               len: 1,
-            )), Ident(Cursor(
-              kind: "Ident",
-              offset: SourceOffset(1),
-              len: 10,
-            )))),
+            )), Ident(TokenId(32)))),
           ]), None),
         ]),
         block: Block(

@@ -36,7 +36,9 @@ macro_rules! assert_query {
 		let selector_result = selector_parser.parse_entirely::<$crate::selector::QuerySelectorList>();
 		let selectors = selector_result.output.expect("failed to parse selector");
 
-		let matcher = $crate::selector::SelectorMatcher::new(&selectors, selector_str, parser.tokens(), source);
+		let matcher = $crate::selector::SelectorMatcher::new(
+			&selectors, selector_str, parser.tokens(), source, &selector_result.tokens,
+		);
 		let matches: Vec<_> = matcher.run(&parsed).collect();
 
 		assert_eq!(

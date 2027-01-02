@@ -14,11 +14,7 @@ StyleSheet(
                 offset: SourceOffset(39),
                 len: 1,
               )),
-              function: Function(Cursor(
-                kind: "Function",
-                offset: SourceOffset(40),
-                len: 10,
-              )),
+              function: Function(TokenId(64)),
               value: Anb(1, 1, (Cursor(
                 kind: "Ident",
                 offset: SourceOffset(50),
@@ -62,11 +58,7 @@ StyleSheet(
                 offset: SourceOffset(58),
                 len: 1,
               )),
-              function: Function(Cursor(
-                kind: "Function",
-                offset: SourceOffset(59),
-                len: 10,
-              )),
+              function: Function(TokenId(208)),
               value: Anb(1, -1, (Cursor(
                 kind: "Ident",
                 offset: SourceOffset(69),
@@ -106,11 +98,7 @@ StyleSheet(
                 offset: SourceOffset(77),
                 len: 1,
               )),
-              function: Function(Cursor(
-                kind: "Function",
-                offset: SourceOffset(78),
-                len: 10,
-              )),
+              function: Function(TokenId(336)),
               value: Anb(1, 0, (Cursor(
                 kind: "Delim",
                 offset: SourceOffset(88),
@@ -154,11 +142,7 @@ StyleSheet(
                 offset: SourceOffset(95),
                 len: 1,
               )),
-              function: Function(Cursor(
-                kind: "Function",
-                offset: SourceOffset(96),
-                len: 10,
-              )),
+              function: Function(TokenId(480)),
               value: Anb(-1, 0, (Cursor(
                 kind: "Ident",
                 offset: SourceOffset(106),
@@ -198,11 +182,7 @@ StyleSheet(
                 offset: SourceOffset(113),
                 len: 1,
               )),
-              function: Function(Cursor(
-                kind: "Function",
-                offset: SourceOffset(114),
-                len: 10,
-              )),
+              function: Function(TokenId(608)),
               value: Integer(Number(Cursor(
                 kind: "Number",
                 offset: SourceOffset(124),
@@ -242,11 +222,7 @@ StyleSheet(
                 offset: SourceOffset(130),
                 len: 1,
               )),
-              function: Function(Cursor(
-                kind: "Function",
-                offset: SourceOffset(131),
-                len: 10,
-              )),
+              function: Function(TokenId(736)),
               value: Integer(Number(Cursor(
                 kind: "Number",
                 offset: SourceOffset(141),
@@ -286,11 +262,7 @@ StyleSheet(
                 offset: SourceOffset(148),
                 len: 1,
               )),
-              function: Function(Cursor(
-                kind: "Function",
-                offset: SourceOffset(149),
-                len: 10,
-              )),
+              function: Function(TokenId(864)),
               value: Integer(Number(Cursor(
                 kind: "Number",
                 offset: SourceOffset(159),
@@ -330,11 +302,7 @@ StyleSheet(
                 offset: SourceOffset(166),
                 len: 1,
               )),
-              function: Function(Cursor(
-                kind: "Function",
-                offset: SourceOffset(167),
-                len: 10,
-              )),
+              function: Function(TokenId(992)),
               value: Anb(2, 0, (Cursor(
                 kind: "Dimension",
                 offset: SourceOffset(177),
@@ -374,11 +342,7 @@ StyleSheet(
                 offset: SourceOffset(184),
                 len: 1,
               )),
-              function: Function(Cursor(
-                kind: "Function",
-                offset: SourceOffset(185),
-                len: 10,
-              )),
+              function: Function(TokenId(1120)),
               value: Anb(2, 1, (Cursor(
                 kind: "Dimension",
                 offset: SourceOffset(195),
@@ -422,11 +386,7 @@ StyleSheet(
                 offset: SourceOffset(204),
                 len: 1,
               )),
-              function: Function(Cursor(
-                kind: "Function",
-                offset: SourceOffset(205),
-                len: 10,
-              )),
+              function: Function(TokenId(1264)),
               value: Anb(2, -1, (Cursor(
                 kind: "Dimension",
                 offset: SourceOffset(215),
@@ -466,11 +426,7 @@ StyleSheet(
                 offset: SourceOffset(224),
                 len: 1,
               )),
-              function: Function(Cursor(
-                kind: "Function",
-                offset: SourceOffset(225),
-                len: 10,
-              )),
+              function: Function(TokenId(1392)),
               value: Anb(2, 1, (Cursor(
                 kind: "Dimension",
                 offset: SourceOffset(235),
@@ -514,11 +470,7 @@ StyleSheet(
                 offset: SourceOffset(245),
                 len: 1,
               )),
-              function: Function(Cursor(
-                kind: "Function",
-                offset: SourceOffset(246),
-                len: 10,
-              )),
+              function: Function(TokenId(1536)),
               value: Anb(-2, 1, (Cursor(
                 kind: "Dimension",
                 offset: SourceOffset(256),
@@ -562,16 +514,8 @@ StyleSheet(
                 offset: SourceOffset(266),
                 len: 1,
               )),
-              function: Function(Cursor(
-                kind: "Function",
-                offset: SourceOffset(267),
-                len: 10,
-              )),
-              value: Odd(Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(277),
-                len: 3,
-              ))),
+              function: Function(TokenId(1680)),
+              value: Odd(Ident(TokenId(1696))),
               close: Some(RightParen(Cursor(
                 kind: "RightParen",
                 offset: SourceOffset(280),
@@ -606,16 +550,8 @@ StyleSheet(
                 offset: SourceOffset(285),
                 len: 1,
               )),
-              function: Function(Cursor(
-                kind: "Function",
-                offset: SourceOffset(286),
-                len: 10,
-              )),
-              value: Even(Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(296),
-                len: 4,
-              ))),
+              function: Function(TokenId(1808)),
+              value: Even(Ident(TokenId(1824))),
               close: Some(RightParen(Cursor(
                 kind: "RightParen",
                 offset: SourceOffset(300),

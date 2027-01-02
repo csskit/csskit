@@ -20,13 +20,13 @@ struct HasPrefilter {
 
 impl HasPrefilter {
 	/// Extract prefilter from a segment's parts.
-	fn from_segment<'b>(segment: &SelectorSegment, all_parts: &[QuerySelectorComponent<'b>], source: &str) -> Self {
+	fn from_segment<'b>(segment: &SelectorSegment, all_parts: &[QuerySelectorComponent<'b>], tokens: &Tokens) -> Self {
 		let mut prefilter =
 			Self { type_id: None, requirements: SelectorRequirements::none(), attribute_filter: PropertyKind::none() };
 		for part in segment.parts(all_parts) {
 			match part {
 				QuerySelectorComponent::Type(t) if prefilter.type_id.is_none() => {
-					prefilter.type_id = t.node_id(source);
+					prefilter.type_id = t.node_id(tokens);
 				}
 				QuerySelectorComponent::PseudoClass(p) => {
 					let meta = <_ as NodeWithMetadata<crate::QuerySelectorMetadata>>::self_metadata(p);
@@ -73,6 +73,7 @@ impl HasPrefilter {
 /// 3. Match each node against relevant selectors using right-to-left traversal
 pub struct SelectorMatcher<'a, 'b> {
 	query_str: &'b str,
+	query_tokens: &'a Tokens<'b>,
 	selectors: Vec<&'a QueryCompoundSelector<'b>>,
 	tokens: &'a Tokens<'a>,
 	source: &'a str,
@@ -81,14 +82,22 @@ pub struct SelectorMatcher<'a, 'b> {
 
 impl<'a, 'b> SelectorMatcher<'a, 'b> {
 	/// Matches `selectors`, whose text is `query_str`, against nodes of the tree whose text is `source`. `tokens` must be
-	/// the table which that tree was parsed with.
+	/// the table which that tree was parsed with; `query_tokens` is the table for `selectors`.
 	pub fn new(
 		selectors: &'a QuerySelectorList<'b>,
 		query_str: &'b str,
 		tokens: &'a Tokens<'a>,
 		source: &'a str,
+		query_tokens: &'a Tokens<'b>,
 	) -> Self {
-		Self { query_str, selectors: selectors.selectors().collect(), tokens, source, needs_type_tracking: false }
+		Self {
+			query_str,
+			query_tokens,
+			selectors: selectors.selectors().collect(),
+			tokens,
+			source,
+			needs_type_tracking: false,
+		}
 	}
 
 	pub fn run<T: ErasedNode + ?Sized>(mut self, root: &T) -> impl Iterator<Item = MatchOutput> {
@@ -145,7 +154,7 @@ impl<'a, 'b> SelectorMatcher<'a, 'b> {
 		buckets: &SelectorBuckets<'a, 'b>,
 		scratch: &'scratch Arena,
 	) -> Vec<TreeNode<'scratch>> {
-		let mut collector = NodeCollector::new(buckets, scratch);
+		let mut collector = NodeCollector::new(buckets, scratch, self.tokens);
 		let _ = root.accept_dyn(&mut collector);
 		collector.finalize(self.needs_type_tracking)
 	}
@@ -347,7 +356,7 @@ impl<'a, 'b> SelectorMatcher<'a, 'b> {
 
 		let leading_combinator = inner.leading_combinator();
 		let first_match_segment = if leading_combinator.is_some() { 0 } else { segment_count - 1 };
-		let prefilter = HasPrefilter::from_segment(&segments[first_match_segment], parts, self.query_str);
+		let prefilter = HasPrefilter::from_segment(&segments[first_match_segment], parts, self.query_tokens);
 		self.walk_relation(leading_combinator.as_ref(), anchor_idx, nodes, Some(&prefilter), &|candidate_idx| {
 			self.matches_has_inner(inner, candidate_idx, anchor_idx, nodes)
 		})
@@ -522,6 +531,7 @@ impl<'a, 'b> SelectorMatcher<'a, 'b> {
 			is_nested: node.is_nested,
 			source: self.source,
 			query_str: self.query_str,
+			query_tokens: self.query_tokens,
 		}
 	}
 }

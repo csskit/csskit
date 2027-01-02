@@ -13,11 +13,7 @@ StyleSheet(
       prelude: MediaQueryList([
         (MediaQuery(
           precondition: None,
-          media_type: Some(Screen(Ident(Cursor(
-            kind: "Ident",
-            offset: SourceOffset(7),
-            len: 6,
-          )))),
+          media_type: Some(Screen(Ident(TokenId(48)))),
           and: None,
           condition: None,
         ), None),

@@ -1,4 +1,5 @@
 use super::NodeData;
+use css_parse::Tokens;
 
 /// Context for matching nodes/declarations against selectors.
 #[derive(Clone, Copy)]
@@ -20,6 +21,8 @@ pub(crate) struct MatchContext<'a, 'b> {
 	pub(crate) source: &'a str,
 	/// Source string for the query selector.
 	pub(crate) query_str: &'b str,
+	/// Token table for the query selector.
+	pub(crate) query_tokens: &'a Tokens<'b>,
 }
 
 impl<'a, 'b> MatchContext<'a, 'b> {

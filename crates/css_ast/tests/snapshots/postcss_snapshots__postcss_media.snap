@@ -12,11 +12,7 @@ StyleSheet(
               kind: "Colon",
               offset: SourceOffset(0),
               len: 1,
-            )), Ident(Cursor(
-              kind: "Ident",
-              offset: SourceOffset(1),
-              len: 4,
-            )))),
+            )), Ident(TokenId(32)))),
           ]), None),
         ]),
         block: Block(
@@ -27,11 +23,7 @@ StyleSheet(
           )),
           declarations: [
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(10),
-                len: 11,
-              )),
+              name: Ident(TokenId(104)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(21),
@@ -57,11 +49,7 @@ StyleSheet(
                           offset: SourceOffset(24),
                           len: 5,
                         )),
-                        Ident(Cursor(
-                          kind: "Ident",
-                          offset: SourceOffset(29),
-                          len: 5,
-                        )),
+                        Ident(TokenId(176)),
                         Colon(Cursor(
                           kind: "Colon",
                           offset: SourceOffset(34),
@@ -87,11 +75,7 @@ StyleSheet(
                           offset: SourceOffset(38),
                           len: 5,
                         )),
-                        Ident(Cursor(
-                          kind: "Ident",
-                          offset: SourceOffset(43),
-                          len: 6,
-                        )),
+                        Ident(TokenId(272)),
                         Colon(Cursor(
                           kind: "Colon",
                           offset: SourceOffset(49),
@@ -130,11 +114,7 @@ StyleSheet(
               ))),
             ),
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(61),
-                len: 12,
-              )),
+              name: Ident(TokenId(424)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(73),
@@ -160,11 +140,7 @@ StyleSheet(
                           offset: SourceOffset(76),
                           len: 5,
                         )),
-                        Ident(Cursor(
-                          kind: "Ident",
-                          offset: SourceOffset(81),
-                          len: 5,
-                        )),
+                        Ident(TokenId(496)),
                         Colon(Cursor(
                           kind: "Colon",
                           offset: SourceOffset(86),
@@ -190,11 +166,7 @@ StyleSheet(
                           offset: SourceOffset(93),
                           len: 5,
                         )),
-                        Ident(Cursor(
-                          kind: "Ident",
-                          offset: SourceOffset(98),
-                          len: 6,
-                        )),
+                        Ident(TokenId(592)),
                         Colon(Cursor(
                           kind: "Colon",
                           offset: SourceOffset(104),

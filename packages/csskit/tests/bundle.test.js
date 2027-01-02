@@ -6,9 +6,13 @@ test("minify shrinks a stylesheet", () => {
 	assert.equal(minify("a { color : red }"), "a{color:red}");
 });
 
-test("parse returns a serialised ast plus diagnostics", () => {
-	const result = parse("a{color:red}");
-	assert.ok(result.ast);
+test("parse returns an AST with resolvable token IDs", () => {
+	const source = ".é{color:red}";
+	const result = parse(source);
+	const { name } = result.ast.rules[0].rule.block.declarations[0];
+	const { offset, len } = result.tokens[(name >>> 4) - 1];
+	const bytes = new TextEncoder().encode(source);
+	assert.equal(new TextDecoder().decode(bytes.subarray(offset, offset + len)), "color");
 	assert.deepEqual(result.diagnostics, []);
 });
 

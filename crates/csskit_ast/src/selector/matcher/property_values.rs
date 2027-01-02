@@ -1,7 +1,7 @@
 use crate::QueryAttribute;
 use css_ast::visit::VisitNode;
 use css_ast::{CssAtomSet, PropertyKind};
-use css_parse::{AtomSet, AttributeOperator, Cursor};
+use css_parse::{AtomSet, AttributeOperator, Cursor, Tokens};
 
 /// Stores queryable property values extracted from a node.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
@@ -12,8 +12,8 @@ pub struct PropertyValues {
 
 impl PropertyValues {
 	#[inline]
-	pub(crate) fn from_query(node: &VisitNode) -> Self {
-		Self { name: node.property(PropertyKind::Name) }
+	pub(crate) fn from_query(node: &VisitNode, tokens: &Tokens) -> Self {
+		Self { name: node.property(PropertyKind::Name, tokens) }
 	}
 
 	#[inline]
@@ -26,14 +26,20 @@ impl PropertyValues {
 
 	/// Match an attribute selector against property values.
 	/// Returns true if the attribute matches.
-	pub(crate) fn matches_attribute(&self, attr: &QueryAttribute, query_str: &str, source: &str) -> bool {
+	pub(crate) fn matches_attribute(
+		&self,
+		attr: &QueryAttribute,
+		query_str: &str,
+		source: &str,
+		query_tokens: &Tokens,
+	) -> bool {
 		let Some(property_kind) = attr.property_kind() else {
 			return false;
 		};
 		let Some(cursor) = self.get(property_kind) else {
 			return false;
 		};
-		let Some(expected_value) = attr.attr_value(query_str) else {
+		let Some(expected_value) = attr.attr_value(query_str, query_tokens) else {
 			return true;
 		};
 		let actual_value = cursor.str_slice(source);

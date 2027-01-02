@@ -8,11 +8,7 @@ StyleSheet(
       rule: QualifiedRule(
         prelude: SelectorList([
           (CompoundSelector([
-            Tag(Html(A(Ident(Cursor(
-              kind: "Ident",
-              offset: SourceOffset(0),
-              len: 1,
-            ))))),
+            Tag(Html(A(Ident(TokenId(16))))),
           ]), None),
         ]),
         block: Block(
@@ -23,11 +19,7 @@ StyleSheet(
           )),
           declarations: [
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(8),
-                len: 6,
-              )),
+              name: Ident(TokenId(80)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(14),
@@ -40,49 +32,29 @@ StyleSheet(
                     offset: SourceOffset(15),
                     len: 1,
                   )),
-                  Ident(Cursor(
-                    kind: "Ident",
-                    offset: SourceOffset(16),
-                    len: 6,
-                  )),
+                  Ident(TokenId(128)),
                   Colon(Cursor(
                     kind: "Colon",
                     offset: SourceOffset(22),
                     len: 1,
                   )),
-                  Ident(Cursor(
-                    kind: "Ident",
-                    offset: SourceOffset(23),
-                    len: 16,
-                  )),
+                  Ident(TokenId(160)),
                   Delim(Cursor(
                     kind: "Delim",
                     offset: SourceOffset(39),
                     len: 1,
                   )),
-                  Ident(Cursor(
-                    kind: "Ident",
-                    offset: SourceOffset(40),
-                    len: 9,
-                  )),
+                  Ident(TokenId(192)),
                   Delim(Cursor(
                     kind: "Delim",
                     offset: SourceOffset(49),
                     len: 1,
                   )),
                   FunctionBlock(
-                    name: Function(Cursor(
-                      kind: "Function",
-                      offset: SourceOffset(50),
-                      len: 5,
-                    )),
+                    name: Function(TokenId(224)),
                     params: ComponentValues(
                       values: [
-                        Ident(Cursor(
-                          kind: "Ident",
-                          offset: SourceOffset(55),
-                          len: 11,
-                        )),
+                        Ident(TokenId(240)),
                         Delim(Cursor(
                           kind: "Delim",
                           offset: SourceOffset(66),
@@ -106,49 +78,29 @@ StyleSheet(
                     offset: SourceOffset(69),
                     len: 1,
                   )),
-                  Ident(Cursor(
-                    kind: "Ident",
-                    offset: SourceOffset(70),
-                    len: 6,
-                  )),
+                  Ident(TokenId(320)),
                   Colon(Cursor(
                     kind: "Colon",
                     offset: SourceOffset(76),
                     len: 1,
                   )),
-                  Ident(Cursor(
-                    kind: "Ident",
-                    offset: SourceOffset(77),
-                    len: 16,
-                  )),
+                  Ident(TokenId(352)),
                   Delim(Cursor(
                     kind: "Delim",
                     offset: SourceOffset(93),
                     len: 1,
                   )),
-                  Ident(Cursor(
-                    kind: "Ident",
-                    offset: SourceOffset(94),
-                    len: 9,
-                  )),
+                  Ident(TokenId(384)),
                   Delim(Cursor(
                     kind: "Delim",
                     offset: SourceOffset(103),
                     len: 1,
                   )),
                   FunctionBlock(
-                    name: Function(Cursor(
-                      kind: "Function",
-                      offset: SourceOffset(104),
-                      len: 6,
-                    )),
+                    name: Function(TokenId(416)),
                     params: ComponentValues(
                       values: [
-                        Ident(Cursor(
-                          kind: "Ident",
-                          offset: SourceOffset(110),
-                          len: 8,
-                        )),
+                        Ident(TokenId(432)),
                         Delim(Cursor(
                           kind: "Delim",
                           offset: SourceOffset(118),

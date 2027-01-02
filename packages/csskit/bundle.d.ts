@@ -10,13 +10,22 @@ export interface Diagnostic {
 	help: string;
 }
 
-/** Result of a wasm parse: a serialised AST plus diagnostics. */
+/** A cursor in a WASM parse result's token table. Offsets and lengths are UTF-8 bytes. */
+export interface TokenCursor {
+	kind: string;
+	offset: number;
+	len: number;
+}
+
+/** A serialised AST, its token table, and diagnostics. */
 export interface ParserResult {
 	ast: unknown;
+	/** Resolve an AST token ID with `tokens[(id >>> 4) - 1]` from this same result. EOF slots are null. */
+	tokens: (TokenCursor | null)[];
 	diagnostics: Diagnostic[];
 }
 
-/** Parse `source` into a serialised AST plus diagnostics. */
+/** Parse `source` into a serialised AST, its token table, and diagnostics. */
 export declare function parse(source: string): ParserResult;
 
 /** Tokenise `source`. */

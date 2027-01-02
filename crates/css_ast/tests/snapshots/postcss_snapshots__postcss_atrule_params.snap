@@ -11,11 +11,7 @@ StyleSheet(
         len: 14,
       )),
       prelude: DocumentMatcherList([
-        (UrlFunction(Function(Cursor(
-          kind: "Function",
-          offset: SourceOffset(38),
-          len: 4,
-        )), String(Cursor(
+        (UrlFunction(Function(TokenId(96)), String(Cursor(
           kind: "String",
           offset: SourceOffset(42),
           len: 15,
