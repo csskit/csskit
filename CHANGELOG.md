@@ -1,3 +1,57 @@
+## [0.0.45] - 2027-01-02
+
+### Css_ast
+- css_ast: Share metadata merging between value slot variants (#1825) ([#1825](https://github.com/csskit/csskit/pull/1825))
+- css_parse: Write block contents in source order (#1826) ([#1826](https://github.com/csskit/csskit/pull/1826))
+- css_ast: Find escaped substitution functions in unknown values (#1828) ([#1828](https://github.com/csskit/csskit/pull/1828))
+- css_parse: Rework CursorInterleaveSink to store trivia in a flat cursor buffer (#1830) ([#1830](https://github.com/csskit/csskit/pull/1830))
+- css_ast: Box Unresolved property values (#1831) ([#1831](https://github.com/csskit/csskit/pull/1831))
+- Regenerate css_ast/src/values from csswg drafts (#1835) ([#1835](https://github.com/csskit/csskit/pull/1835))
+- css_parse/css_ast/csskit_ast/csskit_transform: Store tokens in Parse (#1841) ([#1841](https://github.com/csskit/csskit/pull/1841))
+- css_ast/csskit_ast/csskit_derives: Add visitors Node lifetime (#1842) ([#1842](https://github.com/csskit/csskit/pull/1842))
+- css_parse/css_ast/csskit_derives: drop ToSpan, compute spans from cursors (#1843) ([#1843](https://github.com/csskit/csskit/pull/1843))
+- css_lexer/css_parse/css_ast: End a custom property's value at a top-level `!` (#1845) ([#1845](https://github.com/csskit/csskit/pull/1845))
+- css_lexer: Mark a hash as id-like only if an identifier follows (#1846) ([#1846](https://github.com/csskit/csskit/pull/1846))
+- css_parse: Fix declaration Peek on erroneous syntax after decl. (#1848) ([#1848](https://github.com/csskit/csskit/pull/1848))
+- css_ast: Ensure border-radius is non-negative (#1849) ([#1849](https://github.com/csskit/csskit/pull/1849))
+- css_ast/csskit_transform: Implement ToCalcLeaf (#1851) ([#1851](https://github.com/csskit/csskit/pull/1851))
+- css_parse: Store trivia as token indexes (TriviaRun) (#1852) ([#1852](https://github.com/csskit/csskit/pull/1852))
+- css_ast: Fix vendor atom numbering (#1855) ([#1855](https://github.com/csskit/csskit/pull/1855))
+- css_ast/csskit_derives: Remove IntoCursor (#1856) ([#1856](https://github.com/csskit/csskit/pull/1856))
+- css_parse: Convert cursors to text in one sink (#1858) ([#1858](https://github.com/csskit/csskit/pull/1858))
+- css_parse/css_ast/csskit_ast: Get ident cursors from the parser (#1857) ([#1857](https://github.com/csskit/csskit/pull/1857))
+- css_parse/css_ast/csskit_ast/csskit_highlight: Read spans through Tokens (#1859) ([#1859](https://github.com/csskit/csskit/pull/1859))
+- css_parse: Make SemanticEq use &Tokens (#1860) ([#1860](https://github.com/csskit/csskit/pull/1860))
+- css_parse/css_ast: Leverage Tokens more in Ident/Function returning nodes (#1862) ([#1862](https://github.com/csskit/csskit/pull/1862))
+- css_parse/css_ast: Leverage Tokens for Punctuation nodes (#1864) ([#1864](https://github.com/csskit/csskit/pull/1864))
+
+
+### Css_parse
+- css_parse/csskit_transform: Rework ParserReturn to be editable (#1832) ([#1832](https://github.com/csskit/csskit/pull/1832))
+- css_parse/csskit/csskit_transform: Store output text in ParserReturn, drop from Cursor sinks (#1833) ([#1833](https://github.com/csskit/csskit/pull/1833))
+- css_parse: Classify leading whitespace in one pass (#1834) ([#1834](https://github.com/csskit/csskit/pull/1834))
+- css_parse/csskit_ast/csskit: Skip bounded blocks to speed up span counting. (#1844) ([#1844](https://github.com/csskit/csskit/pull/1844))
+- css_parse/csskit_derives/csskit_ast: Add ToCursors::has_cursors (#1847) ([#1847](https://github.com/csskit/csskit/pull/1847))
+- css_parse: Add TokenId to squeeze bits from u32s (#1853) ([#1853](https://github.com/csskit/csskit/pull/1853))
+
+
+### Csskit
+- chore(deps): update dependencies (patch) (#1836) ([#1836](https://github.com/csskit/csskit/pull/1836))
+
+
+### Csskit_ast
+- fix(deps): update rust crate smallvec to v2 (#1824) ([#1824](https://github.com/csskit/csskit/pull/1824))
+- csskit_ast: Use arenas for SmallVec (#1829) ([#1829](https://github.com/csskit/csskit/pull/1829))
+
+
+### Csskit_napi
+- chore(deps): update dependency @napi-rs/cli to v3.13.0 (#1839) ([#1839](https://github.com/csskit/csskit/pull/1839))
+- csskit_napi: Don't build as rlib, so it gets LTO (#1861) ([#1861](https://github.com/csskit/csskit/pull/1861))
+
+
+### Csskit_transform
+- coverage: Update css-minify-tests (#1854) ([#1854](https://github.com/csskit/csskit/pull/1854))
+
 ## [0.0.44] - 2026-12-24
 
 ### Other Changes
@@ -42,6 +96,7 @@
 
 ### Csskit
 - Update dependencies (patch) (#1780) ([#1780](https://github.com/csskit/csskit/pull/1780))
+- Release v0.0.44 (#1776) ([#1776](https://github.com/csskit/csskit/pull/1776))
 
 
 ### Csskit_napi
