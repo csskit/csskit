@@ -144,12 +144,12 @@ mod tests {
 	#[test]
 	fn minifies_zero_flex_basis() {
 		for (input, expected) in [
-			("a{flex:0 1 0px}", "a{flex:0 1 0}"),
+			("a{flex:0 1 0px}", "a{flex:0 0q}"),
 			("a{flex:0 1 0%}", "a{flex:0}"),
-			("a{flex:0px}", "a{flex:0px}"),
-			("a{flex:1 0px}", "a{flex:0px}"),
-			("a{flex:2 0px}", "a{flex:2 0px}"),
-			("a{flex:1 1 calc(5px - 5px)}", "a{flex:0px}"),
+			("a{flex:0px}", "a{flex:0q}"),
+			("a{flex:1 0px}", "a{flex:0q}"),
+			("a{flex:2 0px}", "a{flex:2 0q}"),
+			("a{flex:1 1 calc(5px - 5px)}", "a{flex:0q}"),
 			("a{flex-basis:0px}", "a{flex-basis:0}"),
 		] {
 			let (output, _) = minify(input, CssMinifierFeature::all_bits());

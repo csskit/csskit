@@ -211,6 +211,13 @@ impl<'a, T: ToCalcLeaf> NumericValue<'a, T> {
 	}
 }
 
+impl<T: PartialEq<f32>> PartialEq<f32> for NumericValue<'_, T> {
+	/// Only a literal is equal to a number, a function is not resolved.
+	fn eq(&self, other: &f32) -> bool {
+		matches!(self, Self::Literal(literal) if literal == other)
+	}
+}
+
 /// A tree-counting, substitution, or math function appearing in a [`NumericValue`] slot.
 ///
 /// Identical to [`CalcableSubstitutionFunction`] except for the `TreeCounting` variant, which is

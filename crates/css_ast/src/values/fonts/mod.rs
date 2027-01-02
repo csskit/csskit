@@ -40,6 +40,7 @@ use impls::*;
     property_group = Fonts,
     computed_value_type = SeeIndividualProperties,
     canonical_order = "per grammar",
+    unitless_zero_resolves = Number,
 )]
 #[declaration_writes(
     FontStyle?,

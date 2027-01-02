@@ -19,7 +19,9 @@ use std::collections::HashMap;
 use std::fs::{create_dir_all, write};
 use std::path::PathBuf;
 
-use crate::codegen::{generate_feature_data, generate_property_atoms, generate_spec_module};
+use crate::codegen::{
+	PropertyDefs, generate_feature_data, generate_property_atoms, generate_spec_module, property_defs,
+};
 use crate::external_props::get_external_props;
 use crate::fetch_cached::{
 	default_http_client, get_css_popularity, get_csswg_commit_sha, get_spec, get_spec_versions, get_web_features_data,
@@ -64,6 +66,18 @@ enum Commands {
 	GeneratePropertyAtoms,
 }
 
+/// Collects the property grammars of all specs, as properties can reference those of another spec
+async fn collect_property_defs(client: &reqwest::Client, specs: &HashMap<String, Vec<usize>>) -> Result<PropertyDefs> {
+	let mut defs = PropertyDefs::new();
+	let mut spec_names: Vec<_> = specs.keys().filter(|name| !excluded_specs::is_excluded_spec(name)).collect();
+	spec_names.sort();
+	for name in spec_names {
+		let (properties, _) = collect_properties_from_versions(client, name, &specs[name]).await?;
+		defs.extend(property_defs(name, &properties));
+	}
+	Ok(defs)
+}
+
 /// Generates code for a single spec by processing all its versions
 ///
 /// Accumulates properties from all spec versions, with later versions overwriting
@@ -76,6 +90,7 @@ async fn generate_single_spec(
 	verbose: bool,
 	property_descriptions: &PropertyDescriptions,
 	csswg_sha: Option<&str>,
+	property_defs: &PropertyDefs,
 ) -> Result<()> {
 	let (properties, latest_version) = collect_properties_from_versions(client, name, versions).await?;
 
@@ -86,7 +101,16 @@ async fn generate_single_spec(
 
 	println!("  Total unique properties across all versions: {}", properties.len());
 
-	let code = generate_spec_module(name, latest_version, &properties, None, None, property_descriptions, csswg_sha);
+	let code = generate_spec_module(
+		name,
+		latest_version,
+		&properties,
+		None,
+		None,
+		property_descriptions,
+		csswg_sha,
+		property_defs,
+	);
 	let line_count = code.lines().count();
 
 	if verbose {
@@ -279,8 +303,17 @@ async fn main() -> Result<()> {
 			match specs.get(&name) {
 				Some(versions) => {
 					println!("Found {} version(s) for spec '{}'", versions.len(), name);
-					generate_single_spec(&client, &name, versions, verbose, &property_descriptions, Some(&csswg_sha))
-						.await?;
+					let property_defs = collect_property_defs(&client, &specs).await?;
+					generate_single_spec(
+						&client,
+						&name,
+						versions,
+						verbose,
+						&property_descriptions,
+						Some(&csswg_sha),
+						&property_defs,
+					)
+					.await?;
 					println!("  Spec generation complete");
 				}
 				None => {
@@ -296,6 +329,8 @@ async fn main() -> Result<()> {
 			let csswg_sha = get_csswg_commit_sha(&client).await?;
 			println!("Found {} spec modules to generate", specs.len());
 			println!("Using w3c/csswg-drafts commit: {}", csswg_sha);
+
+			let property_defs = collect_property_defs(&client, &specs).await?;
 
 			let mut spec_names: Vec<_> = specs.keys().cloned().collect();
 			spec_names.sort();
@@ -332,6 +367,7 @@ async fn main() -> Result<()> {
 								None,
 								&property_descriptions,
 								Some(&csswg_sha),
+								&property_defs,
 							);
 							match write_spec_module(name, &code) {
 								Ok(_) => {
@@ -377,6 +413,7 @@ async fn main() -> Result<()> {
 					Some(&module_title),
 					&property_descriptions,
 					None,
+					&property_defs,
 				);
 				match write_spec_module(&module_name, &code) {
 					Ok(_) => println!("  Completed: {}", module_name),
