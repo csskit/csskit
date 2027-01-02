@@ -1,6 +1,6 @@
 use css_ast::visit::{ErasedNode, NodeId, NodeKey, NodeVisitor, ParsedRoot, VisitNode, parse_root};
 use css_lexer::Lexer;
-use css_parse::{Arena, Diagnostic as ParseError, DiagnosticMeta, Parser};
+use css_parse::{Arena, Diagnostic as ParseError, DiagnosticMeta, Parser, Tokens};
 use csskit_ast::{CsskitAtomSet, QuerySelectorList, SelectorMatcher};
 use napi_derive::napi;
 use self_cell::self_cell;
@@ -108,6 +108,7 @@ struct Input {
 /// they own their strings and outlive the borrow.
 struct Parsed<'a> {
 	root: Option<&'a dyn ErasedNode>,
+	tokens: Tokens<'a>,
 	diagnostics: Vec<Diagnostic>,
 }
 
@@ -137,9 +138,10 @@ impl Ast {
 	pub(crate) fn parse(source: String, id: NodeId) -> Option<Self> {
 		let arena = Arena::with_capacity(source.len().saturating_mul(4).clamp(64 * 1024, 8 * 1024 * 1024));
 		let cell = ParseCell::try_new(Input { arena, source }, |input| -> Result<Parsed<'_>, ()> {
-			let ParsedRoot { root, diagnostics, .. } = parse_root(id, &input.arena, input.source.as_str()).ok_or(())?;
+			let ParsedRoot { root, tokens, diagnostics } =
+				parse_root(id, &input.arena, input.source.as_str()).ok_or(())?;
 			let diagnostics = diagnostics.iter().map(|err| Diagnostic::new(err, &input.source)).collect();
-			Ok(Parsed { root, diagnostics })
+			Ok(Parsed { root, tokens, diagnostics })
 		})
 		.ok()?;
 		Some(Self { cell, last_query: RefCell::new(None), index: OnceCell::new() })
@@ -149,6 +151,10 @@ impl Ast {
 		self.cell.borrow_dependent().root
 	}
 
+	pub(crate) fn tokens(&self) -> &Tokens<'_> {
+		&self.cell.borrow_dependent().tokens
+	}
+
 	pub(crate) fn source(&self) -> &str {
 		&self.cell.borrow_owner().source
 	}
@@ -156,7 +162,7 @@ impl Ast {
 	/// The byte range the root covers, or `(0, 0)` where the source does not parse.
 	pub(crate) fn span(&self) -> (u32, u32) {
 		self.root().map_or((0, 0), |root| {
-			let span = root.span();
+			let span = root.span(self.tokens());
 			(span.start().0, span.end().0)
 		})
 	}
@@ -224,7 +230,8 @@ impl Ast {
 			return Err(msg);
 		};
 		let index = self.index();
-		let mut matches: Vec<QueryMatch> = SelectorMatcher::new(&selectors, selector, self.source())
+		let matcher = SelectorMatcher::new(&selectors, selector, self.tokens(), self.source(), &result.tokens);
+		let mut matches: Vec<QueryMatch> = matcher
 			.run(root)
 			.map(|m| {
 				let node_key = m.node_key.expect("selector matches are real nodes");

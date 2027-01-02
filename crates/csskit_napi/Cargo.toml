@@ -15,7 +15,7 @@ workspace = true
 
 [lib]
 bench = false
-crate-type = ["cdylib", "rlib"]
+crate-type = ["cdylib"]
 
 [[bin]]
 name = "generate_node_classes"

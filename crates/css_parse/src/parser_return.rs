@@ -48,7 +48,7 @@ impl<'a, T: ToCursors> ParserReturn<'a, T> {
 
 	/// Emits text-backed cursors, including trivia when enabled.
 	pub fn to_source_cursors(&self, sink: &mut (impl SourceCursorSink<'a> + ?Sized)) {
-		self.to_cursors(&mut CursorToSourceCursorSink::new(self.output_text(), sink));
+		self.to_cursors(&mut CursorToSourceCursorSink::new(&self.tokens, self.output_text(), sink));
 	}
 
 	/// Edits the tree and updates its backing text. The returned text must retain the input text as a prefix.

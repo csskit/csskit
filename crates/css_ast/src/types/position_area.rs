@@ -113,7 +113,7 @@ where
 	}
 }
 
-#[derive(Parse, Peek, IntoCursor, SemanticEq, ToCursors, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, SemanticEq, ToCursors, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[derive(csskit_derives::NodeWithMetadata)]
 pub enum PositionAreaPhsyicalHorizontal {
@@ -147,7 +147,7 @@ pub enum PositionAreaPhsyicalHorizontal {
 	SpanAll(T![Ident]),
 }
 
-#[derive(Parse, Peek, IntoCursor, SemanticEq, ToCursors, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, SemanticEq, ToCursors, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[derive(csskit_derives::NodeWithMetadata)]
 pub enum PositionAreaPhsyicalVertical {
@@ -181,7 +181,7 @@ pub enum PositionAreaPhsyicalVertical {
 	SpanAll(T![Ident]),
 }
 
-#[derive(Parse, Peek, IntoCursor, SemanticEq, ToCursors, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, SemanticEq, ToCursors, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[derive(csskit_derives::NodeWithMetadata)]
 pub enum PositionAreaBlock {
@@ -199,7 +199,7 @@ pub enum PositionAreaBlock {
 	SpanAll(T![Ident]),
 }
 
-#[derive(Parse, Peek, IntoCursor, SemanticEq, ToCursors, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, SemanticEq, ToCursors, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[derive(csskit_derives::NodeWithMetadata)]
 pub enum PositionAreaInline {
@@ -217,7 +217,7 @@ pub enum PositionAreaInline {
 	SpanAll(T![Ident]),
 }
 
-#[derive(Parse, Peek, IntoCursor, SemanticEq, ToCursors, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, SemanticEq, ToCursors, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[derive(csskit_derives::NodeWithMetadata)]
 pub enum PositionAreaSelfBlock {
@@ -235,7 +235,7 @@ pub enum PositionAreaSelfBlock {
 	SpanAll(T![Ident]),
 }
 
-#[derive(Parse, Peek, IntoCursor, SemanticEq, ToCursors, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, SemanticEq, ToCursors, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[derive(csskit_derives::NodeWithMetadata)]
 pub enum PositionAreaSelfInline {
@@ -253,7 +253,7 @@ pub enum PositionAreaSelfInline {
 	SpanAll(T![Ident]),
 }
 
-#[derive(Parse, Peek, IntoCursor, SemanticEq, ToCursors, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, SemanticEq, ToCursors, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[derive(csskit_derives::NodeWithMetadata)]
 pub enum PositionAreaPosition {
@@ -271,7 +271,7 @@ pub enum PositionAreaPosition {
 	SpanAll(T![Ident]),
 }
 
-#[derive(Parse, Peek, IntoCursor, SemanticEq, ToCursors, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, SemanticEq, ToCursors, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[derive(csskit_derives::NodeWithMetadata)]
 pub enum PositionAreaSelfPosition {

@@ -171,8 +171,8 @@ impl Check {
 				}
 			};
 
-			let mut collector = Collector::new(&parsed_rules, rule_source, &alloc);
-			collector.collect(&stylesheet, css_source);
+			let mut collector = Collector::new(&parsed_rules, &rule_result.tokens, rule_source, &alloc);
+			collector.collect(&stylesheet, &css_result.tokens, css_source);
 
 			let mut file_failed = false;
 			let mut file_diagnostics: Vec<DiagnosticData> = Vec::new();
@@ -202,7 +202,8 @@ impl Check {
 					}
 					OutputFormat::Text => {
 						let handler = if config.colors() {
-							let highlighter = CssHighlighter::new(css_source.to_string(), &stylesheet);
+							let highlighter =
+								CssHighlighter::new(css_source.to_string(), &stylesheet, &css_result.tokens);
 							GraphicalReportHandler::new_themed(GraphicalTheme::unicode())
 								.with_syntax_highlighting(highlighter)
 						} else {

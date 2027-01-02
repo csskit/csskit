@@ -115,9 +115,8 @@ where
 			Length::Pt(_) => (4, 3),
 			_ => return,
 		};
-		let source = self.transformer.to_source_cursor((*length).into());
 		let number = replacement.strip_suffix("px").unwrap_or(replacement);
-		if source.eq_scaled_number(numerator, denominator, number)
+		if self.transformer.eq_scaled_number(length, numerator, denominator, number)
 			&& let Some(reduced) = self.transformer.parse::<Length>(replacement)
 		{
 			self.transformer.replace(length, reduced);

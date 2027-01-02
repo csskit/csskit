@@ -1,5 +1,5 @@
 use super::prelude::*;
-use crate::{CursorSink, SourceOffset, Span};
+use crate::{CursorSink, SourceOffset, Span, TokenId, Tokens};
 
 /// This trait allows AST nodes to decompose themselves back into a set of (ordered) [Cursors][crate::Cursor].
 ///
@@ -15,14 +15,15 @@ use crate::{CursorSink, SourceOffset, Span};
 pub trait ToCursors {
 	fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized));
 
-	/// The [Span] of source text which this node covers, from its earliest cursor to its latest.
+	/// The [Span] of source text which this node covers, from its earliest cursor to its latest. `tokens` must be the
+	/// table which this node was parsed with.
 	///
 	/// Absent nodes (such as [None], or an empty list) have a span of [Span::DUMMY], which leaves any span it is added to
 	/// unchanged. Delimited blocks bound their span from their outer delimiters rather than walking their contents.
-	fn to_span(&self) -> Span {
-		let mut sink = SpanSink(Span::DUMMY);
+	fn to_span(&self, tokens: &Tokens) -> Span {
+		let mut sink = SpanSink { tokens, span: Span::DUMMY };
 		self.to_cursors(&mut sink as &mut dyn CursorSink);
-		sink.0
+		sink.span
 	}
 
 	/// Returns `true` if this node emits at least one cursor.
@@ -33,16 +34,24 @@ pub trait ToCursors {
 	}
 }
 
-struct SpanSink(Span);
+struct SpanSink<'t> {
+	tokens: &'t Tokens<'t>,
+	span: Span,
+}
 
-impl CursorSink for SpanSink {
+impl CursorSink for SpanSink<'_> {
 	#[inline]
 	fn append(&mut self, cursor: Cursor) {
-		self.0 = self.0 + cursor.span();
+		self.span = self.span + cursor.span();
+	}
+
+	#[inline]
+	fn cursor(&self, id: TokenId) -> Cursor {
+		self.tokens.cursor(id)
 	}
 
 	fn empty_at(&mut self, offset: SourceOffset) {
-		self.0 = self.0 + Span::new(offset, offset);
+		self.span = self.span + Span::new(offset, offset);
 	}
 
 	#[inline]
@@ -57,6 +66,11 @@ impl CursorSink for HasCursorsSink {
 	#[inline]
 	fn append(&mut self, _: Cursor) {
 		self.0 = true;
+	}
+
+	#[inline]
+	fn cursor(&self, _: TokenId) -> Cursor {
+		Cursor::dummy(css_lexer::Token::EOF)
 	}
 
 	#[inline]
@@ -147,31 +161,21 @@ mod tests {
 	};
 	use css_lexer::Lexer;
 
-	struct FullSpanSink {
+	struct CountingSpanSink<'t> {
+		tokens: &'t Tokens<'t>,
+		bounded: bool,
 		span: Span,
 		cursors: usize,
 	}
 
-	impl CursorSink for FullSpanSink {
+	impl CursorSink for CountingSpanSink<'_> {
 		fn append(&mut self, cursor: Cursor) {
 			self.span = self.span + cursor.span();
 			self.cursors += 1;
 		}
 
-		fn empty_at(&mut self, offset: SourceOffset) {
-			self.span = self.span + Span::new(offset, offset);
-		}
-	}
-
-	struct BoundedCountingSink {
-		span: Span,
-		cursors: usize,
-	}
-
-	impl CursorSink for BoundedCountingSink {
-		fn append(&mut self, cursor: Cursor) {
-			self.span = self.span + cursor.span();
-			self.cursors += 1;
+		fn cursor(&self, id: TokenId) -> Cursor {
+			self.tokens.cursor(id)
 		}
 
 		fn empty_at(&mut self, offset: SourceOffset) {
@@ -179,7 +183,7 @@ mod tests {
 		}
 
 		fn skip_bounded(&self) -> bool {
-			true
+			self.bounded
 		}
 	}
 
@@ -199,8 +203,8 @@ mod tests {
 	}
 
 	impl SemanticEq for TestDecl {
-		fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
-			self.0.semantic_eq(&other.0, source_text)
+		fn semantic_eq(&self, other: &Self, tokens: &Tokens, source_text: &str) -> bool {
+			self.0.semantic_eq(&other.0, tokens, source_text)
 		}
 	}
 
@@ -243,11 +247,13 @@ mod tests {
 		let lexer = Lexer::new(&EmptyAtomSet::ATOMS, source);
 		let mut parser = Parser::new(alloc, source, lexer);
 		let node = parser.parse::<N>().unwrap();
-		let mut full = FullSpanSink { span: Span::DUMMY, cursors: 0 };
-		node.to_cursors(&mut full);
-		let mut bounded = BoundedCountingSink { span: Span::DUMMY, cursors: 0 };
-		node.to_cursors(&mut bounded);
-		assert_eq!(node.to_span(), full.span, "{source:?}");
+		let tokens = parser.tokens();
+		let [full, bounded] = [false, true].map(|bounded| {
+			let mut sink = CountingSpanSink { tokens, bounded, span: Span::DUMMY, cursors: 0 };
+			node.to_cursors(&mut sink);
+			sink
+		});
+		assert_eq!(node.to_span(tokens), full.span, "{source:?}");
 		assert_eq!(bounded.span, full.span, "{source:?}");
 		assert_eq!(bounded.cursors, expected_bounded_cursors, "{source:?}");
 	}

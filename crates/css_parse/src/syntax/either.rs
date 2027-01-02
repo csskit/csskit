@@ -82,10 +82,10 @@ where
 }
 
 impl<Left: SemanticEq, Right: SemanticEq> SemanticEq for Either<Left, Right> {
-	fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
+	fn semantic_eq(&self, other: &Self, tokens: &Tokens, source_text: &str) -> bool {
 		match (self, other) {
-			(Self::Left(a), Self::Left(b)) => a.semantic_eq(b, source_text),
-			(Self::Right(a), Self::Right(b)) => a.semantic_eq(b, source_text),
+			(Self::Left(a), Self::Left(b)) => a.semantic_eq(b, tokens, source_text),
+			(Self::Right(a), Self::Right(b)) => a.semantic_eq(b, tokens, source_text),
 			_ => false,
 		}
 	}

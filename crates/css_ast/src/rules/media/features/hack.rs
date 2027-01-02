@@ -13,8 +13,9 @@ impl<'a> Parse<'a> for HackMediaFeature {
 	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let open = p.parse::<T!['(']>()?;
 		let keyword = p.parse::<T![Ident]>()?;
-		if !p.equals_atom(keyword.into(), &CssAtomSet::MinWidth) {
-			Err(Diagnostic::new(keyword.into(), Diagnostic::expected_ident))?
+		let c = p.cursor(keyword);
+		if !p.equals_atom(c, &CssAtomSet::MinWidth) {
+			Err(Diagnostic::new(c, Diagnostic::expected_ident))?
 		}
 		let colon = p.parse::<T![:]>()?;
 		let dimension = p.parse::<T![Dimension]>()?;

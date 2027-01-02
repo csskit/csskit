@@ -616,9 +616,15 @@ mod tests {
 		p.parse_entirely::<NumericInt>()
 	}
 
-	fn written<'a>(alloc: &'a css_parse::Arena, input: &str, node: &impl ToCursors) -> css_parse::String<'a> {
+	fn written<'a>(
+		alloc: &'a css_parse::Arena,
+		tokens: &css_parse::Tokens,
+		input: &str,
+		node: &impl ToCursors,
+	) -> css_parse::String<'a> {
 		let mut out = css_parse::String::new_in(alloc);
-		let mut write_sink = css_parse::CursorWriteSink::new(input, &mut out);
+		let writer = css_parse::CursorWriteSink::new(&mut out);
+		let mut write_sink = css_parse::CursorToSourceCursorSink::new(tokens, input, writer);
 		let mut ordered_sink = css_parse::CursorOrderedSink::new(alloc, &mut write_sink);
 		node.to_cursors(&mut ordered_sink);
 		out
@@ -631,7 +637,7 @@ mod tests {
 		let result = parse_numeric_int(&alloc, input);
 		let Some(node @ NumericValue::Bad(_)) = &result.output else { panic!("expected Bad, got {:?}", result.output) };
 		assert_eq!(result.errors.len(), 1);
-		assert_eq!(written(&alloc, input, node).as_str(), input);
+		assert_eq!(written(&alloc, &result.tokens, input, node).as_str(), input);
 	}
 
 	#[test]
@@ -645,7 +651,7 @@ mod tests {
 		let node = p.parse_infallible::<NumericInt>();
 		assert!(matches!(node, NumericValue::Bad(_)));
 		assert_eq!(p.peek_n(1), Kind::Semicolon);
-		assert_eq!(written(&alloc, input, &node).as_str(), "1.5 junk");
+		assert_eq!(written(&alloc, p.tokens(), input, &node).as_str(), "1.5 junk");
 	}
 
 	#[test]
@@ -655,7 +661,7 @@ mod tests {
 		let result = parse_numeric_int(&alloc, input);
 		let Some(node @ NumericValue::Bad(_)) = &result.output else { panic!("expected Bad, got {:?}", result.output) };
 		assert_eq!(result.errors.len(), 2);
-		assert_eq!(written(&alloc, input, node).as_str(), "1.5 foo(bar)");
+		assert_eq!(written(&alloc, &result.tokens, input, node).as_str(), "1.5 foo(bar)");
 	}
 
 	#[test]

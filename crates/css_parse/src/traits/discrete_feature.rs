@@ -50,7 +50,7 @@ pub trait DiscreteFeature<'a>: Sized {
 	) -> Result<(T!['('], T![Ident], Option<(T![:], Self::Value)>, T![')'])> {
 		let open = p.parse::<T!['(']>()?;
 		let ident = p.parse::<T![Ident]>()?;
-		let c: Cursor = ident.into();
+		let c = p.cursor(ident);
 		if !p.equals_atom(c, atom) {
 			Err(Diagnostic::new(c, Diagnostic::unexpected_ident))?
 		}

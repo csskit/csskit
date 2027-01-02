@@ -44,8 +44,9 @@ impl<'a> Parse<'a> for BangImportant {
 	fn parse(p: &mut Parser<'a>) -> Result<Self> {
 		let bang = p.parse::<T![!]>()?;
 		let important = p.parse::<T![Ident]>()?;
-		if !p.to_source_cursor(important.into()).eq_ignore_ascii_case("important") {
-			Err(Diagnostic::new(important.into(), Diagnostic::unexpected_ident))?
+		let c = p.cursor(important);
+		if !p.to_source_cursor(c).eq_ignore_ascii_case("important") {
+			Err(Diagnostic::new(c, Diagnostic::unexpected_ident))?
 		}
 		Ok(Self { bang, important })
 	}
@@ -54,12 +55,16 @@ impl<'a> Parse<'a> for BangImportant {
 impl ToCursors for BangImportant {
 	fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized)) {
 		s.append(self.bang.into());
-		s.append(self.important.into());
+		self.important.to_cursors(s);
+	}
+
+	fn has_cursors(&self) -> bool {
+		true
 	}
 }
 
 impl SemanticEq for BangImportant {
-	fn semantic_eq(&self, _: &Self, _source_text: &str) -> bool {
+	fn semantic_eq(&self, _: &Self, _tokens: &Tokens, _source_text: &str) -> bool {
 		// The presence of !important is semantic in of itself, so this is just always true
 		true
 	}

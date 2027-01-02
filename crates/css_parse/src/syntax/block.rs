@@ -1,6 +1,6 @@
 use super::prelude::*;
 use crate::{
-	BadDeclaration, Declaration, DeclarationGroup, DeclarationOrBad, RuleVariants, SourceOffset, token_macros,
+	BadDeclaration, Declaration, DeclarationGroup, DeclarationOrBad, RuleVariants, SourceOffset, TokenId, token_macros,
 };
 
 pub(crate) const STRAY_KINDS: KindSet =
@@ -235,7 +235,7 @@ where
 				// - `background: var(--bg);` stays as declaration (valid name, even if unknown value)
 				// - `.foo {...}` becomes a rule (invalid declaration name, parses as known StyleRule)
 				// - `bad-prop: value;` stays as declaration (both unknown, prefer declaration)
-				if decl.is_unknown() && decl.semicolon.is_none() && !D::valid_declaration_name(p, decl.name.into()) {
+				if decl.is_unknown() && decl.semicolon.is_none() && !D::valid_declaration_name(p, p.cursor(decl.name)) {
 					let value_ends_at_block = p.peek_n(1) == Kind::LeftCurly;
 					p.rewind(checkpoint.clone());
 					if let Ok(rule) = p.parse::<R>()
@@ -304,7 +304,7 @@ where
 			return;
 		}
 		while let Some((declaration, rest)) = self.declarations.split_first() {
-			if Cursor::from(declaration.name).offset() >= offset {
+			if self.sink.cursor(declaration.name.into()).offset() >= offset {
 				break;
 			}
 			declaration.to_cursors(self.sink);
@@ -322,6 +322,11 @@ where
 	fn append(&mut self, cursor: Cursor) {
 		self.write_declarations_before(cursor.offset());
 		self.sink.append(cursor);
+	}
+
+	#[inline]
+	fn cursor(&self, id: TokenId) -> Cursor {
+		self.sink.cursor(id)
 	}
 
 	fn append_trivia(&mut self, cursor: Cursor) {
@@ -390,11 +395,11 @@ where
 	R: SemanticEq,
 	M: NodeMetadata,
 {
-	fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
-		self.open_curly.semantic_eq(&other.open_curly, source_text)
-			&& self.close_curly.semantic_eq(&other.close_curly, source_text)
-			&& self.declarations.semantic_eq(&other.declarations, source_text)
-			&& self.rules.semantic_eq(&other.rules, source_text)
+	fn semantic_eq(&self, other: &Self, tokens: &Tokens, source_text: &str) -> bool {
+		self.open_curly.semantic_eq(&other.open_curly, tokens, source_text)
+			&& self.close_curly.semantic_eq(&other.close_curly, tokens, source_text)
+			&& self.declarations.semantic_eq(&other.declarations, tokens, source_text)
+			&& self.rules.semantic_eq(&other.rules, tokens, source_text)
 	}
 }
 
@@ -415,9 +420,9 @@ where
 	R: SemanticEq,
 	M: NodeMetadata,
 {
-	fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
-		self.declarations.semantic_eq(&other.declarations, source_text)
-			&& self.rules.semantic_eq(&other.rules, source_text)
+	fn semantic_eq(&self, other: &Self, tokens: &Tokens, source_text: &str) -> bool {
+		self.declarations.semantic_eq(&other.declarations, tokens, source_text)
+			&& self.rules.semantic_eq(&other.rules, tokens, source_text)
 	}
 }
 
@@ -449,8 +454,8 @@ mod tests {
 	}
 
 	impl SemanticEq for Decl {
-		fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
-			self.0.semantic_eq(&other.0, source_text)
+		fn semantic_eq(&self, other: &Self, tokens: &Tokens, source_text: &str) -> bool {
+			self.0.semantic_eq(&other.0, tokens, source_text)
 		}
 	}
 

@@ -64,7 +64,6 @@ pub(crate) const SIZED_TYPES: &[&str] = &[
 	"ContentPosition",
 	"ContextProperty",
 	"ContextualAltValues",
-	"ControlFlowTestVisitor",
 	"CoordBox",
 	"CounterName",
 	"CounterStyleName",

@@ -179,7 +179,7 @@ impl<'a> Parse<'a> for SupportsFeature<'a> {
 		}
 		if p.peek::<T![Function]>() {
 			let function = p.parse::<T![Function]>()?;
-			return match p.to_atom::<CssAtomSet>(function.into()) {
+			return match p.to_atom::<CssAtomSet>(p.cursor(function)) {
 				CssAtomSet::Selector => {
 					let selector = p.parse::<ComplexSelector>()?;
 					let close = p.parse::<T![')']>()?;

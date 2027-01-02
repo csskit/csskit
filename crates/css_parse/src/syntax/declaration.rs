@@ -70,7 +70,7 @@ impl ToCursors for DeclarationImportance {
 }
 
 impl SemanticEq for DeclarationImportance {
-	fn semantic_eq(&self, other: &Self, _: &str) -> bool {
+	fn semantic_eq(&self, other: &Self, _tokens: &Tokens, _source_text: &str) -> bool {
 		self.flags().len() == other.flags().len()
 	}
 }
@@ -168,7 +168,7 @@ where
 	fn parse(p: &mut Parser<'a>) -> Result<Self> {
 		let name = p.parse::<T![Ident]>()?;
 		let colon = p.parse::<T![:]>()?;
-		let c: Cursor = name.into();
+		let c = p.cursor(name);
 		let checkpoint = p.checkpoint();
 		let stop = p.set_stop(KindSet::RIGHT_CURLY_SEMICOLON_OR_RIGHT_PAREN);
 		let value = <V>::parse_declaration_value(p, c);
@@ -211,11 +211,11 @@ where
 	V: DeclarationValue<'a, M>,
 	M: NodeMetadata,
 {
-	fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
+	fn semantic_eq(&self, other: &Self, tokens: &Tokens, source_text: &str) -> bool {
 		// Semicolon is not semantically relevant!
-		self.name.semantic_eq(&other.name, source_text)
-			&& self.value.semantic_eq(&other.value, source_text)
-			&& self.important.semantic_eq(&other.important, source_text)
+		self.name.semantic_eq(&other.name, tokens, source_text)
+			&& self.value.semantic_eq(&other.value, tokens, source_text)
+			&& self.important.semantic_eq(&other.important, tokens, source_text)
 	}
 }
 
@@ -242,13 +242,13 @@ mod tests {
 
 	impl ToCursors for Decl {
 		fn to_cursors(&self, s: &mut (impl CursorSink + ?Sized)) {
-			s.append(self.0.into())
+			self.0.to_cursors(s);
 		}
 	}
 
 	impl SemanticEq for Decl {
-		fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
-			self.0.semantic_eq(&other.0, source_text)
+		fn semantic_eq(&self, other: &Self, tokens: &Tokens, source_text: &str) -> bool {
+			self.0.semantic_eq(&other.0, tokens, source_text)
 		}
 	}
 

@@ -43,7 +43,7 @@ where
 			};
 			if compacted.len() < self.transformer.compacted_len(time)
 				&& let Some(number) = seconds_text.strip_suffix('s')
-				&& self.transformer.to_source_cursor((*time).into()).eq_scaled_number(1, 1000, number)
+				&& self.transformer.eq_scaled_number(time, 1, 1000, number)
 				&& let Some(reduced) = self.transformer.parse::<Time>(seconds_text)
 			{
 				self.transformer.replace(time, reduced);

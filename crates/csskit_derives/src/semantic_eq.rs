@@ -34,7 +34,7 @@ pub fn derive(input: DeriveInput) -> Result<TokenStream> {
 			let equal = if a_bindings.is_empty() {
 				quote! { true }
 			} else {
-				quote! { #(#a_bindings.semantic_eq(#b_bindings, source_text))&&* }
+				quote! { #(#a_bindings.semantic_eq(#b_bindings, tokens, source_text))&&* }
 			};
 			quote! { (#a, #b) => #equal, }
 		})
@@ -48,7 +48,7 @@ pub fn derive(input: DeriveInput) -> Result<TokenStream> {
 	Ok(quote! {
 		#[automatically_derived]
 		impl #impl_generics ::css_parse::SemanticEq for #ident #type_generics #where_clause {
-			fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
+			fn semantic_eq(&self, other: &Self, tokens: &::css_parse::Tokens, source_text: &str) -> bool {
 				use ::css_parse::SemanticEq;
 				match (self, other) {
 					#(#matches)*

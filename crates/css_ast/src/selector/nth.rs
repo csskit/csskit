@@ -1,7 +1,7 @@
 use super::prelude::*;
 
 use crate::CSSInt;
-use css_parse::{CursorSink, Nth as NthTrait, SemanticEq, ToCursors};
+use css_parse::{CursorSink, Nth as NthTrait, SemanticEq, ToCursors, Tokens};
 
 #[node]
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -88,11 +88,11 @@ impl Nth {
 }
 
 impl SemanticEq for Nth {
-	fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
+	fn semantic_eq(&self, other: &Self, tokens: &Tokens, source_text: &str) -> bool {
 		match (self, other) {
-			(Self::Odd(a), Self::Odd(b)) => a.semantic_eq(b, source_text),
-			(Self::Even(a), Self::Even(b)) => a.semantic_eq(b, source_text),
-			(Self::Integer(a), Self::Integer(b)) => a.semantic_eq(b, source_text),
+			(Self::Odd(a), Self::Odd(b)) => a.semantic_eq(b, tokens, source_text),
+			(Self::Even(a), Self::Even(b)) => a.semantic_eq(b, tokens, source_text),
+			(Self::Integer(a), Self::Integer(b)) => a.semantic_eq(b, tokens, source_text),
 			(Self::Anb(a1, b1, _), Self::Anb(a2, b2, _)) => a1 == a2 && b1 == b2,
 			_ => false,
 		}

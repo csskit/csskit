@@ -1,5 +1,5 @@
 use super::prelude::*;
-use css_parse::{CursorExpandedWriteSink, CursorSink, ToCursors};
+use css_parse::CursorExpandedWriteSink;
 
 /// Expand CSS files to their most verbose form (the opposite of minify).
 #[derive(Debug, Args)]
@@ -43,10 +43,10 @@ impl Expand {
 			let result = parser.parse_entirely::<StyleSheet>();
 			if let Some(ref _stylesheet) = result.output {
 				let mut str = css_parse::String::new_in(&alloc);
-				let mut stream = CursorExpandedWriteSink::new(source_text, &mut str)
+				let mut stream = CursorExpandedWriteSink::new(&mut str)
 					.with_extra_semicolons(*semicolons)
 					.with_escape_idents(*escape_idents);
-				result.to_cursors(&mut stream as &mut dyn CursorSink);
+				result.to_source_cursors(&mut stream);
 				if *check {
 					if str != source_text {
 						println!("{str}");

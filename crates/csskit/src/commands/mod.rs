@@ -23,7 +23,7 @@ mod prelude {
 	pub(crate) use clap::Args;
 	pub(crate) use css_ast::{CssAtomSet, StyleSheet};
 	pub(crate) use css_lexer::Lexer;
-	pub(crate) use css_parse::{Arena, Parser};
+	pub(crate) use css_parse::{Arena, Parser, Tokens};
 }
 
 #[derive(Subcommand, Debug)]

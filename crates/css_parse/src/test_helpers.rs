@@ -38,7 +38,8 @@ macro_rules! assert_parse {
 			}
 			let mut actual = $crate::String::new_in(&alloc);
 			{
-				let mut write_sink = $crate::CursorWriteSink::new(&source_text, &mut actual);
+				let writer = $crate::CursorWriteSink::new(&mut actual);
+				let mut write_sink = $crate::CursorToSourceCursorSink::new(&result.tokens, &source_text, writer);
 				let mut ordered_sink = $crate::CursorOrderedSink::new(&alloc, &mut write_sink);
 				use $crate::ToCursors;
 				result.to_cursors(&mut ordered_sink);
@@ -52,6 +53,9 @@ macro_rules! assert_parse {
 		assert_parse!($atomset, $ty, $str, _);
 	};
 	($atomset: path, $ty: ty, $str: literal, |$node: ident| $body: expr) => {
+		assert_parse!($atomset, $ty, $str, |$node, _tokens| $body);
+	};
+	($atomset: path, $ty: ty, $str: literal, |$node: ident, $tokens: ident| $body: expr) => {
 		{
 			let source_text = $str;
 			let alloc = $crate::Arena::default();
@@ -63,7 +67,8 @@ macro_rules! assert_parse {
 			}
 			let mut actual = $crate::String::new_in(&alloc);
 			{
-				let mut write_sink = $crate::CursorWriteSink::new(&source_text, &mut actual);
+				let writer = $crate::CursorWriteSink::new(&mut actual);
+				let mut write_sink = $crate::CursorToSourceCursorSink::new(&result.tokens, &source_text, writer);
 				let mut ordered_sink = $crate::CursorOrderedSink::new(&alloc, &mut write_sink);
 				use $crate::ToCursors;
 				result.to_cursors(&mut ordered_sink);
@@ -71,6 +76,7 @@ macro_rules! assert_parse {
 			if source_text.trim() != actual.trim() {
 				panic!("\n\nParse failed: did not match expected format:\n\n   parser input: {:?}\n  parser output: {:?}\n", source_text, actual);
 			}
+			let $tokens = &result.tokens;
 			let $node = result.output.expect("parse succeeded");
 			$body
 		}
@@ -90,7 +96,8 @@ macro_rules! assert_parse {
 			}
 			let mut actual = $crate::String::new_in(&alloc);
 			{
-				let mut write_sink = $crate::CursorWriteSink::new(&source_text, &mut actual);
+				let writer = $crate::CursorWriteSink::new(&mut actual);
+				let mut write_sink = $crate::CursorToSourceCursorSink::new(&result.tokens, &source_text, writer);
 				let mut ordered_sink = $crate::CursorOrderedSink::new(&alloc, &mut write_sink);
 				use $crate::ToCursors;
 				result.to_cursors(&mut ordered_sink);
@@ -140,7 +147,8 @@ macro_rules! assert_parse_recovers {
 			}
 			let mut actual = $crate::String::new_in(&alloc);
 			{
-				let mut write_sink = $crate::CursorWriteSink::new(&source_text, &mut actual);
+				let writer = $crate::CursorWriteSink::new(&mut actual);
+				let mut write_sink = $crate::CursorToSourceCursorSink::new(&result.tokens, &source_text, writer);
 				let mut ordered_sink = $crate::CursorOrderedSink::new(&alloc, &mut write_sink);
 				use $crate::ToCursors;
 				result.to_cursors(&mut ordered_sink);
@@ -181,7 +189,8 @@ macro_rules! assert_parse_error {
 			if let Ok(result) = result {
 				let mut actual = $crate::String::new_in(&alloc);
 				{
-					let mut write_sink = $crate::CursorWriteSink::new(&source_text, &mut actual);
+					let writer = $crate::CursorWriteSink::new(&mut actual);
+					let mut write_sink = $crate::CursorToSourceCursorSink::new(parser.tokens(), &source_text, writer);
 					let mut ordered_sink = $crate::CursorOrderedSink::new(&alloc, &mut write_sink);
 					use $crate::ToCursors;
 					result.to_cursors(&mut ordered_sink);
@@ -219,7 +228,8 @@ macro_rules! assert_peek_false {
 			if let Ok(result) = result {
 				let mut actual = $crate::String::new_in(&alloc);
 				{
-					let mut write_sink = $crate::CursorWriteSink::new(&source_text, &mut actual);
+					let writer = $crate::CursorWriteSink::new(&mut actual);
+					let mut write_sink = $crate::CursorToSourceCursorSink::new(parser.tokens(), &source_text, writer);
 					let mut ordered_sink = $crate::CursorOrderedSink::new(&alloc, &mut write_sink);
 					use $crate::ToCursors;
 					result.to_cursors(&mut ordered_sink);
@@ -257,7 +267,7 @@ macro_rules! assert_parse_span {
 		match result {
 			Ok(result) => {
 				use $crate::ToCursors;
-				let span = result.to_span();
+				let span = result.to_span(parser.tokens());
 				let indent = &source_text[0..span.start().into()];
 				if indent.trim().len() > 0 {
 					panic!(
@@ -398,7 +408,7 @@ macro_rules! __assert_semantic {
 			panic!("\n\nExpected exactly two nodes but {:?} parsed as {} nodes.", source_text, list.len());
 		}
 		use $crate::SemanticEq;
-		let semantically_equal = list[0].0.semantic_eq(&list[1].0, source_text);
+		let semantically_equal = list[0].0.semantic_eq(&list[1].0, &result.tokens, source_text);
 		if semantically_equal != $expected {
 			if $expected {
 				panic!(

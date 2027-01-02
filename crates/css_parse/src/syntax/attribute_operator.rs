@@ -57,7 +57,7 @@ impl ToCursors for AttributeOperator {
 }
 
 impl SemanticEq for AttributeOperator {
-	fn semantic_eq(&self, other: &Self, _source_text: &str) -> bool {
+	fn semantic_eq(&self, other: &Self, _tokens: &Tokens, _source_text: &str) -> bool {
 		std::mem::discriminant(self) == std::mem::discriminant(other)
 	}
 }

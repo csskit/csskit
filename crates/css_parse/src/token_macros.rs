@@ -26,8 +26,8 @@ macro_rules! cursor_wrapped {
 		}
 
 		impl $crate::SemanticEq for $ident {
-			fn semantic_eq(&self, s: &Self, source_text: &str) -> bool {
-				self.0.semantic_eq(&s.0, source_text)
+			fn semantic_eq(&self, s: &Self, tokens: &$crate::Tokens, source_text: &str) -> bool {
+				self.0.semantic_eq(&s.0, tokens, source_text)
 			}
 		}
 	};
@@ -102,8 +102,8 @@ macro_rules! define_kinds {
 		define_kind_common!($(#[$meta])* $ident $(| $also)*);
 
 		impl $crate::SemanticEq for $ident {
-			fn semantic_eq(&self, s: &Self, source_text: &str) -> bool {
-				self.0.semantic_eq(&s.0, source_text)
+			fn semantic_eq(&self, s: &Self, tokens: &$crate::Tokens, source_text: &str) -> bool {
+				self.0.semantic_eq(&s.0, tokens, source_text)
 			}
 		}
 		)*
@@ -122,7 +122,7 @@ macro_rules! define_fixed_kinds {
 
 		impl $crate::SemanticEq for $ident {
 			#[inline]
-			fn semantic_eq(&self, _: &Self, _source_text: &str) -> bool {
+			fn semantic_eq(&self, _: &Self, _tokens: &$crate::Tokens, _source_text: &str) -> bool {
 				true
 			}
 		}
@@ -180,8 +180,8 @@ macro_rules! define_kind_idents {
 		}
 
 		impl $crate::SemanticEq for $ident {
-			fn semantic_eq(&self, s: &Self, source_text: &str) -> bool {
-				self.0.semantic_eq(&s.0, source_text)
+			fn semantic_eq(&self, s: &Self, tokens: &$crate::Tokens, source_text: &str) -> bool {
+				self.0.semantic_eq(&s.0, tokens, source_text)
 			}
 		}
 
@@ -192,6 +192,79 @@ macro_rules! define_kind_idents {
 			}
 		}
 		)*
+	};
+}
+
+macro_rules! define_name_tokens {
+	($(#[$meta:meta])* $name:ident, $kind:ident, $peek:expr) => {
+		$(#[$meta])*
+		#[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+		#[cfg_attr(feature = "serde", derive(serde::Serialize))]
+		pub struct $name(crate::TokenId);
+
+		impl $name {
+			/// Checks whether the name begins with two hyphens.
+			#[inline]
+			pub fn is_dashed_ident(self) -> bool {
+				self.0.is_dashed_name()
+			}
+
+			/// The vendor code from bits 20 through 22 of the static atom, or zero for dynamic atoms.
+			#[inline]
+			pub fn vendor_code(self) -> u8 {
+				self.0.vendor_code()
+			}
+		}
+
+		impl From<$name> for crate::TokenId {
+			#[inline]
+			fn from(value: $name) -> Self {
+				value.0
+			}
+		}
+
+		impl From<$name> for Kind {
+			fn from(_: $name) -> Self {
+				Kind::$kind
+			}
+		}
+
+		impl<'a> Peek<'a> for $name {
+			const PEEK_KINDSET: KindSet = KindSet::new(&[Kind::$kind]);
+
+			#[inline]
+			fn peek(_: &Parser<'a>, cursor: Cursor) -> bool {
+				cursor == Kind::$kind && ($peek)(cursor)
+			}
+		}
+
+		impl<'a> Parse<'a> for $name {
+			fn parse(p: &mut Parser<'a>) -> Result<Self> {
+				let (id, cursor) = p.advance();
+				if Self::peek(p, cursor) {
+					Ok(Self(id.with_name_flags(cursor.token())))
+				} else {
+					Err(crate::Diagnostic::new(cursor, crate::Diagnostic::unexpected))?
+				}
+			}
+		}
+
+		impl crate::ToCursors for $name {
+			fn to_cursors(&self, sink: &mut (impl CursorSink + ?Sized)) {
+				sink.append(sink.cursor(self.0));
+			}
+
+			#[inline]
+			fn has_cursors(&self) -> bool {
+				true
+			}
+		}
+
+		impl crate::SemanticEq for $name {
+			fn semantic_eq(&self, other: &Self, tokens: &crate::Tokens, source_text: &str) -> bool {
+				tokens.cursor(self.0).semantic_eq(&tokens.cursor(other.0), tokens, source_text)
+			}
+		}
 	};
 }
 
@@ -271,7 +344,7 @@ macro_rules! custom_delim {
 
 		impl $crate::SemanticEq for $ident {
 			#[inline]
-			fn semantic_eq(&self, _: &Self, _source_text: &str) -> bool {
+			fn semantic_eq(&self, _: &Self, _tokens: &$crate::Tokens, _source_text: &str) -> bool {
 				// The character is fixed by the type itself (parsing only succeeds for
 				// `$ch`), so there is nothing left to compare.
 				true
@@ -341,7 +414,7 @@ macro_rules! custom_double_delim {
 
 		impl $crate::SemanticEq for $ident {
 			#[inline]
-			fn semantic_eq(&self, _: &Self, _source_text: &str) -> bool {
+			fn semantic_eq(&self, _: &Self, _tokens: &$crate::Tokens, _source_text: &str) -> bool {
 				// Both characters are fixed by the type itself (`$first` then `$second`), so
 				// there is nothing left to compare.
 				true
@@ -406,18 +479,22 @@ impl PartialEq<char> for Delim {
 	}
 }
 
-define_kind_idents! {
+define_name_tokens! {
 	/// Represents a token with [Kind::Ident]. Use [T![Ident]][crate::T] to refer to this.
-	Ident,
+	Ident, Ident, |_: Cursor| true
+}
 
+define_name_tokens! {
+	/// Represents a token with [Kind::Function]. Use [T![Function]][crate::T] to refer to this.
+	Function, Function, |_: Cursor| true
+}
+
+define_kind_idents! {
 	/// Represents a token with [Kind::String]. Use [T![String]][crate::T] to refer to this.
 	String,
 
 	/// Represents a token with [Kind::Url]. Use [T![Url]][crate::T] to refer to this.
 	Url,
-
-	/// Represents a token with [Kind::Function]. Use [T![Function]][crate::T] to refer to this.
-	Function,
 
 	/// Represents a token with [Kind::AtKeyword]. Use [T![AtKeyword]][crate::T] to refer to this.
 	AtKeyword,
@@ -468,31 +545,9 @@ impl<'a> Parse<'a> for Whitespace {
 	}
 }
 
-/// Represents a token with [Kind::Ident] that also begins with two HYPHEN MINUS (`--`)
-/// characters. Use [T![DashedIdent]][crate::T] to refer to this.
-#[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
-pub struct DashedIdent(Ident);
-cursor_wrapped!(DashedIdent);
-
-impl<'a> Peek<'a> for DashedIdent {
-	const PEEK_KINDSET: KindSet = KindSet::new(&[Kind::Ident]);
-
-	#[inline]
-	fn peek(_: &Parser<'a>, c: Cursor) -> bool {
-		c == Kind::Ident && c.token().is_dashed_ident()
-	}
-}
-
-impl<'a> Parse<'a> for DashedIdent {
-	fn parse(p: &mut Parser<'a>) -> Result<Self> {
-		let c = p.next();
-		if Self::peek(p, c) {
-			Ok(Self(Ident(c)))
-		} else {
-			Err(crate::Diagnostic::new(c, crate::Diagnostic::unexpected))?
-		}
-	}
+define_name_tokens! {
+	/// Represents an ident beginning with two hyphens. Use [T![DashedIdent]][crate::T] to refer to this.
+	DashedIdent, Ident, |cursor: Cursor| cursor.token().is_dashed_ident()
 }
 
 /// Represents a token with [Kind::Dimension]. Use [T![Dimension]][crate::T] to refer to this.
@@ -727,7 +782,7 @@ pub mod delim {
 /// convenient as it can be tricky to parse two consecutive tokens given the default behaviour of the parser is to skip
 /// whitespace and comments.
 pub mod double {
-	use crate::{Cursor, CursorSink, Kind, KindSet, Parse, Parser, Peek, Result, SemanticEq, T, ToCursors};
+	use crate::{Cursor, CursorSink, Kind, KindSet, Parse, Parser, Peek, Result, SemanticEq, T, ToCursors, Tokens};
 
 	custom_double_delim! {
 		/// Represents a two consecutive tokens with [Kind::Delim] that cannot be separated by any
@@ -832,7 +887,7 @@ pub mod double {
 
 	impl SemanticEq for ColonColon {
 		#[inline]
-		fn semantic_eq(&self, _: &Self, _source_text: &str) -> bool {
+		fn semantic_eq(&self, _: &Self, _tokens: &Tokens, _source_text: &str) -> bool {
 			// Both `:` characters are fixed by the type itself, so there is nothing left to
 			// compare.
 			true
@@ -990,7 +1045,7 @@ macro_rules! T {
 #[cfg(test)]
 mod fixed_kind_semantic_eq_tests {
 	use super::*;
-	use crate::SemanticEq;
+	use crate::{Arena, SemanticEq, Tokens};
 	use css_lexer::{AssociatedWhitespaceRules, SourceOffset, Token};
 
 	// Colon, Semicolon, Comma, and the paren/curly/square brackets are "delim-like": they
@@ -1000,6 +1055,7 @@ mod fixed_kind_semantic_eq_tests {
 	// content once the type is known.
 	#[test]
 	fn fixed_punctuation_kinds_are_always_semantic_eq() {
+		let alloc = Arena::new();
 		macro_rules! check {
 			($ty:ident, $token:expr) => {{
 				let plain = $ty(Cursor::new(SourceOffset(0), $token));
@@ -1014,7 +1070,7 @@ mod fixed_kind_semantic_eq_tests {
 					stringify!($ty)
 				);
 				assert!(
-					plain.semantic_eq(&with_rule, ""),
+					plain.semantic_eq(&with_rule, &Tokens::empty(&alloc), ""),
 					"{} should always be semantic_eq regardless of associated whitespace",
 					stringify!($ty)
 				);

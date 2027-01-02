@@ -5,7 +5,7 @@ use css_parse::{Arena, Vec};
 use css_parse::{
 	AtomSet, AttributeOperator, CompoundSelector as CompoundSelectorTrait, Cursor, CursorSink, Diagnostic, KindSet,
 	NodeMetadata, NodeWithMetadata, Parse, Parser, Peek, Result, SelectorComponent as SelectorComponentTrait,
-	SemanticEq, State, T, ToCursors, pseudo_class, syntax::CommaSeparated,
+	SemanticEq, State, T, ToCursors, Tokens, pseudo_class, syntax::CommaSeparated,
 };
 use csskit_derives::*;
 use smallvec::SmallVec;
@@ -112,7 +112,7 @@ impl ToCursors for QueryCompoundSelector<'_> {
 }
 
 impl SemanticEq for QueryCompoundSelector<'_> {
-	fn semantic_eq(&self, other: &Self, _source_text: &str) -> bool {
+	fn semantic_eq(&self, other: &Self, _tokens: &Tokens, _source_text: &str) -> bool {
 		self.parts == other.parts && self.segments == other.segments
 	}
 }
@@ -165,7 +165,7 @@ impl<'a> Parse<'a> for QueryCompoundSelector<'a> {
 			// Track type/wildcard for rightmost_type_id computation
 			match &component {
 				QuerySelectorComponent::Type(t) => {
-					let c: Cursor = t.0.into();
+					let c = p.cursor(t.0);
 					let node_id = CsskitAtomSet::from_bits(c.token().atom_bits()).to_node_id();
 					if rightmost_type.is_none() {
 						rightmost_type = node_id;
@@ -340,9 +340,9 @@ impl<'a> SelectorComponentTrait<'a> for QuerySelectorComponent<'a> {
 pub struct QueryType(pub T![Ident]);
 
 impl QueryType {
-	pub fn node_id(&self, _source: &str) -> Option<NodeId> {
-		let c: Cursor = self.0.into();
-		CsskitAtomSet::from_bits(c.token().atom_bits()).to_node_id()
+	pub fn node_id(&self, tokens: &Tokens) -> Option<NodeId> {
+		let cursor = tokens.cursor(self.0.into());
+		CsskitAtomSet::from_bits(cursor.token().atom_bits()).to_node_id()
 	}
 }
 
@@ -421,7 +421,7 @@ impl<'a> Parse<'a> for QueryAttribute {
 		let attr_name = p.parse::<T![Ident]>()?;
 		let matcher = p.parse_if_peek::<QueryAttributeMatcher>()?;
 		let close = p.parse_if_peek::<T![']']>()?;
-		let property_kind = p.to_atom::<CsskitAtomSet>(attr_name.into()).to_property_kind();
+		let property_kind = p.to_atom::<CsskitAtomSet>(p.cursor(attr_name)).to_property_kind();
 		Ok(Self { open, attr_name, matcher, close, property_kind })
 	}
 }
@@ -450,17 +450,14 @@ impl QueryAttribute {
 	}
 
 	/// Returns the attribute value, or None for presence-only selectors like `[name]`.
-	pub fn attr_value<'a>(&self, source: &'a str) -> Option<&'a str> {
+	pub fn attr_value<'a>(&self, source: &'a str, tokens: &Tokens) -> Option<&'a str> {
 		self.matcher.as_ref().map(|m| match m.value {
 			QueryAttributeValue::String(t) => {
 				let c: Cursor = t.into();
 				let raw = c.str_slice(source);
 				&raw[1..raw.len() - 1]
 			}
-			QueryAttributeValue::Ident(t) => {
-				let c: Cursor = t.into();
-				c.str_slice(source)
-			}
+			QueryAttributeValue::Ident(ident) => tokens.cursor(ident.into()).str_slice(source),
 		})
 	}
 }
@@ -804,7 +801,7 @@ impl<'a> Parse<'a> for QueryPropertyTypePseudo {
 		let function = p.parse::<T![Function]>()?;
 		let group = p.parse::<T![Ident]>()?;
 		let close = p.parse_if_peek::<T![')']>()?;
-		let property_group = p.to_atom::<CsskitAtomSet>(group.into()).to_property_group();
+		let property_group = p.to_atom::<CsskitAtomSet>(p.cursor(group)).to_property_group();
 		Ok(Self { colon, function, group, close, property_group })
 	}
 }
@@ -846,7 +843,7 @@ impl<'a> Parse<'a> for QueryPrefixedPseudo {
 		let function = p.parse::<T![Function]>()?;
 		let vendor = p.parse::<T![Ident]>()?;
 		let close = p.parse_if_peek::<T![')']>()?;
-		let vendor_prefix = p.to_atom::<CsskitAtomSet>(vendor.into()).to_vendor_prefix();
+		let vendor_prefix = p.to_atom::<CsskitAtomSet>(p.cursor(vendor)).to_vendor_prefix();
 		Ok(Self { colon, function, vendor, close, vendor_prefix })
 	}
 }

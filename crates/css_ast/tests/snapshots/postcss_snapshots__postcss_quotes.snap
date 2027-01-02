@@ -8,11 +8,7 @@ StyleSheet(
       rule: QualifiedRule(
         prelude: SelectorList([
           (CompoundSelector([
-            Tag(Html(A(Ident(Cursor(
-              kind: "Ident",
-              offset: SourceOffset(0),
-              len: 1,
-            ))))),
+            Tag(Html(A(Ident(TokenId(16))))),
             PseudoElement(Before(ColonColon(Colon(Cursor(
               kind: "Colon",
               offset: SourceOffset(1),
@@ -21,11 +17,7 @@ StyleSheet(
               kind: "Colon",
               offset: SourceOffset(2),
               len: 1,
-            ))), Ident(Cursor(
-              kind: "Ident",
-              offset: SourceOffset(3),
-              len: 6,
-            )))),
+            ))), Ident(TokenId(64)))),
           ]), None),
         ]),
         block: Block(
@@ -36,11 +28,7 @@ StyleSheet(
           )),
           declarations: [
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(16),
-                len: 7,
-              )),
+              name: Ident(TokenId(128)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(23),
@@ -61,11 +49,7 @@ StyleSheet(
               ))),
             ),
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(43),
-                len: 7,
-              )),
+              name: Ident(TokenId(224)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(50),

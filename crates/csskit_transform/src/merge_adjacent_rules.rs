@@ -1,7 +1,8 @@
 use crate::prelude::*;
 use css_ast::{Rule, SelectorComponent, StyleRule, StyleSheet, VisitMut};
 use css_parse::{
-	CursorCompactWriteSink, CursorInterleaveSink, SemanticEq, SourceCursor, SourceCursorSink, T, Tokens, TriviaRun, Vec,
+	CursorCompactWriteSink, CursorInterleaveSink, CursorToSourceCursorSink, SemanticEq, SourceCursor, SourceCursorSink,
+	T, Tokens, TriviaRun, Vec,
 };
 
 /// Combines adjacent top-level class rules with the same compacted declarations.
@@ -22,11 +23,11 @@ where
 	}
 }
 
-fn mergeable(style: &StyleRule) -> bool {
+fn mergeable(style: &StyleRule, tokens: &Tokens) -> bool {
 	let [(selector, None)] = &style.rule.prelude.0[..] else { return false };
 	let [SelectorComponent::Class(_)] = &selector.0[..] else { return false };
 	let block = &style.rule.block;
-	!block.close_curly.to_span().is_empty() && block.rules.is_empty() && !block.declarations.is_empty()
+	!block.close_curly.to_span(tokens).is_empty() && block.rules.is_empty() && !block.declarations.is_empty()
 }
 
 // Value equality must preserve case-sensitive identifiers and token separators that
@@ -37,17 +38,18 @@ impl<'s> BlockTokens<'_, 's> {
 	fn collect(&mut self, style: &StyleRule, source: &'s str, tokens: &Tokens, trivia: &[TriviaRun]) {
 		self.0.clear();
 		let block = &style.rule.block;
-		block.to_cursors(&mut CursorCompactWriteSink::with_source(source, &mut *self));
+		let writer = CursorCompactWriteSink::new(&mut *self);
+		block.to_cursors(&mut CursorToSourceCursorSink::new(tokens, source, writer));
 		// With trivia, a/**/b and a b have different separators even if their AST cursors match.
 		if !trivia.is_empty() {
-			let start = block.open_curly.to_span().start();
+			let start = block.open_curly.to_span(tokens).start();
 			let first = trivia.partition_point(|run| tokens[run.end as usize].offset() < start);
-			let mut sink = CursorCompactWriteSink::with_source(source, self);
+			let mut sink = CursorToSourceCursorSink::new(tokens, source, CursorCompactWriteSink::new(self));
 			block.to_cursors(&mut CursorInterleaveSink::new(
 				&mut sink,
 				tokens,
 				&trivia[first..],
-				block.close_curly.to_span().end(),
+				block.close_curly.to_span(tokens).end(),
 			));
 		}
 	}
@@ -65,13 +67,13 @@ impl PartialEq for BlockTokens<'_, '_> {
 	}
 }
 
-fn same_declaration_shape<'a>(a: &StyleRule<'a>, b: &StyleRule<'a>, text: &str) -> bool {
+fn same_declaration_shape<'a>(a: &StyleRule<'a>, b: &StyleRule<'a>, tokens: &Tokens, text: &str) -> bool {
 	let a = &a.rule.block.declarations;
 	let b = &b.rule.block.declarations;
 	a.len() == b.len()
 		&& a.iter().zip(b).all(|(a, b)| {
-			a.name.semantic_eq(&b.name, text)
-				&& a.important.semantic_eq(&b.important, text)
+			a.name.semantic_eq(&b.name, tokens, text)
+				&& a.important.semantic_eq(&b.important, tokens, text)
 				&& std::mem::discriminant(&a.value) == std::mem::discriminant(&b.value)
 		})
 }
@@ -104,7 +106,10 @@ where
 		let mut cached = None;
 		for (i, pair) in sheet.rules.windows(2).enumerate() {
 			let [Rule::Style(left), Rule::Style(right)] = pair else { continue };
-			if !mergeable(left) || !mergeable(right) || !same_declaration_shape(left, right, source) {
+			if !mergeable(left, &tokens)
+				|| !mergeable(right, &tokens)
+				|| !same_declaration_shape(left, right, &tokens, source)
+			{
 				continue;
 			}
 			if cached != Some(i) {

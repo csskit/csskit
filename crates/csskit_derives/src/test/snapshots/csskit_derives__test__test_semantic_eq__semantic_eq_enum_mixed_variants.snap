@@ -4,18 +4,23 @@ expression: pretty
 ---
 #[automatically_derived]
 impl ::css_parse::SemanticEq for FlexWrap {
-    fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
+    fn semantic_eq(
+        &self,
+        other: &Self,
+        tokens: &::css_parse::Tokens,
+        source_text: &str,
+    ) -> bool {
         use ::css_parse::SemanticEq;
         match (self, other) {
             (Self::Nowrap(a_v0), Self::Nowrap(b_v0)) => {
-                a_v0.semantic_eq(b_v0, source_text)
+                a_v0.semantic_eq(b_v0, tokens, source_text)
             }
             (
                 Self::Wrap { wrap: a_wrap, balance: a_balance, .. },
                 Self::Wrap { wrap: b_wrap, balance: b_balance, .. },
             ) => {
-                a_wrap.semantic_eq(b_wrap, source_text)
-                    && a_balance.semantic_eq(b_balance, source_text)
+                a_wrap.semantic_eq(b_wrap, tokens, source_text)
+                    && a_balance.semantic_eq(b_balance, tokens, source_text)
             }
             (
                 Self::WrapReverse {
@@ -29,8 +34,8 @@ impl ::css_parse::SemanticEq for FlexWrap {
                     ..
                 },
             ) => {
-                a_wrap_reverse.semantic_eq(b_wrap_reverse, source_text)
-                    && a_balance.semantic_eq(b_balance, source_text)
+                a_wrap_reverse.semantic_eq(b_wrap_reverse, tokens, source_text)
+                    && a_balance.semantic_eq(b_balance, tokens, source_text)
             }
             _ => false,
         }

@@ -1,8 +1,6 @@
 use crate::{CssMetadata, CssTypes, DeclarationKind, SubstitutionKinds};
 use css_lexer::SourceOffset;
-use css_parse::{
-	ComponentValue, ComponentValues, Cursor, CursorSink, NodeWithMetadata, ParseInfallible, Parser, ToCursors,
-};
+use css_parse::{ComponentValue, ComponentValues, CursorSink, NodeWithMetadata, ParseInfallible, Parser, ToCursors};
 use csskit_derives::*;
 use csskit_proc_macro::node;
 
@@ -36,7 +34,7 @@ pub struct Unresolved<'a> {
 pub(crate) fn substitutions_in<'a>(p: &Parser<'a>, values: &ComponentValues<'a>) -> SubstitutionKinds {
 	values.values.iter().fold(SubstitutionKinds::none(), |kinds, value| match value {
 		ComponentValue::Function(function) => {
-			let cursor: Cursor = function.name.into();
+			let cursor = p.cursor(function.name);
 			let own = SubstitutionKinds::of_function(cursor, p.to_atom(cursor)).unwrap_or(SubstitutionKinds::none());
 			kinds | own | substitutions_in(p, &function.params)
 		}

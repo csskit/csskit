@@ -36,9 +36,9 @@ pub struct ColorProfileRule<'a> {
 impl<'a> QueryableNode for ColorProfileRule<'a> {
 	const NODE_ID: NodeId = NodeId::ColorProfileRule;
 
-	fn get_property(&self, kind: PropertyKind) -> Option<Cursor> {
+	fn get_property(&self, kind: PropertyKind, tokens: &Tokens) -> Option<Cursor> {
 		match kind {
-			PropertyKind::Name => Some(self.prelude.ident()),
+			PropertyKind::Name => Some(self.prelude.ident(tokens)),
 			_ => None,
 		}
 	}
@@ -57,10 +57,10 @@ pub enum ColorProfilePrelude {
 
 impl ColorProfilePrelude {
 	/// Returns a cursor to the profile name, e.g. `--swop5c` or `device-cmyk`.
-	pub fn ident(&self) -> Cursor {
+	pub fn ident(&self, tokens: &Tokens) -> Cursor {
 		match self {
-			Self::Name(c) => (*c).into(),
-			Self::DeviceCmyk(c) => (*c).into(),
+			Self::Name(c) => tokens.cursor((*c).into()),
+			Self::DeviceCmyk(c) => tokens.cursor((*c).into()),
 		}
 	}
 }
@@ -92,7 +92,7 @@ pub enum ColorProfileRuleStyleValue<'a> {
 pub struct ColorProfileSrcValue(pub Url);
 
 #[node]
-#[derive(Parse, Peek, IntoCursor, SemanticEq, ToCursors, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, SemanticEq, ToCursors, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit(self))]
 #[derive(csskit_derives::NodeWithMetadata)]

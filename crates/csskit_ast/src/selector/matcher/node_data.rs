@@ -2,6 +2,7 @@ use super::PropertyValues;
 use css_ast::CssMetadata;
 use css_ast::VisitNode;
 use css_ast::visit::NodeId;
+use css_parse::Tokens;
 
 /// Node-specific data captured during visit (independent of sibling position).
 #[derive(Clone, Copy)]
@@ -13,8 +14,8 @@ pub(crate) struct NodeData {
 
 impl NodeData {
 	#[inline]
-	pub(crate) fn from_query(node: VisitNode) -> Self {
+	pub(crate) fn from_query(node: VisitNode, tokens: &Tokens) -> Self {
 		let node_id = node.node_id.expect("NodeData only stores queryable nodes");
-		Self { node_id, metadata: node.self_metadata(), properties: PropertyValues::from_query(&node) }
+		Self { node_id, metadata: node.self_metadata(), properties: PropertyValues::from_query(&node, tokens) }
 	}
 }

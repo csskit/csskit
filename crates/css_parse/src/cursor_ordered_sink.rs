@@ -1,4 +1,4 @@
-use crate::{Arena, Cursor, CursorSink, Kind, SourceOffset, Vec};
+use crate::{Arena, Cursor, CursorSink, Kind, SourceOffset, TokenId, Vec};
 
 /// This is a [CursorSink] that buffers cursors and emits them in source order. It uses contiguous coverage tracking to
 /// eagerly emit cursors as soon as gaps are filled.
@@ -139,34 +139,34 @@ impl<'a, S: CursorSink + ?Sized> CursorSink for CursorOrderedSink<'a, S> {
 			self.flush();
 		}
 	}
+
+	#[inline]
+	fn cursor(&self, id: TokenId) -> Cursor {
+		self.sink.cursor(id)
+	}
 }
 
 #[cfg(test)]
 mod tests {
 	use super::*;
 	use crate::Arena;
-	use crate::Vec as ArenaVec;
-	use crate::{ComponentValues, EmptyAtomSet, Parser, SourceCursor, ToCursors};
+	use crate::{ComponentValues, CursorToSourceCursorSink, EmptyAtomSet, Parser, ToCursors};
 	use css_lexer::Lexer;
-	use std::fmt::Write;
 
 	#[test]
 	fn test_basic() {
 		let source_text = "foo bar";
 		let alloc = Arena::default();
-		let mut output = ArenaVec::new_in(&alloc);
+		let lexer = Lexer::new(&EmptyAtomSet::ATOMS, source_text);
+		let result = Parser::new(&alloc, source_text, lexer).parse_entirely::<ComponentValues>();
+		let mut output = String::new();
 		{
-			let mut ordered_sink = CursorOrderedSink::new(&alloc, &mut output);
-			let lexer = Lexer::new(&EmptyAtomSet::ATOMS, source_text);
-			let mut parser = Parser::new(&alloc, source_text, lexer);
-			parser.parse_entirely::<ComponentValues>().output.unwrap().to_cursors(&mut ordered_sink);
+			let mut write_sink = CursorToSourceCursorSink::new(&result.tokens, source_text, &mut output);
+			let mut ordered_sink = CursorOrderedSink::new(&alloc, &mut write_sink);
+			result.output.unwrap().to_cursors(&mut ordered_sink);
 			ordered_sink.flush();
 		}
-		let mut result = String::new();
-		for c in output.iter() {
-			write!(&mut result, "{}", SourceCursor::from(*c, c.str_slice(source_text))).unwrap();
-		}
-		assert_eq!(result, "foo bar");
+		assert_eq!(output, "foo bar");
 	}
 
 	#[test]
@@ -174,7 +174,7 @@ mod tests {
 		use crate::{SourceOffset, Token};
 
 		let alloc = Arena::default();
-		let mut output = ArenaVec::new_in(&alloc);
+		let mut output = Vec::new_in(&alloc);
 		{
 			let mut ordered_sink = CursorOrderedSink::new(&alloc, &mut output);
 			let cursor1 = Cursor::new(SourceOffset(0), Token::SPACE); // position 0, length 1
@@ -197,7 +197,7 @@ mod tests {
 	fn test_contiguous_eager_emission() {
 		use crate::{SourceOffset, Token};
 		let alloc = Arena::default();
-		let mut output = ArenaVec::new_in(&alloc);
+		let mut output = Vec::new_in(&alloc);
 		{
 			let mut ordered_sink = CursorOrderedSink::new(&alloc, &mut output);
 			// Create cursors that form a contiguous sequence
@@ -216,7 +216,7 @@ mod tests {
 	fn test_gap_filling() {
 		use crate::{SourceOffset, Token};
 		let alloc = Arena::default();
-		let mut output = ArenaVec::new_in(&alloc);
+		let mut output = Vec::new_in(&alloc);
 
 		{
 			let mut ordered_sink = CursorOrderedSink::new(&alloc, &mut output);
@@ -239,7 +239,7 @@ mod tests {
 	fn test_sequential() {
 		use crate::{SourceOffset, Token};
 		let alloc = Arena::default();
-		let mut output = ArenaVec::new_in(&alloc);
+		let mut output = Vec::new_in(&alloc);
 		{
 			let mut ordered_sink = CursorOrderedSink::new(&alloc, &mut output);
 			let cursor1 = Cursor::new(SourceOffset(0), Token::SPACE);
@@ -260,7 +260,7 @@ mod tests {
 	fn test_varied_order() {
 		use crate::{SourceOffset, Token};
 		let alloc = Arena::default();
-		let mut output = ArenaVec::new_in(&alloc);
+		let mut output = Vec::new_in(&alloc);
 		{
 			let mut ordered_sink = CursorOrderedSink::new(&alloc, &mut output);
 			let cursor_at_4 = Cursor::new(SourceOffset(4), Token::SPACE); // ends at 5
@@ -280,8 +280,8 @@ mod tests {
 			// Avoid flushing as they should be emitted immediately
 		}
 		assert_eq!(output.len(), 7);
-		for i in 0..7 {
-			assert_eq!(output[i].span().start(), SourceOffset(i as u32));
+		for (i, cursor) in output.iter().enumerate() {
+			assert_eq!(cursor.span().start(), SourceOffset(i as u32));
 		}
 	}
 }

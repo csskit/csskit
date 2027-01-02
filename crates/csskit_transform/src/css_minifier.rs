@@ -208,7 +208,7 @@ mod tests {
 	#[test]
 	fn unit_conversion_does_not_round_before_merging() {
 		use CssMinifierFeature as F;
-		use css_parse::{CursorWriteSink, ToCursors};
+		use css_parse::CursorWriteSink;
 
 		for (input, reduce) in [
 			(".a{width:96px}.b{width:1.00000001in}", F::ReduceLengths),
@@ -233,8 +233,7 @@ mod tests {
 					assert!(result.errors.is_empty() && result.output.is_some());
 					Transformer::transform(&alloc, features, &CssAtomSet::ATOMS, &mut result);
 					let mut plain = String::new();
-					let text = result.edit(|_, text, _| (text, None)).unwrap();
-					result.to_cursors(&mut CursorWriteSink::new(text, &mut plain));
+					result.to_source_cursors(&mut CursorWriteSink::new(&mut plain));
 					plain
 				};
 				let first = plain(input);

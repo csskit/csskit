@@ -8,11 +8,7 @@ StyleSheet(
       rule: QualifiedRule(
         prelude: SelectorList([
           (CompoundSelector([
-            Tag(Html(A(Ident(Cursor(
-              kind: "Ident",
-              offset: SourceOffset(0),
-              len: 1,
-            ))))),
+            Tag(Html(A(Ident(TokenId(16))))),
           ]), None),
         ]),
         block: Block(
@@ -23,11 +19,7 @@ StyleSheet(
           )),
           declarations: [
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(28),
-                len: 11,
-              )),
+              name: Ident(TokenId(208)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(39),
@@ -40,11 +32,7 @@ StyleSheet(
                     offset: SourceOffset(40),
                     len: 1,
                   )),
-                  Ident(Cursor(
-                    kind: "Ident",
-                    offset: SourceOffset(41),
-                    len: 5,
-                  )),
+                  Ident(TokenId(256)),
                 ],
               )),
               important: None,
@@ -55,11 +43,7 @@ StyleSheet(
               ))),
             ),
             Declaration(
-              name: Ident(Cursor(
-                kind: "Ident",
-                offset: SourceOffset(52),
-                len: 9,
-              )),
+              name: Ident(TokenId(304)),
               colon: Colon(Cursor(
                 kind: "Colon",
                 offset: SourceOffset(65),
@@ -72,11 +56,7 @@ StyleSheet(
                     offset: SourceOffset(66),
                     len: 1,
                   )),
-                  Ident(Cursor(
-                    kind: "Ident",
-                    offset: SourceOffset(67),
-                    len: 3,
-                  )),
+                  Ident(TokenId(368)),
                 ],
               )),
               important: None,
@@ -95,11 +75,7 @@ StyleSheet(
                   offset: SourceOffset(8),
                   len: 1,
                 )),
-                Ident(Cursor(
-                  kind: "Ident",
-                  offset: SourceOffset(9),
-                  len: 5,
-                )),
+                Ident(TokenId(96)),
                 Whitespace(Cursor(
                   kind: "Whitespace",
                   offset: SourceOffset(14),
@@ -115,11 +91,7 @@ StyleSheet(
                   offset: SourceOffset(16),
                   len: 1,
                 )),
-                Ident(Cursor(
-                  kind: "Ident",
-                  offset: SourceOffset(17),
-                  len: 5,
-                )),
+                Ident(TokenId(160)),
                 Semicolon(Cursor(
                   kind: "Semicolon",
                   offset: SourceOffset(22),
@@ -142,11 +114,7 @@ StyleSheet(
                   )),
                   values: ComponentValues(
                     values: [
-                      Ident(Cursor(
-                        kind: "Ident",
-                        offset: SourceOffset(78),
-                        len: 3,
-                      )),
+                      Ident(TokenId(448)),
                     ],
                   ),
                   close: PairWiseEnd(Cursor(
@@ -155,11 +123,7 @@ StyleSheet(
                     len: 1,
                   )),
                 ),
-                Ident(Cursor(
-                  kind: "Ident",
-                  offset: SourceOffset(82),
-                  len: 5,
-                )),
+                Ident(TokenId(480)),
                 Colon(Cursor(
                   kind: "Colon",
                   offset: SourceOffset(87),

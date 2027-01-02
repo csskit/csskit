@@ -93,7 +93,7 @@ impl<'a> Parse<'a> for WebkitFunctionalPseudoElement<'a> {
 	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let colons = p.parse::<T![::]>()?;
 		let function = p.parse::<T![Function]>()?;
-		let c: Cursor = function.into();
+		let c = p.cursor(function);
 		if p.equals_atom(c, &CssAtomSet::_WebkitDistributed) {
 			let value = p.parse::<CompoundSelector>()?;
 			let close = p.parse_if_peek::<T![')']>()?;
@@ -133,7 +133,7 @@ impl<'a> Parse<'a> for WebkitFunctionalPseudoClass<'a> {
 	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let colon = p.parse::<T![:]>()?;
 		let function = p.parse::<T![Function]>()?;
-		let c: Cursor = function.into();
+		let c = p.cursor(function);
 		if p.equals_atom(c, &CssAtomSet::_WebkitAny) {
 			let value = p.parse::<CompoundSelector>()?;
 			let close = p.parse_if_peek::<T![')']>()?;

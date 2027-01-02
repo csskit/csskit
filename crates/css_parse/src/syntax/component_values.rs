@@ -156,8 +156,8 @@ impl<'a> ToCursors for ComponentValues<'a> {
 
 // Implement for ComponentValues - compare sequences, ignoring whitespace
 impl<'a> SemanticEq for ComponentValues<'a> {
-	fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
-		self.values.semantic_eq(&other.values, source_text)
+	fn semantic_eq(&self, other: &Self, tokens: &Tokens, source_text: &str) -> bool {
+		self.values.semantic_eq(&other.values, tokens, source_text)
 	}
 }
 

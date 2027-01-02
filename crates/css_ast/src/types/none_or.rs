@@ -4,7 +4,7 @@ use css_parse::NodeWithMetadata;
 use css_parse::token_macros::Ident;
 
 #[node]
-#[derive(Parse, Peek, IntoCursor, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable))]
 pub enum NoneOr<T> {

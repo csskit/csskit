@@ -20,13 +20,11 @@ fn erased_root_matches_preserve_node_identity() {
 
 	let selector_source = "style-rule";
 	let lexer = Lexer::new(&CsskitAtomSet::ATOMS, selector_source);
-	let selectors = Parser::new(&selector_arena, selector_source, lexer)
-		.parse_entirely::<QuerySelectorList>()
-		.output
-		.expect("the selector parses");
+	let query = Parser::new(&selector_arena, selector_source, lexer).parse_entirely::<QuerySelectorList>();
+	let selectors = query.output.expect("the selector parses");
 
 	let match_keys = || {
-		SelectorMatcher::new(&selectors, selector_source, source)
+		SelectorMatcher::new(&selectors, selector_source, &parsed.tokens, source, &query.tokens)
 			.run(root)
 			.map(|matched| matched.node_key.expect("a matched node has identity"))
 			.collect::<std::vec::Vec<_>>()
@@ -73,12 +71,11 @@ fn count_matches_run_len() {
 		[("style-rule", 2), ("style-rule, *:rule", 2), ("media-rule", 0), ("style-rule:first-child", 1)]
 	{
 		let lexer = Lexer::new(&CsskitAtomSet::ATOMS, selector_source);
-		let selectors = Parser::new(&selector_arena, selector_source, lexer)
-			.parse_entirely::<QuerySelectorList>()
-			.output
-			.expect("the selector parses");
-		let count = SelectorMatcher::new(&selectors, selector_source, source).count(root);
-		let run_len = SelectorMatcher::new(&selectors, selector_source, source).run(root).count();
+		let query = Parser::new(&selector_arena, selector_source, lexer).parse_entirely::<QuerySelectorList>();
+		let selectors = query.output.expect("the selector parses");
+		let matcher = || SelectorMatcher::new(&selectors, selector_source, &parsed.tokens, source, &query.tokens);
+		let count = matcher().count(root);
+		let run_len = matcher().run(root).count();
 		assert_eq!(count, expected, "{selector_source}");
 		assert_eq!(count, run_len, "{selector_source}");
 	}

@@ -23,9 +23,9 @@ pub struct PropertyRule<'a> {
 impl<'a> QueryableNode for PropertyRule<'a> {
 	const NODE_ID: NodeId = NodeId::PropertyRule;
 
-	fn get_property(&self, kind: PropertyKind) -> Option<Cursor> {
+	fn get_property(&self, kind: PropertyKind, tokens: &Tokens) -> Option<Cursor> {
 		match kind {
-			PropertyKind::Name => Some(self.prelude.ident()),
+			PropertyKind::Name => Some(self.prelude.ident(tokens)),
 			_ => None,
 		}
 	}
@@ -40,8 +40,8 @@ pub struct PropertyPrelude(T![DashedIdent]);
 
 impl PropertyPrelude {
 	/// Returns a cursor to the dashed identifier (e.g., `--my-color`).
-	pub fn ident(&self) -> Cursor {
-		self.0.into()
+	pub fn ident(&self, tokens: &Tokens) -> Cursor {
+		tokens.cursor(self.0.into())
 	}
 }
 
@@ -64,7 +64,7 @@ pub enum PropertyRuleStyleValue<'a> {
 }
 
 #[node]
-#[derive(Parse, Peek, IntoCursor, SemanticEq, ToCursors, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, SemanticEq, ToCursors, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit(self))]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -76,7 +76,7 @@ pub enum InheritsValue {
 }
 
 #[node]
-#[derive(Parse, Peek, ToCursors, IntoCursor, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, ToCursors, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit(self))]
 #[derive(csskit_derives::NodeWithMetadata)]

@@ -25,16 +25,16 @@ pub struct KeyframesRule<'a> {
 impl<'a> QueryableNode for KeyframesRule<'a> {
 	const NODE_ID: NodeId = NodeId::KeyframesRule;
 
-	fn get_property(&self, kind: PropertyKind) -> Option<Cursor> {
+	fn get_property(&self, kind: PropertyKind, tokens: &Tokens) -> Option<Cursor> {
 		match kind {
-			PropertyKind::Name => Some(self.prelude.into()),
+			PropertyKind::Name => Some(self.prelude.cursor(tokens)),
 			_ => None,
 		}
 	}
 }
 
 #[node]
-#[derive(Peek, ToCursors, IntoCursor, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, ToCursors, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit(self))]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -47,6 +47,14 @@ impl KeyframesName {
 	fn invalid_ident(atom: CssAtomSet) -> bool {
 		matches!(atom, CssAtomSet::Default | CssAtomSet::Initial | CssAtomSet::Unset | CssAtomSet::None)
 	}
+
+	#[cfg(feature = "visitable")]
+	pub(crate) fn cursor(&self, tokens: &Tokens) -> Cursor {
+		match self {
+			Self::Ident(ident) => tokens.cursor((*ident).into()),
+			Self::String(string) => (*string).into(),
+		}
+	}
 }
 
 // Must use Parse rather than Build so ReservedKeyframeName errors can be emitted
@@ -56,8 +64,9 @@ impl<'a> Parse<'a> for KeyframesName {
 			return Ok(Self::String(p.parse::<T![String]>()?));
 		}
 		let ident = p.parse::<T![Ident]>()?;
-		if KeyframesName::invalid_ident(p.to_atom::<CssAtomSet>(ident.into())) {
-			Err(Diagnostic::new(ident.into(), Diagnostic::reserved_keyframe_name))?
+		let c = p.cursor(ident);
+		if KeyframesName::invalid_ident(p.to_atom::<CssAtomSet>(c)) {
+			Err(Diagnostic::new(c, Diagnostic::reserved_keyframe_name))?
 		}
 		Ok(Self::Ident(ident))
 	}
@@ -123,7 +132,7 @@ impl<'a> Parse<'a> for Keyframe<'a> {
 pub struct KeyframeSelectors<'a>(pub CommaSeparated<'a, KeyframeSelector>);
 
 #[node]
-#[derive(Peek, Parse, ToCursors, IntoCursor, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, Parse, ToCursors, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit(self))]
 #[derive(csskit_derives::NodeWithMetadata)]

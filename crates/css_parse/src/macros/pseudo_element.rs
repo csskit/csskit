@@ -72,12 +72,13 @@ macro_rules! pseudo_element {
 				let ident = p.parse::<$crate::T![Ident]>();
 				p.set_skip(skip);
 				let ident = ident?;
-				match p.to_atom::<$atoms>(ident.into()) {
+				let c = p.cursor(ident);
+				match p.to_atom::<$atoms>(c) {
 					$atoms::$first => Ok(Self::$first_variant(colons, ident)),
 					$($variant_pat => Ok(Self::$variant(colons, ident)),)*
 					_ => {
 						use $crate::ToCursors;
-						Err($crate::Diagnostic::new(ident.into(), Diagnostic::unexpected_ident))?
+						Err($crate::Diagnostic::new(c, Diagnostic::unexpected_ident))?
 					}
 				}
 			}

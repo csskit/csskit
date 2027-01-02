@@ -1,11 +1,17 @@
 use super::prelude::*;
-use crate::{SourceCursor, SourceOffset, Token};
+use crate::{SourceCursor, SourceOffset, Token, TokenId};
 
 /// This trait provides the generic `impl` that [ToCursors][crate::ToCursors] can use. This provides just enough API
 /// surface for nodes to put the cursors they represent into some buffer which can later be read, the details of which
 /// are elided.
 pub trait CursorSink {
 	fn append(&mut self, c: Cursor);
+
+	/// The cursor of the token which `id` stands for, for a node which holds ids to [append][CursorSink::append].
+	///
+	/// A sink looks this up in the [Tokens][crate::Tokens] table which the nodes written to it were parsed with. One which
+	/// ignores the cursors appended to it can return any.
+	fn cursor(&self, id: TokenId) -> Cursor;
 
 	/// Appends a cursor skipped by the parser and retained for round-trip output.
 	fn append_trivia(&mut self, c: Cursor) {
@@ -36,19 +42,6 @@ pub trait SourceCursorSink<'a> {
 
 const SEPARATOR: Cursor = Cursor::dummy(Token::SPACE);
 
-impl<'a, A: Allocator> CursorSink for Vec<'a, Cursor, A> {
-	fn append(&mut self, c: Cursor) {
-		// If two adjacent cursors which could not be re-tokenized in the same way if they were written out adjacently occur
-		// then they should be separated by some token.
-		if let Some(last) = self.last()
-			&& last.token().needs_separator_for(c.into())
-		{
-			self.push(SEPARATOR);
-		}
-		self.push(c);
-	}
-}
-
 impl<'a, A: Allocator> SourceCursorSink<'a> for Vec<'a, SourceCursor<'a>, A> {
 	fn append(&mut self, c: SourceCursor<'a>) {
 		// If two adjacent cursors which could not be re-tokenized in the same way if they were written out adjacently occur
@@ -66,21 +59,31 @@ impl<'a, A: Allocator> SourceCursorSink<'a> for Vec<'a, SourceCursor<'a>, A> {
 mod test {
 	use super::*;
 	use crate::Arena;
-	use crate::{ComponentValues, EmptyAtomSet, Parser, ToCursors};
+	use crate::{ComponentValues, EmptyAtomSet, Parser};
 	use css_lexer::Lexer;
 
+	impl<'a> CursorSink for Vec<'a, Cursor> {
+		fn append(&mut self, cursor: Cursor) {
+			self.push(cursor);
+		}
+
+		fn cursor(&self, _: TokenId) -> Cursor {
+			unimplemented!("a Vec has no token table")
+		}
+	}
+
 	#[test]
-	fn test_cursor_sink_for_vec() {
+	fn test_source_cursor_sink_for_vec() {
 		use std::fmt::Write;
 		let source_text = "black white";
 		let alloc = Arena::default();
 		let mut stream = Vec::new_in(&alloc);
 		let lexer = Lexer::new(&EmptyAtomSet::ATOMS, source_text);
 		let mut parser = Parser::new(&alloc, source_text, lexer);
-		parser.parse_entirely::<ComponentValues>().output.unwrap().to_cursors(&mut stream);
+		parser.parse_entirely::<ComponentValues>().to_source_cursors(&mut stream);
 		let mut str = String::new();
-		for c in stream {
-			write!(&mut str, "{}", SourceCursor::from(c, c.str_slice(source_text))).unwrap();
+		for cursor in stream {
+			write!(&mut str, "{cursor}").unwrap();
 		}
 		assert_eq!(str, "black white");
 	}

@@ -14,13 +14,12 @@ use std::alloc::Allocator;
 use std::collections::HashSet;
 
 fn extract_colors(src: &str, alloc: &Arena) -> Result<Vec<(Color, Span)>, Vec<Diagnostic>> {
-	let mut visitor = ColorExtractor::new();
-
 	// Try parsing as a bare list of colors first.
 	let lexer = Lexer::new(&CssAtomSet::ATOMS, src);
 	let mut parser = Parser::new(alloc, src, lexer);
 	let result = parser.parse_entirely::<css_parse::Vec<ASTColor>>();
 	if let Some(output) = result.output.filter(|_| result.errors.is_empty()) {
+		let mut visitor = ColorExtractor::new(&result.tokens);
 		let _ = output.accept(&mut visitor);
 		return Ok(visitor.colors);
 	}
@@ -30,6 +29,7 @@ fn extract_colors(src: &str, alloc: &Arena) -> Result<Vec<(Color, Span)>, Vec<Di
 	let mut parser = Parser::new(alloc, src, lexer);
 	let result = parser.parse_entirely::<StyleSheet>();
 	if let Some(stylesheet) = result.output {
+		let mut visitor = ColorExtractor::new(&result.tokens);
 		let _ = stylesheet.accept(&mut visitor);
 		Ok(visitor.colors)
 	} else {
@@ -37,25 +37,26 @@ fn extract_colors(src: &str, alloc: &Arena) -> Result<Vec<(Color, Span)>, Vec<Di
 	}
 }
 
-struct ColorExtractor {
+struct ColorExtractor<'t> {
+	tokens: &'t Tokens<'t>,
 	colors: Vec<(Color, Span)>,
 	seen: HashSet<Hex>,
 }
 
-impl ColorExtractor {
-	fn new() -> Self {
-		Self { colors: Vec::new(), seen: HashSet::new() }
+impl<'t> ColorExtractor<'t> {
+	fn new(tokens: &'t Tokens<'t>) -> Self {
+		Self { tokens, colors: Vec::new(), seen: HashSet::new() }
 	}
 }
 
 #[css_ast::visitor]
-impl css_ast::Visit<'_> for ColorExtractor {
+impl css_ast::Visit<'_> for ColorExtractor<'_> {
 	fn visit_color<'b>(&mut self, color: &ASTColor<'b>) {
 		if let Some(raw_color) = color.to_chromashift() {
 			let hex = raw_color.into();
 			if !self.seen.contains(&hex) {
 				self.seen.insert(hex);
-				self.colors.push((raw_color, color.to_span()));
+				self.colors.push((raw_color, color.to_span(self.tokens)));
 			}
 		}
 	}
@@ -359,7 +360,7 @@ impl Extract for ColorCommand {
 		file: &str,
 		src: &str,
 		alloc: &Arena,
-		_on_stylesheet: &mut dyn for<'a> FnMut(&StyleSheet<'a>),
+		_on_stylesheet: &mut dyn for<'a> FnMut(&StyleSheet<'a>, &Tokens<'a>),
 	) -> Result<Vec<(Span, ColorData)>, ErrorRecord> {
 		use crate::commands::extract::ErrorKind;
 		match extract_colors(src, alloc) {
@@ -403,7 +404,13 @@ impl Extract for ColorCommand {
 		}
 	}
 
-	fn extract<'a>(&self, _stylesheet: &StyleSheet<'a>, _src: &str, _out: &mut Vec<(Span, ColorData)>) {
+	fn extract<'a>(
+		&self,
+		_stylesheet: &StyleSheet<'a>,
+		_tokens: &Tokens,
+		_src: &str,
+		_out: &mut Vec<(Span, ColorData)>,
+	) {
 		// Unreachable: parse_and_extract_file is fully overridden.
 	}
 

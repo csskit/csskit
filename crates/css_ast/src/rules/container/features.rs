@@ -273,7 +273,7 @@ impl<'a> Parse<'a> for ScrollStateFeature {
 	fn parse(p: &mut Parser<'a>) -> ParserResult<Self> {
 		let open = p.parse_if_peek::<T!['(']>()?;
 		let ident = p.parse::<T![Ident]>()?;
-		let c: Cursor = ident.into();
+		let c = p.cursor(ident);
 		let colon = p.parse_if_peek::<T![:]>()?;
 		match p.to_atom::<CssAtomSet>(c) {
 			CssAtomSet::Stuck => {

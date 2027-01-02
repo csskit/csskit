@@ -6,7 +6,7 @@ use crate::{
 use css_lexer::Kind;
 use css_parse::{
 	Box, ComponentValues, Cursor, Declaration, DeclarationValue, Diagnostic, KindSet, NodeMetadata, NodeWithMetadata,
-	ParseInfallible, Parser, Peek, Result as ParserResult, SemanticEq as SemanticEqTrait, State, T,
+	ParseInfallible, Parser, Peek, Result as ParserResult, SemanticEq as SemanticEqTrait, State, T, Tokens,
 };
 use csskit_derives::*;
 use csskit_proc_macro::node;
@@ -385,13 +385,13 @@ fn with_declaration_flags<'a>(decl: &Declaration<'a, StyleValue<'a>, CssMetadata
 	if decl.value.is_unknown() {
 		meta.node_kinds |= NodeKinds::Unknown;
 	}
-	meta.vendor_prefixes |= crate::metadata::vendor_prefixes_of(decl.name.into());
+	meta.vendor_prefixes |= decl.name.metadata().vendor_prefixes;
 	meta.property_kinds |= PropertyKind::Name;
 	meta
 }
 
 impl<'a> SemanticEqTrait for crate::StyleValue<'a> {
-	fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
+	fn semantic_eq(&self, other: &Self, tokens: &Tokens, source_text: &str) -> bool {
 		macro_rules! semantic_eq {
 			( $( $name: ident: $ty: ident$(<$a: lifetime>)? = $str: tt,)+ ) => {
 				match (self, other) {
@@ -401,10 +401,10 @@ impl<'a> SemanticEqTrait for crate::StyleValue<'a> {
 					(Self::Revert(_), Self::Revert(_)) => true,
 					(Self::RevertLayer(_), Self::RevertLayer(_)) => true,
 					(Self::RevertRule(_), Self::RevertRule(_)) => true,
-					(Self::Custom(a), Self::Custom(b)) => a.semantic_eq(b, source_text),
-					(Self::Unresolved(a), Self::Unresolved(b)) => a.semantic_eq(b, source_text),
-					(Self::Unknown(a), Self::Unknown(b)) => a.semantic_eq(b, source_text),
-					$((Self::$name(a), Self::$name(b)) => a.semantic_eq(b, source_text),)+
+					(Self::Custom(a), Self::Custom(b)) => a.semantic_eq(b, tokens, source_text),
+					(Self::Unresolved(a), Self::Unresolved(b)) => a.semantic_eq(b, tokens, source_text),
+					(Self::Unknown(a), Self::Unknown(b)) => a.semantic_eq(b, tokens, source_text),
+					$((Self::$name(a), Self::$name(b)) => a.semantic_eq(b, tokens, source_text),)+
 					(_, _) => false,
 				}
 			};

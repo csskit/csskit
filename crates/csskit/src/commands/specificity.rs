@@ -15,9 +15,14 @@ pub struct SpecificityRow {
 	c: u8,
 }
 
-fn extract_selector_list(selector_list: &SelectorList, src: &str, out: &mut Vec<(Span, SpecificityRow)>) {
+fn extract_selector_list(
+	selector_list: &SelectorList,
+	tokens: &Tokens,
+	src: &str,
+	out: &mut Vec<(Span, SpecificityRow)>,
+) {
 	for (compound, _) in &selector_list.0 {
-		let span = compound.to_span();
+		let span = compound.to_span(tokens);
 		let s = compound.specificity();
 		let selector = src[span.start().into()..span.end().into()].trim().to_string();
 		out.push((span, SpecificityRow { selector, a: s.0, b: s.1, c: s.2 }));
@@ -25,20 +30,21 @@ fn extract_selector_list(selector_list: &SelectorList, src: &str, out: &mut Vec<
 }
 
 struct SpecificityVisitor<'a, 'out> {
+	tokens: &'a Tokens<'a>,
 	source: &'a str,
 	out: &'out mut Vec<(Span, SpecificityRow)>,
 }
 
 impl<'a, 'out> SpecificityVisitor<'a, 'out> {
-	fn new(source: &'a str, out: &'out mut Vec<(Span, SpecificityRow)>) -> Self {
-		Self { source, out }
+	fn new(tokens: &'a Tokens<'a>, source: &'a str, out: &'out mut Vec<(Span, SpecificityRow)>) -> Self {
+		Self { tokens, source, out }
 	}
 }
 
 #[visitor]
 impl<'src, 'out> Visit<'_> for SpecificityVisitor<'src, 'out> {
 	fn visit_style_rule<'a>(&mut self, rule: &StyleRule<'a>) {
-		extract_selector_list(&rule.rule.prelude, self.source, self.out);
+		extract_selector_list(&rule.rule.prelude, self.tokens, self.source, self.out);
 	}
 }
 
@@ -69,14 +75,14 @@ impl Extract for Specificity {
 		let mut parser = Parser::new(alloc, src, lexer);
 		let result = parser.parse_entirely::<SelectorList>();
 		if let Some(selector_list) = result.output.filter(|_| result.errors.is_empty()) {
-			extract_selector_list(&selector_list, src, out);
+			extract_selector_list(&selector_list, &result.tokens, src, out);
 			return true;
 		}
 		false
 	}
 
-	fn extract<'a>(&self, stylesheet: &StyleSheet<'a>, src: &str, out: &mut Vec<(Span, Self::Row)>) {
-		let mut visitor = SpecificityVisitor::new(src, out);
+	fn extract<'a>(&self, stylesheet: &StyleSheet<'a>, tokens: &Tokens, src: &str, out: &mut Vec<(Span, Self::Row)>) {
+		let mut visitor = SpecificityVisitor::new(tokens, src, out);
 		let _ = stylesheet.accept(&mut visitor);
 	}
 

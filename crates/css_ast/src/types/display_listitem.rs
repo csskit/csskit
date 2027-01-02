@@ -28,8 +28,8 @@ impl<'a> Parse<'a> for DisplayListitem {
 			parse_optionals!(p, outside: DisplayOutside, inside: DisplayListitemInside, list_item: T![Ident]);
 
 		let list_item = match list_item {
-			Some(li) if p.equals_atom(li.into(), &CssAtomSet::ListItem) => li,
-			Some(li) => Err(Diagnostic::new(li.into(), Diagnostic::unexpected_ident))?,
+			Some(li) if p.equals_atom(p.cursor(li), &CssAtomSet::ListItem) => li,
+			Some(li) => Err(Diagnostic::new(p.cursor(li), Diagnostic::unexpected_ident))?,
 			None => Err(Diagnostic::new(p.next(), Diagnostic::unexpected))?,
 		};
 
@@ -38,7 +38,7 @@ impl<'a> Parse<'a> for DisplayListitem {
 }
 
 #[node]
-#[derive(Parse, Peek, IntoCursor, SemanticEq, ToCursors, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Parse, Peek, SemanticEq, ToCursors, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit(skip))]
 #[derive(csskit_derives::NodeWithMetadata)]

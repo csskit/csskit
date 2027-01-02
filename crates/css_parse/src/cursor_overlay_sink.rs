@@ -1,4 +1,4 @@
-use crate::{Arena, Cursor, CursorSink, Kind, SourceCursor, SourceCursorSink, SourceOffset, Span, Vec};
+use crate::{Arena, Kind, SourceCursor, SourceCursorSink, SourceOffset, Span, Vec};
 
 #[derive(Debug)]
 pub struct OverlaySegment<'a> {
@@ -84,9 +84,9 @@ impl<'a> CursorOverlaySet<'a> {
 	}
 }
 
-/// This is a [CursorSink] that wraps a [SourceCursorSink], while also taking a [CursorOverlaySet]. As [Cursor]s get
+/// This is a [SourceCursorSink] that wraps another, while also taking a [CursorOverlaySet]. As [SourceCursor]s get
 /// appended into this sink, it will replay those to the underlying [SourceCursorSink] _unless_ a [CursorOverlaySet]
-/// overlaps the [Cursor]'s span, at which point the overlay wil be replayed to the underlying [SourceCursorSink].
+/// overlaps the [SourceCursor]'s span, at which point the overlay wil be replayed to the underlying [SourceCursorSink].
 /// This Sink is useful for collecting new Cursors (say from an AST) to overlap (or, say, transform) the underlying base
 /// Cursors (read: AST). In other words, writing over the top of the source.
 ///
@@ -94,22 +94,20 @@ impl<'a> CursorOverlaySet<'a> {
 /// that is up to the base SourceCursorSink, which can apply additional formatting or logic.
 #[derive(Debug)]
 pub struct CursorOverlaySink<'a, 'o, T: SourceCursorSink<'a>> {
-	source_text: &'a str,
 	overlays: &'o CursorOverlaySet<'a>,
 	sink: T,
-	processed_overlay_ranges: std::vec::Vec<(SourceOffset, SourceOffset)>,
+	processed_overlay_ranges: Vec<'a, (SourceOffset, SourceOffset)>,
 	next_segment: usize,
 	#[cfg(debug_assertions)]
 	seen_eof: bool,
 }
 
 impl<'a, 'o, T: SourceCursorSink<'a>> CursorOverlaySink<'a, 'o, T> {
-	pub fn new(source_text: &'a str, overlays: &'o CursorOverlaySet<'a>, sink: T) -> Self {
+	pub fn new(overlays: &'o CursorOverlaySet<'a>, sink: T) -> Self {
 		Self {
-			source_text,
 			overlays,
 			sink,
-			processed_overlay_ranges: std::vec::Vec::new(),
+			processed_overlay_ranges: Vec::new_in(*overlays.segments.allocator()),
 			next_segment: 0,
 			#[cfg(debug_assertions)]
 			seen_eof: false,
@@ -188,24 +186,14 @@ impl<'a, 'o, T: SourceCursorSink<'a>> SourceCursorSink<'a> for CursorOverlaySink
 	}
 }
 
-impl<'a, 'o, T: SourceCursorSink<'a>> CursorSink for CursorOverlaySink<'a, 'o, T> {
-	fn append(&mut self, c: Cursor) {
-		self.write(SourceCursor::from(c, c.str_slice(self.source_text)), false);
-	}
-
-	fn append_trivia(&mut self, c: Cursor) {
-		self.write(SourceCursor::from(c, c.str_slice(self.source_text)), true);
-	}
-}
-
 #[cfg(test)]
 mod test {
 	use super::*;
 	use crate::Arena;
 	use crate::Vec;
 	use crate::{
-		ComponentValue, ComponentValues, CursorPrettyWriteSink, CursorWriteSink, EmptyAtomSet, Parser, QuoteStyle, T,
-		ToCursors,
+		ComponentValue, ComponentValues, CursorPrettyWriteSink, CursorToSourceCursorSink, CursorWriteSink,
+		EmptyAtomSet, Parser, QuoteStyle, T, ToCursors,
 	};
 	use css_lexer::Lexer;
 
@@ -224,7 +212,8 @@ mod test {
 		let alloc = Arena::default();
 		let lexer = Lexer::new(&EmptyAtomSet::ATOMS, source_text);
 		let mut p = Parser::new(&alloc, source_text, lexer);
-		let output = p.parse_entirely::<(T![Ident], T![Ident])>().output.unwrap();
+		let parsed = p.parse_entirely::<(T![Ident], T![Ident])>();
+		let output = parsed.output.unwrap();
 
 		let overlay_text = "green";
 		let lexer = Lexer::new(&EmptyAtomSet::ATOMS, overlay_text);
@@ -233,11 +222,11 @@ mod test {
 		let mut source_cursors = Vec::new_in(&alloc);
 		overlay.to_source_cursors(&mut source_cursors);
 		let mut overlays = CursorOverlaySet::new(&alloc);
-		overlays.insert(output.1.to_span(), source_cursors);
+		overlays.insert(output.1.to_span(&parsed.tokens), source_cursors);
 
 		let mut str = String::new();
-		let mut stream = CursorOverlaySink::new(source_text, &overlays, CursorWriteSink::new(source_text, &mut str));
-		output.to_cursors(&mut stream);
+		let stream = CursorOverlaySink::new(&overlays, CursorWriteSink::new(&mut str));
+		output.to_cursors(&mut CursorToSourceCursorSink::new(&parsed.tokens, source_text, stream));
 
 		assert_eq!(str, "black green");
 	}
@@ -254,11 +243,11 @@ mod test {
 		let mut cursors = Vec::new_in(&alloc);
 		fragment.to_source_cursors(&mut cursors);
 		let mut overlays = CursorOverlaySet::new(&alloc);
-		overlays.insert(parsed.output.as_ref().unwrap().1.to_span(), cursors);
+		overlays.insert(parsed.output.as_ref().unwrap().1.to_span(&parsed.tokens), cursors);
 		let mut output = String::new();
 		{
 			let writer = crate::CursorCompactWriteSink::new(&mut output);
-			parsed.to_source_cursors(&mut CursorOverlaySink::new(source, &overlays, writer));
+			parsed.to_source_cursors(&mut CursorOverlaySink::new(&overlays, writer));
 		}
 		assert_eq!(output, "u 1");
 	}
@@ -269,7 +258,8 @@ mod test {
 		let alloc = Arena::default();
 		let lexer = Lexer::new(&EmptyAtomSet::ATOMS, source_text);
 		let mut p = Parser::new(&alloc, source_text, lexer);
-		let output = p.parse_entirely::<Vec<'_, ComponentValue>>().output.unwrap();
+		let parsed = p.parse_entirely::<Vec<'_, ComponentValue>>();
+		let output = parsed.output.unwrap();
 		let ComponentValue::SimpleBlock(ref block) = output[1] else { panic!("output[1] was not a block") };
 
 		let overlay_text = "inner{foo: bar;}";
@@ -279,15 +269,11 @@ mod test {
 		let mut source_cursors = Vec::new_in(&alloc);
 		overlay.to_source_cursors(&mut source_cursors);
 		let mut overlays = CursorOverlaySet::new(&alloc);
-		overlays.insert(block.values.to_span(), source_cursors);
+		overlays.insert(block.values.to_span(&parsed.tokens), source_cursors);
 
 		let mut str = String::new();
-		let mut stream = CursorOverlaySink::new(
-			source_text,
-			&overlays,
-			CursorPrettyWriteSink::new(&mut str, None, QuoteStyle::Double),
-		);
-		output.to_cursors(&mut stream);
+		let stream = CursorOverlaySink::new(&overlays, CursorPrettyWriteSink::new(&mut str, None, QuoteStyle::Double));
+		output.to_cursors(&mut CursorToSourceCursorSink::new(&parsed.tokens, source_text, stream));
 
 		assert_eq!(
 			str,
@@ -313,7 +299,7 @@ foo {
 		let mut output = String::new();
 		{
 			let writer = crate::CursorCompactWriteSink::new(&mut output);
-			parsed.to_source_cursors(&mut CursorOverlaySink::new(source, &overlays, writer));
+			parsed.to_source_cursors(&mut CursorOverlaySink::new(&overlays, writer));
 		}
 		assert_eq!(output, "a b");
 	}
@@ -324,7 +310,7 @@ foo {
 		let alloc = Arena::default();
 		let lexer = Lexer::new(&EmptyAtomSet::ATOMS, source_text);
 		let mut parser = Parser::new(&alloc, source_text, lexer);
-		let output = parser.parse_entirely::<Vec<'_, ComponentValue>>().output.unwrap();
+		let parsed = parser.parse_entirely::<Vec<'_, ComponentValue>>();
 
 		let mut overlays = CursorOverlaySet::new(&alloc);
 		overlays.push_segment(OverlaySegment::new(
@@ -339,8 +325,8 @@ foo {
 		));
 
 		let mut str = String::new();
-		let mut stream = CursorOverlaySink::new(source_text, &overlays, CursorWriteSink::new(source_text, &mut str));
-		output.to_cursors(&mut stream);
+		let stream = CursorOverlaySink::new(&overlays, CursorWriteSink::new(&mut str));
+		parsed.output.unwrap().to_cursors(&mut CursorToSourceCursorSink::new(&parsed.tokens, source_text, stream));
 		assert_eq!(str, "pre ab post");
 	}
 
@@ -350,7 +336,7 @@ foo {
 		let alloc = Arena::default();
 		let lexer = Lexer::new(&EmptyAtomSet::ATOMS, source_text);
 		let mut parser = Parser::new(&alloc, source_text, lexer);
-		let output = parser.parse_entirely::<Vec<'_, ComponentValue>>().output.unwrap();
+		let parsed = parser.parse_entirely::<Vec<'_, ComponentValue>>();
 
 		let mut overlays = CursorOverlaySet::new(&alloc);
 		overlays.push_segment(OverlaySegment::new(
@@ -375,8 +361,8 @@ foo {
 		));
 
 		let mut str = String::new();
-		let mut stream = CursorOverlaySink::new(source_text, &overlays, CursorWriteSink::new(source_text, &mut str));
-		output.to_cursors(&mut stream);
+		let stream = CursorOverlaySink::new(&overlays, CursorWriteSink::new(&mut str));
+		parsed.output.unwrap().to_cursors(&mut CursorToSourceCursorSink::new(&parsed.tokens, source_text, stream));
 		assert_eq!(str, "A B x C D");
 	}
 }

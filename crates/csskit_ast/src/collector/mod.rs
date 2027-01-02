@@ -10,7 +10,7 @@ use crate::{
 };
 use css_ast::{AtomSet, PropertyKind, StyleSheet};
 use css_lexer::{Atom, Cursor, RegisteredAtomSet, SourceCursor, SourceOffset, Span};
-use css_parse::{Arena, ToCursors, Vec, vec_in};
+use css_parse::{Arena, ToCursors, Tokens, Vec, vec_in};
 #[cfg(feature = "miette")]
 use miette::{LabeledSpan, MietteDiagnostic, Severity as MietteSeverity};
 use smallvec::SmallVec;
@@ -150,6 +150,8 @@ impl<'a> CollectionRule<'a> {
 
 /// The main collector that executes collection rules against CSS.
 pub struct Collector<'a> {
+	/// The tokens of the Collector sheet
+	tokens: &'a Tokens<'a>,
 	/// The Collector sheet source
 	source: &'a str,
 	/// Stat definitions from @stat rules
@@ -173,8 +175,8 @@ impl<'a> Collector<'a> {
 		for decl in declarations {
 			match &decl.value {
 				RuleDeclarationValue::Collect(dashed_ident) => {
-					let name =
-						CsskitAtomSet::get_dyn_set().atom_from_bits(Cursor::from(*dashed_ident).token().atom_bits());
+					let bits = self.tokens.cursor((*dashed_ident).into()).token().atom_bits();
+					let name = CsskitAtomSet::get_dyn_set().atom_from_bits(bits);
 					collectors.push(name);
 					self.stats.entry(name).or_insert((StatType::Counter, 0));
 				}
@@ -194,7 +196,7 @@ impl<'a> Collector<'a> {
 		if let Some((_, components)) = &diagnostic {
 			for component in *components {
 				if let DiagnosticComponent::DashedIdent(dashed_ident) = component {
-					diagnostic_stats.insert(Cursor::from(*dashed_ident).token().atom_bits());
+					diagnostic_stats.insert(self.tokens.cursor((*dashed_ident).into()).token().atom_bits());
 				}
 			}
 		}
@@ -215,7 +217,7 @@ impl<'a> Collector<'a> {
 			match nested_rule {
 				NestedRule::NodeRule(node_rule) => {
 					let rule_data = self.extract_rule_data(&node_rule.block.declarations);
-					let node_span = node_rule.to_span();
+					let node_span = node_rule.to_span(self.tokens);
 
 					self.collection_rules.push(CollectionRule {
 						selector: Some(&node_rule.selector),
@@ -257,16 +259,16 @@ impl<'a> Collector<'a> {
 		}
 	}
 
-	/// Create a new Collector from a parsed Sheet.
-	pub fn new(sheet: &'a Sheet<'a>, source: &'a str, allocator: &'a Arena) -> Self {
+	/// Create a new Collector from a parsed Sheet. `tokens` must be the table which it was parsed with.
+	pub fn new(sheet: &'a Sheet<'a>, tokens: &'a Tokens<'a>, source: &'a str, allocator: &'a Arena) -> Self {
 		let stats = HashMap::new();
 		let collection_rules = vec_in![in allocator];
-		let mut collector = Self { source, stats, collection_rules, allocator };
+		let mut collector = Self { tokens, source, stats, collection_rules, allocator };
 
 		for rule in sheet.rules.iter() {
 			match rule {
 				Rule::Stat(stat_rule) => {
-					let cursor = Cursor::from(stat_rule.name);
+					let cursor = tokens.cursor(stat_rule.name.into());
 					let name = CsskitAtomSet::get_dyn_set().atom_from_bits(cursor.token().atom_bits());
 					let mut stat_type = StatType::Counter;
 					for decl in &stat_rule.block.declarations {
@@ -285,7 +287,7 @@ impl<'a> Collector<'a> {
 				}
 				Rule::NodeRule(node_rule) => {
 					let rule_data = collector.extract_rule_data(&node_rule.block.declarations);
-					let node_span = node_rule.to_span();
+					let node_span = node_rule.to_span(tokens);
 
 					collector.collection_rules.push(CollectionRule {
 						selector: Some(&node_rule.selector),
@@ -350,7 +352,7 @@ impl<'a> Collector<'a> {
 					message.push_str(source_cursor.parse(self.allocator).as_str());
 				}
 				DiagnosticComponent::DashedIdent(dashed_ident) => {
-					let stat_bits = Cursor::from(*dashed_ident).token().atom_bits();
+					let stat_bits = self.tokens.cursor((*dashed_ident).into()).token().atom_bits();
 					let count = matched
 						.stat_snapshot
 						.iter()
@@ -361,7 +363,8 @@ impl<'a> Collector<'a> {
 				}
 				DiagnosticComponent::Function(func) => match func {
 					DiagnosticFunction::Attr(attr_func) => {
-						let atom = CsskitAtomSet::from_bits(Cursor::from(attr_func.name).token().atom_bits());
+						let bits = self.tokens.cursor(attr_func.name.into()).token().atom_bits();
+						let atom = CsskitAtomSet::from_bits(bits);
 						let property_kind = atom.to_property_kind();
 						let value = match property_kind {
 							Some(PropertyKind::Name) => matched.output.properties.name,
@@ -382,7 +385,7 @@ impl<'a> Collector<'a> {
 
 	/// Evaluate a single if condition feature against stats.
 	fn evaluate_if_feature(&self, feature: &WhenFeature) -> bool {
-		let stat_bits = Cursor::from(feature.stat).token().atom_bits();
+		let stat_bits = self.tokens.cursor(feature.stat.into()).token().atom_bits();
 		let stat_name = CsskitAtomSet::get_dyn_set().atom_from_bits(stat_bits);
 		let stat_value = self.stats.get(&stat_name).map(|(_, count)| *count).unwrap_or(0);
 
@@ -411,7 +414,13 @@ impl<'a> Collector<'a> {
 
 	/// Process a single rule, collecting matches and updating stats.
 	/// Returns true if rule had any effect (matches or is a non-selector diagnostic).
-	fn process_rule(&mut self, rule_idx: usize, stylesheet: &StyleSheet<'_>, css_source: &str) -> bool {
+	fn process_rule(
+		&mut self,
+		rule_idx: usize,
+		stylesheet: &StyleSheet<'_>,
+		css_tokens: &Tokens,
+		css_source: &str,
+	) -> bool {
 		let rule = &mut self.collection_rules[rule_idx];
 
 		let Some(selector) = rule.selector else {
@@ -453,7 +462,7 @@ impl<'a> Collector<'a> {
 			return false;
 		}
 
-		let matcher = SelectorMatcher::new(selector, self.source, css_source);
+		let matcher = SelectorMatcher::new(selector, self.source, css_tokens, css_source, self.tokens);
 		let needs_spans = rule.diagnostic.is_some()
 			|| rule
 				.collectors
@@ -504,12 +513,12 @@ impl<'a> Collector<'a> {
 		had_matches
 	}
 
-	/// Collect diagnostics & stats on a CSS stylesheet.
-	pub fn collect(&mut self, stylesheet: &StyleSheet<'_>, css_source: &str) {
+	/// Collect diagnostics & stats on a CSS stylesheet. `css_tokens` must be the table which it was parsed with.
+	pub fn collect(&mut self, stylesheet: &StyleSheet<'_>, css_tokens: &Tokens, css_source: &str) {
 		let mut stylesheet_span = None;
 		for rule in &mut self.collection_rules {
 			if rule.selector.is_none() && rule.parent_span == Span::ZERO {
-				rule.parent_span = *stylesheet_span.get_or_insert_with(|| stylesheet.to_span());
+				rule.parent_span = *stylesheet_span.get_or_insert_with(|| stylesheet.to_span(css_tokens));
 			}
 		}
 
@@ -518,7 +527,7 @@ impl<'a> Collector<'a> {
 		// First, execute all unconditional rules (conditions is empty)
 		for idx in 0..self.collection_rules.len() {
 			if self.collection_rules[idx].conditions.is_empty() {
-				self.process_rule(idx, stylesheet, css_source);
+				self.process_rule(idx, stylesheet, css_tokens, css_source);
 				processed[idx] = true;
 			}
 		}
@@ -532,7 +541,7 @@ impl<'a> Collector<'a> {
 				}
 				let rule = &self.collection_rules[idx];
 				if rule.conditions.iter().all(|cond| self.evaluate_if_condition(cond)) {
-					self.process_rule(idx, stylesheet, css_source);
+					self.process_rule(idx, stylesheet, css_tokens, css_source);
 					processed[idx] = true;
 					made_progress = true;
 				}

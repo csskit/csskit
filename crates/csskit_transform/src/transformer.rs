@@ -1,8 +1,8 @@
 use atom_set::{AtomSet, DynAtomSet};
 use css_lexer::{Cursor, KindSet, Lexer};
 use css_parse::{
-	Arena, CursorCompactWriteSink, NodeMetadata, NodeWithMetadata, Parse, Parser, ParserReturn, SourceCursor,
-	SourceCursorSink, SourceOffset, ToCursors, Tokens,
+	Arena, CursorCompactWriteSink, CursorToSourceCursorSink, NodeMetadata, NodeWithMetadata, Parse, Parser,
+	ParserReturn, SourceCursor, SourceCursorSink, SourceOffset, ToCursors, Tokens,
 };
 use std::{
 	cell::{Cell, Ref, RefCell},
@@ -143,11 +143,40 @@ impl<'a, M: NodeMetadata, N: NodeWithMetadata<M>, F: TransformerFeatures<M, N>> 
 		SourceCursor::from(cursor, text)
 	}
 
+	/// Checks a single numeric token against a unit conversion without rounding through f32.
+	pub(crate) fn eq_scaled_number(
+		&self,
+		node: &impl ToCursors,
+		numerator: u32,
+		denominator: u32,
+		number: &str,
+	) -> bool {
+		#[derive(Default)]
+		struct SingleToken<'s> {
+			cursor: Option<SourceCursor<'s>>,
+			multiple: bool,
+		}
+
+		impl<'s> SourceCursorSink<'s> for SingleToken<'s> {
+			fn append(&mut self, cursor: SourceCursor<'s>) {
+				self.multiple = self.cursor.replace(cursor).is_some();
+			}
+		}
+
+		let tokens = self.tokens();
+		let text = self.text();
+		let mut token = SingleToken::default();
+		node.to_cursors(&mut CursorToSourceCursorSink::new(&tokens, &text, &mut token));
+		!token.multiple && token.cursor.is_some_and(|cursor| cursor.eq_scaled_number(numerator, denominator, number))
+	}
+
 	/// Returns the length of `node` once written by [CursorCompactWriteSink].
 	pub fn compacted_len(&self, node: &impl ToCursors) -> usize {
+		let tokens = self.tokens();
 		let text = self.text();
 		let mut counter = LenCounter(0);
-		node.to_cursors(&mut CursorCompactWriteSink::with_source(&text, &mut counter));
+		let writer = CursorCompactWriteSink::new(&mut counter);
+		node.to_cursors(&mut CursorToSourceCursorSink::new(&tokens, &text, writer));
 		counter.0
 	}
 

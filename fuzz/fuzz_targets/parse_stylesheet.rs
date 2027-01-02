@@ -1,7 +1,7 @@
 #![no_main]
 use css_ast::{CssAtomSet, StyleSheet};
 use css_lexer::Lexer;
-use css_parse::{Arena, CursorOrderedSink, CursorWriteSink, Parser, String, ToCursors};
+use css_parse::{Arena, CursorOrderedSink, CursorToSourceCursorSink, CursorWriteSink, Parser, String, ToCursors};
 use libfuzzer_sys::fuzz_target;
 
 fuzz_target!(|data: &[u8]| {
@@ -16,7 +16,8 @@ fuzz_target!(|data: &[u8]| {
 	let result = parser.parse_entirely::<StyleSheet>().with_trivia();
 	if let Some(node) = result.output {
 		let mut out = String::new_in(&alloc);
-		let mut write_sink = CursorWriteSink::new(source, &mut out);
+		let writer = CursorWriteSink::new(&mut out);
+		let mut write_sink = CursorToSourceCursorSink::new(&result.tokens, source, writer);
 		let mut ordered_sink = CursorOrderedSink::new(&alloc, &mut write_sink);
 		node.to_cursors(&mut ordered_sink);
 	}

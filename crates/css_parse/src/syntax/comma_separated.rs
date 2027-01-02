@@ -123,8 +123,8 @@ impl<'a, T: ToCursors, const MIN: usize> ToCursors for CommaSeparated<'a, T, MIN
 }
 
 impl<'a, T: SemanticEq, const MIN: usize> SemanticEq for CommaSeparated<'a, T, MIN> {
-	fn semantic_eq(&self, other: &Self, source_text: &str) -> bool {
-		self.items.semantic_eq(&other.items, source_text)
+	fn semantic_eq(&self, other: &Self, tokens: &Tokens, source_text: &str) -> bool {
+		self.items.semantic_eq(&other.items, tokens, source_text)
 	}
 }
 
@@ -214,7 +214,7 @@ mod tests {
 	fn test_empty_span_is_dummy() {
 		let alloc = Arena::default();
 		let empty = CommaSeparated::<T![Ident], 0>::new_in(&alloc);
-		assert_eq!(empty.to_span(), Span::DUMMY);
+		assert_eq!(empty.to_span(&crate::Tokens::empty(&alloc)), Span::DUMMY);
 	}
 
 	#[test]
@@ -235,11 +235,13 @@ mod tests {
 		let alloc = Arena::default();
 		let lexer = css_lexer::Lexer::new(&EmptyAtomSet::ATOMS, source_text);
 		let mut parser = crate::Parser::new(&alloc, source_text, lexer);
-		let mut list = parser.parse_entirely::<CommaSeparated<T![Ident], MIN>>().output.unwrap();
+		let result = parser.parse_entirely::<CommaSeparated<T![Ident], MIN>>();
+		let mut list = result.output.unwrap();
 		let mut keep = keep.iter();
 		list.retain_mut(|_, _| *keep.next().unwrap());
 		let mut actual = crate::String::new_in(&alloc);
-		list.to_cursors(&mut crate::CursorWriteSink::new(source_text, &mut actual));
+		let writer = crate::CursorWriteSink::new(&mut actual);
+		list.to_cursors(&mut crate::CursorToSourceCursorSink::new(&result.tokens, source_text, writer));
 		assert_eq!(actual.as_str(), expected);
 	}
 
@@ -249,7 +251,8 @@ mod tests {
 		let source = "one,two,three,four";
 		let lexer = css_lexer::Lexer::new(&EmptyAtomSet::ATOMS, source);
 		let mut parser = crate::Parser::new(&alloc, source, lexer);
-		let mut left = parser.parse_entirely::<CommaSeparated<T![Ident]>>().output.unwrap();
+		let result = parser.parse_entirely::<CommaSeparated<T![Ident]>>();
+		let mut left = result.output.unwrap();
 		let mut right = CommaSeparated { items: left.items.split_off(2) };
 		let comma = left[1].1.take().unwrap();
 		left.append(comma, &mut right);
@@ -257,7 +260,8 @@ mod tests {
 		left.append(comma, &mut right);
 		right.append(comma, &mut left);
 		let mut actual = crate::String::new_in(&alloc);
-		right.to_cursors(&mut crate::CursorWriteSink::new(source, &mut actual));
+		let writer = crate::CursorWriteSink::new(&mut actual);
+		right.to_cursors(&mut crate::CursorToSourceCursorSink::new(&result.tokens, source, writer));
 		assert_eq!(actual.as_str(), source);
 	}
 

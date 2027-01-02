@@ -73,8 +73,9 @@ fn collector(c: &mut Criterion) {
 
 						if let (Some(stylesheet), Some(sheet)) = (css_result.output, query_result.output) {
 							// Create collector and run collection
-							let mut collector = Collector::new(&sheet, &query_file.source_text, &allocator);
-							collector.collect(&stylesheet, &css_file.source_text);
+							let mut collector =
+								Collector::new(&sheet, &query_result.tokens, &query_file.source_text, &allocator);
+							collector.collect(&stylesheet, &css_result.tokens, &css_file.source_text);
 
 							// Get stats and diagnostics
 							let _stats = black_box(collector.stats());

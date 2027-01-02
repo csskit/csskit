@@ -16,6 +16,8 @@ use crate::{
 	PropertyKind,
 	visit::{NodeId, QueryableNode},
 };
+#[cfg(feature = "visitable")]
+use css_parse::Tokens;
 
 /// <https://drafts.csswg.org/cssom-1/#the-cssstylesheet-interface>
 #[node]
@@ -112,7 +114,7 @@ pub struct UnknownAtRulePrelude<'a>(pub ComponentValues<'a>);
 impl<'a> QueryableNode for UnknownAtRule<'a> {
 	const NODE_ID: NodeId = NodeId::UnknownAtRule;
 
-	fn get_property(&self, kind: PropertyKind) -> Option<Cursor> {
+	fn get_property(&self, kind: PropertyKind, _tokens: &Tokens) -> Option<Cursor> {
 		match kind {
 			PropertyKind::Name => Some(self.name.into()),
 			_ => None,
@@ -677,8 +679,9 @@ a {
 		let source = format!("{}{}", "a{b:c;".repeat(depth), "d:e}".repeat(depth));
 		let alloc = Arena::new();
 		let lexer = Lexer::new(&CssAtomSet::ATOMS, &source);
-		let sheet = Parser::new(&alloc, &source, lexer).parse_entirely::<StyleSheet>().output.expect("sheet");
-		assert_eq!(sheet.to_span().len() as usize, source.len());
+		let result = Parser::new(&alloc, &source, lexer).parse_entirely::<StyleSheet>();
+		let sheet = result.output.expect("sheet");
+		assert_eq!(sheet.to_span(&result.tokens).len() as usize, source.len());
 	}
 
 	#[test]
@@ -694,12 +697,14 @@ a {
 		let alloc = Arena::new();
 		let lexer = Lexer::new(&CssAtomSet::ATOMS, input);
 		let mut p = Parser::new(&alloc, input, lexer);
-		let sheet = p.parse_entirely::<StyleSheet>().output.expect("sheet");
+		let result = p.parse_entirely::<StyleSheet>();
+		let sheet = result.output.expect("sheet");
 		let Rule::Style(rule) = &sheet.rules[0] else { panic!("expected style rule") };
 		let decl = &rule.rule.block.declarations[0];
 		let StyleValue::Color(color) = &decl.value else { panic!("expected color, got {:?}", decl.value) };
 		assert!(matches!(color.0, Value::Bad(_)));
-		assert_eq!(color.0.to_span(), css_lexer::Span::new(css_lexer::SourceOffset(8), css_lexer::SourceOffset(8)));
+		let end = css_lexer::SourceOffset(8);
+		assert_eq!(color.0.to_span(&result.tokens), css_lexer::Span::new(end, end));
 	}
 
 	#[test]

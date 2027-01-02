@@ -3,9 +3,9 @@ use crate::{
 	commands::{Extract, OutputFormat},
 	green,
 };
-use css_ast::{Visitable, visit::NodeId};
+use css_ast::visit::NodeId;
 use css_lexer::{Cursor, LineIndex, SourceOffset, Span};
-use css_parse::{NodeWithMetadata, SourceCursor, SourceCursorSink};
+use css_parse::{NodeWithMetadata, ParserReturn, SourceCursor, SourceCursorSink};
 use csskit_ast::{CsskitAtomSet, QuerySelectorList, SelectorMatcher};
 use csskit_highlight::{AnsiHighlightCursorStream, DefaultAnsiTheme, TokenHighlighter};
 use itertools::Itertools;
@@ -87,9 +87,7 @@ fn one_line(text: &str) -> String {
 impl Find {
 	pub fn run(&self, config: GlobalConfig) -> CliResult {
 		let selector_alloc = Arena::default();
-		let lexer = Lexer::new(&CsskitAtomSet::ATOMS, &self.selector);
-		let mut parser = Parser::new(&selector_alloc, &self.selector, lexer);
-		let result = parser.parse_entirely::<QuerySelectorList>();
+		let result = self.parse_selectors(&selector_alloc);
 
 		if !result.errors.is_empty() || result.output.as_ref().is_some_and(|n| n.metadata().is_invalid) {
 			if let Some(err) = result.errors.first() {
@@ -112,15 +110,15 @@ impl Find {
 			// both from the results array.
 			Extract::run(self, config)
 		} else if self.count {
-			self.output_count(&selectors)
+			self.output_count(&selectors, &result.tokens)
 		} else if self.group {
-			self.output_group(&selectors)
+			self.output_group(&selectors, &result.tokens)
 		} else {
 			Extract::run(self, config)
 		}
 	}
 
-	fn output_group(&self, selectors: &QuerySelectorList) -> CliResult {
+	fn output_group(&self, selectors: &QuerySelectorList, query_tokens: &Tokens) -> CliResult {
 		let alloc = Arena::default();
 		let mut groups: BTreeMap<(&'static str, String), usize> = BTreeMap::new();
 		let mut total = 0;
@@ -130,10 +128,12 @@ impl Find {
 
 			let lexer = Lexer::new(&CssAtomSet::ATOMS, src);
 			let mut parser = Parser::new(&alloc, src, lexer);
-			let Some(stylesheet) = parser.parse_entirely::<StyleSheet>().output else { continue };
-			for m in SelectorMatcher::new(selectors, &self.selector, src).run(&stylesheet) {
-				let text = &src[usize::from(m.span.start())..usize::from(m.span.end())];
-				*groups.entry((m.node_id.tag_name(), one_line(text))).or_default() += 1;
+			let result = parser.parse_entirely::<StyleSheet>();
+			let Some(stylesheet) = result.output else { continue };
+			let matcher = SelectorMatcher::new(selectors, &self.selector, &result.tokens, src, query_tokens);
+			for matched in matcher.run(&stylesheet) {
+				let text = &src[usize::from(matched.span.start())..usize::from(matched.span.end())];
+				*groups.entry((matched.node_id.tag_name(), one_line(text))).or_default() += 1;
 				total += 1;
 			}
 		}
@@ -146,7 +146,7 @@ impl Find {
 		Ok(())
 	}
 
-	fn output_count(&self, selectors: &QuerySelectorList) -> CliResult {
+	fn output_count(&self, selectors: &QuerySelectorList, query_tokens: &Tokens) -> CliResult {
 		let alloc = Arena::default();
 		let mut total = 0;
 		let mut files = 0;
@@ -156,8 +156,10 @@ impl Find {
 
 			let lexer = Lexer::new(&CssAtomSet::ATOMS, src);
 			let mut parser = Parser::new(&alloc, src, lexer);
-			let Some(stylesheet) = parser.parse_entirely::<StyleSheet>().output else { continue };
-			let count = SelectorMatcher::new(selectors, &self.selector, src).count(&stylesheet);
+			let result = parser.parse_entirely::<StyleSheet>();
+			let Some(stylesheet) = result.output else { continue };
+			let matcher = SelectorMatcher::new(selectors, &self.selector, &result.tokens, src, query_tokens);
+			let count = matcher.count(&stylesheet);
 			if count == 0 {
 				continue;
 			}
@@ -197,10 +199,10 @@ impl Find {
 		eprintln!("\nRun 'csskit tree' to see all node types.");
 	}
 
-	fn parsed_selectors<'b>(&'b self, alloc: &'b Arena) -> Option<QuerySelectorList<'b>> {
+	fn parse_selectors<'b>(&'b self, alloc: &'b Arena) -> ParserReturn<'b, QuerySelectorList<'b>> {
 		let lexer = Lexer::new(&CsskitAtomSet::ATOMS, &self.selector);
 		let mut parser = Parser::new(alloc, &self.selector, lexer);
-		parser.parse_entirely::<QuerySelectorList>().output
+		parser.parse_entirely::<QuerySelectorList>()
 	}
 }
 
@@ -216,20 +218,21 @@ impl Extract for Find {
 		self.format
 	}
 
-	fn build_context<'a>(&self, stylesheet: &StyleSheet<'a>, _src: &str) -> TokenHighlighter {
+	fn build_context<'a>(&self, stylesheet: &StyleSheet<'a>, tokens: &Tokens, _src: &str) -> TokenHighlighter {
 		let mut highlighter = TokenHighlighter::new();
-		let _ = stylesheet.accept(&mut highlighter);
+		highlighter.highlight(stylesheet, tokens);
 		highlighter
 	}
 
-	fn extract<'a>(&self, stylesheet: &StyleSheet<'a>, src: &str, out: &mut Vec<(Span, FindData)>) {
+	fn extract<'a>(&self, stylesheet: &StyleSheet<'a>, tokens: &Tokens, src: &str, out: &mut Vec<(Span, FindData)>) {
 		let alloc = Arena::default();
-		let Some(selectors) = self.parsed_selectors(&alloc) else { return };
-		for m in SelectorMatcher::new(&selectors, &self.selector, src).run(stylesheet) {
-			let start = usize::from(m.span.start());
-			let end = usize::from(m.span.end());
+		let query = self.parse_selectors(&alloc);
+		let Some(selectors) = query.output else { return };
+		for matched in SelectorMatcher::new(&selectors, &self.selector, tokens, src, &query.tokens).run(stylesheet) {
+			let start = usize::from(matched.span.start());
+			let end = usize::from(matched.span.end());
 			let text = src[start..end].to_string();
-			out.push((m.span, FindData { kind: m.node_id.tag_name().to_string(), text }));
+			out.push((matched.span, FindData { kind: matched.node_id.tag_name().to_string(), text }));
 		}
 	}
 

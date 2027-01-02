@@ -103,14 +103,14 @@ pub type ForgivingSelector<'a> = SelectorList<'a>;
 pub type RelativeSelector<'a> = SelectorList<'a>;
 
 #[node]
-#[derive(Peek, Parse, ToCursors, IntoCursor, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, Parse, ToCursors, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit(self))]
 #[derive(csskit_derives::NodeWithMetadata)]
 pub struct Id(pub T![Hash]);
 
 #[node]
-#[derive(Peek, Parse, ToCursors, IntoCursor, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Peek, Parse, ToCursors, SemanticEq, Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde())]
 #[cfg_attr(feature = "visitable", derive(csskit_derives::Visitable), visit(self))]
 #[derive(csskit_derives::NodeWithMetadata)]
@@ -399,18 +399,18 @@ mod tests {
 
 	#[test]
 	fn test_escaped_names_decode() {
-		use css_parse::{Cursor, SourceCursor};
+		use css_parse::SourceCursor;
 		let source = r"d\69v#\66 oo.b\61r";
-		assert_parse!(CssAtomSet::ATOMS, CompoundSelector, r"d\69v#\66 oo.b\61r", |compound| {
+		assert_parse!(CssAtomSet::ATOMS, CompoundSelector, r"d\69v#\66 oo.b\61r", |compound, tokens| {
 			let arena = css_parse::Arena::new();
 			let names: std::vec::Vec<std::string::String> = compound
 				.0
 				.iter()
 				.map(|component| {
-					let cursor = match component {
-						SelectorComponent::Tag(tag) => Cursor::from(*tag),
+					let cursor: Cursor = match component {
+						SelectorComponent::Tag(Tag::Html(HtmlTag::Div(ident))) => tokens.cursor((*ident).into()),
 						SelectorComponent::Id(id) => id.0.into(),
-						SelectorComponent::Class(class) => class.name.into(),
+						SelectorComponent::Class(class) => tokens.cursor(class.name.into()),
 						_ => panic!("unexpected {component:?}"),
 					};
 					SourceCursor::from(cursor, cursor.str_slice(source)).parse(&arena).to_string()

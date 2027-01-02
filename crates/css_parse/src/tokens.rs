@@ -20,6 +20,9 @@ const SIGNIFICANT_WHITESPACE: u32 = 0b1;
 const NUMERIC_TYPE_REQUIRED: u32 = 0b01;
 const SIGN_REQUIRED: u32 = 0b10;
 
+const DASHED_NAME: u32 = 0b1000;
+const VENDOR_CODE_MASK: u32 = 0b0111;
+
 /// How many tokens a table can hold.
 const MAX_TOKENS: usize = (u32::MAX >> ADJUSTMENT_BITS) as usize;
 
@@ -31,7 +34,9 @@ const MAX_TOKENS: usize = (u32::MAX >> ADJUSTMENT_BITS) as usize;
 ///
 /// Ids of one table order by the position of their token in it, whatever their adjustments. Two ids are equal only if
 /// their adjustments are too.
+/// With `serde`, the encoded integer contains the one-based table position in its high 28 bits.
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct TokenId(NonZeroU32);
 
 impl TokenId {
@@ -44,6 +49,22 @@ impl TokenId {
 	#[inline]
 	const fn position(self) -> usize {
 		(self.0.get() >> ADJUSTMENT_BITS) as usize - 1
+	}
+	#[inline]
+	pub(crate) fn with_name_flags(self, token: Token) -> Self {
+		let static_vendor = token.atom_bits() >> 20;
+		let vendor = if static_vendor <= VENDOR_CODE_MASK { static_vendor } else { 0 };
+		Self(self.0 | vendor | if token.is_dashed_ident() { DASHED_NAME } else { 0 })
+	}
+
+	#[inline]
+	pub(crate) const fn is_dashed_name(self) -> bool {
+		self.has_adjustment(DASHED_NAME)
+	}
+
+	#[inline]
+	pub(crate) const fn vendor_code(self) -> u8 {
+		(self.0.get() & VENDOR_CODE_MASK) as u8
 	}
 
 	/// Sets the [AssociatedWhitespaceRules] of a delim or other single character token, replacing any this id had before.
@@ -98,6 +119,7 @@ impl TokenId {
 				}
 				adjusted
 			}
+			Kind::Ident | Kind::Function => token,
 			_ => {
 				let rules = self.0.get() & ASSOCIATED_WHITESPACE_MASK;
 				token.with_associated_whitespace(AssociatedWhitespaceRules::from(rules as u8))
@@ -178,6 +200,11 @@ impl<'a> Tokens<'a> {
 	#[inline]
 	pub fn cursor(&self, id: TokenId) -> Cursor {
 		id.adjust(self[id.position()])
+	}
+
+	/// Iterates over all cursors in table position order, including fragment tokens.
+	pub fn iter(&self) -> impl ExactSizeIterator<Item = &Cursor> {
+		(0..self.source.len() + self.added.len()).map(|position| &self[position])
 	}
 
 	/// How many tokens were added after the source.
