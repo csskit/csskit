@@ -95,7 +95,6 @@ mod tests {
 			".a{color:red}.b:future{color:red}",
 			".a:hover{color:red}.b{color:red}",
 			".a,.b{color:red}.c{color:red}",
-			".a{color:red}.--b{color:red}",
 			".a{color:red}.b{color:red;width:1px}",
 			".a{color:red}.b{background:red}",
 			".a{color:red}.b{color:blue}",
@@ -300,13 +299,13 @@ mod tests {
 	}
 
 	#[test]
-	fn skips_double_hyphens_exposed_by_escape_compaction() {
+	fn merges_double_hyphen_classes_including_escaped_spellings() {
 		for name in ["--b", r"\--b", r"\2d -b", r"\00002d-b"] {
-			for (a, b) in [("a", name), (name, "a")] {
+			for (a, b, expected) in [("a", name, ".a,.--b{color:red}"), (name, "a", ".--b,.a{color:red}")] {
 				let input = format!(".{a}{{color:red}}.{b}{{color:red}}");
-				let expected = minify(&input, CssMinifierFeature::none());
-				assert_eq!(minify(&input, CssMinifierFeature::all_bits()), expected, "{input}");
-				assert_eq!(minify(&expected.0, CssMinifierFeature::all_bits()), expected, "{input}");
+				let features = CssMinifierFeature::all_bits();
+				assert_eq!(minify(&input, features), (expected.into(), true), "{input}");
+				assert_eq!(minify(expected, features), (expected.into(), false), "{input}");
 			}
 		}
 	}

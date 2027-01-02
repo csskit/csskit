@@ -56,7 +56,7 @@ pub struct Transformer<'a, M: NodeMetadata, N: NodeWithMetadata<M>, F: Transform
 	alloc: &'a Arena,
 	atoms: &'static dyn DynAtomSet,
 	changed: Cell<bool>,
-	pub(crate) trivia: css_parse::OutputTrivia<'a>,
+	pub(crate) trivia: &'a [css_parse::TriviaRun],
 	/// The source text followed by the text of every node parsed by [Transformer::parse]; empty until the first parse.
 	text: RefCell<css_parse::String<'a>>,
 	/// The tokens of the source text and of every node parsed by [Transformer::parse].
@@ -76,7 +76,7 @@ impl<'a, M: NodeMetadata, N: NodeWithMetadata<M>, F: TransformerFeatures<M, N>> 
 	where
 		N: css_ast::VisitableMut<'a> + ToCursors,
 	{
-		let trivia = parsed.output_trivia();
+		let trivia = parsed.trivia_runs();
 		parsed
 			.edit(|node, source_text, tokens| {
 				let transformer = Self {

@@ -1,7 +1,8 @@
 use crate::prelude::*;
 use css_ast::{Rule, SelectorComponent, StyleRule, StyleSheet, VisitMut};
-use css_lexer::Token;
-use css_parse::{CursorCompactWriteSink, OutputTrivia, SemanticEq, SourceCursor, SourceCursorSink, T, Tokens, Vec};
+use css_parse::{
+	CursorCompactWriteSink, CursorInterleaveSink, SemanticEq, SourceCursor, SourceCursorSink, T, Tokens, TriviaRun, Vec,
+};
 
 /// Combines adjacent top-level class rules with the same compacted declarations.
 pub struct MergeAdjacentRules<'a, 'ctx, N: NodeWithMetadata<CssMetadata>> {
@@ -23,14 +24,9 @@ where
 
 fn mergeable(style: &StyleRule) -> bool {
 	let [(selector, None)] = &style.rule.prelude.0[..] else { return false };
-	let [SelectorComponent::Class(class)] = &selector.0[..] else { return false };
+	let [SelectorComponent::Class(_)] = &selector.0[..] else { return false };
 	let block = &style.rule.block;
-	// A CSS 2.1 parser rejects a list containing a class starting with two hyphens.
-	// The lexer also marks escaped spellings that compact to this prefix.
-	!Token::from(class.name).is_dashed_ident()
-		&& !block.close_curly.to_span().is_empty()
-		&& block.rules.is_empty()
-		&& !block.declarations.is_empty()
+	!block.close_curly.to_span().is_empty() && block.rules.is_empty() && !block.declarations.is_empty()
 }
 
 // Value equality must preserve case-sensitive identifiers and token separators that
@@ -38,12 +34,22 @@ fn mergeable(style: &StyleRule) -> bool {
 struct BlockTokens<'a, 's>(Vec<'a, SourceCursor<'s>>);
 
 impl<'s> BlockTokens<'_, 's> {
-	fn collect(&mut self, style: &StyleRule, source: &'s str, tokens: &Tokens, trivia: &mut OutputTrivia) {
+	fn collect(&mut self, style: &StyleRule, source: &'s str, tokens: &Tokens, trivia: &[TriviaRun]) {
 		self.0.clear();
 		let block = &style.rule.block;
-		// Check both modes: ParserReturn::with_trivia can also be applied to the transformed tree.
 		block.to_cursors(&mut CursorCompactWriteSink::with_source(source, &mut *self));
-		trivia.write(tokens, block, &mut CursorCompactWriteSink::with_source(source, self));
+		// With trivia, a/**/b and a b have different separators even if their AST cursors match.
+		if !trivia.is_empty() {
+			let start = block.open_curly.to_span().start();
+			let first = trivia.partition_point(|run| tokens[run.end as usize].offset() < start);
+			let mut sink = CursorCompactWriteSink::with_source(source, self);
+			block.to_cursors(&mut CursorInterleaveSink::new(
+				&mut sink,
+				tokens,
+				&trivia[first..],
+				block.close_curly.to_span().end(),
+			));
+		}
 	}
 }
 
@@ -91,7 +97,7 @@ where
 		let mut previous = BlockTokens(Vec::new_in(alloc));
 		let mut current = BlockTokens(Vec::new_in(alloc));
 		let tokens = self.transformer.tokens();
-		let mut trivia = self.transformer.trivia.with_trivia();
+		let trivia = self.transformer.trivia;
 		let mut joins = Vec::new_in(alloc);
 		// Only collect tokens for adjacent rules with matching declarations. Reuse the right
 		// block for the next comparison so each block is visited at most once in source order.
@@ -102,9 +108,9 @@ where
 				continue;
 			}
 			if cached != Some(i) {
-				previous.collect(left, source, &tokens, &mut trivia);
+				previous.collect(left, source, &tokens, trivia);
 			}
-			current.collect(right, source, &tokens, &mut trivia);
+			current.collect(right, source, &tokens, trivia);
 			if previous == current {
 				joins.push(i + 1);
 			}

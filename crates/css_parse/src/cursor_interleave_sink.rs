@@ -11,7 +11,7 @@ pub struct CursorInterleaveSink<'a, S: ?Sized> {
 	tokens: &'a Tokens<'a>,
 	runs: &'a [TriviaRun],
 	end: SourceOffset,
-	pub(crate) passed: usize,
+	passed: usize,
 	#[cfg(debug_assertions)]
 	seen_eof: bool,
 }

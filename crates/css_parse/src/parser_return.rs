@@ -3,35 +3,6 @@ use crate::{
 	TriviaRun, Vec,
 };
 
-/// A position in a parse result's trivia, shared across successive node writes.
-#[derive(Clone, Copy)]
-pub struct OutputTrivia<'a> {
-	runs: &'a [TriviaRun],
-	end: crate::SourceOffset,
-	passed: usize,
-	enabled: bool,
-}
-
-impl OutputTrivia<'_> {
-	/// Include trivia even if the parse result has not yet enabled it for output.
-	pub fn with_trivia(mut self) -> Self {
-		self.enabled = true;
-		self
-	}
-
-	/// Writes the next node using the token table of the same parse result.
-	pub fn write(&mut self, tokens: &Tokens, node: &impl ToCursors, sink: &mut impl CursorSink) {
-		if !self.enabled {
-			node.to_cursors(sink);
-			return;
-		}
-		let mut interleave = CursorInterleaveSink::new(sink, tokens, self.runs, self.end);
-		interleave.passed = self.passed;
-		node.to_cursors(&mut interleave);
-		self.passed = interleave.passed;
-	}
-}
-
 #[derive(Debug)]
 pub struct ParserReturn<'a, T>
 where
@@ -65,14 +36,9 @@ impl<'a, T: ToCursors> ParserReturn<'a, T> {
 		self
 	}
 
-	/// Replays the same trivia as full-tree output when writing individual nodes in source order.
-	pub fn output_trivia(&self) -> OutputTrivia<'a> {
-		OutputTrivia {
-			runs: self.trivia,
-			end: crate::SourceOffset(self.source_text.len() as u32),
-			passed: 0,
-			enabled: self.with_trivia,
-		}
+	/// Skipped token runs for [CursorInterleaveSink], including when output omits trivia.
+	pub fn trivia_runs(&self) -> &'a [TriviaRun] {
+		self.trivia
 	}
 
 	/// Returns the backing text for output cursors, including text added by edits.
