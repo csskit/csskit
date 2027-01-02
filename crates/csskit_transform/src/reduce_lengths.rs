@@ -158,6 +158,20 @@ mod tests {
 		assert_no_transform!(CssMinifierFeature::ReduceLengths, CssAtomSet, StyleSheet, "body { line-height: 0px; }");
 		// tab-size is not safe to reduce to `0` as they're semantically different.
 		assert_no_transform!(CssMinifierFeature::ReduceLengths, CssAtomSet, StyleSheet, "body { tab-size: 0px; }");
+		// flex is not safe to reduce to `0` as it would be read as flex-grow or flex-shrink.
+		assert_no_transform!(
+			CssMinifierFeature::ReduceLengths,
+			CssAtomSet,
+			StyleSheet,
+			"a { flex: 0px; } b { flex: 1 0px; } c { -webkit-flex: 0px; } d { -ms-flex: 1 0px; }"
+		);
+		// font is not safe to reduce to `0` as it would change the line-height to a number.
+		assert_no_transform!(
+			CssMinifierFeature::ReduceLengths,
+			CssAtomSet,
+			StyleSheet,
+			"body { font: 12px/0px serif; }"
+		);
 		// calc is not safe to reduce to `0` as it changes the return type
 		assert_no_transform!(
 			CssMinifierFeature::ReduceLengths,

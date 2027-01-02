@@ -1424,10 +1424,6 @@ FAIL shorthand-values/0022
 -a{transition:all 0s}
 +a{transition:all}
 
-FAIL shorthand-values/0023
--a{flex:0 0 0}
-+a{flex:0 0}
-
 FAIL shorthand-values/0024
 -a{background-position-x:100%;background-position-y:100%}
 +a{background-position:100% 100%}
@@ -1707,6 +1703,10 @@ FAIL shorthands/0075
 FAIL shorthands/0076
 -a{animation:0s ease 0s spin}
 +a{animation:spin}
+
+FAIL shorthands/0078
+-a{flex-direction:column;flex-wrap:nowrap}
++a{flex-flow:column}
 
 FAIL starting-style/0003
 -.card{transition:opacity .5s,display .5s allow-discrete}@starting-style{.card{opacity:0;display:none}}

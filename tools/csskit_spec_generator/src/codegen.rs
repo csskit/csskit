@@ -14,12 +14,30 @@ use quote::{format_ident, quote};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use syn::{File, parse2};
 
+/// The grammars of properties by type name, for following references such as `<'flex-basis'>`.
+pub type PropertyDefs = HashMap<String, Def>;
+
+/// Collects the grammars of the properties which are generated for a spec.
+pub fn property_defs(spec_name: &str, properties: &[PropertyDefinition]) -> PropertyDefs {
+	let ignored = get_ignore_properties().remove(strip_css_prefix(spec_name)).unwrap_or_default();
+	properties
+		.iter()
+		.filter(|prop| !ignored.contains(&prop.name))
+		.filter_map(|prop| Some((prop.name.to_pascal_case(), parse_def(&prop.value)?)))
+		.collect()
+}
+
+fn parse_def(grammar: &str) -> Option<Def> {
+	parse2::<StrWrapped<Def>>(quote! { #grammar }).map(|wrapped| wrapped.0).ok()
+}
+
 /// Strips the "css-" prefix from a spec name if present
 fn strip_css_prefix(name: &str) -> &str {
 	name.strip_prefix("css-").unwrap_or(name)
 }
 
 /// Generate Rust code for a CSS spec module
+#[allow(clippy::too_many_arguments)]
 pub fn generate_spec_module(
 	spec_name: &str,
 	version: usize,
@@ -28,6 +46,7 @@ pub fn generate_spec_module(
 	doc_label: Option<&str>,
 	property_descriptions: &HashMap<String, String>,
 	csswg_sha: Option<&str>,
+	property_defs: &PropertyDefs,
 ) -> String {
 	let base_url =
 		spec_url.map(str::to_string).unwrap_or_else(|| format!("https://drafts.csswg.org/{}-{}/", spec_name, version));
@@ -81,6 +100,7 @@ pub fn generate_spec_module(
 			extension,
 			skip_parse,
 			&shorthand_graph,
+			property_defs,
 		)
 	});
 
@@ -501,55 +521,52 @@ fn determine_box_side(property_name: &str) -> Option<TokenStream> {
 /// Examples where unitless zero resolves to number (NOT safe to reduce):
 /// - `line-height: <number> | <length>`: `0` is a number (0x multiplier)
 /// - `tab-size: <number> | <length>`: `0` is a number (0 tab characters)
-fn detect_unitless_zero_resolves(def: Option<&Def>) -> Option<TokenStream> {
+/// - `flex: <'flex-grow'> <'flex-shrink'>? || <'flex-basis'>`: `0` is a number (0 `flex-grow`)
+fn detect_unitless_zero_resolves(def: Option<&Def>, property_defs: &PropertyDefs) -> Option<TokenStream> {
 	let def = def?;
-	if number_precedes_length(def) { Some(quote! { unitless_zero_resolves = Number }) } else { None }
+	if number_precedes_length(def, property_defs) { Some(quote! { unitless_zero_resolves = Number }) } else { None }
 }
 
-/// Recursively check if `<number>` precedes `<length>` in any defs.
-fn number_precedes_length(def: &Def) -> bool {
+/// Recursively check if `<number>` precedes `<length>` in any defs, following references to other properties.
+fn number_precedes_length(def: &Def, property_defs: &PropertyDefs) -> bool {
+	let recurse = |def: &Def| number_precedes_length(def, property_defs);
 	match def {
-		Def::Combinator(children, DefCombinatorStyle::Alternatives) => {
-			let mut number_pos = None;
-			let mut length_pos = None;
-
-			for (i, child) in children.iter().enumerate() {
-				match child {
-					Def::Type(def_type) => {
-						let ident = def_type.ident_str();
-						if (ident == "Number" || ident == "Integer") && number_pos.is_none() {
-							number_pos = Some(i);
-						} else if (ident == "Length" || ident == "LengthPercentage" || ident == "LengthPercentageAuto")
-							&& length_pos.is_none()
-						{
-							length_pos = Some(i);
-						}
-					}
-					// Recursively check nested definitions
-					_ => {
-						if number_precedes_length(child) {
-							return true;
-						}
-					}
-				}
-			}
-
+		Def::Combinator(children, DefCombinatorStyle::Ordered) => children.iter().any(recurse),
+		Def::Combinator(children, _) => {
+			let position = |types: &[&str]| children.iter().position(|child| starts_with(child, types, property_defs));
 			// If we found both and number comes first, flag it
-			if let (Some(num_pos), Some(len_pos)) = (number_pos, length_pos)
-				&& num_pos < len_pos
-			{
-				return true;
-			}
-
-			false
+			position(&["Number", "Integer"])
+				.zip(position(&["Length", "LengthPercentage", "LengthPercentageAuto", "BoxSize"]))
+				.is_some_and(|(number, length)| number < length)
+				|| children.iter().any(recurse)
 		}
-		Def::Combinator(children, _) => children.iter().any(number_precedes_length),
-		Def::Group(inner, _) => number_precedes_length(inner),
-		Def::Optional(inner) => number_precedes_length(inner),
-		Def::Multiplier(inner, _, _) => number_precedes_length(inner),
-		Def::Function(_, inner) => number_precedes_length(inner),
-		Def::AutoOr(inner) | Def::NoneOr(inner) | Def::AutoNoneOr(inner) => number_precedes_length(inner),
+		Def::StyleValue(ty) => property_defs.get(ty.ident_str()).is_some_and(recurse),
+		Def::Group(inner, _)
+		| Def::Optional(inner)
+		| Def::Multiplier(inner, _, _)
+		| Def::Function(_, inner)
+		| Def::AutoOr(inner)
+		| Def::NoneOr(inner)
+		| Def::AutoNoneOr(inner) => recurse(inner),
 		// Leaf nodes don't contain the pattern
+		_ => false,
+	}
+}
+
+/// Check if a value of this def can start with one of the given types, following references to other properties.
+fn starts_with(def: &Def, types: &[&str], property_defs: &PropertyDefs) -> bool {
+	let recurse = |def: &Def| starts_with(def, types, property_defs);
+	match def {
+		Def::Type(ty) => types.contains(&ty.ident_str()),
+		Def::StyleValue(ty) => property_defs.get(ty.ident_str()).is_some_and(recurse),
+		Def::Combinator(children, DefCombinatorStyle::Ordered) => children.first().is_some_and(recurse),
+		Def::Combinator(children, _) => children.iter().any(recurse),
+		Def::Group(inner, _)
+		| Def::Optional(inner)
+		| Def::Multiplier(inner, _, _)
+		| Def::AutoOr(inner)
+		| Def::NoneOr(inner)
+		| Def::AutoNoneOr(inner) => recurse(inner),
 		_ => false,
 	}
 }
@@ -616,6 +633,7 @@ fn generate_property_type(
 	value_extension: Option<&str>,
 	skip_parse: bool,
 	shorthand_graph: &crate::shorthands::ShorthandGraph,
+	property_defs: &PropertyDefs,
 ) -> TokenStream {
 	let type_name_base = if prop.name == "--*" { "Custom".to_string() } else { prop.name.to_pascal_case() };
 
@@ -629,7 +647,7 @@ fn generate_property_type(
 	let extended_value =
 		if let Some(replacement) = value_replacement { replacement.to_string() } else { extended_value };
 
-	let parsed_def = parse2::<StrWrapped<Def>>(::quote::quote! { #extended_value }).map(|wrapped| wrapped.0).ok();
+	let parsed_def = parse_def(&extended_value);
 
 	let (is_enum, needs_lifetime) = match &parsed_def {
 		Some(def) => {
@@ -701,7 +719,7 @@ fn generate_property_type(
 	let property_group_attr = Some(quote! { property_group = #property_group });
 	let box_portion_attr = determine_box_portion(&prop.name);
 	let box_side_attr = determine_box_side(&prop.name);
-	let unitless_zero_resolves_attr = detect_unitless_zero_resolves(parsed_def.as_ref());
+	let unitless_zero_resolves_attr = detect_unitless_zero_resolves(parsed_def.as_ref(), property_defs);
 
 	let metadata_attrs = [
 		Some(quote! { initial = #initial }),
@@ -1221,4 +1239,41 @@ pub fn generate_property_atoms(
 
 	let contents = syn::parse_file(&source.to_string()).expect("Failed to parse generated code");
 	prettyplease::unparse(&contents)
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+
+	fn resolves_to_number(grammar: &str) -> bool {
+		let property_defs = [
+			("FlexGrow", "<number [0,∞]>"),
+			("FlexShrink", "<number [0,∞]>"),
+			("FlexBasis", "content | <'width'>"),
+			("Width", "auto | <box-size>"),
+			("LineHeight", "normal | <number [0,∞]> | <length-percentage [0,∞]>"),
+			("ColumnWidth", "auto | <length [0,∞]>"),
+			("ColumnCount", "auto | <integer [1,∞]>"),
+		]
+		.map(|(name, grammar)| (name.to_string(), parse_def(grammar).unwrap()));
+		detect_unitless_zero_resolves(parse_def(grammar).as_ref(), &property_defs.into()).is_some()
+	}
+
+	#[test]
+	fn unitless_zero_resolves_to_number_before_length() {
+		assert!(resolves_to_number("<number [0,∞]> | <length [0,∞]>"));
+		assert!(resolves_to_number("normal | <number [0,∞]> | <length-percentage [0,∞]>"));
+		assert!(!resolves_to_number("<length> | <number>"));
+		assert!(!resolves_to_number("auto | <length [0,∞]>"));
+		assert!(!resolves_to_number("<number [0,∞]>"));
+	}
+
+	#[test]
+	fn unitless_zero_follows_property_references() {
+		assert!(resolves_to_number("none | [ <'flex-grow'> <'flex-shrink'>? || <'flex-basis'> ]"));
+		assert!(resolves_to_number("<length> [ / <'line-height'> ]?"));
+		assert!(!resolves_to_number("content | <'width'>"));
+		assert!(!resolves_to_number("<'column-width'> || <'column-count'>"));
+		assert!(!resolves_to_number("<'unknown'>"));
+	}
 }
