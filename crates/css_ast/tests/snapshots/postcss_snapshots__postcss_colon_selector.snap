@@ -8,26 +8,14 @@ StyleSheet(
       rule: QualifiedRule(
         prelude: SelectorList([
           (CompoundSelector([
-            PseudoClass(Fullscreen(Colon(Cursor(
-              kind: "Colon",
-              offset: SourceOffset(0),
-              len: 1,
-            )), Ident(TokenId(32)))),
+            PseudoClass(Fullscreen(Colon(TokenId(16)), Ident(TokenId(32)))),
           ]), None),
         ]),
         block: Block(
-          open_curly: LeftCurly(Cursor(
-            kind: "LeftCurly",
-            offset: SourceOffset(12),
-            len: 1,
-          )),
+          open_curly: LeftCurly(TokenId(64)),
           declarations: [],
           rules: [],
-          close_curly: RightCurly(Cursor(
-            kind: "RightCurly",
-            offset: SourceOffset(13),
-            len: 1,
-          )),
+          close_curly: RightCurly(TokenId(80)),
         ),
       ),
     ),

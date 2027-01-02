@@ -1,6 +1,6 @@
 ---
 source: crates/css_ast/tests/postcss_snapshots.rs
-expression: result.output.unwrap()
+expression: output
 ---
 StyleSheet(
   rules: [
@@ -20,11 +20,7 @@ StyleSheet(
         offset: SourceOffset(9),
         len: 7,
       )),
-      semicolon: Some(Semicolon(Cursor(
-        kind: "Semicolon",
-        offset: SourceOffset(16),
-        len: 1,
-      ))),
+      semicolon: Some(Semicolon(TokenId(64))),
     ),
   ],
 )

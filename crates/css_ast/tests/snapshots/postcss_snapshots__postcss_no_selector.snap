@@ -9,18 +9,10 @@ StyleSheet(
         values: [],
       ),
       block: Block(
-        open_curly: LeftCurly(Cursor(
-          kind: "LeftCurly",
-          offset: SourceOffset(0),
-          len: 1,
-        )),
+        open_curly: LeftCurly(TokenId(16)),
         declarations: [],
         rules: [],
-        close_curly: RightCurly(Cursor(
-          kind: "RightCurly",
-          offset: SourceOffset(1),
-          len: 1,
-        )),
+        close_curly: RightCurly(TokenId(32)),
       ),
     )),
   ],

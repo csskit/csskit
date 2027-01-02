@@ -12,19 +12,11 @@ StyleSheet(
           ]), None),
         ]),
         block: Block(
-          open_curly: LeftCurly(Cursor(
-            kind: "LeftCurly",
-            offset: SourceOffset(2),
-            len: 1,
-          )),
+          open_curly: LeftCurly(TokenId(48)),
           declarations: [
             Declaration(
               name: Ident(TokenId(80)),
-              colon: Colon(Cursor(
-                kind: "Colon",
-                offset: SourceOffset(14),
-                len: 1,
-              )),
+              colon: Colon(TokenId(96)),
               value: Unknown(ComponentValues(
                 values: [
                   Whitespace(Cursor(
@@ -33,11 +25,7 @@ StyleSheet(
                     len: 1,
                   )),
                   Ident(TokenId(128)),
-                  Colon(Cursor(
-                    kind: "Colon",
-                    offset: SourceOffset(22),
-                    len: 1,
-                  )),
+                  Colon(TokenId(144)),
                   Ident(TokenId(160)),
                   Delim(Cursor(
                     kind: "Delim",
@@ -67,11 +55,7 @@ StyleSheet(
                         )),
                       ],
                     ),
-                    close: RightParen(Cursor(
-                      kind: "RightParen",
-                      offset: SourceOffset(68),
-                      len: 1,
-                    )),
+                    close: RightParen(TokenId(288)),
                   ),
                   Whitespace(Cursor(
                     kind: "Whitespace",
@@ -79,11 +63,7 @@ StyleSheet(
                     len: 1,
                   )),
                   Ident(TokenId(320)),
-                  Colon(Cursor(
-                    kind: "Colon",
-                    offset: SourceOffset(76),
-                    len: 1,
-                  )),
+                  Colon(TokenId(336)),
                   Ident(TokenId(352)),
                   Delim(Cursor(
                     kind: "Delim",
@@ -113,28 +93,16 @@ StyleSheet(
                         )),
                       ],
                     ),
-                    close: RightParen(Cursor(
-                      kind: "RightParen",
-                      offset: SourceOffset(120),
-                      len: 1,
-                    )),
+                    close: RightParen(TokenId(480)),
                   ),
                 ],
               )),
               important: None,
-              semicolon: Some(Semicolon(Cursor(
-                kind: "Semicolon",
-                offset: SourceOffset(121),
-                len: 1,
-              ))),
+              semicolon: Some(Semicolon(TokenId(496))),
             ),
           ],
           rules: [],
-          close_curly: RightCurly(Cursor(
-            kind: "RightCurly",
-            offset: SourceOffset(123),
-            len: 1,
-          )),
+          close_curly: RightCurly(TokenId(528)),
         ),
       ),
     ),

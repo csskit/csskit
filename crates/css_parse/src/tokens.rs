@@ -22,6 +22,7 @@ const SIGN_REQUIRED: u32 = 0b10;
 
 const DASHED_NAME: u32 = 0b1000;
 const VENDOR_CODE_MASK: u32 = 0b0111;
+const CLEAR_ASSOCIATED_WHITESPACE: u32 = 0b1000;
 
 /// How many tokens a table can hold.
 const MAX_TOKENS: usize = (u32::MAX >> ADJUSTMENT_BITS) as usize;
@@ -70,7 +71,13 @@ impl TokenId {
 	/// Sets the [AssociatedWhitespaceRules] of a delim or other single character token, replacing any this id had before.
 	#[inline]
 	pub fn with_associated_whitespace(self, rules: AssociatedWhitespaceRules) -> Self {
-		self.replace_adjustment(u32::from(rules.bits()) & ASSOCIATED_WHITESPACE_MASK)
+		let bits = u32::from(rules.bits()) & ASSOCIATED_WHITESPACE_MASK;
+		self.replace_adjustment(if bits == 0 { CLEAR_ASSOCIATED_WHITESPACE } else { bits })
+	}
+
+	#[inline]
+	pub(crate) fn associated_whitespace(self) -> AssociatedWhitespaceRules {
+		AssociatedWhitespaceRules::from((self.0.get() & ASSOCIATED_WHITESPACE_MASK) as u8)
 	}
 
 	/// Sets whether a whitespace token is significant, replacing what this id had before.
@@ -120,10 +127,7 @@ impl TokenId {
 				adjusted
 			}
 			Kind::Ident | Kind::Function => token,
-			_ => {
-				let rules = self.0.get() & ASSOCIATED_WHITESPACE_MASK;
-				token.with_associated_whitespace(AssociatedWhitespaceRules::from(rules as u8))
-			}
+			_ => token.with_associated_whitespace(self.associated_whitespace()),
 		}
 	}
 }
@@ -188,6 +192,13 @@ impl<'a> Tokens<'a> {
 		self.added.push(Cursor::new(span.end(), Token::EOF));
 		self.assert_ids_fit();
 		start
+	}
+
+	pub(crate) fn add_synthetic(&mut self, cursor: Cursor) -> TokenId {
+		let position = self.source.len() + self.added.len();
+		self.added.push(cursor);
+		self.assert_ids_fit();
+		TokenId::from_position(position)
 	}
 
 	#[inline]
@@ -277,9 +288,20 @@ mod tests {
 					plain.map_token(|token| token.with_associated_whitespace(rules)),
 					"{plain:?} with {rules:?}"
 				);
-				assert_eq!(adjusted.with_associated_whitespace(AssociatedWhitespaceRules::NONE), id);
+				assert_eq!(tokens.cursor(adjusted.with_associated_whitespace(AssociatedWhitespaceRules::NONE)), plain);
 			}
 		}
+	}
+
+	#[test]
+	fn clears_associated_whitespace_on_a_premarked_cursor() {
+		let alloc = Arena::default();
+		let offset = SourceOffset(0);
+		let token = Token::COLON.with_associated_whitespace(AssociatedWhitespaceRules::EnforceBefore);
+		let tokens =
+			Tokens::new(&alloc, Span::new(offset, SourceOffset(1)), core::iter::once(Cursor::new(offset, token)));
+		let cleared = TokenId::from_position(0).with_associated_whitespace(AssociatedWhitespaceRules::NONE);
+		assert_eq!(tokens.cursor(cleared), Cursor::new(offset, Token::COLON));
 	}
 
 	#[test]

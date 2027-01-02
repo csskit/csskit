@@ -15,24 +15,12 @@ StyleSheet(
           kind: "String",
           offset: SourceOffset(42),
           len: 15,
-        )), RightParen(Cursor(
-          kind: "RightParen",
-          offset: SourceOffset(57),
-          len: 1,
-        ))), None),
+        )), RightParen(TokenId(128))), None),
       ]),
       block: DocumentRuleBlock(RuleList(
-        open_curly: LeftCurly(Cursor(
-          kind: "LeftCurly",
-          offset: SourceOffset(67),
-          len: 1,
-        )),
+        open_curly: LeftCurly(TokenId(192)),
         rules: [],
-        close_curly: RightCurly(Cursor(
-          kind: "RightCurly",
-          offset: SourceOffset(68),
-          len: 1,
-        )),
+        close_curly: RightCurly(TokenId(208)),
       )),
     ),
   ],

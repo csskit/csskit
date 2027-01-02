@@ -8,11 +8,7 @@ StyleSheet(
       prelude: ComponentValues(
         values: [
           Ident(TokenId(16)),
-          Colon(Cursor(
-            kind: "Colon",
-            offset: SourceOffset(3),
-            len: 1,
-          )),
+          Colon(TokenId(32)),
           Whitespace(Cursor(
             kind: "Whitespace",
             offset: SourceOffset(4),
@@ -23,11 +19,7 @@ StyleSheet(
             offset: SourceOffset(5),
             len: 1,
           )),
-          Semicolon(Cursor(
-            kind: "Semicolon",
-            offset: SourceOffset(6),
-            len: 1,
-          )),
+          Semicolon(TokenId(80)),
           Whitespace(Cursor(
             kind: "Whitespace",
             offset: SourceOffset(7),
@@ -37,19 +29,11 @@ StyleSheet(
         ],
       ),
       block: Block(
-        open_curly: LeftCurly(Cursor(
-          kind: "LeftCurly",
-          offset: SourceOffset(11),
-          len: 1,
-        )),
+        open_curly: LeftCurly(TokenId(144)),
         declarations: [
           Declaration(
             name: Ident(TokenId(176)),
-            colon: Colon(Cursor(
-              kind: "Colon",
-              offset: SourceOffset(20),
-              len: 1,
-            )),
+            colon: Colon(TokenId(192)),
             value: Unknown(ComponentValues(
               values: [
                 Whitespace(Cursor(
@@ -65,11 +49,7 @@ StyleSheet(
               ],
             )),
             important: None,
-            semicolon: Some(Semicolon(Cursor(
-              kind: "Semicolon",
-              offset: SourceOffset(23),
-              len: 1,
-            ))),
+            semicolon: Some(Semicolon(TokenId(240))),
           ),
         ],
         rules: [
@@ -81,19 +61,11 @@ StyleSheet(
                 ]), None),
               ]),
               block: Block(
-                open_curly: LeftCurly(Cursor(
-                  kind: "LeftCurly",
-                  offset: SourceOffset(31),
-                  len: 1,
-                )),
+                open_curly: LeftCurly(TokenId(304)),
                 declarations: [
                   Declaration(
                     name: Ident(TokenId(336)),
-                    colon: Colon(Cursor(
-                      kind: "Colon",
-                      offset: SourceOffset(46),
-                      len: 1,
-                    )),
+                    colon: Colon(TokenId(352)),
                     value: Unknown(ComponentValues(
                       values: [
                         Whitespace(Cursor(
@@ -109,28 +81,16 @@ StyleSheet(
                       ],
                     )),
                     important: None,
-                    semicolon: Some(Semicolon(Cursor(
-                      kind: "Semicolon",
-                      offset: SourceOffset(49),
-                      len: 1,
-                    ))),
+                    semicolon: Some(Semicolon(TokenId(400))),
                   ),
                 ],
                 rules: [],
-                close_curly: RightCurly(Cursor(
-                  kind: "RightCurly",
-                  offset: SourceOffset(55),
-                  len: 1,
-                )),
+                close_curly: RightCurly(TokenId(432)),
               ),
             ),
           ),
         ],
-        close_curly: RightCurly(Cursor(
-          kind: "RightCurly",
-          offset: SourceOffset(57),
-          len: 1,
-        )),
+        close_curly: RightCurly(TokenId(464)),
       ),
     )),
   ],

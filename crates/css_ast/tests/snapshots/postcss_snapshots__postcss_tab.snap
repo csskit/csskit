@@ -12,30 +12,18 @@ StyleSheet(
           ]), None),
         ]),
         block: Block(
-          open_curly: LeftCurly(Cursor(
-            kind: "LeftCurly",
-            offset: SourceOffset(2),
-            len: 1,
-          )),
+          open_curly: LeftCurly(TokenId(48)),
           declarations: [
             Declaration(
               name: Ident(TokenId(80)),
-              colon: Colon(Cursor(
-                kind: "Colon",
-                offset: SourceOffset(10),
-                len: 1,
-              )),
+              colon: Colon(TokenId(96)),
               value: ColorStyleValue(Literal(Named(Black(Ident(TokenId(128)))))),
               important: None,
               semicolon: None,
             ),
           ],
           rules: [],
-          close_curly: RightCurly(Cursor(
-            kind: "RightCurly",
-            offset: SourceOffset(18),
-            len: 1,
-          )),
+          close_curly: RightCurly(TokenId(160)),
         ),
       ),
     ),

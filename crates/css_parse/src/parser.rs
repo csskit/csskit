@@ -268,6 +268,12 @@ impl<'a> Parser<'a> {
 		cursor
 	}
 
+	#[cold]
+	pub(crate) fn missing_id(&mut self, kind: Kind) -> TokenId {
+		let cursor = self.missing(kind);
+		self.tokens.add_synthetic(cursor)
+	}
+
 	pub fn equals_atom(&self, c: Cursor, atom: &'static dyn DynAtomSet) -> bool {
 		let mut cursor_bits = c.token().atom_bits();
 		if cursor_bits == 0 {
@@ -322,13 +328,15 @@ impl<'a> Parser<'a> {
 		self.current() == Kind::Eof
 	}
 
+	/// Restores a checkpoint. Discard nodes parsed after it before rewinding: their synthetic token IDs expire.
 	pub fn rewind(&mut self, checkpoint: ParserCheckpoint) {
-		let ParserCheckpoint { cursor: _, position, errors_pos, trivia_pos, skip, stop, state } = checkpoint;
+		let ParserCheckpoint { cursor: _, position, errors_pos, trivia_pos, added_len, skip, stop, state } = checkpoint;
 
 		self.position = position as usize;
 
 		self.errors.truncate(errors_pos as usize);
 		self.trivia.truncate(trivia_pos as usize);
+		self.tokens.truncate_added(added_len as usize);
 
 		self.skip = skip;
 		self.stop = stop;
@@ -347,6 +355,7 @@ impl<'a> Parser<'a> {
 			position: self.position as u32,
 			errors_pos: self.errors.len() as u32,
 			trivia_pos: self.trivia.len() as u32,
+			added_len: self.tokens.added_len() as u32,
 			skip: self.skip,
 			stop: self.stop,
 			state: self.state,
@@ -786,6 +795,32 @@ fn truncate_added_undoes_only_the_last_fragment() {
 		.tokens;
 	let offsets: std::vec::Vec<u32> = (0..6).map(|position| tokens[position].offset().0).collect();
 	assert_eq!(offsets, [0, 1, 1, 2, 2, 3]);
+}
+
+#[test]
+fn test_missing_close_is_discarded_when_rewinding_a_fragment() {
+	let alloc = Arena::new();
+	let source = Tokens::new(&alloc, Span::new(SourceOffset(0), SourceOffset(1)), cursors_from("a", 0));
+	let mut parser = Parser::with_tokens(&alloc, source, "f(a", SourceOffset(1), cursors_from("f(a", 1));
+	let checkpoint = parser.checkpoint();
+	let initial_len = parser.tokens().added_len();
+
+	let block = parser.parse::<crate::FunctionBlock>().unwrap();
+	let close = parser.cursor(block.close);
+	assert_eq!(close.offset(), SourceOffset(4));
+	assert!(close.token().is_synthetic());
+	let spaced = block.close.with_associated_whitespace(crate::AssociatedWhitespaceRules::EnforceBefore);
+	let spaced = parser.cursor(spaced.with_associated_whitespace(crate::AssociatedWhitespaceRules::none()));
+	assert_eq!(spaced, close);
+	assert_eq!(parser.next().token().kind(), Kind::Eof);
+	assert_eq!(parser.tokens().added_len(), initial_len + 1);
+
+	parser.rewind(checkpoint);
+	assert_eq!(parser.tokens().added_len(), initial_len);
+	let result = parser.parse_entirely::<crate::FunctionBlock>();
+	assert_eq!(result.errors.len(), 1);
+	assert_eq!(result.tokens.added_len(), initial_len + 1);
+	assert_eq!(result.tokens.cursor(result.output.unwrap().close.into()), close);
 }
 
 #[test]

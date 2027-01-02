@@ -12,38 +12,22 @@ StyleSheet(
           ]), None),
         ]),
         block: Block(
-          open_curly: LeftCurly(Cursor(
-            kind: "LeftCurly",
-            offset: SourceOffset(5),
-            len: 1,
-          )),
+          open_curly: LeftCurly(TokenId(48)),
           declarations: [
             Declaration(
               name: Ident(TokenId(80)),
-              colon: Colon(Cursor(
-                kind: "Colon",
-                offset: SourceOffset(18),
-                len: 1,
-              )),
+              colon: Colon(TokenId(96)),
               value: MinWidthStyleValue(r#Some(Literal(LengthPercentage(Literal(Length(Px(Dimension(Cursor(
                 kind: "Dimension",
                 offset: SourceOffset(20),
                 len: 5,
               ))))))))),
               important: None,
-              semicolon: Some(Semicolon(Cursor(
-                kind: "Semicolon",
-                offset: SourceOffset(25),
-                len: 1,
-              ))),
+              semicolon: Some(Semicolon(TokenId(144))),
             ),
           ],
           rules: [],
-          close_curly: RightCurly(Cursor(
-            kind: "RightCurly",
-            offset: SourceOffset(27),
-            len: 1,
-          )),
+          close_curly: RightCurly(TokenId(176)),
         ),
       ),
     ),

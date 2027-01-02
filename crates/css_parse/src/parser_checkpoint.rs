@@ -10,6 +10,7 @@ pub struct ParserCheckpoint {
 	pub(crate) position: u32,
 	pub(crate) errors_pos: u32,
 	pub(crate) trivia_pos: u32,
+	pub(crate) added_len: u32,
 	pub(crate) skip: KindSet,
 	pub(crate) stop: KindSet,
 	pub(crate) state: State,

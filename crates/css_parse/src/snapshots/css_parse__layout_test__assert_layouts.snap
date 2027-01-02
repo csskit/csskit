@@ -38,7 +38,7 @@ ComponentValue: size=24 align=8
 ComponentValues: size=24 align=8 {
     values: 0
 }
-FunctionBlock: size=48 align=8 {
+FunctionBlock: size=40 align=8 {
     name: 0
     params: 8
     close: 32

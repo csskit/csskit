@@ -12,38 +12,22 @@ StyleSheet(
           ]), None),
         ]),
         block: Block(
-          open_curly: LeftCurly(Cursor(
-            kind: "LeftCurly",
-            offset: SourceOffset(2),
-            len: 1,
-          )),
+          open_curly: LeftCurly(TokenId(48)),
           declarations: [
             Declaration(
               name: Ident(TokenId(80)),
-              colon: Colon(Cursor(
-                kind: "Colon",
-                offset: SourceOffset(13),
-                len: 1,
-              )),
+              colon: Colon(TokenId(96)),
               value: WidthStyleValue(r#Some(Literal(LengthPercentage(Literal(Length(Px(Dimension(Cursor(
                 kind: "Dimension",
                 offset: SourceOffset(15),
                 len: 4,
               ))))))))),
               important: None,
-              semicolon: Some(Semicolon(Cursor(
-                kind: "Semicolon",
-                offset: SourceOffset(19),
-                len: 1,
-              ))),
+              semicolon: Some(Semicolon(TokenId(144))),
             ),
             Declaration(
               name: Ident(TokenId(176)),
-              colon: Colon(Cursor(
-                kind: "Colon",
-                offset: SourceOffset(31),
-                len: 1,
-              )),
+              colon: Colon(TokenId(192)),
               value: Unknown(ComponentValues(
                 values: [
                   Whitespace(Cursor(
@@ -69,11 +53,7 @@ StyleSheet(
                 ],
               )),
               important: None,
-              semicolon: Some(Semicolon(Cursor(
-                kind: "Semicolon",
-                offset: SourceOffset(41),
-                len: 1,
-              ))),
+              semicolon: Some(Semicolon(TokenId(272))),
             ),
           ],
           rules: [
@@ -107,11 +87,7 @@ StyleSheet(
                       len: 9,
                     )),
                     Ident(TokenId(400)),
-                    Colon(Cursor(
-                      kind: "Colon",
-                      offset: SourceOffset(77),
-                      len: 1,
-                    )),
+                    Colon(TokenId(416)),
                     Whitespace(Cursor(
                       kind: "Whitespace",
                       offset: SourceOffset(78),
@@ -122,11 +98,7 @@ StyleSheet(
                       offset: SourceOffset(79),
                       len: 5,
                     )),
-                    Semicolon(Cursor(
-                      kind: "Semicolon",
-                      offset: SourceOffset(84),
-                      len: 1,
-                    )),
+                    Semicolon(TokenId(464)),
                   ],
                 ),
                 close: PairWiseEnd(Cursor(
@@ -138,11 +110,7 @@ StyleSheet(
               semicolon: None,
             ),
           ],
-          close_curly: RightCurly(Cursor(
-            kind: "RightCurly",
-            offset: SourceOffset(92),
-            len: 1,
-          )),
+          close_curly: RightCurly(TokenId(528)),
         ),
       ),
     ),

@@ -3,7 +3,7 @@ use css_ast::{
 	ToChromashift, Visit, VisitNode, Visitable, visitor,
 };
 use css_parse::ToCursors;
-use css_parse::{Cursor, NodeWithMetadata, Tokens};
+use css_parse::{NodeWithMetadata, Tokens};
 
 use crate::{SemanticDecoration, SemanticKind, SemanticModifier, TokenHighlighter};
 
@@ -138,7 +138,7 @@ impl Visit<'_> for HighlightVisitor<'_, '_> {
 	fn visit_style_rule<'a>(&mut self, rule: &StyleRule<'a>) {
 		self.insert(&rule.rule.block.open_curly, SemanticKind::Punctuation, SemanticModifier::none());
 		let close = rule.rule.block.close_curly;
-		if !Cursor::from(close).token().is_synthetic() {
+		if !self.tokens.cursor(close.into()).token().is_synthetic() {
 			self.insert(&close, SemanticKind::Punctuation, SemanticModifier::none());
 		}
 	}

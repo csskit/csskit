@@ -32,6 +32,13 @@ pub fn lex(source_text: String) -> Result<JsValue, serde_wasm_bindgen::Error> {
 	Ok(tokens.serialize(&serializer).unwrap())
 }
 
+#[derive(Serialize)]
+struct TokenCursor {
+	kind: &'static str,
+	offset: u32,
+	len: u32,
+}
+
 #[wasm_bindgen]
 pub fn parse(source_text: String) -> Result<SerializableParserResult, serde_wasm_bindgen::Error> {
 	let allocator = Arena::default();
@@ -60,7 +67,14 @@ pub fn parse(source_text: String) -> Result<SerializableParserResult, serde_wasm
 		.collect::<Vec<_>>();
 	Ok(SerializableParserResult {
 		ast: result.output.serialize(&serializer)?,
-		tokens: serializer.collect_seq(result.tokens.iter())?,
+		tokens: serializer.collect_seq(result.tokens.iter().map(|cursor| {
+			let kind = cursor.token().kind();
+			(kind != Kind::Eof).then(|| TokenCursor {
+				kind: kind.as_str(),
+				offset: cursor.offset().0,
+				len: cursor.len(),
+			})
+		}))?,
 		diagnostics,
 	})
 }

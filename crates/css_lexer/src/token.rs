@@ -639,13 +639,6 @@ impl Token {
 		Self((flags << 24) & KIND_MASK | Self::delim_value_data(char), char as u32)
 	}
 
-	/// Creates a new [Kind::Delim] token with associated whitespace.
-	#[inline]
-	pub(crate) const fn new_delim_with_associated_whitespace(char: char, rules: AssociatedWhitespaceRules) -> Self {
-		let flags: u32 = Kind::Delim as u32 | ((rules.to_bits() as u32) << 5);
-		Self((flags << 24) & KIND_MASK | Self::delim_value_data(char), char as u32)
-	}
-
 	const fn delim_value_data(char: char) -> u32 {
 		let code_point = char as usize;
 		if code_point < SINGLE_CHAR_KINDS.len() {
@@ -913,7 +906,7 @@ impl Token {
 		if !self.is_delim_like() {
 			return *self;
 		}
-		Token::new_delim_with_associated_whitespace(self.char().unwrap(), rules)
+		Self((self.0 & !(0b111 << 29)) | (u32::from(rules.to_bits()) << 29), self.1)
 	}
 
 	/// Returns the [CommentStyle].
