@@ -310,6 +310,60 @@ impl<'a> SourceCursor<'a> {
 		(significant <= f32::DIGITS as usize).then_some((int_digits, frac_digits))
 	}
 
+	/// Decimal point relative to the first significant digit, and the unsigned significant digits.
+	fn decimal(source: &str) -> Option<(i64, impl Iterator<Item = u8> + '_)> {
+		let source = source.trim_start_matches(['+', '-']);
+		let (mantissa, exponent) = source.split_once(['e', 'E']).unwrap_or((source, "0"));
+		let exponent = exponent.parse::<i64>().ok()?;
+		let (whole, fraction) = mantissa.split_once('.').unwrap_or((mantissa, ""));
+		let whole = whole.trim_start_matches('0');
+		let point = if whole.is_empty() {
+			fraction.trim_start_matches('0').len() as i64 - fraction.len() as i64
+		} else {
+			whole.len() as i64
+		};
+		let digits = mantissa.trim_matches(['0', '.']);
+		let point = if digits.is_empty() { 0 } else { exponent.checked_add(point)? };
+		Some((point, digits.bytes().filter(|&b| b != b'.')))
+	}
+
+	/// Whether scaling this token by a positive ratio gives exactly the supplied CSS number
+	/// (without its unit). Floating-point conversion can round even a round-trippable input.
+	pub fn eq_scaled_number(&self, numerator: u32, denominator: u32, number: &str) -> bool {
+		// Normalize the two cross products without expanding powers of ten.
+		fn product(source: &str, factor: u32) -> Option<(u64, i64)> {
+			let (mut exponent, digits) = SourceCursor::decimal(source)?;
+			let mut value = 0u64;
+			for digit in digits {
+				value = value.checked_mul(10)?.checked_add(u64::from(char::from(digit).to_digit(10)?))?;
+				exponent = exponent.checked_sub(1)?;
+			}
+			value = value.checked_mul(u64::from(factor))?;
+			while value != 0 && value.is_multiple_of(10) {
+				value /= 10;
+				exponent = exponent.checked_add(1)?;
+			}
+			Some((value, exponent))
+		}
+
+		if !matches!(self.token().kind(), Kind::Number | Kind::Dimension) || numerator == 0 || denominator == 0 {
+			return false;
+		}
+		let source = self.numeric_source();
+		let Some(left) = product(source, numerator) else {
+			return false;
+		};
+		(left.0 == 0 || source.starts_with('-') == number.starts_with('-'))
+			&& Some(left) == product(number, denominator)
+	}
+
+	fn exact_scientific<'s>(&self, buf: &'s mut SmallStrBuf<16>) -> Option<&'s str> {
+		write!(buf, "{:e}", self.token().value().abs()).ok()?;
+		let scientific = buf.as_str()?;
+		// Rounding distinct values to the same spelling can merge rules on the next pass.
+		Self::eq_numeric_source(self.numeric_source().trim_start_matches('-'), scientific).then_some(scientific)
+	}
+
 	/// Splits the number into significant digits and a power of ten, or `None` when the source must be kept verbatim.
 	///
 	/// Integers beyond f32 precision take their digits from source, as the parsed value may be rounded.
@@ -343,8 +397,8 @@ impl<'a> SourceCursor<'a> {
 			return None;
 		} else {
 			let mut scientific = SmallStrBuf::<16>::new();
-			write!(&mut scientific, "{:e}", value.abs()).ok()?;
-			let (mantissa, exponent) = scientific.as_str()?.split_once('e')?;
+			let scientific = self.exact_scientific(&mut scientific)?;
+			let (mantissa, exponent) = scientific.split_once('e')?;
 			let (int_digits, frac_digits) = mantissa.split_once('.').unwrap_or((mantissa, ""));
 			buf.append_str(int_digits);
 			buf.append_str(frac_digits);
@@ -485,12 +539,8 @@ impl<'a> SourceCursor<'a> {
 		Ok(())
 	}
 
-	fn fmt_compacted_url<W: Write + ?Sized>(&self, f: &mut W) -> Result {
-		let token = self.token();
-		let leading_len = token.leading_len() as usize;
-		let trailing_len = token.trailing_len() as usize;
-		f.write_str("url(")?;
-		let url_content = &self.inner.source()[leading_len..(self.inner.source().len() - trailing_len)];
+	fn compact_url_content(&self) -> &str {
+		let url_content = self.content_slice();
 		let whitespace = [' ', '\t', '\n', '\r', '\x0C'];
 		let start = url_content.len() - url_content.trim_start_matches(whitespace).len();
 		let mut end = url_content.trim_end_matches(whitespace).len();
@@ -498,8 +548,13 @@ impl<'a> SourceCursor<'a> {
 		{
 			end += 1;
 		}
-		f.write_str(&url_content[start..end])?;
-		if token.url_has_closing_paren() {
+		&url_content[start..end]
+	}
+
+	fn fmt_compacted_url<W: Write + ?Sized>(&self, f: &mut W) -> Result {
+		f.write_str("url(")?;
+		f.write_str(self.compact_url_content())?;
+		if self.token().url_has_closing_paren() {
 			f.write_str(")")?;
 		}
 		Ok(())
@@ -637,6 +692,59 @@ impl<'a> SourceCursor<'a> {
 		Ok(())
 	}
 
+	// Compare significant digits and the position of the decimal point without rounding through f32.
+	fn eq_numeric_source(a: &str, b: &str) -> bool {
+		if a == b {
+			return true;
+		}
+		if a.starts_with('-') != b.starts_with('-') {
+			return false;
+		}
+		match (Self::decimal(a), Self::decimal(b)) {
+			(Some((x, a)), Some((y, b))) => x == y && a.eq(b),
+			_ => false,
+		}
+	}
+
+	/// Compares compact tokens without rendering them. Preserve identifier case, numeric
+	/// type requirements and digits beyond the precision of the token's floating-point value.
+	pub fn eq_compact(&self, other: &Self) -> bool {
+		let kind = self.token().kind();
+		if kind != other.token().kind() {
+			return false;
+		}
+		if kind == Kind::Whitespace {
+			let space = |c: &Self| if c.should_compact { " " } else { c.source() };
+			return space(self) == space(other);
+		}
+		if !self.should_compact || !other.should_compact {
+			return self.should_compact == other.should_compact && self.source() == other.source();
+		}
+		if self.token() == other.token() && self.source() == other.source() {
+			return true;
+		}
+		match kind {
+			Kind::Number | Kind::Dimension => {
+				if kind == Kind::Dimension && (self.is_percentage() != other.is_percentage() || !self.eq_parsed(other))
+				{
+					return false;
+				}
+				let (a, b) = (self.token(), other.token());
+				a.numeric_type_is_required() == b.numeric_type_is_required()
+					&& (!a.numeric_type_is_required() || a.is_int() == b.is_int())
+					&& (kind != Kind::Number || a.sign_is_required() == b.sign_is_required())
+					&& Self::eq_numeric_source(self.numeric_source(), other.numeric_source())
+			}
+			Kind::Hash => self.token().hash_is_id_like() == other.token().hash_is_id_like() && self.eq_parsed(other),
+			Kind::Url => {
+				self.token().url_has_closing_paren() == other.token().url_has_closing_paren()
+					&& self.compact_url_content() == other.compact_url_content()
+			}
+			Kind::Ident | Kind::Function | Kind::AtKeyword | Kind::String => self.eq_parsed(other),
+			_ => self.source() == other.source(),
+		}
+	}
+
 	/// Returns `true` if `self` and `other` have the same content, with escape codes parsed out.
 	///
 	/// The content of a [SourceCursor] is its source text, ignoring characters that make this token kind, such as the
@@ -763,7 +871,8 @@ impl<'a> SourceCursor<'a> {
 		ParsedChars::new(self.content_slice(), self.token().kind() == Kind::String)
 	}
 
-	fn content_chars(&self) -> impl Iterator<Item = char> + 'a {
+	/// Iterates over decoded token content, excluding delimiters and the numeric part of dimensions.
+	pub fn content_chars(&self) -> impl Iterator<Item = char> + 'a {
 		self.parsed_chars().map(|(c, _)| c)
 	}
 }
@@ -946,6 +1055,28 @@ mod test {
 	}
 
 	#[test]
+	fn compact_token_equality() {
+		fn compact(source: &str) -> SourceCursor<'_> {
+			let token = crate::Lexer::new(&crate::EmptyAtomSet::ATOMS, source).advance();
+			SourceCursor::from(Cursor::new(SourceOffset::ZERO, token), source).compact()
+		}
+		assert!(compact(r"\61 bc").eq_compact(&compact("abc")));
+		assert!(!compact("Slide").eq_compact(&compact("slide")));
+		assert!(!compact(r"#\31 23").eq_compact(&compact("#123")));
+		assert!(compact("url( a )").eq_compact(&compact("url(a)")));
+		assert!(compact("1.0px").eq_compact(&compact("1px")));
+		assert!(!compact("1px").eq_compact(&compact("1em")));
+		assert!(compact("0.00120px").eq_compact(&compact("12e-4px")));
+		assert!(!compact("1.000000001").eq_compact(&compact("1.000000002")));
+		assert!(!compact("12345678.1px").eq_compact(&compact("12345678.2px")));
+		assert!(!compact("1e-60").eq_compact(&compact("2e-60")));
+		assert!(!compact("-0").eq_compact(&compact("0")));
+		assert!(!compact("16777216px").eq_compact(&compact("16777217px")));
+		assert!(compact("  ").eq_compact(&SourceCursor::SPACE));
+		assert!(!compact("  ").eq_compact(&SourceCursor::EMPTY_COMMENT));
+	}
+
+	#[test]
 	fn eq_ignore_ascii_case() {
 		let c = Cursor::new(SourceOffset(0), Token::new_ident(false, false, false, 0, 3));
 		assert!(SourceCursor::from(c, "foo").eq_ignore_ascii_case("foo"));
@@ -1114,6 +1245,21 @@ mod test {
 		assert_eq!(compact(float("1.0", 1.0).with_numeric_type_required(), "1.0"), "1.0");
 		assert_eq!(compact(float("0.50", 0.5).with_numeric_type_required(), "0.50"), ".5");
 		assert_eq!(compact(float("1000.0", 1000.0).with_numeric_type_required(), "1000.0"), "1e3");
+	}
+
+	#[test]
+	fn scaled_numbers_require_exact_products() {
+		let matches = |source: &str, number: &str| {
+			let token = Token::new_number(true, source.starts_with('-'), source.len() as u32, source.parse().unwrap());
+			SourceCursor::from(Cursor::new(SourceOffset(0), token), source).eq_scaled_number(4, 3, number)
+		};
+		assert!(matches("-001.50e+2", "-200"));
+		assert!(matches("-0", "0"));
+		assert!(!matches("-1.5", "2"));
+		assert!(!matches("1e-45", "0"));
+		assert!(!matches("18446744073709551615", "24595658764946068820"));
+		assert!(!matches("1e9223372036854775807", "1e9223372036854775807"));
+		assert!(!matches("1.5e-9223372036854775808", "2e-9223372036854775808"));
 	}
 
 	#[test]

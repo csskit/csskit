@@ -214,7 +214,7 @@ FAIL combined/0001
 +div,span,:where(td.error){border:1px dashed red;color:red}
 
 FAIL combined/0002
--.a{color:red}.b{color:red}.c{color:red}.d{color:red}.e{color:red}.f{color:red}.g{color:red}.h{color:red}.i{color:red}.j{color:red}.k{color:red}.l{color:red}.m{color:red}.n{color:red}.o{color:light-dark(red,red)}.p{color:red}.q{color:red}.r{color:red}.s{color:red}.t{color:red}.u{color:red}.v{color:red}
+-.a,.b,.c,.d,.e,.f,.g,.h,.i,.j,.k,.l,.m,.n{color:red}.o{color:light-dark(red,red)}.p,.q,.r,.s,.t,.u,.v{color:red}
 +.a,.b,.c,.d,.e,.f,.g,.h,.i,.j,.k,.l,.m,.n,.o,.p,.q,.r,.s,.t,.u,.v{color:red}
 
 FAIL combined/0003
@@ -709,10 +709,6 @@ FAIL merging/0001
 -a{color:red}a{font-size:16px}
 +a{color:red;font-size:16px}
 
-FAIL merging/0002
--.a{color:red}.b{color:red}
-+.a,.b{color:red}
-
 FAIL merging/0003
 -@media screen{a{color:red}}@media screen{b{margin:0}}
 +@media screen{a{color:red}b{margin:0}}
@@ -750,7 +746,7 @@ FAIL merging/0020
 +.a{color:red;.x{color:tan}}.b{color:red;padding:1px;.y{color:gold}}
 
 FAIL merging/0021
--.a{color:red!important}.b{color:tan}.a{color:tan}
+-.a{color:red!important}.b,.a{color:tan}
 +.a{color:red!important}.b{color:tan}
 
 FAIL merging/0022
@@ -1685,7 +1681,7 @@ FAIL shorthands/0070
 +a{text-decoration-inset:20px;text-decoration-skip-ink:none;text-decoration:underline 3px dotted red}
 
 FAIL shorthands/0071
--.a{background:#0000}.b{background:#0000}.c{background:#0000}
+-.a,.b,.c{background:#0000}
 +.a,.b,.c{background:0 0}
 
 FAIL shorthands/0072
@@ -1817,7 +1813,7 @@ FAIL values/0015
 +a{background-image:url(folder/file.png)}
 
 FAIL values/0016
--.a{quotes:""""""""""""}.b{quotes:""""""""}.c{quotes:""""}.d{quotes:""""}.e{quotes:none}
+-.a{quotes:""""""""""""}.b{quotes:""""""""}.c,.d{quotes:""""}.e{quotes:none}
 +.a,.b,.c,.d,.e{quotes:none}
 
 FAIL values/0017

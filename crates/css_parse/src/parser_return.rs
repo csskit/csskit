@@ -16,7 +16,7 @@ where
 	pub errors: Vec<'a, Diagnostic>,
 	output_text: Option<&'a str>,
 	/// Skipped tokens in source order.
-	trivia: Vec<'a, TriviaRun>,
+	trivia: &'a [TriviaRun],
 	with_trivia: bool,
 }
 
@@ -28,12 +28,17 @@ impl<'a, T: ToCursors> ParserReturn<'a, T> {
 		errors: Vec<'a, Diagnostic>,
 		trivia: Vec<'a, TriviaRun>,
 	) -> Self {
-		Self { output, source_text, tokens, errors, output_text: None, trivia, with_trivia: false }
+		Self { output, source_text, tokens, errors, output_text: None, trivia: trivia.into_slice(), with_trivia: false }
 	}
 
 	pub fn with_trivia(mut self) -> Self {
 		self.with_trivia = true;
 		self
+	}
+
+	/// Skipped token runs for [CursorInterleaveSink], including when output omits trivia.
+	pub fn trivia_runs(&self) -> &'a [TriviaRun] {
+		self.trivia
 	}
 
 	/// Returns the backing text for output cursors, including text added by edits.
@@ -67,7 +72,7 @@ impl<T: ToCursors> ToCursors for ParserReturn<'_, T> {
 			let eof_cursor = crate::Cursor::new(eof_offset, css_lexer::Token::EOF);
 
 			if self.with_trivia {
-				let mut sink = CursorInterleaveSink::new(s, &self.tokens, &self.trivia, eof_offset);
+				let mut sink = CursorInterleaveSink::new(s, &self.tokens, self.trivia, eof_offset);
 				ToCursors::to_cursors(output, &mut sink);
 				sink.append(eof_cursor);
 			} else {

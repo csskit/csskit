@@ -56,6 +56,7 @@ pub struct Transformer<'a, M: NodeMetadata, N: NodeWithMetadata<M>, F: Transform
 	alloc: &'a Arena,
 	atoms: &'static dyn DynAtomSet,
 	changed: Cell<bool>,
+	pub(crate) trivia: &'a [css_parse::TriviaRun],
 	/// The source text followed by the text of every node parsed by [Transformer::parse]; empty until the first parse.
 	text: RefCell<css_parse::String<'a>>,
 	/// The tokens of the source text and of every node parsed by [Transformer::parse].
@@ -75,11 +76,13 @@ impl<'a, M: NodeMetadata, N: NodeWithMetadata<M>, F: TransformerFeatures<M, N>> 
 	where
 		N: css_ast::VisitableMut<'a> + ToCursors,
 	{
+		let trivia = parsed.trivia_runs();
 		parsed
 			.edit(|node, source_text, tokens| {
 				let transformer = Self {
 					alloc,
 					atoms,
+					trivia,
 					changed: Cell::new(false),
 					text: RefCell::new(css_parse::String::new_in(alloc)),
 					tokens: RefCell::new(std::mem::replace(tokens, Tokens::empty(alloc))),
@@ -138,6 +141,33 @@ impl<'a, M: NodeMetadata, N: NodeWithMetadata<M>, F: TransformerFeatures<M, N>> 
 		}
 		let text = css_parse::String::from_str_in(cursor.str_slice(&self.text()), self.alloc).into_str();
 		SourceCursor::from(cursor, text)
+	}
+
+	/// Checks a single numeric token against a unit conversion without rounding through f32.
+	pub(crate) fn eq_scaled_number(
+		&self,
+		node: &impl ToCursors,
+		numerator: u32,
+		denominator: u32,
+		number: &str,
+	) -> bool {
+		#[derive(Default)]
+		struct SingleToken<'s> {
+			cursor: Option<SourceCursor<'s>>,
+			multiple: bool,
+		}
+
+		impl<'s> SourceCursorSink<'s> for SingleToken<'s> {
+			fn append(&mut self, cursor: SourceCursor<'s>) {
+				self.multiple = self.cursor.replace(cursor).is_some();
+			}
+		}
+
+		let tokens = self.tokens();
+		let text = self.text();
+		let mut token = SingleToken::default();
+		node.to_cursors(&mut CursorToSourceCursorSink::new(&tokens, &text, &mut token));
+		!token.multiple && token.cursor.is_some_and(|cursor| cursor.eq_scaled_number(numerator, denominator, number))
 	}
 
 	/// Returns the length of `node` once written by [CursorCompactWriteSink].
